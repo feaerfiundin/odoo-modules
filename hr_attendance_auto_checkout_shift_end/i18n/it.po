@@ -1,0 +1,554 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* hr_attendance_auto_checkout_shift_end
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261203\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 10:49+0000\n"
+"PO-Revision-Date: 2026-12-12 10:49+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_attendance.py:0
+msgid "%(reason)s Check-out set to %(time)s."
+msgstr "%(reason)s Uscita impostata alle %(time)s."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.hr_attendance_view_form
+msgid ""
+".\n"
+"                    See the chatter for the details."
+msgstr ""
+".\n"
+"                    Dettagli nel registro della presenza."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "<span class=\"me-2\">Check-in within</span>"
+msgstr "<span class=\"me-2\">Entrata entro</span>"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "<span class=\"me-2\">Check-out at most</span>"
+msgstr "<span class=\"me-2\">Uscita al massimo</span>"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "<span class=\"me-2\">Lateness every</span>"
+msgstr "<span class=\"me-2\">Ritardi ogni</span>"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "<span class=\"me-2\">Overtime every</span>"
+msgstr "<span class=\"me-2\">Straordinari ogni</span>"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "<span class=\"ms-2\">minutes after the next shift start</span>"
+msgstr "<span class=\"ms-2\">minuti dopo l'inizio del turno successivo</span>"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "<span class=\"ms-2\">minutes of the check-out</span>"
+msgstr "<span class=\"ms-2\">minuti dall'uscita</span>"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "<span class=\"ms-2\">minutes</span>"
+msgstr "<span class=\"ms-2\">minuti</span>"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "<span class=\"ms-2\">seconds (0 = disabled)</span>"
+msgstr "<span class=\"ms-2\">secondi (0 = disattivato)</span>"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.hr_attendance_view_form
+msgid "<strong>Anomaly to check: </strong>"
+msgstr "<strong>Anomalia da verificare: </strong>"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid ""
+"A badge on a later day than the open check-in closes it at the end of its "
+"shift and becomes the check-in of the new day."
+msgstr ""
+"Una timbratura in un giorno successivo all'entrata aperta la chiude a fine "
+"turno e diventa l'entrata del nuovo giorno."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "A check-out badged a few seconds after the check-in is ignored."
+msgstr "Un'uscita timbrata pochi secondi dopo l'entrata viene ignorata."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_ids
+msgid "Activities"
+msgstr "Attività"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model,name:hr_attendance_auto_checkout_shift_end.model_mail_activity
+msgid "Activity"
+msgstr "Attività"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Decorazione eccezione attività"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_state
+msgid "Activity State"
+msgstr "Stato attività"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icona tipo attività"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid ""
+"An employee who forgot to check out at the start of a break checks out and "
+"in again when coming back: the check-out is recorded at the start of the "
+"break."
+msgstr ""
+"Il dipendente che ha dimenticato l'uscita a inizio pausa registra uscita ed "
+"entrata al rientro: l'uscita viene registrata all'inizio della pausa."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.hr_attendance_management_view_filter
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.hr_attendance_view_filter
+msgid "Anomalies to Check"
+msgstr "Anomalie da verificare"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__anomaly_type
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.hr_attendance_view_filter
+msgid "Anomaly"
+msgstr "Anomalia"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_anomaly_activity
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_anomaly_activity
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "Anomaly Activities"
+msgstr "Attività per le anomalie"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_attendance.py:0
+msgid "Anomaly checked."
+msgstr "Anomalia verificata."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__anomaly_to_check
+msgid "Anomaly to Check"
+msgstr "Anomalia da verificare"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_double_badge_delay
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_double_badge_delay
+msgid ""
+"At the kiosk, a check-out badged within this many seconds of the check-in is"
+" ignored. 0 disables the check."
+msgstr ""
+"Al chiosco, un'uscita timbrata entro questi secondi dall'entrata viene "
+"ignorata. 0 disattiva il controllo."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model,name:hr_attendance_auto_checkout_shift_end.model_hr_attendance
+msgid "Attendance"
+msgstr "Presenza"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_attendance.py:0
+msgid "Attendance anomaly: %s"
+msgstr "Anomalia presenza: %s"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields.selection,name:hr_attendance_auto_checkout_shift_end.selection__hr_attendance__anomaly_type__break_fixed
+msgid "Break check-out fixed"
+msgstr "Uscita in pausa corretta"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_company__auto_check_out_at_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_config_settings__auto_check_out_at_shift_end
+msgid "Check-Out at Shift End"
+msgstr "Uscita a fine turno"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_next_day_fix
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_next_day_fix
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "Check-Out on a Later Day"
+msgstr "Uscita in un giorno successivo"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields.selection,name:hr_attendance_auto_checkout_shift_end.selection__hr_attendance__anomaly_type__missing_check_in
+msgid "Check-in after shift end: 0 hours"
+msgstr "Entrata dopo fine turno: 0 ore"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_attendance.py:0
+msgid ""
+"Check-in recorded after the end of the shift, never closed: probably a "
+"forgotten check-in that inverted the following badges. No hours are counted."
+msgstr ""
+"Entrata registrata dopo la fine del turno e mai chiusa: probabilmente "
+"un'entrata dimenticata ha invertito le timbrature successive. Non viene "
+"conteggiata nessuna ora."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_employee.py:0
+msgid ""
+"Check-out badged %(seconds)s seconds after the check-in at the kiosk: "
+"ignored as a double badge."
+msgstr ""
+"Uscita timbrata al chiosco %(seconds)s secondi dopo l'entrata: ignorata come"
+" doppia timbratura."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields.selection,name:hr_attendance_auto_checkout_shift_end.selection__hr_attendance__anomaly_type__late_check_out
+msgid "Check-out badged after the automatic check-out"
+msgstr "Uscita timbrata dopo la chiusura automatica"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_attendance.py:0
+msgid ""
+"Check-out badged after the automatic check-out: the attendance was closed at"
+" the badge time."
+msgstr "Uscita timbrata dopo la chiusura automatica: la presenza è stata chiusa all'orario della timbratura."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_attendance.py:0
+msgid ""
+"Check-out badged on a later day (%s): the badge was recorded as the check-in"
+" of that day."
+msgstr ""
+"Uscita timbrata in un giorno successivo (%s): la timbratura è stata "
+"registrata come entrata di quel giorno."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_attendance.py:0
+msgid ""
+"Check-out forgotten at the start of the break: the employee checked out and "
+"in again when coming back."
+msgstr ""
+"Uscita dimenticata all'inizio della pausa: il dipendente ha registrato "
+"uscita ed entrata al rientro."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_attendance.py:0
+msgid ""
+"Check-out forgotten on a day without scheduled shift: no hours are counted."
+msgstr ""
+"Uscita dimenticata in un giorno senza turno previsto: non viene conteggiata "
+"nessuna ora."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields.selection,name:hr_attendance_auto_checkout_shift_end.selection__hr_attendance__anomaly_type__no_shift
+msgid "Check-out forgotten on a day without shift: 0 hours"
+msgstr "Uscita dimenticata in giorno senza turno: 0 ore"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields.selection,name:hr_attendance_auto_checkout_shift_end.selection__hr_attendance__anomaly_type__auto_shift_end
+msgid "Check-out forgotten: closed at shift end"
+msgstr "Uscita dimenticata: chiusa a fine turno"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_attendance.py:0
+msgid "Check-out forgotten: closed at the end of the scheduled shift."
+msgstr "Uscita dimenticata: chiusa alla fine del turno previsto."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/hr_attendance.py:0
+msgid "Check-out forgotten: closed with the tolerance."
+msgstr "Uscita dimenticata: chiusa con la tolleranza."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields.selection,name:hr_attendance_auto_checkout_shift_end.selection__hr_attendance__anomaly_type__auto_standard
+msgid "Check-out forgotten: closed with tolerance"
+msgstr "Uscita dimenticata: chiusa con la tolleranza"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields.selection,name:hr_attendance_auto_checkout_shift_end.selection__hr_attendance__anomaly_type__next_day
+msgid "Check-out on a later day: closed at shift end"
+msgstr "Uscita il giorno dopo: chiusa a fine turno"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model,name:hr_attendance_auto_checkout_shift_end.model_res_company
+msgid "Companies"
+msgstr "Aziende"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model,name:hr_attendance_auto_checkout_shift_end.model_res_config_settings
+msgid "Config Settings"
+msgstr "Impostazioni di configurazione"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid ""
+"Count overtime and lateness only in whole steps of the clock (with 10: "
+"08:10, 08:20...). Check-ins are rounded up, check-outs down. 0 = no "
+"rounding; the step must divide 60."
+msgstr ""
+"Conteggia straordinari e ritardi solo a scaglioni interi dell'orologio (con "
+"10: 08:10, 08:20...). Le entrate sono arrotondate per eccesso, le uscite per"
+" difetto. 0 = nessun arrotondamento; lo scaglione deve dividere 60."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_double_badge_delay
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_double_badge_delay
+msgid "Double Badge Delay (seconds)"
+msgstr "Intervallo doppia timbratura (secondi)"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "Double Badge at the Kiosk"
+msgstr "Doppia timbratura al chiosco"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields.selection,name:hr_attendance_auto_checkout_shift_end.selection__hr_attendance__anomaly_type__double_badge
+msgid "Double badge ignored"
+msgstr "Doppia timbratura ignorata"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model,name:hr_attendance_auto_checkout_shift_end.model_hr_employee
+msgid "Employee"
+msgstr "Dipendente"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_break_fix
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_break_fix
+msgid "Fix Forgotten Break Check-Out"
+msgstr "Correggi uscita dimenticata in pausa"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icona Font Awesome es. fa-tasks"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "Forgotten Break Check-Out"
+msgstr "Uscita dimenticata in pausa"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_exception_icon
+msgid "Icon"
+msgstr "Icona"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icona per indicare un'attività eccezione."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_lateness_step
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_lateness_step
+msgid ""
+"Late arrivals and early departures count in whole steps on the clock grid: "
+"with 10, a check-in at 08:03 counts from 08:10 and a check-out at 16:55 "
+"counts until 16:50. 0 disables the rounding. Must divide 60."
+msgstr ""
+"Ritardi e uscite anticipate contano a scaglioni interi dell'orologio: con "
+"10, un'entrata alle 08:03 conta dalle 08:10 e un'uscita alle 16:55 conta "
+"fino alle 16:50. 0 disattiva l'arrotondamento. Deve dividere 60."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_lateness_step
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_lateness_step
+msgid "Lateness Step (minutes)"
+msgstr "Scaglione ritardi (minuti)"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.hr_attendance_view_form
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.view_attendance_tree
+msgid "Mark Anomaly Checked"
+msgstr "Segna anomalia come verificata"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_break_fix_grace
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_break_fix_grace
+msgid "Max Minutes After Next Shift Start"
+msgstr "Minuti massimi dopo l'inizio del turno successivo"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_break_fix_delay
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_break_fix_delay
+msgid "Max Minutes Between Check-Out and Check-In"
+msgstr "Minuti massimi tra uscita ed entrata"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Scadenza mia attività"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Evento calendario prossima attività"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Scadenza prossima attività"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_summary
+msgid "Next Activity Summary"
+msgstr "Riepilogo prossima attività"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_type_id
+msgid "Next Activity Type"
+msgstr "Tipo prossima attività"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_overtime_step
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_overtime_step
+msgid "Overtime Step (minutes)"
+msgstr "Scaglione straordinari (minuti)"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_overtime_step
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_overtime_step
+msgid ""
+"Overtime counts only in whole steps on the clock grid: with 15, a check-in "
+"at 07:40 counts from 07:45 and a check-out at 17:29 counts until 17:15. 0 "
+"disables the rounding. Must divide 60."
+msgstr ""
+"Lo straordinario conta solo a scaglioni interi dell'orologio: con 15, "
+"un'entrata alle 07:40 conta dalle 07:45 e un'uscita alle 17:29 conta fino "
+"alle 17:15. 0 disattiva l'arrotondamento. Deve dividere 60."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "Record the end of the scheduled shift as check-out time."
+msgstr "Registra come orario di uscita la fine del turno previsto."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_user_id
+msgid "Responsible User"
+msgstr "Utente responsabile"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid "Rounding Steps"
+msgstr "Scaglioni di arrotondamento"
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_anomaly_activity
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_anomaly_activity
+msgid ""
+"Schedule an activity for the attendance manager of the employee on every "
+"attendance anomaly to check."
+msgstr ""
+"Pianifica un'attività per il responsabile presenze del dipendente per ogni "
+"anomalia da verificare."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.res_config_settings_view_form
+msgid ""
+"Schedule an activity for the employee's attendance manager on every anomaly "
+"to check."
+msgstr ""
+"Pianifica un'attività per il responsabile presenze del dipendente per ogni "
+"anomalia da verificare."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Stato basato sulle attività\n"
+"In ritardo: scadenza già superata\n"
+"Oggi: attività in data odierna\n"
+"Pianificate: attività future."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#. odoo-python
+#: code:addons/hr_attendance_auto_checkout_shift_end/models/res_company.py:0
+msgid ""
+"The %(field)s must be 0 or divide 60 (1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, "
+"60)."
+msgstr ""
+"Il campo %(field)s deve essere 0 o un divisore di 60 (1, 2, 3, 4, 5, 6, 10, "
+"12, 15, 20, 30, 60)."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_hr_attendance__anomaly_to_check
+msgid ""
+"The attendance was corrected automatically and its hours are uncertain: the "
+"attendance manager should check it."
+msgstr ""
+"La presenza è stata corretta automaticamente e le ore sono incerte: il "
+"responsabile presenze deve verificarla."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Tipo di attività eccezione sul record."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_company__auto_check_out_at_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_config_settings__auto_check_out_at_shift_end
+msgid ""
+"When an attendance is closed by the automatic check-out, record the end of "
+"the employee's scheduled shift as check-out time instead of the time "
+"computed from the tolerance. An attendance opened after the end of the "
+"shift, or on a day without shift, is closed with no hours."
+msgstr ""
+"Quando una presenza viene chiusa dall'uscita automatica, registra come "
+"orario di uscita la fine del turno previsto del dipendente invece "
+"dell'orario calcolato con la tolleranza."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_next_day_fix
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_next_day_fix
+msgid ""
+"When an employee badges on a later day than the open check-in, close the "
+"open attendance at the end of its shift and record the badge as the check-in"
+" of the new day."
+msgstr ""
+"Quando un dipendente timbra in un giorno successivo all'entrata aperta, "
+"chiude la presenza aperta a fine turno e registra la timbratura come entrata"
+" del nuovo giorno."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_company__attendance_break_fix
+#: model:ir.model.fields,help:hr_attendance_auto_checkout_shift_end.field_res_config_settings__attendance_break_fix
+msgid ""
+"When an employee forgot to check out at the start of a scheduled break, then"
+" checks out and in again when coming back, record the check-out at the start"
+" of the break."
+msgstr ""
+"Se il dipendente ha dimenticato l'uscita all'inizio di una pausa prevista e "
+"al rientro registra uscita ed entrata, l'uscita viene registrata all'inizio "
+"della pausa."
+
+#. module: hr_attendance_auto_checkout_shift_end
+#: model_terms:ir.ui.view,arch_db:hr_attendance_auto_checkout_shift_end.hr_attendance_view_filter
+msgid "With Anomaly"
+msgstr "Con anomalia"

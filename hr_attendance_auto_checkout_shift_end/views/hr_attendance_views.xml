@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_attendance_tree" model="ir.ui.view">
+        <field name="name">hr.attendance.list.anomaly</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button class="btn-secondary" string="Mark Anomaly Checked" name="action_mark_anomaly_checked" type="object" groups="hr_attendance.group_hr_attendance_officer"/>
+            </xpath>
+            <field name="worked_hours" position="after">
+                <field name="anomaly_type" optional="show" widget="badge"
+                       decoration-warning="anomaly_to_check"
+                       decoration-muted="not anomaly_to_check"/>
+                <field name="anomaly_to_check" column_invisible="1"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_attendance_tree_management" model="ir.ui.view">
+        <field name="name">hr.attendance.list.management.anomaly</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree_management"/>
+        <field name="arch" type="xml">
+            <field name="worked_hours" position="after">
+                <field name="anomaly_type" optional="show" widget="badge"
+                       decoration-warning="anomaly_to_check"
+                       decoration-muted="not anomaly_to_check"/>
+                <field name="anomaly_to_check" column_invisible="1"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_form" model="ir.ui.view">
+        <field name="name">hr.attendance.form.anomaly</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button string="Mark Anomaly Checked" name="action_mark_anomaly_checked" type="object"
+                        class="btn-primary" invisible="not anomaly_to_check"
+                        groups="hr_attendance.group_hr_attendance_officer"/>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not anomaly_to_check">
+                    <strong>Anomaly to check: </strong><field name="anomaly_type" readonly="1" class="d-inline"/>.
+                    See the chatter for the details.
+                </div>
+                <field name="anomaly_to_check" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_filter" model="ir.ui.view">
+        <field name="name">hr.attendance.filter.anomaly</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_filter"/>
+        <field name="arch" type="xml">
+            <filter name="auto_check" position="after">
+                <filter string="Anomalies to Check" name="anomaly_to_check" domain="[('anomaly_to_check', '=', True)]"/>
+                <filter string="With Anomaly" name="with_anomaly" domain="[('anomaly_type', '!=', False)]"/>
+            </filter>
+            <filter name="groupby_mode_in" position="after">
+                <filter string="Anomaly" name="groupby_anomaly" context="{'group_by': 'anomaly_type'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="hr_attendance_management_view_filter" model="ir.ui.view">
+        <field name="name">hr.attendance.management.filter.anomaly</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_management_view_filter"/>
+        <field name="arch" type="xml">
+            <filter name="refused" position="after">
+                <separator/>
+                <filter string="Anomalies to Check" name="anomaly_to_check" domain="[('anomaly_to_check', '=', True)]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

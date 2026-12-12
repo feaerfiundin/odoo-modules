@@ -1,0 +1,157 @@
+import math
+from datetime import datetime, time, timedelta
+
+import pytz
+
+from odoo import models
+from odoo.tools.float_utils import float_compare
+
+
+def round_to_step(dt, step, tz, up):
+    """Round an aware datetime to the clock grid of `step` minutes (08:00,
+    08:10, 08:20... for 10) in timezone `tz`: up (check-ins) or down
+    (check-outs). Seconds are ignored, so 08:00:40 is still 08:00."""
+    local = dt.astimezone(tz)
+    midnight = tz.localize(datetime.combine(local.date(), time.min))
+    minutes = (local.replace(second=0, microsecond=0) - midnight).total_seconds() // 60
+    slots = math.ceil(minutes / step) if up else math.floor(minutes / step)
+    return tz.normalize(midnight + timedelta(minutes=slots * step)).astimezone(pytz.utc)
+
+
+class HrAttendance(models.Model):
+    _inherit = "hr.attendance"
+
+    # -------------------------------------------------------------------------
+    # Working days: round each check-in/check-out before Odoo splits the day
+    # into time before, during and after the scheduled shift
+    # -------------------------------------------------------------------------
+
+    def _get_pre_post_work_time(self, employee, working_times, attendance_date):
+        company = employee.company_id
+        overtime_step = company.attendance_overtime_step
+        lateness_step = company.attendance_lateness_step
+        day_times = working_times[attendance_date]
+        if not (overtime_step or lateness_step) or not day_times:
+            return super()._get_pre_post_work_time(employee, working_times, attendance_date)
+
+        tz = pytz.timezone(employee._get_tz())
+        planned_start = min(start for start, _stop in day_times)
+        planned_end = max(stop for _start, stop in day_times)
+        company_threshold = timedelta(minutes=company.overtime_company_threshold)
+        employee_threshold = timedelta(minutes=company.overtime_employee_threshold)
+
+        rounded = self.browse()
+        for attendance in self:
+            check_in = pytz.utc.localize(attendance.check_in)
+            check_out = pytz.utc.localize(attendance.check_out)
+            # Tolerances first, as Odoo does: within them the time counts as
+            # the scheduled start/end and there is nothing to round.
+            if (check_in < planned_start and planned_start - check_in <= company_threshold) or (
+                check_in > planned_start and check_in - planned_start <= employee_threshold
+            ):
+                check_in = planned_start
+            if (check_out > planned_end and check_out - planned_end <= company_threshold) or (
+                check_out < planned_end and planned_end - check_out <= employee_threshold
+            ):
+                check_out = planned_end
+            check_in = self._round_check_in(
+                check_in, planned_start, overtime_step, lateness_step, tz
+            )
+            check_out = self._round_check_out(
+                check_out, planned_end, overtime_step, lateness_step, tz
+            )
+            check_out = max(check_out, check_in)
+            rounded |= self.new({
+                "employee_id": attendance.employee_id.id,
+                "check_in": check_in.replace(tzinfo=None),
+                "check_out": check_out.replace(tzinfo=None),
+            })
+        return super(HrAttendance, rounded)._get_pre_post_work_time(
+            employee, working_times, attendance_date
+        )
+
+    def _round_check_in(self, check_in, planned_start, overtime_step, lateness_step, tz):
+        """Check-ins are rounded up: an early arrival counts only whole
+        overtime steps, a late arrival (also back from a break) counts whole
+        lateness steps."""
+        if check_in < planned_start:
+            if not overtime_step:
+                return check_in
+            return min(round_to_step(check_in, overtime_step, tz, up=True), planned_start)
+        if not lateness_step:
+            return check_in
+        return round_to_step(check_in, lateness_step, tz, up=True)
+
+    def _round_check_out(self, check_out, planned_end, overtime_step, lateness_step, tz):
+        """Check-outs are rounded down: a late departure counts only whole
+        overtime steps, an early departure counts whole lateness steps."""
+        if check_out > planned_end:
+            if not overtime_step:
+                return check_out
+            return max(round_to_step(check_out, overtime_step, tz, up=False), planned_end)
+        if not lateness_step:
+            return check_out
+        return round_to_step(check_out, lateness_step, tz, up=False)
+
+    # -------------------------------------------------------------------------
+    # Days without scheduled shift: every hour is overtime, in whole steps
+    # -------------------------------------------------------------------------
+
+    def _update_overtime(self, employee_attendance_dates=None):
+        if employee_attendance_dates is None:
+            employee_attendance_dates = self._get_attendances_dates()
+        res = super()._update_overtime(employee_attendance_dates)
+        self._round_overtime_days_without_shift(employee_attendance_dates)
+        return res
+
+    def _round_overtime_days_without_shift(self, employee_attendance_dates):
+        Overtime = self.env["hr.attendance.overtime"].sudo()
+        to_recompute = self.browse()
+        for employee, dates in employee_attendance_dates.items():
+            step = employee.company_id.attendance_overtime_step
+            if not step or employee.is_flexible:
+                continue
+            tz = pytz.timezone(employee._get_tz())
+            for day_start, day in dates:
+                day_start_utc = pytz.utc.localize(day_start)
+                day_stop_utc = day_start_utc + timedelta(days=1)
+                intervals = employee._employee_attendance_intervals(day_start_utc, day_stop_utc)
+                if any(start.astimezone(tz).date() == day for start, _stop, _rec in intervals):
+                    continue  # working day: handled by _get_pre_post_work_time
+                attendances = self.search([
+                    ("employee_id", "=", employee.id),
+                    ("check_in", ">=", day_start),
+                    ("check_in", "<", day_start + timedelta(days=1)),
+                ])
+                if not attendances or any(not att.check_out for att in attendances):
+                    continue
+                overtime = Overtime.search([
+                    ("employee_id", "=", employee.id),
+                    ("date", "=", day),
+                    ("adjustment", "=", False),
+                ])
+                if not overtime:
+                    continue
+                hours = sum(
+                    max(
+                        timedelta(0),
+                        round_to_step(pytz.utc.localize(att.check_out), step, tz, up=False)
+                        - round_to_step(pytz.utc.localize(att.check_in), step, tz, up=True),
+                    ).total_seconds() / 3600
+                    for att in attendances
+                )
+                if hours:
+                    overtime.write({"duration": hours})
+                else:
+                    overtime.unlink()
+                to_recompute |= attendances
+        if to_recompute:
+            # Same rule as Odoo: keep validated hours changed by hand
+            manually_validated = to_recompute.filtered(
+                lambda att: att.employee_id.company_id.attendance_overtime_validation == "no_validation"
+                and float_compare(att.overtime_hours, att.validated_overtime_hours, precision_digits=2)
+            )
+            self.env.add_to_compute(self._fields["overtime_hours"], to_recompute)
+            self.env.add_to_compute(
+                self._fields["validated_overtime_hours"], to_recompute - manually_validated
+            )

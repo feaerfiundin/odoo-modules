@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.hr.attendance.shift.end</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='auto_check_out_tolerance']/.." position="after">
+                <div invisible="not auto_check_out" class="mt-2">
+                    <field name="auto_check_out_at_shift_end" class="me-2"/>
+                    <label for="auto_check_out_at_shift_end"/>
+                    <div class="text-muted">
+                        Record the end of the scheduled shift as check-out time.
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='auto_check_out']/.." position="after">
+                <setting string="Forgotten Break Check-Out" company_dependent="1"
+                         help="An employee who forgot to check out at the start of a break checks out and in again when coming back: the check-out is recorded at the start of the break.">
+                    <field name="attendance_break_fix"/>
+                    <div invisible="not attendance_break_fix" class="mt-2">
+                        <div>
+                            <span class="me-2">Check-in within</span>
+                            <field name="attendance_break_fix_delay" class="text-center" style="width: 5ch;"/>
+                            <span class="ms-2">minutes of the check-out</span>
+                        </div>
+                        <div>
+                            <span class="me-2">Check-out at most</span>
+                            <field name="attendance_break_fix_grace" class="text-center" style="width: 5ch;"/>
+                            <span class="ms-2">minutes after the next shift start</span>
+                        </div>
+                    </div>
+                </setting>
+                <setting string="Double Badge at the Kiosk" company_dependent="1"
+                         help="A check-out badged a few seconds after the check-in is ignored.">
+                    <field name="attendance_double_badge_delay" class="text-center" style="width: 6ch;"/>
+                    <span class="ms-2">seconds (0 = disabled)</span>
+                </setting>
+                <setting string="Check-Out on a Later Day" company_dependent="1"
+                         help="A badge on a later day than the open check-in closes it at the end of its shift and becomes the check-in of the new day.">
+                    <field name="attendance_next_day_fix"/>
+                </setting>
+                <setting string="Anomaly Activities" company_dependent="1"
+                         help="Schedule an activity for the employee's attendance manager on every anomaly to check.">
+                    <field name="attendance_anomaly_activity"/>
+                </setting>
+            </xpath>
+            <xpath expr="//field[@name='overtime_employee_threshold']/ancestor::setting[1]" position="after">
+                <setting string="Rounding Steps" company_dependent="1"
+                         help="Count overtime and lateness only in whole steps of the clock (with 10: 08:10, 08:20...). Check-ins are rounded up, check-outs down. 0 = no rounding; the step must divide 60.">
+                    <div class="mt-2">
+                        <span class="me-2">Overtime every</span>
+                        <field name="attendance_overtime_step" class="text-center" style="width: 5ch;"/>
+                        <span class="ms-2">minutes</span>
+                    </div>
+                    <div>
+                        <span class="me-2">Lateness every</span>
+                        <field name="attendance_lateness_step" class="text-center" style="width: 5ch;"/>
+                        <span class="ms-2">minutes</span>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
