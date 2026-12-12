@@ -5,10 +5,10 @@ dalla VM di test, senza interfaccia grafica. Ogni passo registra esito,
 notifiche/dialog Odoo e screenshot; alla fine elenca errori JS e risposte HTTP
 >= 400 e scrive report.json nella cartella di output.
 
-Esecuzione con l'immagine locale rs-playwright (vedi tools/README.md):
+Esecuzione con l'immagine locale rs-playwright (vedi tools/report_studio/TOOLS.md):
 
     docker run --rm --network stack --user "$(id -u):$(id -g)" -e HOME=/tmp \
-      -v "$PWD/tools:/tools:ro" -v /percorso/output:/out \
+      -v "$PWD/tools/report_studio:/tools:ro" -v /percorso/output:/out \
       rs-playwright:local python3 /tools/ui_smoke.py --base http://stack-odoo:8069
 
 Codice di uscita: 0 se tutti i passi riescono e non ci sono errori JS, 1 altrimenti.

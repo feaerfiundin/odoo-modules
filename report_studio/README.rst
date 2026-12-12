@@ -16,8 +16,8 @@ Report Studio
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-feaerfiundin%2Fodoo__report__studio-lightgray.png?logo=github
-    :target: https://github.com/feaerfiundin/odoo_report_studio/tree/18.0/report_studio
-    :alt: feaerfiundin/odoo_report_studio
+    :target: https://github.com/feaerfiundin/odoo-modules/tree/18.0/report_studio
+    :alt: feaerfiundin/odoo-modules
 
 |badge1| |badge2| |badge3|
 
@@ -212,7 +212,7 @@ Known issues / Roadmap
 Bug Tracker
 ===========
 
-Bugs are tracked on `GitHub Issues <https://github.com/feaerfiundin/odoo_report_studio/issues>`_.
+Bugs are tracked on `GitHub Issues <https://github.com/feaerfiundin/odoo-modules/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 
 Credits
@@ -233,6 +233,6 @@ Maintainers
 
 This module is maintained by feaerfiundin.
 
-This module is part of the `feaerfiundin/odoo_report_studio <https://github.com/feaerfiundin/odoo_report_studio/tree/18.0/report_studio>`_ project on GitHub.
+This module is part of the `feaerfiundin/odoo-modules <https://github.com/feaerfiundin/odoo-modules/tree/18.0/report_studio>`_ project on GitHub.
 
 You are welcome to contribute.

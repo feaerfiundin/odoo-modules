@@ -4,7 +4,7 @@
     "version": "18.0.1.0.0",
     "category": "Administration",
     "author": "feaerfiundin",
-    "website": "https://github.com/feaerfiundin/odoo_startup",
+    "website": "https://github.com/feaerfiundin/odoo-modules",
     "license": "AGPL-3",
     "depends": ["base_setup"],
     "external_dependencies": {"python": ["lxml"]},

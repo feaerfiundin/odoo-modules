@@ -29,7 +29,7 @@ orders closed automatically. [Download / play the MP4](https://github.com/Mes-Op
 | Odoo → OpenMES | Products, BoM operations as routings, components as materials, BoMs as recipes, on-hand stock and material lots |
 | Both | Production lines picked from OpenMES; settings per company |
 
-Full configuration and usage: [`openmes_connector/README.rst`](openmes_connector/README.rst).
+Full configuration and usage: [`openmes_connector/README.rst`](../../openmes_connector/README.rst).
 
 ## Get OpenMES
 
@@ -48,7 +48,7 @@ repository on GitHub: **[github.com/Mes-Open/OpenMes](https://github.com/Mes-Ope
 
 Copy `openmes_connector/` into your Odoo addons path, update the apps list and
 install **OpenMES Connector**. Then follow *Configuration* in
-[`openmes_connector/README.rst`](openmes_connector/README.rst): create an API key in
+[`openmes_connector/README.rst`](../../openmes_connector/README.rst): create an API key in
 OpenMES (Settings → API Keys), enter the URL and key in Odoo (Settings → OpenMES),
 test the connection and register the webhook.
 
@@ -65,7 +65,7 @@ One branch per Odoo version: `18.0`, `19.0`, `20.0`.
 
 ## License
 
-LGPL-3 — see [LICENSE](LICENSE) and [COPYING](COPYING).
+LGPL-3 — see [LICENSE](../../openmes_connector/LICENSE) and [COPYING](../../openmes_connector/COPYING).
 
 ## Contact
 

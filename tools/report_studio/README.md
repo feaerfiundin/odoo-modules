@@ -12,8 +12,8 @@ Available addons
 
 addon | version | maintainers | summary
 --- | --- | --- | ---
-[report_studio](report_studio/) | 18.0.0.6.0 | feaerfiundin | Block based visual designer for QWeb/PDF reports, with versioning
-[report_studio_override](report_studio_override/) | 18.0.0.1.0 | feaerfiundin | Print and email the Report Studio reports in place of the standard Odoo reports
+[report_studio](../../report_studio/) | 18.0.0.6.0 | feaerfiundin | Block based visual designer for QWeb/PDF reports, with versioning
+[report_studio_override](../../report_studio_override/) | 18.0.0.1.0 | feaerfiundin | Print and email the Report Studio reports in place of the standard Odoo reports
 
 [//]: # (end addons)
 
@@ -22,11 +22,11 @@ addon | version | maintainers | summary
 ## Roadmap
 
 Next ideas for the module: see the
-[Known issues / Roadmap](report_studio/README.rst#known-issues--roadmap)
+[Known issues / Roadmap](../../report_studio/README.rst#known-issues--roadmap)
 section of the module README (source: `report_studio/readme/ROADMAP.md`).
 
 ## Licenses
 
-This repository is licensed under [AGPL-3.0](LICENSE).
+This repository is licensed under [AGPL-3.0](../../report_studio/LICENSE).
 
-Development tools (UI tests with Playwright) are in [tools/](tools/).
+Development tools (UI tests with Playwright) are in [TOOLS.md](TOOLS.md).

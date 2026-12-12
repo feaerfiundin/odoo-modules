@@ -2,7 +2,7 @@
 # Runs the module's tests on a throwaway database of the Odoo test stack.
 #   ./run-tests.sh [odoo test tag filter]      default: /openmes_costing
 set -euo pipefail
-repo="$(cd "$(dirname "$0")" && pwd)"
+repo="$(cd "$(dirname "$0")/../.." && pwd)"  # radice di odoo-modules: contiene openmes_costing
 tags="${1:-/openmes_costing}"
 db="openmes_costing_test"
 dc="docker compose -f /opt/stack/odoo/docker-compose.yml"

@@ -10,7 +10,7 @@ fine: non dipende dai report già presenti nel database.
 
 Crea o aggiorna da sé gli utenti di prova rs_ui_editor e rs_ui_viewer con una
 password casuale a ogni esecuzione; il preferito di prova viene cancellato.
-Esecuzione: vedi tools/README.md. Codice di uscita 0 se tutti i passi riescono.
+Esecuzione: vedi tools/report_studio/TOOLS.md. Codice di uscita 0 se tutti i passi riescono.
 """
 import argparse
 import json

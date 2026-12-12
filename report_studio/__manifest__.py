@@ -6,7 +6,7 @@
     "version": "18.0.0.6.0",
     "development_status": "Beta",
     "category": "Reporting",
-    "website": "https://github.com/feaerfiundin/odoo_report_studio",
+    "website": "https://github.com/feaerfiundin/odoo-modules",
     "author": "feaerfiundin",
     "maintainers": ["feaerfiundin"],
     "license": "AGPL-3",

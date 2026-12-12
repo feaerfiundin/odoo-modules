@@ -1,5 +1,9 @@
 # odoo_startup
 
+Part of [odoo-modules](../../README.md): the `startup_setup` module is at
+[`../../startup_setup`](../../startup_setup/), the tools are in this folder.
+Run the `python3 -m odoo_startup_tools` commands from `tools/odoo_startup`.
+
 Safe publishing of a set of Odoo 18.0 addons, and their guided setup (`startup_setup`).
 
 Production never reads the git sources. It loads a **copy** (no symlinks) of a
@@ -77,7 +81,7 @@ backups to another machine; they live on the same disk as production.
 ## Automatic update tests
 
     # /etc/cron.d/odoo-startup
-    0 3 * * 0 USER cd /opt/odoo_startup && python3 -m odoo_startup_tools --root /srv/odoo_startup check
+    0 3 * * 0 USER cd /opt/odoo-modules/tools/odoo_startup && python3 -m odoo_startup_tools --root /srv/odoo_startup check
 
 Set `notify_command` in `config.toml` to be told the outcome.
 
@@ -91,8 +95,8 @@ Set `notify_command` in `config.toml` to be told the outcome.
 An Odoo module that installs the modules of a list **one at a time** and helps
 configure each of them, Odoo's own modules included.
 
-1. Make the addons of the list available to Odoo (for example with this
-   repository's releases or with docker_odoo_openmes), put `startup_setup` in
+1. Make the addons of the list available to Odoo (for example with the
+   releases of these tools or with docker_odoo_openmes), put `startup_setup` in
    the addons path and install it.
 2. *Startup Setup > Configuration > Import a module list*: upload
    `modules.txt`. Areas come from `## area: key | Title` lines or from a comment
@@ -138,7 +142,7 @@ Only the Settings group (`base.group_system`) sees the module.
 
 ## Tests
 
-    python3 -m unittest discover -s tests -t .
+    cd tools/odoo_startup && python3 -m unittest discover -s tests -t .
 
 ## License
 

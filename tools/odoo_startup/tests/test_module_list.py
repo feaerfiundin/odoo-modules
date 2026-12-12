@@ -3,7 +3,7 @@ import importlib.util
 import unittest
 from pathlib import Path
 
-PATH = Path(__file__).resolve().parents[1] / "startup_setup" / "lib" / "module_list.py"
+PATH = Path(__file__).resolve().parents[3] / "startup_setup" / "lib" / "module_list.py"
 SPEC = importlib.util.spec_from_file_location("module_list", PATH)
 module_list = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(module_list)

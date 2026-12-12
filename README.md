@@ -9,7 +9,7 @@ un modulo per cartella, branch `18.0`). Tutti i nuovi moduli Odoo vanno aggiunti
 |---|---|---|
 | [hr_attendance_auto_checkout_shift_end](hr_attendance_auto_checkout_shift_end/) | Timbrature dimenticate, uscita automatica a fine turno, anomalie, scaglioni straordinari/ritardi | LGPL-3 |
 | [openmes_connector](openmes_connector/) | Connettore OpenMES: ordini di lavoro, richieste di modifica, webhook, magazzino e anagrafiche (fork di [Mes-Open/OpenMES-Odoo-integration](https://github.com/Mes-Open/OpenMES-Odoo-integration)) | LGPL-3 |
-| [openmes_costing](openmes_costing/) | Costo mediano dei prodotti dai consuntivi OpenMES, approvazioni e analisi anomalie | vedi manifest |
+| [openmes_costing](openmes_costing/) | Costo mediano dei prodotti dai consuntivi OpenMES, approvazioni e analisi anomalie | LGPL-3 |
 | [report_studio](report_studio/) | Designer visuale a blocchi per report QWeb/PDF, con versioni | AGPL-3 |
 | [report_studio_override](report_studio_override/) | Stampa e invia i report di Report Studio al posto di quelli standard | AGPL-3 |
 | [startup_setup](startup_setup/) | Installazione e configurazione guidata dei moduli da `modules.txt` | AGPL-3 |

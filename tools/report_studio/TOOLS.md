@@ -36,7 +36,7 @@ Dalla radice del repository, con il container sulla rete Docker dello stack
 ```
 mkdir -p /tmp/rs-ui
 docker run --rm --network stack --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD/tools:/tools:ro" -v /tmp/rs-ui:/out \
+  -v "$PWD/tools/report_studio:/tools:ro" -v /tmp/rs-ui:/out \
   rs-playwright:local python3 /tools/ui_smoke.py --base http://stack-odoo:8069
 ```
 
@@ -70,7 +70,7 @@ esecuzione; il preferito creato dal test viene cancellato alla fine.
 ```
 mkdir -p /tmp/rs-feat
 docker run --rm --network stack --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD/tools:/tools:ro" -v /tmp/rs-feat:/out \
+  -v "$PWD/tools/report_studio:/tools:ro" -v /tmp/rs-feat:/out \
   rs-playwright:local python3 /tools/feature_test.py --base http://stack-odoo:8069
 ```
 

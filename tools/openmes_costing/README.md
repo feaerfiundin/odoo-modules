@@ -3,7 +3,7 @@
 Odoo module that uses the production cost OpenMES reports for every finished
 work order to keep **product costs up to date** and to **find production
 anomalies**. It needs the
-[OpenMES Connector](https://github.com/feaerfiundin/OpenMES-Odoo-integration)
+[OpenMES Connector](../../openmes_connector/)
 (`openmes_connector`), whose settlement (cost per work order) is its data source.
 
 ## What it does
