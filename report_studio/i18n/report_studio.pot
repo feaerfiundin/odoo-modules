@@ -1,0 +1,4160 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* report_studio
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261112\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 21:20+0000\n"
+"PO-Revision-Date: 2026-11-29 21:20+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid ""
+"%(field)s: invalid expression.\n"
+"%(error)s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "%(what)s is not valid: %(value)r (%(low)g to %(high)g)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid "%s (copy)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "%s (imported)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "'%s' must be true or false"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "'Invoice - %s' % object.name"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "'address' must be true or false"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "'children' must be a list"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "'columns' must be a non empty list"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "'content' must be a string"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "'divider' must be true or false"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "'use_document' must be true or false"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "(main)"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "(object.name + '.pdf')"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "+ Add a style…"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "+ column"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid ""
+"A block on a linked model (e.g. a contact) can be used in every document "
+"that has a field towards that model."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "A cell can only be inside a Grid block"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "A cell can replace the scheme with its own sides (select the cell)."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "A column can only be inside a Columns block"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "A document layout cannot be free QWeb"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "A document layout contains only its zones and the document content"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "A double line needs at least 3 px to show both lines."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "A section repeated on every page needs a height in mm"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "A template can only be on the page, not inside other blocks"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "A template cannot be free QWeb"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "A template cannot contain other templates"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__enabled
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__is_active
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Active"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Active Reports"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__current_version_id
+msgid "Active Version"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Add to Print Menu"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields.selection,name:report_studio.selection__res_users__report_studio_role__manager
+msgid "Administrator"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "After the document"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Alignment"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Alignment not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "All"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "All borders"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/table_style_dialog.js:0
+msgid "Alternate rows"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid ""
+"An archived report cannot be activated: restore it from the archive first "
+"(Actions > Unarchive)."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "An archived report cannot be in the Print menu: restore it first."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid ""
+"An editable copy of the selected document will be created, with its model. "
+"The original will not be changed. Do you want to continue?"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Apply"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__arch
+msgid "Arch"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Archived"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Archived Reports"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+msgid ""
+"Archived report: it is not listed in the Print menu. Restore it from Saved "
+"Layouts (Actions &gt; Unarchive)."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Archived report: read only"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid ""
+"Archived report: restore it from the list (Actions > Unarchive) to activate "
+"it"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "As the table"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "As the table (%s)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "At the bottom of every page"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "At the top of every page"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+msgid "Attachment"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__user_id
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_block_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_layout_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_template_view_list
+msgid "Author"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/table_style_dialog.js:0
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Background"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Before the document"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Behind the next content"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_block_view_list
+msgid "Block"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Block saved: you find it in the Blocks column"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "Block:"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: model:ir.model.fields.selection,name:report_studio.selection__rs_report__report_mode__blocks
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Blocks"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Bold"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Bold text"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Border line color"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Border line style"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Border scheme not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Border style not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Border width (px)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Borders"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Borders of the cells"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Bottom"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Bottom margin (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Bottom of the cell"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Bubbles"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "CSS Class"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Cell"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Cell outside the grid: row %(row)d, column %(col)d"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Center"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Change failed"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Choose a Field"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Choose an SVG file: scripts and external links are removed."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Choose the model"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Choose the model or a starting document."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"Choose the table source first: the column fields are the fields of its "
+"lines."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Classes separated by a space (Bootstrap classes work too)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"Click a cell in the page to add blocks to it, merge it with the next ones or"
+" set its borders and background."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"Click: the block goes inside the selected one (Section, Column, Condition) "
+"or after it. Or drag it into the page."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Color"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Column"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Column widths"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Columns"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Coming soon"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__comment
+msgid "Comment"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_base_document_layout
+msgid "Company Document Layout"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Comparison value not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Condition"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Condition false for this record: content hidden"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.actions.act_window,name:report_studio.action_rs_document_layout
+#: model:ir.ui.menu,name:report_studio.menu_report_studio_configure_layout
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Configure Document Layout"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__print_lang_field
+msgid ""
+"Contact field (many2one to res.partner) whose language is used, e.g. "
+"partner_id."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Content"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Content of the document (e.g. the lines of an invoice)"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.view_base_document_layout_rs
+msgid "Continue"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Copy into a new report"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Copy of %(name)s, version %(version)s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Copy of %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Copy of Odoo document %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Create Copy"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Create Editable Copy"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.actions.act_window,help:report_studio.action_rs_template
+msgid ""
+"Create one with New, or in the editor of a report press \"Save as "
+"Template\"."
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.actions.act_window,help:report_studio.action_rs_block
+msgid ""
+"Create one with New, or in the editor select a block and press \"Save as "
+"Block\"."
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.actions.act_window,help:report_studio.action_rs_layout
+msgid ""
+"Create one with New: while active it is offered in Configure Document "
+"Layout, for every printed document of a company."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__create_uid
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__create_uid
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__create_uid
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Created by"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__create_date
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__create_date
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Custom Content"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Dashed"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__data
+msgid "Data"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Data Rows"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "Data of the block"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Date"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Default"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__definition
+msgid "Definition"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid "Delete Version"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Delete the block"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Delete the version"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Delete this version? This cannot be undone."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid "Delete version %s? This cannot be undone."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Diagonal band"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_export_view_form
+msgid "Discard"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "Discard Draft"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid "Discard the draft and continue"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid "Discard the draft?"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__display_name
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__display_name
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Do not split across pages"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Document Content"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: model:ir.model.fields.selection,name:report_studio.selection__rs_report__report_kind__layout
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_layout_view_list
+msgid "Document Layout"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.actions.act_window,name:report_studio.action_rs_layout
+#: model:ir.ui.menu,name:report_studio.menu_report_studio_layouts_document
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_layout_view_list
+msgid "Document Layouts"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Dotted"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Double"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Draft"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__draft_comment
+msgid "Draft Comment"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__draft_definition
+msgid "Draft Definition"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid "Draft discarded"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Draft saved"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Draft saved: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Drag to move the block"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Each zone and the document content must appear once"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields.selection,name:report_studio.selection__res_users__report_studio_role__editor
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Editor"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Empty cell"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Empty column"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Empty page: add a block from the left column."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Empty section: select it and add blocks"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Empty zone: add blocks from the left column"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_block.py:0
+msgid "Enter the name of the block."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_template.py:0
+msgid "Enter the name of the template."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Enter the report name"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__print_name
+msgid "Entry in the Print menu. Empty: the report name."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/controllers/preview.py:0
+msgid "Error while rendering the preview: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Every block must be an object"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Every column must be an object"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_export_view_form
+msgid "Export"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.actions.act_window,name:report_studio.action_rs_report_export
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_export_view_form
+msgid "Export Report"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Field"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Field %(path)r does not exist on model %(model)s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Field Type"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid ""
+"Fields of %(field)s (%(model)s): reusable in every document linked to it"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Fields of the document (%s)"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__filename
+msgid "Filename"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Fixed width (mm)"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Font"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Font properties not allowed: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Footer (every page)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "For a copy the model is the one of the starting document."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__export_format
+msgid "Format"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: model:ir.model.fields.selection,name:report_studio.selection__rs_report__report_mode__qweb
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Free QWeb"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Free QWeb mode: the template is edited in the center."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Full width"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Generating the PDF…"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Grey text"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Grid"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Header"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Header (every page)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Header Font"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Header height (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Height (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Help"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"Here Odoo prints the customer address, the title and the content of every "
+"document (invoice, order…). It cannot be changed or moved."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Horizontal lines"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Horizontal position"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__id
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__id
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__id
+msgid "ID"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "If %(path)s %(op)s %(value)s"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Image height (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/rs_report_list.xml:0
+msgid "Import"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/rs_report_list.js:0
+msgid "Import failed"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/rs_report_list.xml:0
+msgid "Import reports from a Report Studio JSON file"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "Imported from a file"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "Imported report"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "Imported template"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__in_print_menu
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "In Print Menu"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "In the PDF the following content starts on a new page."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"In the PDF: \"Page 1 / 3\". The numbers appear only in the header or footer "
+"zone of a document layout."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "In the flow of the page"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Inactive Reports"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+msgid ""
+"Inactive report: it is not listed in the Print menu. Activate it from Saved "
+"Layouts."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Initial version"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Inner spacing"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "Insert Block"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "Insert a Report Studio Template"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Insert a template in the page (not copied: always its active version)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid %(what)s: %(value)r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid 'print in the customer language' option"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid CSS class: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid JSON: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid SVG image: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_block.py:0
+msgid "Invalid block: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid border sides: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid cell position"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid color for %(what)s: %(value)r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid column width: %r (in %%, 0 to 100)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_layout.py:0
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Invalid document layout: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid field label"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid field path: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid font size: %(size)r (%(low)d to %(high)d pt)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid language code: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid main language: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid margins: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid ""
+"Invalid module name: lowercase letters, digits and underscores, starting "
+"with a letter."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid page number label"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/controllers/preview.py:0
+msgid "Invalid parameters"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Invalid report definition: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "Invalid report in the file."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid report key: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid section label"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid shape opacity: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Invalid starting document."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "Invalid template in the file."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid template: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_template.py:0
+msgid "Invalid template: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid translation (%(what)s, %(code)s)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid translations (%s)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Invalid value for %(key)s: %(value)r"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid ""
+"It takes effect when the rows of the cell have a height (grid properties)."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "It takes effect when the section has a height."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Italic"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Italic text"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__definition_json
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "JSON"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields.selection,name:report_studio.selection__rs_report_export__export_format__json
+msgid "JSON (to import into Report Studio)"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report_version__definition
+msgid "JSON definition of the report blocks."
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_export_view_form
+msgid ""
+"JSON: definition of the active version and print settings, to import into "
+"Report Studio (Saved Layouts, Import button) in this or another database."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Justify"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Label"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Label Font"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Language"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__print_lang_field
+msgid "Language Read from"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Language of the texts you are editing; the page in the center shows it"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Language read from the contact"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Language settings changed from the report page"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_block_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_layout_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_template_view_list
+msgid "Last Modified"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__write_uid
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__write_uid
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__write_date
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__write_date
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Layout"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Layout default"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__report_layout_id
+msgid "Layout in Configure Document Layout"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Layout not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Left"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Left border"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Left margin (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Light grey background"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Line Style"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Lock the width"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Lock: it does not change when the other columns change"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__base_lang
+msgid "Main Language"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Main language of the texts:"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Make it the active (printed) version"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Margins (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Maximum block depth exceeded"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Merge with the next columns"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Merge with the next rows"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Middle of the cell"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Mirrored"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__report_mode
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Mode"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__setup_model_id
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_block_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_template_view_list
+msgid "Model"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_block.py:0
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Model %s not found."
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Model (technical name)"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__model_id
+msgid "Model the report runs on (e.g. sale.order)."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_ir_model
+msgid "Models"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Modified by"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Modified by Me"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__module_name
+msgid "Module Technical Name"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"More than 1: the cell is merged with the next ones (their blocks move into "
+"it). Back to 1: split."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Move the block down"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Move the block up"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Move the column left"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Move the column right"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"Move, drag, delete the block or select its container with the bar above it "
+"in the page."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__name
+msgid "Name"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "New Report"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid "New report created from the copy"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "New version"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "New version %(version)s saved: %(comment)s"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "No %s record to show: create one to see the page."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "No active template for this document."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "No border"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "No borders"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "No color"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.actions.act_window,help:report_studio.action_rs_layout
+msgid "No document layout"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "No field found."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "No record available for the preview."
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.actions.act_window,help:report_studio.action_rs_report_list
+#: model_terms:ir.actions.act_window,help:report_studio.action_rs_report_print
+msgid "No report"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.actions.act_window,help:report_studio.action_rs_block
+msgid "No reusable block"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.actions.act_window,help:report_studio.action_rs_template
+msgid "No template"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__active
+msgid "Not Archived"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Not in Print Menu"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__note
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Notes"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Notes about the report..."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Number of Columns"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__version_count
+msgid "Number of Versions"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Odoo Documents"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__model_id
+msgid "Odoo Model"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Odoo default"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Off = inactive report: not printable, still listed"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Off: printed in the language of the user printing."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Off: the fields of the source of the section (%s)."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Only Report Studio Administrators can edit free QWeb."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/res_users.py:0
+msgid "Only a Report Studio Administrator can change Report Studio roles."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Only reports can be printed, not blocks or templates."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid ""
+"Only the work in progress is saved (draft): you find it when you open the "
+"editor again, printing keeps using the active version."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report_version__document_view_id
+msgid ""
+"Only when printing in the customer language: the page, called by the main "
+"view with t-lang."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Opacity"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Open Visual Editor"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Open the template"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Operator"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Operator not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__source_action_id
+msgid ""
+"Optional (Report Studio administrators): an Odoo document to copy as free "
+"QWeb. Its model is used."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__source_report_id
+msgid ""
+"Optional: a Report Studio report to start from (copy of its active version)."
+" Its model is used."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/field_selector.js:0
+msgid "Other fields"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Outer"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Overlapping cells at row %(row)d, column %(col)d"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Own borders (instead of the grid scheme)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "PDF Preview"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/models/rs_layout.py:0
+#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Page"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Page Break"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Page Number"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__document_view_id
+msgid "Page QWeb View"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Page break"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Paint it with the color below"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__paperformat_id
+msgid "Paper Format"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Percent of the page"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Position in the page"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.actions.act_window,help:report_studio.action_rs_report_list
+msgid "Press \"New\" to create one."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Preview"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Preview failed"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Primary color of the company"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__action_id
+msgid "Print Action"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__print_name
+msgid "Print Menu Name"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__print_lang_enabled
+msgid "Print in the Customer Language"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Print in the customer language"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__print_report_name
+msgid "Printed Report Name"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Printing"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Properties"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__print_report_name
+msgid ""
+"Python expression for the PDF file name, with the record in 'object'. E.g.: "
+"'Invoice - %s' % object.name"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__attachment
+msgid ""
+"Python expression for the attachment name; empty: not saved. E.g.: "
+"(object.name + '.pdf')"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__qweb_xml
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "QWeb / XML"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__view_id
+msgid "QWeb View"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields.selection,name:report_studio.selection__rs_report_export__export_format__xml
+msgid "QWeb XML (data file of an Odoo module)"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report_version__arch
+msgid "QWeb template generated from the definition."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "QWeb template of document %s not found."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "QWeb template. Layout and style come from Odoo."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Record"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/controllers/preview.py:0
+msgid "Record not found"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Record not found."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Record used for the page data"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Record:"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Refresh preview"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__attachment_use
+msgid "Reload from Attachment"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Remove"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Remove column"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Remove from Print Menu"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Repeated at the bottom of every page (%s mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Repeated at the top of every page (%s mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"Repeated on every page of the PDF, together with the company header/footer. "
+"It needs a height in mm: the page margins grow by it."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__report_id
+#: model:ir.model.fields.selection,name:report_studio.selection__rs_report__report_kind__report
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Report"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_ir_actions_report
+msgid "Report Action"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: model:ir.actions.client,name:report_studio.action_report_studio_editor
+#: model:ir.model.fields,field_description:report_studio.field_res_users__report_studio_role
+#: model:ir.ui.menu,name:report_studio.menu_report_studio_root
+#: model_terms:ir.ui.view,arch_db:report_studio.view_users_form_report_studio
+msgid "Report Studio"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_export
+msgid "Report Studio - Export"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report
+msgid "Report Studio - Report"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_version
+msgid "Report Studio - Version"
+msgstr ""
+
+#. module: report_studio
+#: model:res.groups,name:report_studio.group_rs_manager
+msgid "Report Studio / Administrator"
+msgstr ""
+
+#. module: report_studio
+#: model:res.groups,name:report_studio.group_rs_editor
+msgid "Report Studio / Editor"
+msgstr ""
+
+#. module: report_studio
+#: model:res.groups,name:report_studio.group_rs_user
+msgid "Report Studio / User"
+msgstr ""
+
+#. module: report_studio
+#: model:res.groups,name:report_studio.group_rs_viewer
+msgid "Report Studio / Viewer"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_res_users__report_studio_role
+msgid "Report Studio role. Empty = no access."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Report activated"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Report deactivated"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Report name"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/controllers/preview.py:0
+msgid "Report not found"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.actions.act_window,name:report_studio.action_rs_report_print
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_export__report_ids
+#: model:ir.ui.menu,name:report_studio.menu_report_studio_print
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_list
+msgid "Reports"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.actions.act_window,help:report_studio.action_rs_report_print
+msgid "Reports are created from Saved Layouts."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/rs_report_list.js:0
+msgid "Reports imported: %s"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "Restore as a new version"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Restore it from the list: Actions > Unarchive"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Restored from version %s"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields.selection,name:report_studio.selection__rs_report__report_kind__block
+msgid "Reusable Block"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.actions.act_window,name:report_studio.action_rs_block
+#: model:ir.ui.menu,name:report_studio.menu_report_studio_blocks
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_block_view_list
+msgid "Reusable Blocks"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Right"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Right border"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Right margin (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Rounded corners"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Row Font"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Row height (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Row heights (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Rows"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "SVG image (imported)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "SVG images with DOCTYPE or entities are not allowed"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Save"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__attachment
+msgid "Save as Attachment"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Save as Block"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Save as Template"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Save failed"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "Save the Page as a Template"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Save the blocks of the page as a new template"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Save the selected block as a reusable block"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Save: new version or draft"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: model:ir.actions.act_window,name:report_studio.action_rs_report_list
+#: model:ir.ui.menu,name:report_studio.menu_report_studio_layouts
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_search
+msgid "Saved Layouts"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_block.py:0
+#: code:addons/report_studio/models/rs_template.py:0
+msgid "Saved from the editor"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/field_selector.js:0
+msgid "Search More..."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Search a field…"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Second color"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Secondary color of the company"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Section"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Section height (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Section position in the page not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Section position not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Section width"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Select a block in the page to edit its properties."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "Select at least one report."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Select the container"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Separator"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Separator style not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Separator thickness (px)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Shape"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Shape height (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Shape not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Shape width (%)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Show the fields of this relation"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Show the full address of the contact"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Single"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Size (pt)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Size and position"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Small text"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Solid"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Source (many2one)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Source (one2many / many2many)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Space above"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Space below"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Spacer"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Spacer height (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Starting Document"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__source_action_id
+msgid "Starting Odoo Document"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__source_report_id
+msgid "Starting Report"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Starting document not found."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Starting report not found."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Straight band"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Structure"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.ui.menu,name:report_studio.menu_report_studio_structures
+msgid "Structures"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Table"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Table Style"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Table style: backgrounds, borders, row height…"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__model_name
+msgid "Technical Model Name"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Technical Name"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report_export__module_name
+msgid ""
+"Technical name of the module that will contain the XML file: the references "
+"between templates use it."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: model:ir.model.fields.selection,name:report_studio.selection__rs_report__report_kind__template
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_template_view_list
+msgid "Template"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Template %s not found"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__report_key
+msgid "Template Technical Name"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__template_view_id
+msgid "Template View"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Template saved: insert it with the Template button"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Template: %s"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.actions.act_window,name:report_studio.action_rs_template
+#: model:ir.ui.menu,name:report_studio.menu_report_studio_templates
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_template_view_list
+msgid "Templates"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Test Print"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Text"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Text before the numbers"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/table_style_dialog.js:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Text color"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The Columns block can only contain columns"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The Columns block must have %(low)d to %(high)d columns"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The Grid block can only contain cells"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The QWeb template is empty"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The SVG image contains QWeb directives"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The SVG image is empty"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The SVG image is too large"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "The SVG image is too large (300 KB at most)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_version.py:0
+msgid ""
+"The active version (the printed one) cannot be deleted: activate another "
+"version first."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "The blocks added from the left column go into this cell."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "The blocks added from the left column go into this column."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "The blocks inside use the fields of %s."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid ""
+"The blocks of the page become a new template (templates already in the page "
+"are left out). This report does not change."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The border must be an object"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The cell borders must be true or false"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "The cell would cut a merged cell: split that one first."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "The cell would go outside the grid."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The cells do not cover the whole grid"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid ""
+"The changes of the report not saved yet will be lost. Open the template "
+"anyway?"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The column 'locked' value must be true or false"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid ""
+"The column background wins over the row backgrounds; the column borders use "
+"the line chosen above."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The column border must be true or false"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_version.py:0
+msgid ""
+"The content of a report version cannot be changed, only its comment. Create "
+"a new version to change the content."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The definition must be a JSON object"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The document content exists only in document layouts"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_layout.py:0
+msgid ""
+"The document layout %(name)s is used by %(companies)s: choose another layout"
+" in Configure Document Layout first."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid ""
+"The field %(link)r does not lead to %(model)s, the model of the template"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The field %r is not a contact (many2one to res.partner)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "The file comes from a newer Report Studio: update the module."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "The file contains no report."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "The file does not contain a template used by a report."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The file is not an SVG image"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "The file is not valid JSON: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The font must be an object"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The grid must have 1 to %d columns"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The grid must have 1 to %d rows"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "The new version becomes the active one: it is the one printed."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"The one configured in Odoo (Settings → Companies → Document Layout). It "
+"applies to all documents."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_template.py:0
+msgid "The page has no blocks to save as a template."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_version.py:0
+msgid "The report definition is not valid JSON: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid ""
+"The report is archived: no change is possible. Restore it from the archive "
+"first."
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+msgid "The report is in the Print menu of the model"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__enabled
+msgid ""
+"The report is in use: it can be in the Print menu. Off: suspended, still "
+"listed. An archived report is never active."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__in_print_menu
+msgid ""
+"The report is listed in the Print menu of its model (e.g. on the invoice). "
+"An archived report is never listed."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "The report is not active: activate it first."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The section label must be an object"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The section source %r must be a many2one field"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The table source %r must be a one2many or many2many field"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid ""
+"The template is not copied: the report shows it as it is and always prints "
+"its active version. It is changed only from the Templates menu."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "The template is on %(model)s: choose the field that leads to it"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_template.py:0
+msgid ""
+"The template is used by these reports (also in old versions or drafts): %s. "
+"Archive it instead."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "The version does not belong to this report."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.constraint,message:report_studio.constraint_rs_report_version_report_version_unique
+msgid "The version number must be unique per report."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid ""
+"There is a draft (work saved without a new version): the editor shows it, "
+"printing uses the active version."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid ""
+"There is a draft: activating or restoring a version discards it. Do you want"
+" to continue?"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Thickness"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_block.py:0
+msgid "This block cannot be saved as a reusable block."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report_export.py:0
+msgid "This is not a Report Studio export file."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"This template is not part of the report: it always prints its active version"
+" and can be changed only from the template itself."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"This zone is printed once, around the content of the document. Add blocks "
+"from the left column."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"This zone is repeated on every page of the printed documents. Add blocks "
+"from the left column."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"To add blocks or set the margins of a column, click inside the column in the"
+" page."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Too many blocks on the same level"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Top"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Top margin (mm)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Top of the cell"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Total"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid ""
+"Translated texts and Odoo fields (products, dates, selections) are printed "
+"in the language of the contact; when the contact has no language, in the one"
+" of the user printing."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid ""
+"Translation in %(lang)s: texts, labels and headers are written in this "
+"language. When left empty, the text in %(base)s is printed (in grey)."
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__report_kind
+msgid "Type"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Unable to draw the page"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Under the header"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Underline"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Unknown block type: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/base_document_layout.py:0
+msgid "Unknown fields: %s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Unknown zone: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Unsaved changes"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Uppercase text"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Upside down"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Use the fields of the document"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__layout_company_ids
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_layout_view_list
+msgid "Used by"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_res_users
+#: model:ir.model.fields.selection,name:report_studio.selection__res_users__report_studio_role__user
+msgid "User"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Value"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Value Font"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_version__version_no
+msgid "Version"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Version %(old)s restored as version %(new)s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Version %(version)s copied into the new report %(name)s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Version %s deleted"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid "Version %s is now the active one"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid "Version restored as a new version"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Version saved"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: model:ir.model.fields,field_description:report_studio.field_rs_report__version_ids
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_block_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_layout_view_list
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_template_view_list
+msgid "Versions"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Versions of the report"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "Vertical alignment"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Vertical alignment not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Vertical alignment of the content"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Vertical line between the columns"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Vertical lines"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "Vertical position in the container"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields.selection,name:report_studio.selection__res_users__report_studio_role__viewer
+msgid "Viewer"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Wave"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "What changed in this version"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model.fields,help:report_studio.field_rs_report__attachment_use
+msgid ""
+"When the PDF was already saved as an attachment, printing again uses it."
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+msgid "Which data of the document should the block \"%s\" show?"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Width %"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Width (%)"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Width mode not allowed: %r"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "Work saved without a new version: printing uses the active version"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_export_view_form
+msgid ""
+"XML: QWeb templates and print action of each report (active version), to put"
+" in the report/ folder of an Odoo module and list in its manifest. It works "
+"without Report Studio, except for the sections repeated on every page and "
+"the \"Do not split across pages\" style."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/base_document_layout.py:0
+msgid "You cannot configure the layout of this company."
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/models/rs_report.py:0
+msgid "Zone"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "Zones exist only in document layouts"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "active"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "alternate row background"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "as the container"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "auto"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "border"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "cell background"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "cell borders"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "choose the source first"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "column background"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "company paper format"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "different from"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "e.g. Customer data"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "e.g. Delivery no.:"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "e.g. Delivery note"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "e.g. Letterhead"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "equal to"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "field"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "greater or equal"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "greater than"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "grid borders"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "grid row"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "header"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "header background"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "header style"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "header text"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "label"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "label background"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "label text"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "less or equal"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "less than"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "mm"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "name of the copy"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "no comment"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+msgid "none"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "none: fields of the document"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "pt"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/field_selector.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "px"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+msgid "row %(row)s, column %(col)s"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "row background"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "row style"
+msgstr ""
+
+#. module: report_studio
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_print_view_form
+#: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
+msgid "same as the report name"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "section width"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "shape"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "table borders"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "table style"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "text"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
+msgid "v"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "— choose the model —"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "— none: empty blocks report —"
+msgstr ""
+
+#. module: report_studio
+#. odoo-javascript
+#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+msgid "← Back"
+msgstr ""
