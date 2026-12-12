@@ -1,0 +1,36 @@
+# odoo-modules
+
+Moduli Odoo 18.0 di feaerfiundin, raccolti in un unico repository (stile OCA:
+un modulo per cartella, branch `18.0`). Tutti i nuovi moduli Odoo vanno aggiunti qui.
+
+## Moduli
+
+| Modulo | Descrizione | Licenza |
+|---|---|---|
+| [hr_attendance_auto_checkout_shift_end](hr_attendance_auto_checkout_shift_end/) | Timbrature dimenticate, uscita automatica a fine turno, anomalie, scaglioni straordinari/ritardi | LGPL-3 |
+| [openmes_connector](openmes_connector/) | Connettore OpenMES: ordini di lavoro, richieste di modifica, webhook, magazzino e anagrafiche (fork di [Mes-Open/OpenMES-Odoo-integration](https://github.com/Mes-Open/OpenMES-Odoo-integration)) | LGPL-3 |
+| [openmes_costing](openmes_costing/) | Costo mediano dei prodotti dai consuntivi OpenMES, approvazioni e analisi anomalie | vedi manifest |
+| [report_studio](report_studio/) | Designer visuale a blocchi per report QWeb/PDF, con versioni | AGPL-3 |
+| [report_studio_override](report_studio_override/) | Stampa e invia i report di Report Studio al posto di quelli standard | AGPL-3 |
+| [startup_setup](startup_setup/) | Installazione e configurazione guidata dei moduli da `modules.txt` | AGPL-3 |
+
+## Strumenti di progetto
+
+Script, test e documentazione che non sono moduli Odoo stanno in `tools/<progetto>/`:
+
+- [tools/hr_attendance_auto_checkout_shift_end](tools/hr_attendance_auto_checkout_shift_end/) — generatore di dati di prova
+- [tools/odoo_startup](tools/odoo_startup/) — `odoo_startup_tools`: pubblicazione sicura delle release Odoo
+- [tools/openmes_connector](tools/openmes_connector/) — documentazione del connettore
+- [tools/openmes_costing](tools/openmes_costing/) — `run-tests.sh`
+- [tools/report_studio](tools/report_studio/) — test UI con Playwright
+
+## Uso
+
+In `repos.txt` di docker_odoo_openmes (o di odoo_startup):
+
+    https://github.com/feaerfiundin/odoo-modules.git 18.0
+
+Storia: i moduli provengono dai repository ora archiviati
+`hr_attendance_auto_checkout_shift_end`, `odoo_startup`, `OpenMES-Odoo-integration`,
+`odoo_openmes_costing` e `odoo_report_studio`; la storia dei commit è conservata
+(`git log --follow <file>`).
