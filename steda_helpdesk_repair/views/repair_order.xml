@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_repair_order_form" model="ir.ui.view">
+        <field name="name">repair.order.form (in steda_helpdesk_repair)</field>
+        <field name="model">repair.order</field>
+        <field name="inherit_id" ref="repair.view_repair_order_form" />
+        <field name="arch" type="xml">
+            <button name="action_create_sale_order" position="after">
+                <button
+                    name="action_create_ticket"
+                    type="object"
+                    string="Crea ticket"
+                    invisible="ticket_id or not id"
+                    groups="helpdesk_mgmt.group_helpdesk_user_own"
+                />
+            </button>
+            <div name="button_box" position="inside">
+                <button
+                    name="action_view_ticket"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-life-ring"
+                    string="Ticket"
+                    invisible="not ticket_id"
+                    groups="helpdesk_mgmt.group_helpdesk_user_own"
+                />
+            </div>
+            <field name="partner_id" position="after">
+                <field name="ticket_id" options="{'no_create': True}" />
+                <field name="ticket_check" invisible="not ticket_check or ticket_id" />
+            </field>
+        </field>
+    </record>
+    <record id="view_repair_order_tree" model="ir.ui.view">
+        <field name="name">repair.order.list (in steda_helpdesk_repair)</field>
+        <field name="model">repair.order</field>
+        <field name="inherit_id" ref="repair.view_repair_order_tree" />
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="ticket_id" optional="hide" />
+                <field name="ticket_check" optional="hide" />
+            </field>
+        </field>
+    </record>
+    <record id="view_repair_order_search" model="ir.ui.view">
+        <field name="name">repair.order.search (in steda_helpdesk_repair)</field>
+        <field name="model">repair.order</field>
+        <field name="inherit_id" ref="repair.view_repair_order_form_filter" />
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="ticket_id" />
+            </field>
+            <filter name="filter_create_date" position="after">
+                <separator />
+                <filter
+                    name="no_ticket"
+                    string="Senza ticket"
+                    domain="[('ticket_id', '=', False)]"
+                />
+                <filter
+                    name="ticket_check"
+                    string="Ticket da controllare"
+                    domain="[('ticket_check', '!=', False), ('ticket_id', '=', False)]"
+                />
+            </filter>
+            <filter name="product" position="after">
+                <filter name="ticket" string="Ticket" context="{'group_by': 'ticket_id'}" />
+            </filter>
+        </field>
+    </record>
+</odoo>

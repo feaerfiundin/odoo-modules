@@ -1,0 +1,86 @@
+from odoo import api, fields, models
+
+
+class HelpdeskTicket(models.Model):
+    _inherit = "helpdesk.ticket"
+
+    repair_ids = fields.One2many(
+        "repair.order",
+        "ticket_id",
+        "Riparazioni",
+        copy=False,
+        groups="stock.group_stock_user",
+    )
+    repair_count = fields.Integer(
+        "Numero riparazioni",
+        compute="_compute_repair_count",
+        groups="stock.group_stock_user",
+    )
+
+    @api.depends("repair_ids")
+    def _compute_repair_count(self):
+        for ticket in self:
+            ticket.repair_count = len(ticket.repair_ids)
+
+    def _source_repair(self):
+        return (
+            self.env["repair.order"]
+            .browse(self.env.context.get("steda_from_repair_id"))
+            .exists()
+        )
+
+    @api.model
+    def default_get(self, fields_list):
+        """Valori dalla riparazione (pulsante "Crea ticket")."""
+        res = super().default_get(fields_list)
+        repair = self._source_repair()
+        if repair:
+            partner = repair.partner_id
+            vals = {
+                "partner_id": partner.id,
+                "partner_name": partner.name,
+                "partner_email": partner.email,
+                "product_id": repair.product_id.id,
+            }
+            res.update({k: v for k, v in vals.items() if k in fields_list})
+        return res
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        tickets = super().create(vals_list)
+        repair = self._source_repair()
+        if repair and not repair.ticket_id:
+            repair.ticket_id = tickets[:1]
+        return tickets
+
+    def copy(self, default=None):
+        # duplicando dal modulo aperto col pulsante il contesto è ancora attivo: senza
+        # toglierlo la copia verrebbe collegata di nuovo
+        records = super(HelpdeskTicket, self.with_context(steda_from_repair_id=False)).copy(default)
+        return records.with_env(self.env)
+
+    def action_create_repair(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Nuova riparazione",
+            "res_model": "repair.order",
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "context": {"steda_from_ticket_id": self.id},
+        }
+
+    def action_view_repairs(self):
+        self.ensure_one()
+        action = {
+            "type": "ir.actions.act_window",
+            "name": "Riparazioni",
+            "res_model": "repair.order",
+        }
+        if len(self.repair_ids) == 1:
+            action.update(
+                view_mode="form", views=[(False, "form")], res_id=self.repair_ids.id
+            )
+        else:
+            action.update(view_mode="list,form", domain=[("ticket_id", "=", self.id)])
+        return action

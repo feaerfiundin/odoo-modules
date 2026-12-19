@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ticket_view_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form (in steda_helpdesk_repair)</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form" />
+        <field name="arch" type="xml">
+            <button name="action_open_duplicate_wizard" position="after">
+                <button
+                    name="action_create_repair"
+                    type="object"
+                    string="Crea riparazione"
+                    invisible="not id"
+                    groups="stock.group_stock_user"
+                />
+            </button>
+            <div name="button_box" position="inside">
+                <button
+                    name="action_view_repairs"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-wrench"
+                    invisible="repair_count == 0"
+                    groups="stock.group_stock_user"
+                >
+                    <field name="repair_count" string="Riparazioni" widget="statinfo" />
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>
