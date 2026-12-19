@@ -1,0 +1,35 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: it\n"
+
+#. module: base_repair
+#: model:ir.model.fields,field_description:base_repair.field_repair_order__date_repair
+#: model_terms:ir.ui.view,arch_db:base_repair.view_repair_order_search
+msgid "Repair Date"
+msgstr "Data riparazione"
+
+#. module: base_repair
+#: model:ir.model.fields,field_description:base_repair.field_repair_order__duration
+msgid "Repair Duration"
+msgstr "Durata riparazione"
+
+#. module: base_repair
+#: model:ir.model.fields,help:base_repair.field_repair_order__duration
+msgid "Duration in hours and minutes."
+msgstr "Durata in ore e minuti."
+
+#. module: base_repair
+#: model:ir.model.fields,help:base_repair.field_repair_order__date_repair
+msgid "Date of the repair, this field and user_id defines the calendar"
+msgstr "Data della riparazione: insieme al responsabile definisce il calendario"
+
+#. module: base_repair
+#: model_terms:ir.ui.view,arch_db:base_repair.view_repair_order_search
+msgid "Responsible User"
+msgstr "Responsabile"
+
+#. module: base_repair
+#: model_terms:ir.ui.view,arch_db:base_repair.view_repair_order_calendar
+msgid "Repair Orders Calendar"
+msgstr "Calendario riparazioni"
