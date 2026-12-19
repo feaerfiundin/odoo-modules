@@ -19,6 +19,7 @@ Blocks::
     {"type": "text", "content": "static text", "class": "...", "font": <font>}
     {"type": "field", "path": "partner_id.name",
      "label": "Delivery no.:", "label_font": <font>, "font": <font>}
+    {"type": "field", "path": "date_order", "date_only": true},
     {"type": "table", "source": "order_line",
      "head_font": <font>, "body_font": <font>,
      "columns": [{"path": "name", "label": "Description", "width": 50, "locked": false}]}
@@ -59,6 +60,9 @@ per cell borders and background, column widths, row heights)::
      "rows": [{"height": 8}, {}], "border": {"preset": "all"},
      "children": [{"type": "cell", "row": 0, "col": 0, "colspan": 2,
                    "children": [...]}, ...]}
+
+When the lines of a Table have sections and notes (``display_type``, like the
+order lines), these are printed on the whole width, without the other columns.
 
 A Table can have a style (all keys optional) and per column background and
 side borders::
@@ -658,6 +662,8 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
         ftype, comodel = _check_path(path, model, ctx)
         if not isinstance(block.get("address", False), bool):
             raise CompileError(_("'address' must be true or false"))
+        if not isinstance(block.get("date_only", False), bool):
+            raise CompileError(_("'date_only' must be true or false"))
         if ftype == "binary":
             # Images (e.g. the company logo).
             height = _number(
@@ -675,9 +681,16 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
                 % (var, path, _style_attr(_font_css(block.get("font"))))
             )
         else:
-            value = '<span t-field="%s.%s"%s/>' % (
+            # Date and time printed without the time.
+            options = (
+                " t-options=\"{'date_only': True}\""
+                if block.get("date_only") and ftype == "datetime"
+                else ""
+            )
+            value = '<span t-field="%s.%s"%s%s/>' % (
                 var,
                 path,
+                options,
                 _style_attr(_font_css(block.get("font"))),
             )
         label = block.get("label") or ""
@@ -1256,6 +1269,40 @@ def _column_extra(column, style):
     return background, sides
 
 
+def _has_text_rows(comodel, ctx):
+    """Lines with sections and notes (display_type), like the order lines."""
+    if ctx.resolver is None or comodel is None:
+        return False
+    return bool(ctx.resolver(comodel, "display_type") and ctx.resolver(comodel, "name"))
+
+
+def _table_line_test(comodel, ctx):
+    return ' t-else=""' if _has_text_rows(comodel, ctx) else ""
+
+
+def _table_text_rows(line, comodel, columns, body_css, style, ctx):
+    """Sections (bold) and notes of the document on one cell as wide as the
+    table, like the native documents: they have no quantities or prices."""
+    if not _has_text_rows(comodel, ctx):
+        return []
+    rows = []
+    for index, (kind, css) in enumerate(
+        (("line_section", "font-weight: bold"), ("line_note", ""))
+    ):
+        rows.append(
+            '<tr %s="%s.display_type == \'%s\'"><td colspan="%d"%s><span t-field="%s.name"/></td></tr>'
+            % (
+                "t-elif" if index else "t-if",
+                line,
+                kind,
+                len(columns),
+                _style_attr("text-align: left", body_css, css, *_cell_borders(style, False)),
+                line,
+            )
+        )
+    return rows
+
+
 def _render_table(block, model, var, ctx):
     source = block.get("source")
     ftype, comodel = _check_path(source, model, ctx)
@@ -1353,7 +1400,8 @@ def _render_table(block, model, var, ctx):
         "<thead><tr>%s</tr></thead>" % "".join(heads),
         "<tbody>",
         '<t t-foreach="%s.%s" t-as="%s">' % (var, source, line),
-        "<tr>%s</tr>" % "".join(cells),
+        *_table_text_rows(line, comodel, columns, body_css, style, ctx),
+        "<tr%s>%s</tr>" % (_table_line_test(comodel, ctx), "".join(cells)),
         "</t>",
         "</tbody>",
         "</table>",

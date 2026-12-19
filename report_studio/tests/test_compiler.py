@@ -134,6 +134,33 @@ class TestCompiler(unittest.TestCase):
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "field", "path": "missing_field"}])
 
+    def test_table_sections_and_notes(self):
+        block = [{"type": "table", "source": "order_line", "columns": [
+            {"path": "name", "label": "Description"},
+            {"path": "product_uom_qty", "label": "Qty"}]}]
+        self.assertNotIn("display_type", compile_(block))
+        FIELDS["sale.order.line"]["display_type"] = ("selection", None)
+        try:
+            xml = compile_(block)
+        finally:
+            del FIELDS["sale.order.line"]["display_type"]
+        self.assertIn("display_type == 'line_section'", xml)
+        self.assertIn("display_type == 'line_note'", xml)
+        self.assertEqual(xml.count('<td colspan="2"'), 2)
+        self.assertIn('<tr t-else=""><td', xml)
+
+    def test_field_date_only(self):
+        FIELDS["sale.order"]["date_order"] = ("datetime", None)
+        try:
+            xml = compile_([{"type": "field", "path": "date_order", "date_only": True}])
+            self.assertIn("'date_only': True", xml)
+            xml = compile_([{"type": "field", "path": "date_order"}])
+            self.assertNotIn("date_only", xml)
+            with self.assertRaises(compiler.CompileError):
+                compile_([{"type": "field", "path": "date_order", "date_only": "yes"}])
+        finally:
+            del FIELDS["sale.order"]["date_order"]
+
     def test_table_on_many2one_rejected(self):
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "table", "source": "partner_id",
