@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Il core 17-18 stampa le note interne sul documento per il cliente (nella 14 no). -->
+    <template id="report_repairorder_no_internal_notes" inherit_id="repair.report_repairorder">
+        <xpath expr="//div[@t-if='o.internal_notes']" position="replace" />
+    </template>
+</odoo>
