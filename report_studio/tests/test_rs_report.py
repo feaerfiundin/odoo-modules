@@ -4,6 +4,8 @@ import base64
 import json
 import tempfile
 
+import lxml.html
+
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
@@ -26,6 +28,21 @@ class TestRsReport(TransactionCase):
             self.report.action_id.report_name,
             self.report.current_version_id.view_id.key,
         )
+
+    def test_repeated_sections_of_many_documents(self):
+        """Each document keeps its own repeated header and footer."""
+        page = (
+            '<div class="article"><div class="page">'
+            '<div class="o_rs_page_header" data-rs-height="10">HEAD%(n)s</div><p>BODY%(n)s</p>'
+            '<div class="o_rs_page_footer" data-rs-height="5">FOOT%(n)s</div></div></div>'
+        )
+        html = "<html><body><main>%s</main></body></html>" % "".join(page % {"n": n} for n in (1, 2, 3))
+        bodies, _ids, header, footer, args = self.env["ir.actions.report"]._prepare_html(html)
+        self.assertEqual(len(bodies), 3)
+        for content, klass, text in ((header, "header", "HEAD"), (footer, "footer", "FOOT")):
+            nodes = lxml.html.fromstring(str(content)).xpath("//div[@class='%s']" % klass)
+            self.assertEqual([n.text_content().strip() for n in nodes], [text + str(i) for i in (1, 2, 3)])
+        self.assertEqual(float(args["data-report-rs-extra-top"]), 10)
 
     def test_new_version_and_restore(self):
         definition = {"type": "page", "children": [{"type": "text", "content": "Ciao"}]}

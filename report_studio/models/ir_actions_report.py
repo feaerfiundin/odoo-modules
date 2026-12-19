@@ -38,6 +38,11 @@ class IrActionsReport(models.Model):
             # document, so Odoo still matches header/footer and document by index.
             header = article.xpath("preceding::div[%s][1]" % _klass("header"))
             footer = article.xpath("following::div[%s][1]" % _klass("footer"))
+            # Printing many documents: not the header / footer of another one.
+            if header and header[0].xpath("following::div[%s][1]" % _klass("article")) != [article]:
+                header = []
+            if footer and footer[0].xpath("preceding::div[%s][1]" % _klass("article")) != [article]:
+                footer = []
             for node in article.xpath(".//div[%s]" % _klass(HEADER_CLASS)):
                 if not header:
                     header = [lxml.html.Element("div", {"class": "header"})]

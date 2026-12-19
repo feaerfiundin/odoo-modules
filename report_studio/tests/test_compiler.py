@@ -161,6 +161,15 @@ class TestCompiler(unittest.TestCase):
         finally:
             del FIELDS["sale.order"]["date_order"]
 
+    def test_section_skip_first_page(self):
+        section = {"type": "section", "position": "header", "height": 8, "skip_first": True,
+                   "children": [{"type": "field", "path": "name"}]}
+        self.assertIn("o_rs_page_header o_rs_skip_first", compile_([section]))
+        self.assertNotIn("o_rs_skip_first", compile_([dict(section, skip_first=False)]))
+        self.assertNotIn("o_rs_skip_first", compile_([dict(section, position="flow")]))
+        with self.assertRaises(compiler.CompileError):
+            compile_([dict(section, skip_first=1)])
+
     def test_table_on_many2one_rejected(self):
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "table", "source": "partner_id",

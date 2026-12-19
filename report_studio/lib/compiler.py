@@ -1055,6 +1055,8 @@ def _render_section(block, model, var, depth, ctx, tree_path):
     - ``position``: "flow" (default), "header" or "footer": repeated at the
       top / bottom of every page of the PDF (needs a height, which the page
       margins reserve; see models/ir_actions_report.py).
+    - ``skip_first``: a repeated section is not printed on the first page of
+      the document (its height is reserved there too).
 
     Without any of them the output is a single div (as before).
     """
@@ -1094,7 +1096,13 @@ def _render_section(block, model, var, depth, ctx, tree_path):
         raise CompileError(
             _("A section repeated on every page needs a height in mm")
         )
+    skip_first = block.get("skip_first", False)
+    if not isinstance(skip_first, bool):
+        raise CompileError(_("'skip_first' must be true or false"))
     extra_classes = [] if position == "flow" else ["o_rs_page_%s" % position]
+    if skip_first and extra_classes:
+        # Hidden on the first page by the script of views/report_templates.xml.
+        extra_classes.append("o_rs_skip_first")
     if not (title or borders or box or height or extra_classes):
         return (
             before

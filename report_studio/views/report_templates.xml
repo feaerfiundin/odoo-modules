@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 feaerfiundin
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Header / footer of the PDF: the sections with "skip_first" are hidden
+         on the first page of each document. The page comes from wkhtmltopdf. -->
+    <template id="minimal_layout" inherit_id="web.minimal_layout">
+        <xpath expr="//head" position="inside">
+            <script t-if="subst">
+                window.addEventListener('load', function () {
+                    if (!/[?&amp;]sitepage=1(&amp;|$)/.test(document.location.search)) {
+                        return;
+                    }
+                    var nodes = document.getElementsByClassName('o_rs_skip_first');
+                    for (var i = 0; i &lt; nodes.length; i++) {
+                        nodes[i].style.visibility = 'hidden';
+                    }
+                });
+            </script>
+        </xpath>
+    </template>
+</odoo>
