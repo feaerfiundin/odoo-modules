@@ -1,0 +1,57 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
+
+
+class RepairOrder(models.Model):
+    _inherit = "repair.order"
+
+    van_location_id = fields.Many2one(
+        "stock.location",
+        string="Furgone",
+        compute="_compute_van_location_id",
+        store=True,
+        readonly=False,
+        index=True,
+        check_company=True,
+        domain="[('is_van', '=', True), ('id', 'child_of', location_id)]",
+        help="I ricambi sono prelevati prima da questo furgone; "
+        "quello che manca, dal magazzino.",
+    )
+
+    @api.depends("user_id")
+    def _compute_van_location_id(self):
+        for repair in self:
+            if repair.state in ("draft", "confirmed") or not repair.van_location_id:
+                repair.van_location_id = repair.user_id.repair_van_location_id
+
+    @api.constrains("van_location_id", "location_id")
+    def _check_van_location_id(self):
+        for repair in self.filtered("van_location_id"):
+            if not repair.van_location_id.is_van:
+                raise ValidationError(
+                    _("L'ubicazione %s non è segnata come furgone.",
+                      repair.van_location_id.display_name)
+                )
+            if not repair.van_location_id._child_of(repair.location_id):
+                raise ValidationError(
+                    _("Il furgone %(van)s deve trovarsi dentro l'ubicazione "
+                      "origine componenti %(loc)s.",
+                      van=repair.van_location_id.display_name,
+                      loc=repair.location_id.display_name)
+                )
+
+    def write(self, vals):
+        if "van_location_id" not in vals:
+            return super().write(vals)
+        old = {r.id: r.van_location_id for r in self}
+        res = super().write(vals)
+        # Furgone cambiato su una riparazione confermata: rifà la riserva.
+        for repair in self.filtered(lambda r: r.state == "confirmed"):
+            if old[repair.id] != repair.van_location_id:
+                moves = repair.move_ids.filtered(
+                    lambda m: m.state in ("confirmed", "partially_available", "assigned")
+                    and not m.picked
+                )
+                moves._do_unreserve()
+                moves._action_assign()
+        return res

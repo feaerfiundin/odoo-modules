@@ -1,0 +1,43 @@
+================
+Repair Van Stock
+================
+
+Ricambi delle riparazioni prelevati prima dal **furgone** del tecnico e, per
+quello che manca, dal magazzino.
+
+Funzionamento
+=============
+
+* Ubicazioni: il flag **Furgone** segna le ubicazioni dei mezzi di assistenza
+  (filtro "Furgoni" nella ricerca).
+* Utenti: il campo **Furgone** (scheda Preferenze) è il furgone del tecnico.
+* Riparazioni: il campo **Furgone** è proposto dal Responsabile ed è
+  modificabile finché la riparazione è in bozza o confermata. Il furgone deve
+  stare dentro l'ubicazione origine componenti (es. ``WH/Stock``).
+* Alla riserva dei componenti:
+
+  1. si prende prima dal furgone della riparazione (sotto-ubicazioni comprese);
+  2. il resto dall'ubicazione origine, **escludendo tutti i furgoni**: una
+     riparazione non usa mai la merce di un altro furgone, e una riparazione
+     senza furgone usa solo il magazzino.
+
+* Se si cambia il furgone su una riparazione confermata, la riserva dei
+  componenti non ancora prelevati viene rifatta.
+* Le righe di movimento mostrano l'ubicazione reale di prelievo, quindi le
+  giacenze dei furgoni restano corrette.
+
+Limiti
+======
+
+* L'esclusione dei furgoni vale solo per i movimenti delle riparazioni: altre
+  operazioni che partono da ``WH/Stock`` (consegne, trasferimenti) possono
+  ancora riservare merce dei furgoni.
+* Il rifornimento dei furgoni (trasferimenti magazzino → furgone, regole di
+  riordino) resta quello standard di Odoo.
+
+Test
+====
+
+``tests/test_repair_van_stock.py``: furgone proposto dal tecnico, prima furgone
+poi magazzino, altri furgoni mai usati, riparazione senza furgone, cambio
+furgone dopo la conferma, giacenze dopo la chiusura, vincoli.
