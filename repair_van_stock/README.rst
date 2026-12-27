@@ -32,6 +32,9 @@ Funzionamento
 Limiti
 ======
 
+* Un ricambio che manca nel furgone della riparazione e in magazzino, ma è
+  in un altro furgone, resta non disponibile (scelta voluta): si sposta con
+  un trasferimento manuale e poi si controlla la disponibilità.
 * Il rifornimento dei furgoni (trasferimenti magazzino → furgone, regole di
   riordino) resta quello standard di Odoo.
 
