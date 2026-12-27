@@ -11,7 +11,14 @@ class StockQuant(models.Model):
             product_id, location_id, lot_id=lot_id, package_id=package_id,
             owner_id=owner_id, strict=strict,
         )
-        excluded = self.env.context.get("repair_van_exclude_location_ids")
-        if excluded and not strict:
-            domain = [("location_id", "not in", excluded)] + domain
+        if not strict:
+            ctx = self.env.context
+            if ctx.get("repair_van_exclude_location_ids"):
+                domain = [
+                    ("location_id", "not in", ctx["repair_van_exclude_location_ids"])
+                ] + domain
+            if ctx.get("repair_van_only_location_ids"):
+                domain = [
+                    ("location_id", "in", ctx["repair_van_only_location_ids"])
+                ] + domain
         return domain

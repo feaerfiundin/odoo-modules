@@ -14,12 +14,15 @@ Funzionamento
 * Riparazioni: il campo **Furgone** è proposto dal Responsabile ed è
   modificabile finché la riparazione è in bozza o confermata. Il furgone deve
   stare dentro l'ubicazione origine componenti (es. ``WH/Stock``).
-* Alla riserva dei componenti:
+* Riserva dei componenti di una riparazione:
 
-  1. si prende prima dal furgone della riparazione (sotto-ubicazioni comprese);
+  1. prima dal furgone della riparazione (sotto-ubicazioni comprese);
   2. il resto dall'ubicazione origine, **escludendo tutti i furgoni**: una
      riparazione non usa mai la merce di un altro furgone, e una riparazione
      senza furgone usa solo il magazzino.
+
+* Riserva di consegne, trasferimenti e altri movimenti che partono da
+  un'ubicazione con furgoni dentro: **prima il magazzino, poi i furgoni**.
 
 * Se si cambia il furgone su una riparazione confermata, la riserva dei
   componenti non ancora prelevati viene rifatta.
@@ -29,9 +32,6 @@ Funzionamento
 Limiti
 ======
 
-* L'esclusione dei furgoni vale solo per i movimenti delle riparazioni: altre
-  operazioni che partono da ``WH/Stock`` (consegne, trasferimenti) possono
-  ancora riservare merce dei furgoni.
 * Il rifornimento dei furgoni (trasferimenti magazzino → furgone, regole di
   riordino) resta quello standard di Odoo.
 
@@ -40,4 +40,5 @@ Test
 
 ``tests/test_repair_van_stock.py``: furgone proposto dal tecnico, prima furgone
 poi magazzino, altri furgoni mai usati, riparazione senza furgone, cambio
-furgone dopo la conferma, giacenze dopo la chiusura, vincoli.
+furgone dopo la conferma, giacenze dopo la chiusura, vincoli; trasferimenti
+prima dal magazzino e poi dai furgoni.

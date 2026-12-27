@@ -133,3 +133,36 @@ class TestRepairVanStock(TransactionCase):
             f.partner_id = self.partner
             f.user_id = self.tech
             self.assertEqual(f.van_location_id, self.van1)
+
+    def _internal_move(self, qty):
+        dest = self.env["stock.location"].create(
+            {"name": "Destinazione test", "location_id": self.stock.id}
+        )
+        move = self.env["stock.move"].create({
+            "name": "Trasferimento test",
+            "product_id": self.part.id,
+            "product_uom_qty": qty,
+            "product_uom": self.part.uom_id.id,
+            "location_id": self.stock.id,
+            "location_dest_id": dest.id,
+        })
+        move._action_confirm()
+        move._action_assign()
+        res = {}
+        for ml in move.move_line_ids:
+            res[ml.location_id] = res.get(ml.location_id, 0) + ml.quantity
+        return move, res
+
+    def test_transfer_warehouse_first(self):
+        move, reserved = self._internal_move(2)
+        self.assertEqual(reserved, {self.shelf: 2})
+        self.assertEqual(move.state, "assigned")
+
+    def test_transfer_then_vans(self):
+        move, reserved = self._internal_move(6)
+        self.assertEqual(reserved.get(self.shelf), 3)
+        self.assertEqual(sum(reserved.values()), 6)
+        self.assertTrue(
+            all(loc in (self.shelf, self.van1_box, self.van2) for loc in reserved)
+        )
+        self.assertEqual(move.state, "assigned")
