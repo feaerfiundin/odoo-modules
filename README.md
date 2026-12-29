@@ -14,6 +14,7 @@ un modulo per cartella, branch `18.0`). Tutti i nuovi moduli Odoo vanno aggiunti
 | [repair_van_stock](repair_van_stock/) | Riparazioni: ricambi prelevati prima dal furgone del tecnico, il resto dal magazzino, senza usare gli altri furgoni | AGPL-3 |
 | [report_studio](report_studio/) | Designer visuale a blocchi per report QWeb/PDF, con versioni | AGPL-3 |
 | [report_studio_override](report_studio_override/) | Stampa e invia i report di Report Studio al posto di quelli standard | AGPL-3 |
+| [stock_terminal_lite](stock_terminal_lite/) | Pagine leggere `/magazzino` per terminali (anche browser vecchi): inventario, prelievi, ricevimenti, trasferimenti con verifica continua della giacenza; etichette QR | AGPL-3 |
 | [startup_setup](startup_setup/) | Installazione e configurazione guidata dei moduli da `modules.txt` | AGPL-3 |
 | [steda_helpdesk_repair](steda_helpdesk_repair/) | Riparazioni dai ticket helpdesk e viceversa, collegate fra loro (richiede `helpdesk_mgmt` e `helpdesk_product` di OCA/helpdesk) | AGPL-3 |
 

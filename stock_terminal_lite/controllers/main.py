@@ -1,0 +1,527 @@
+"""Pagine leggere per terminali di magazzino (HTML dal server, niente asset di Odoo).
+
+Funzionano anche con browser vecchi (Chromium 64): ogni lettura dello scanner
+è un normale invio di form, la risposta è una pagina di pochi KB.
+"""
+import functools
+
+from werkzeug.exceptions import NotFound
+
+from odoo import _, http
+from odoo.exceptions import AccessDenied, UserError, ValidationError
+from odoo.http import request
+from odoo.tools import float_compare
+
+from odoo.addons.web.controllers.utils import ensure_db
+
+BASE = "/magazzino"
+DOC_TYPES = {
+    "consegne": ("outgoing", "Prelievi (consegne)"),
+    "ricevimenti": ("incoming", "Ricevimenti"),
+}
+SESSION_FLASH = "stl_flash"
+SESSION_CURSOR = "stl_cursor"
+
+
+def _terminal_page(func):
+    """Pagina riservata agli utenti di magazzino; gli altri vanno al login leggero."""
+
+    @functools.wraps(func)
+    def wrapper(self, *args, **kw):
+        user = request.env.user
+        if not request.session.uid or user._is_public():
+            return request.redirect(f"{BASE}/login")
+        if not user.has_group("stock.group_stock_user"):
+            return self._render("stock_terminal_lite.page_message", {
+                "title": _("Accesso negato"),
+                "message": _("L'utente %s non ha i permessi di magazzino.", user.name),
+            })
+        return func(self, *args, **kw)
+
+    return wrapper
+
+
+def _qty(value, default=1.0):
+    try:
+        value = float(str(value).replace(",", ".")) if value not in (None, "") else default
+    except ValueError as e:
+        raise UserError(_("Quantità non valida: %s", value)) from e
+    return value
+
+
+def _fmt(qty):
+    return ("%.3f" % (qty or 0.0)).rstrip("0").rstrip(".")
+
+
+def _short(location):
+    """Nome breve dell'ubicazione: le ultime due parti del percorso."""
+    if not location:
+        return ""
+    parts = (location.complete_name or location.name).split("/")
+    return "/".join(parts[-2:])
+
+
+class StockTerminal(http.Controller):
+    # ------------------------------------------------------------------
+    # Utilità
+    # ------------------------------------------------------------------
+    def _flash(self, message, kind="ok"):
+        flashes = request.session.get(SESSION_FLASH) or []
+        flashes.append([kind, message])
+        request.session[SESSION_FLASH] = flashes
+
+    def _render(self, template, values=None):
+        values = dict(values or {})
+        values.setdefault("flashes", request.session.pop(SESSION_FLASH, None) or [])
+        values.update({"base": BASE, "fmt": _fmt, "short": _short,
+                       "user": request.env.user, "csrf": request.csrf_token()})
+        response = request.render(template, values)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    def _run(self, action, redirect):
+        """Esegue `action` in un savepoint; un errore diventa un messaggio rosso."""
+        try:
+            with request.env.cr.savepoint():
+                result = action()
+            if isinstance(result, str) and result:
+                self._flash(result, "warn")
+        except (UserError, ValidationError) as e:
+            self._flash(e.args[0] if e.args else str(e), "err")
+        return request.redirect(redirect)
+
+    def _picking(self, picking_id):
+        picking = request.env["stock.picking"].browse(int(picking_id)).exists()
+        if not picking:
+            raise NotFound()
+        return picking
+
+    def _cursor(self, picking):
+        cursors = request.session.get(SESSION_CURSOR) or {}
+        src_id, dst_id = cursors.get(str(picking.id)) or [False, False]
+        Location = request.env["stock.location"]
+        src = Location.browse(src_id).exists() or picking.location_id
+        dst = Location.browse(dst_id).exists() or picking.location_dest_id
+        return src, dst
+
+    def _set_cursor(self, picking, src, dst):
+        cursors = dict(request.session.get(SESSION_CURSOR) or {})
+        cursors[str(picking.id)] = [src.id, dst.id]
+        request.session[SESSION_CURSOR] = cursors
+
+    def _van_locations(self):
+        Location = request.env["stock.location"]
+        if "is_van" not in Location._fields:
+            return Location
+        return Location.search([("is_van", "=", True)], order="complete_name")
+
+    def _main_locations(self):
+        warehouses = request.env["stock.warehouse"].search(
+            [("company_id", "in", request.env.user.company_ids.ids)])
+        return warehouses.lot_stock_id | self._van_locations()
+
+    def _search_locations(self, code):
+        return request.env["stock.location"].search([
+            ("usage", "=", "internal"), ("complete_name", "ilike", code)],
+            limit=20, order="complete_name")
+
+    def _search_products(self, code):
+        return request.env["product.product"].search([
+            ("is_storable", "=", True), "|", "|",
+            ("default_code", "ilike", code), ("barcode", "ilike", code),
+            ("name", "ilike", code)], limit=15)
+
+    # ------------------------------------------------------------------
+    # Accesso
+    # ------------------------------------------------------------------
+    @http.route(f"{BASE}/login", type="http", auth="none", methods=["GET", "POST"],
+                sitemap=False, readonly=False)
+    def login(self, login=None, password=None, **kw):
+        ensure_db()
+        if request.env.uid is None:
+            if request.session.uid is None:
+                request.env["ir.http"]._auth_method_public()
+            else:
+                request.update_env(user=request.session.uid)
+        values = {"login": login or request.session.get("auth_login") or ""}
+        if request.httprequest.method == "POST":
+            try:
+                request.session.authenticate(request.db, {
+                    "login": login, "password": password, "type": "password"})
+                if not request.session.uid:
+                    # Autenticazione a due fattori: serve la pagina standard.
+                    return request.redirect("/web/login/totp")
+                return request.redirect(BASE)
+            except AccessDenied:
+                values["error"] = _("Utente o password errati")
+        elif request.session.uid:
+            return request.redirect(BASE)
+        response = request.render("stock_terminal_lite.page_login", dict(
+            values, base=BASE, csrf=request.csrf_token(), flashes=[]))
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @http.route(f"{BASE}/esci", type="http", auth="public", sitemap=False)
+    def logout(self, **kw):
+        request.session.logout(keep_db=True)
+        return request.redirect(f"{BASE}/login")
+
+    @http.route(BASE, type="http", auth="public", sitemap=False)
+    @_terminal_page
+    def home(self, **kw):
+        Picking = request.env["stock.picking"]
+        counts = {}
+        for key, (code, _label) in DOC_TYPES.items():
+            counts[key] = Picking.search_count([
+                ("picking_type_code", "=", code), ("state", "in", ("assigned", "confirmed"))])
+        return self._render("stock_terminal_lite.page_home", {
+            "counts": counts, "doc_types": DOC_TYPES})
+
+    # ------------------------------------------------------------------
+    # Inventario
+    # ------------------------------------------------------------------
+    @http.route(f"{BASE}/inventario", type="http", auth="public", sitemap=False)
+    @_terminal_page
+    def inventory(self, loc=None, **kw):
+        Line = request.env["stock.terminal.line"]
+        location = request.env["stock.location"].browse(int(loc)).exists() if loc else None
+        quants = Line.stl_counted_quants(location) if location else []
+        return self._render("stock_terminal_lite.page_inventory", {
+            "location": location, "quants": quants})
+
+    @http.route(f"{BASE}/inventario/leggi", type="http", auth="public",
+                methods=["POST"], sitemap=False)
+    @_terminal_page
+    def inventory_scan(self, loc=None, code=None, qty=None, pid=None, **kw):
+        Line = request.env["stock.terminal.line"]
+        location = request.env["stock.location"].browse(int(loc)).exists() if loc else None
+        back = f"{BASE}/inventario" + (f"?loc={location.id}" if location else "")
+        code = (code or "").strip()
+        scanned_loc = Line._stl_find_location(code) if code and not pid else None
+        if scanned_loc:
+            return request.redirect(f"{BASE}/inventario?loc={scanned_loc.id}")
+        if not location:
+            choices = self._search_locations(code) if code else []
+            if len(choices) == 1:
+                return request.redirect(f"{BASE}/inventario?loc={choices.id}")
+            if choices:
+                return self._render("stock_terminal_lite.page_inventory", {
+                    "location": None, "quants": [], "location_choices": choices})
+            self._flash(_("Ubicazione non trovata: %s", code), "err")
+            return request.redirect(back)
+        if pid:
+            product = request.env["product.product"].browse(int(pid)).exists()
+        else:
+            try:
+                product = Line._stl_find_product(code, raise_if_missing=False)
+            except UserError as e:
+                self._flash(e.args[0], "err")
+                return request.redirect(back)
+            if not product and code:
+                choices = self._search_products(code)
+                if choices:
+                    return self._render("stock_terminal_lite.page_inventory", {
+                        "location": location, "quants": Line.stl_counted_quants(location),
+                        "product_choices": choices, "qty": qty})
+        if not product:
+            self._flash(_("Codice non riconosciuto: %s", code), "err")
+            return request.redirect(back)
+
+        def action():
+            quant = Line.stl_count(product, location, _qty(qty))
+            self._flash(_("%(product)s: contati %(qty)s", product=product.display_name,
+                          qty=_fmt(quant.inventory_quantity)))
+
+        return self._run(action, back)
+
+    @http.route(f"{BASE}/inventario/imposta", type="http", auth="public",
+                methods=["POST"], sitemap=False)
+    @_terminal_page
+    def inventory_set(self, quant_id=None, qty=None, **kw):
+        quant = request.env["stock.quant"].browse(int(quant_id)).exists()
+        if not quant:
+            raise NotFound()
+        back = f"{BASE}/inventario?loc={quant.location_id.id}"
+
+        def action():
+            if qty in (None, ""):
+                # Annulla il conteggio
+                quant.with_context(inventory_mode=True).action_clear_inventory_quantity()
+                return _("Conteggio annullato")
+            request.env["stock.terminal.line"].stl_count(
+                quant.product_id, quant.location_id, _qty(qty), absolute=True)
+            return ""
+
+        return self._run(action, back)
+
+    # ------------------------------------------------------------------
+    # Prelievi e ricevimenti
+    # ------------------------------------------------------------------
+    @http.route(f"{BASE}/documenti/<string:kind>", type="http", auth="public", sitemap=False)
+    @_terminal_page
+    def documents(self, kind, **kw):
+        if kind not in DOC_TYPES:
+            raise NotFound()
+        code, label = DOC_TYPES[kind]
+        pickings = request.env["stock.picking"].search([
+            ("picking_type_code", "=", code), ("state", "in", ("assigned", "confirmed"))],
+            order="scheduled_date, id", limit=80)
+        return self._render("stock_terminal_lite.page_documents", {
+            "kind": kind, "label": label, "pickings": pickings})
+
+    @http.route(f"{BASE}/documenti/<string:kind>/cerca", type="http", auth="public",
+                methods=["POST"], sitemap=False)
+    @_terminal_page
+    def documents_search(self, kind, code=None, **kw):
+        if kind not in DOC_TYPES:
+            raise NotFound()
+        code = (code or "").strip()
+        picking = request.env["stock.picking"].search([
+            ("picking_type_code", "=", DOC_TYPES[kind][0]),
+            ("state", "not in", ("done", "cancel")),
+            "|", ("name", "=ilike", code), ("origin", "=ilike", code)], limit=1)
+        if not picking:
+            self._flash(_("Documento non trovato: %s", code), "err")
+            return request.redirect(f"{BASE}/documenti/{kind}")
+        return request.redirect(f"{BASE}/doc/{picking.id}")
+
+    # ------------------------------------------------------------------
+    # Trasferimenti diretti
+    # ------------------------------------------------------------------
+    @http.route(f"{BASE}/trasferimento", type="http", auth="public", sitemap=False)
+    @_terminal_page
+    def transfer(self, da=None, **kw):
+        Location = request.env["stock.location"]
+        src = Location.browse(int(da)).exists() if da else Location
+        open_transfers = request.env["stock.picking"].search([
+            ("stl_direct", "=", True), ("state", "=", "draft"),
+            ("create_uid", "=", request.env.uid)], order="id desc")
+        return self._render("stock_terminal_lite.page_transfer_start", {
+            "src": src, "choices": self._main_locations(),
+            "open_transfers": open_transfers})
+
+    @http.route(f"{BASE}/trasferimento/scegli", type="http", auth="public",
+                methods=["POST"], sitemap=False)
+    @_terminal_page
+    def transfer_choose(self, da=None, a=None, code=None, **kw):
+        Location = request.env["stock.location"]
+        src = Location.browse(int(da)).exists() if da else Location
+        dst = Location.browse(int(a)).exists() if a else Location
+        if code:
+            found = request.env["stock.terminal.line"]._stl_find_location(code)
+            if not found:
+                choices = self._search_locations(code.strip())
+                found = choices if len(choices) == 1 else Location
+            if not found:
+                self._flash(_("Ubicazione non trovata: %s", code), "err")
+                return request.redirect(f"{BASE}/trasferimento" + (f"?da={src.id}" if src else ""))
+            if src:
+                dst = found
+            else:
+                src = found
+        if not dst:
+            return request.redirect(f"{BASE}/trasferimento?da={src.id}")
+
+        picking = None
+
+        def action():
+            nonlocal picking
+            picking = request.env["stock.picking"].stl_transfer_create(src, dst)
+
+        response = self._run(action, f"{BASE}/trasferimento?da={src.id}")
+        if picking:
+            return request.redirect(f"{BASE}/doc/{picking.id}")
+        return response
+
+    # ------------------------------------------------------------------
+    # Documento: letture, verifica, validazione
+    # ------------------------------------------------------------------
+    @http.route(f"{BASE}/doc/<int:picking_id>", type="http", auth="public", sitemap=False)
+    @_terminal_page
+    def document(self, picking_id, fase=None, **kw):
+        picking = self._picking(picking_id)
+        values = {"picking": picking, "fase": fase, "rows": self._rows(picking)}
+        if picking.stl_direct:
+            values["cur_src"], values["cur_dst"] = self._cursor(picking)
+        if fase == "verifica":
+            group = picking.stl_next_check()
+            if group:
+                values["check"] = {
+                    "product": group.product_id,
+                    "location": group.location_id,
+                    "taken": sum(group.mapped("qty")),
+                    "expected": picking.stl_expected_after(group.product_id, group.location_id),
+                    "line_ids": ",".join(str(i) for i in group.ids),
+                }
+            else:
+                values["fase"] = None
+        elif fase == "mancanti":
+            values["missing"] = picking.stl_missing()
+        elif fase == "scegli":
+            values["product_choices"] = self._search_products(kw.get("code") or "")
+            values["qty"] = kw.get("qty")
+        return self._render("stock_terminal_lite.page_document", values)
+
+    def _rows(self, picking):
+        """Righe da mostrare: per prelievi/ricevimenti una per riga di movimento."""
+        rows = []
+        if picking.stl_direct:
+            for tl in picking.stl_line_ids:
+                rows.append({"line": tl, "product": tl.product_id, "src": tl.location_id,
+                             "dst": tl.location_dest_id, "read": tl.qty, "todo": None})
+            return rows
+        lines = picking.stl_line_ids
+        internal_src = picking.picking_type_code != "incoming"
+        mls = picking.move_line_ids.sorted(
+            lambda ml: (ml.location_id.complete_name or "", ml.product_id.default_code or "")
+            if internal_src else (ml.product_id.default_code or "", ml.id))
+        for ml in mls:
+            tl = lines.filtered(lambda tl: tl.move_line_id == ml)[:1]
+            rows.append({"line": tl, "product": ml.product_id, "src": ml.location_id,
+                         "dst": ml.location_dest_id, "read": tl.qty if tl else 0.0,
+                         "todo": ml.quantity})
+        for move in picking.move_ids.filtered(lambda m: m.state not in ("done", "cancel")):
+            short = move.product_uom_qty - move.quantity
+            if float_compare(short, 0, precision_rounding=move.product_uom.rounding) > 0:
+                rows.append({"line": None, "product": move.product_id, "src": None,
+                             "dst": None, "read": 0.0, "todo": short, "unavailable": True})
+        return rows
+
+    @http.route(f"{BASE}/doc/<int:picking_id>/leggi", type="http", auth="public",
+                methods=["POST"], sitemap=False)
+    @_terminal_page
+    def document_scan(self, picking_id, code=None, qty=None, pid=None, **kw):
+        picking = self._picking(picking_id)
+        back = f"{BASE}/doc/{picking.id}"
+        Line = request.env["stock.terminal.line"]
+        code = (code or "").strip()
+        if picking.stl_direct and code and not pid:
+            location = Line._stl_find_location(code)
+            if location:
+                return self._move_cursor(picking, location, back)
+        if pid:
+            product = request.env["product.product"].browse(int(pid)).exists()
+        else:
+            try:
+                product = Line._stl_find_product(code, raise_if_missing=False)
+            except UserError as e:
+                self._flash(e.args[0], "err")
+                return request.redirect(back)
+            if not product and code and picking.stl_direct:
+                if self._search_products(code):
+                    return request.redirect(
+                        f"{back}?fase=scegli&code={code}&qty={qty or ''}")
+        if not product:
+            self._flash(_("Codice non riconosciuto: %s", code), "err")
+            return request.redirect(back)
+        if picking.stl_direct:
+            src, dst = self._cursor(picking)
+
+            def action():
+                line = picking.stl_transfer_add(product, src, dst, _qty(qty))
+                if line:
+                    self._flash(_("%(product)s: %(qty)s da %(src)s", product=product.display_name,
+                                  qty=_fmt(line.qty), src=_short(src)))
+                return ""
+        else:
+            def action():
+                return picking.stl_scan_product(product, _qty(qty))
+
+        return self._run(action, back)
+
+    def _move_cursor(self, picking, location, back):
+        """Una ubicazione letta in un trasferimento cambia origine o destinazione."""
+        src, dst = self._cursor(picking)
+        roots = [root for root in (picking.location_id, picking.location_dest_id)
+                 if location._child_of(root)]
+        if not roots:
+            self._flash(_("%s non fa parte di questo trasferimento.",
+                          location.complete_name), "err")
+            return request.redirect(back)
+        root = max(roots, key=lambda r: len(r.parent_path or ""))
+        if root == picking.location_id:
+            src = location
+            self._flash(_("Prendo da: %s", location.complete_name))
+        else:
+            dst = location
+            self._flash(_("Metto in: %s", location.complete_name))
+        self._set_cursor(picking, src, dst)
+        return request.redirect(back)
+
+    @http.route(f"{BASE}/doc/<int:picking_id>/riga", type="http", auth="public",
+                methods=["POST"], sitemap=False)
+    @_terminal_page
+    def document_line(self, picking_id, line_id=None, qty=None, **kw):
+        picking = self._picking(picking_id)
+        line = request.env["stock.terminal.line"].browse(int(line_id or 0)).exists()
+        return self._run(lambda: picking.stl_set_line_qty(line, _qty(qty, 0.0)),
+                         f"{BASE}/doc/{picking.id}")
+
+    @http.route(f"{BASE}/doc/<int:picking_id>/riserva", type="http", auth="public",
+                methods=["POST"], sitemap=False)
+    @_terminal_page
+    def document_reserve(self, picking_id, **kw):
+        picking = self._picking(picking_id)
+        return self._run(picking.action_assign, f"{BASE}/doc/{picking.id}")
+
+    @http.route(f"{BASE}/doc/<int:picking_id>/annulla", type="http", auth="public",
+                methods=["POST"], sitemap=False)
+    @_terminal_page
+    def document_cancel(self, picking_id, **kw):
+        picking = self._picking(picking_id)
+        if not picking.stl_direct or picking.state != "draft":
+            raise NotFound()
+
+        def action():
+            picking.unlink()
+            self._flash(_("Trasferimento annullato"))
+
+        return self._run(action, f"{BASE}/trasferimento")
+
+    @http.route(f"{BASE}/doc/<int:picking_id>/valida", type="http", auth="public",
+                methods=["POST"], sitemap=False)
+    @_terminal_page
+    def document_validate(self, picking_id, backorder=None, **kw):
+        picking = self._picking(picking_id)
+        return self._validate_flow(picking, backorder)
+
+    @http.route(f"{BASE}/doc/<int:picking_id>/verifica", type="http", auth="public",
+                methods=["POST"], sitemap=False)
+    @_terminal_page
+    def document_check(self, picking_id, line_ids=None, counted=None, confirm=None, **kw):
+        picking = self._picking(picking_id)
+        ids = [int(i) for i in (line_ids or "").split(",") if i.isdigit()]
+        lines = request.env["stock.terminal.line"].browse(ids).exists().filtered(
+            lambda tl: tl.picking_id == picking)
+        back = f"{BASE}/doc/{picking.id}?fase=verifica"
+        if not confirm and counted in (None, ""):
+            self._flash(_("Scrivi quanti pezzi hai contato."), "err")
+            return request.redirect(back)
+        try:
+            with request.env.cr.savepoint():
+                picking.stl_confirm_check(lines, None if confirm else _qty(counted))
+        except (UserError, ValidationError) as e:
+            self._flash(e.args[0], "err")
+            return request.redirect(back)
+        return self._validate_flow(picking, kw.get("backorder"))
+
+    def _validate_flow(self, picking, backorder):
+        back = f"{BASE}/doc/{picking.id}"
+        if picking.stl_next_check():
+            return request.redirect(f"{back}?fase=verifica")
+        if backorder in (None, "") and picking.stl_missing():
+            return request.redirect(f"{back}?fase=mancanti")
+        try:
+            with request.env.cr.savepoint():
+                picking.stl_validate(backorder=backorder != "0")
+        except (UserError, ValidationError) as e:
+            self._flash(e.args[0], "err")
+            return request.redirect(back)
+        self._flash(_("%s validato", picking.name))
+        cursors = dict(request.session.get(SESSION_CURSOR) or {})
+        if cursors.pop(str(picking.id), None):
+            request.session[SESSION_CURSOR] = cursors
+        if picking.stl_direct:
+            return request.redirect(f"{BASE}/trasferimento")
+        kind = "ricevimenti" if picking.picking_type_code == "incoming" else "consegne"
+        return request.redirect(f"{BASE}/documenti/{kind}")
