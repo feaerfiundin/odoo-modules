@@ -16,6 +16,7 @@ DEFAULTS = {
     "terminal_timeout": 15,   # minuti per le pagine del terminale
     "max_per_ip": 2,          # sessioni per utente e IP, 0 = nessun limite
 }
+DEFAULT_TERMINAL_PATHS = "/magazzino"
 ACTIVITY_THROTTLE = 60        # secondi fra due aggiornamenti dell'ultima attività
 GRACE = 60                    # secondi di tolleranza lato server
 
@@ -62,7 +63,7 @@ class AuthSessionGuardSession(models.Model):
                 cfg[key] = max(int(ICP.get_param(PARAM + key, default)), 0)
             except (TypeError, ValueError):
                 cfg[key] = default
-        cfg["terminal_paths"] = _paths(ICP.get_param(PARAM + "terminal_paths", "/magazzino"))
+        cfg["terminal_paths"] = _paths(ICP.get_param(PARAM + "terminal_paths", DEFAULT_TERMINAL_PATHS))
         cfg["ignore_paths"] = _paths(ICP.get_param(PARAM + "ignore_paths", ""))
         return cfg
 

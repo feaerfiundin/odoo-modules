@@ -1,23 +1,27 @@
 from odoo import fields, models
 
+from .auth_session_guard_session import DEFAULT_TERMINAL_PATHS, DEFAULTS
+
 
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
     session_guard_timeout = fields.Integer(
         "Inattività massima (minuti)", config_parameter="auth_session_guard.timeout",
-        default=15, help="0 = le sessioni non scadono per inattività.")
+        default=DEFAULTS["timeout"], help="0 = le sessioni non scadono per inattività.")
     session_guard_warning = fields.Integer(
-        "Preavviso (secondi)", config_parameter="auth_session_guard.warning", default=60)
+        "Preavviso (secondi)", config_parameter="auth_session_guard.warning",
+        default=DEFAULTS["warning"])
     session_guard_terminal_timeout = fields.Integer(
         "Inattività massima sul terminale (minuti)",
-        config_parameter="auth_session_guard.terminal_timeout", default=15)
+        config_parameter="auth_session_guard.terminal_timeout",
+        default=DEFAULTS["terminal_timeout"])
     session_guard_terminal_paths = fields.Char(
         "Pagine del terminale", config_parameter="auth_session_guard.terminal_paths",
-        default="/magazzino", help="Indirizzi separati da virgola.")
+        default=DEFAULT_TERMINAL_PATHS, help="Indirizzi separati da virgola.")
     session_guard_max_per_ip = fields.Integer(
         "Sessioni per utente e IP", config_parameter="auth_session_guard.max_per_ip",
-        default=2, help="0 = nessun limite. Oltre il limite si chiude la sessione più vecchia.")
+        default=DEFAULTS["max_per_ip"], help="0 = nessun limite. Oltre il limite si chiude la sessione più vecchia.")
     session_guard_ignore_paths = fields.Char(
         "Richieste da non considerare attività",
         config_parameter="auth_session_guard.ignore_paths",
