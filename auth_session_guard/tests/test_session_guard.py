@@ -1,7 +1,16 @@
+import hashlib
 from datetime import timedelta
+from types import SimpleNamespace
 
 from odoo import fields
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
+
+
+class _FakeSession(dict):
+    def __init__(self, uid, sid):
+        super().__init__()
+        self.uid = uid
+        self.sid = sid
 
 
 class TestSessionGuardModel(TransactionCase):
@@ -76,6 +85,37 @@ class TestSessionGuardModel(TransactionCase):
         self.assertFalse(self.Session._guard_is_terminal("/magazzinox", self.Session._guard_config()))
         self.assertTrue(self.Session._guard_is_terminal("/magazzino/doc/3", self.Session._guard_config()))
 
+    def _fake_request(self, path="/web/login", uid=None, token=None):
+        session = _FakeSession(uid=uid, sid="sid-test")
+        if token:
+            session["auth_session_guard_token"] = token
+        httpreq = SimpleNamespace(remote_addr="10.0.0.7", path=path,
+                                  user_agent=SimpleNamespace(string="Browser/1.0"))
+        return SimpleNamespace(session=session, httprequest=httpreq)
+
+    def test_login_opens_session(self):
+        request = self._fake_request()
+        self.Session._guard_login(self.user, request)
+        token = request.session["auth_session_guard_token"]
+        rec = self.Session.sudo().search([("token", "=", token)])
+        self.assertEqual(len(rec), 1)
+        self.assertEqual((rec.state, rec.ip, rec.user_agent, rec.terminal),
+                         ("active", "10.0.0.7", "Browser/1.0", False))
+        self.assertNotEqual(token, hashlib.sha256(b"asg:sid-test").hexdigest(),
+                            "Il login usa un token casuale")
+        # login dalle pagine del terminale
+        term_request = self._fake_request(path="/magazzino/login")
+        self.Session._guard_login(self.user, term_request)
+        term = self.Session.sudo().search(
+            [("token", "=", term_request.session["auth_session_guard_token"])])
+        self.assertTrue(term.terminal)
+
+    def test_check_request_other_user(self):
+        self._open("u1")
+        other = new_test_user(self.env, login="asg_altro", groups="base.group_user")
+        request = self._fake_request(path="/odoo", uid=other.id, token="u1")
+        self.assertFalse(self.Session._guard_check_request(request))
+
     def test_cron_and_revoke(self):
         rec = self._open("c1")
         old = self._open("c2", ip="10.0.0.9")
@@ -119,6 +159,8 @@ class TestSessionGuardHttp(HttpCase):
         sid3 = self._new_session()
         recs = self.Session.search([("user_id", "=", self.user.id)], order="id")
         self.assertEqual(recs.mapped("state"), ["revoked", "active", "active"])
+        # sessione senza token del login: token stabile ricavato dal sid
+        self.assertEqual(recs[0].token, hashlib.sha256(("asg:" + sid1).encode()).hexdigest())
         res = self._get(sid1)
         self.assertEqual(res.status_code, 303)
         self.assertIn("/web/login", res.headers["Location"])
