@@ -1,173 +1,191 @@
-# Architettura di `hr_leave_balance_adjustment`
+# Architecture of `hr_leave_balance_adjustment`
 
-Documento per chi mantiene il modulo. L'uso è descritto in `../README.rst`, le modifiche in
+For maintainers of the module. Usage is described in `../README.rst`, changes in
 `../CHANGELOG.md`.
 
-## 1. Panoramica
+## 1. Overview
 
-Il modulo non ha una contabilità propria dei saldi: **i saldi restano quelli di Odoo**. Le
-ferie e i permessi sono la somma delle allocazioni (`hr.leave.allocation`) meno le assenze; la
-banca ore è `hr.employee.total_overtime` (Presenze). Ogni rettifica:
+The module keeps no balances of its own: **balances remain Odoo's**. Time off and leave
+permissions are the sum of allocations (`hr.leave.allocation`) minus time off taken; the
+overtime bank is `hr.employee.total_overtime` (Attendances). Each adjustment:
 
-1. legge il saldo con le API standard (`hr.leave.type.get_allocation_data`,
+1. reads the balance with the standard APIs (`hr.leave.type.get_allocation_data`,
    `total_overtime`);
-2. modifica o crea **allocazioni marcate `balance_managed`**, oppure crea una rettifica delle
-   ore extra (`hr.attendance.overtime`, `adjustment=True`);
-3. registra un movimento `hr.leave.balance.adjustment` con saldo prima e dopo.
+2. changes or creates **allocations flagged `balance_managed`**, or creates an extra hours
+   adjustment (`hr.attendance.overtime`, `adjustment=True`);
+3. records an `hr.leave.balance.adjustment` entry with balance before and after.
 
-Così il resto di Odoo (richieste di assenza, report, scadenze, maturazioni) vede saldi
-coerenti senza conoscere il modulo.
+This way the rest of Odoo (time off requests, reports, expirations, accruals) sees consistent
+balances without knowing about the module.
 
 ```
-Scheda dipendente (tab Ferie e permessi)
-  └─ Aggiorna saldo ─► hr.leave.balance.adjust.wizard (anteprima, conversioni)
+Employee form (Time Off Balances tab)
+  └─ Update Balance ─► hr.leave.balance.adjust.wizard (preview, conversions)
                            └─ action_confirm
-                                ├─ _apply_adjustment ──┬─ ferie/permessi ─► allocazioni balance_managed
-                                │                      └─ banca ore ─────► hr.attendance.overtime (adjustment)
-                                └─ _apply_transfer ─── 2 × _apply_adjustment, movimenti collegati
+                                ├─ _apply_adjustment ──┬─ time off ─────► balance_managed allocations
+                                │                      └─ overtime bank ─► hr.attendance.overtime (adjustment)
+                                └─ _apply_transfer ─── 2 × _apply_adjustment, linked entries
                            ▼
-                 hr.leave.balance.adjustment (storico)
+                 hr.leave.balance.adjustment (history)
 ```
 
-## 2. Dipendenze
+## 2. Dependencies
 
-- `hr_holidays_attendance` (porta `hr_holidays`, `hr_attendance`, `hr`, `resource`).
-- Nessuna libreria esterna, nessuna azione pianificata, nessun controller.
+- `hr_holidays_attendance` (brings `hr_holidays`, `hr_attendance`, `hr`, `resource`).
+- No external libraries, no scheduled actions, no controllers.
 
-## 3. Struttura
+## 3. Structure
 
-| Percorso | Contenuto |
+| Path | Content |
 |---|---|
-| `models/hr_leave_balance_adjustment.py` | Modello dei movimenti e logica: permessi, lettura dei saldi, conversioni, registrazione, allocazioni, trasferimenti |
-| `models/balance_summary.py` | Mixin astratto `hr.leave.balance.summary.mixin`: tabella HTML dei saldi, `_unit_label`, `_fmt`, `PREC` |
-| `models/hr_employee.py` | Mixin `hr.leave.balance.mixin` (campi calcolati della tab) su `hr.employee` e `hr.employee.public`; opzione `overtime_bank` e calcolo della banca ore |
-| `models/hr_leave_allocation.py` | Campo `balance_managed` e vincolo `duration_check` esteso |
-| `models/hr_leave_type.py` | Campo `deduction_factor` |
-| `models/hr_leave.py` | Coefficiente applicato alla durata delle assenze; nota *Scalatura* |
-| `wizards/` | Procedura guidata *Aggiorna saldo* |
-| `views/hr_employee_views.xml` | Tab sulle due schede, elenco e menu dei movimenti, campi su tipo e richiesta |
-| `security/` | Diritti sui modelli e regole di visibilità dei movimenti |
-| `tests/test_balance_adjustment.py` | 11 test (vedi §7) |
+| `models/hr_leave_balance_adjustment.py` | Entry model and logic: access rights, balance reading, conversions, recording, allocations, transfers |
+| `models/balance_summary.py` | Abstract mixin `hr.leave.balance.summary.mixin`: HTML balance table, `_unit_label`, `_fmt`, `PREC` |
+| `models/hr_employee.py` | Mixin `hr.leave.balance.mixin` (computed fields of the tab) on `hr.employee` and `hr.employee.public`; `overtime_bank` option and overtime bank computation |
+| `models/hr_leave_allocation.py` | `balance_managed` field and extended `duration_check` constraint |
+| `models/hr_leave_type.py` | `deduction_factor` field |
+| `models/hr_leave.py` | Factor applied to the duration of time off; *Deduction* note |
+| `wizards/` | *Update Balance* wizard |
+| `views/hr_employee_views.xml` | Tab on both employee forms, entry list and menu, fields on type and request |
+| `security/` | Model access rights and entry visibility rules |
+| `i18n/` | Translation template (`.pot`) and `it`, `fr`, `es`, `de` translations |
+| `tests/test_balance_adjustment.py` | 11 tests (see §7) |
 
-## 4. Modelli e campi
+## 4. Models and fields
 
-### `hr.leave.balance.adjustment` (nuovo)
-Movimento di sola lettura per gli utenti: si crea solo da codice (`sudo`) dopo i controlli.
+### `hr.leave.balance.adjustment` (new)
+Read-only entry for users: it is only created from code (`sudo`) after the checks.
 
-| Campo | Significato |
+| Field | Meaning |
 |---|---|
-| `employee_id`, `date`, `reason`, `user_id` | Chi, quando, perché, registrato da |
-| `kind` | `leave` (ferie e permessi) o `overtime` (banca ore) |
-| `leave_type_id`, `unit` | Tipo di assenza e unità del saldo (`day`/`hour`) |
-| `quantity` | Variazione nell'unità del saldo (4 decimali mostrati, 6 calcolati) |
-| `entered` | Valore inserito dall'utente con la sua unità (es. "1 giorno") |
-| `balance_before`, `balance_after`, `date_to` | Saldo prima e dopo, scadenza della quota aggiunta |
-| `allocation_ids`, `overtime_id` | Record di Odoo toccati |
-| `balance_name` | Nome del saldo, memorizzato per raggruppare |
-| `transfer_id` | L'altro movimento dello stesso trasferimento |
+| `employee_id`, `date`, `reason`, `user_id` | Who, when, why, recorded by |
+| `kind` | `leave` (time off) or `overtime` (overtime bank) |
+| `leave_type_id`, `unit` | Time off type and balance unit (`day`/`hour`) |
+| `quantity` | Change in the balance unit (4 decimals shown, 6 computed) |
+| `entered` | Value entered by the user with its unit (e.g. "1 day") |
+| `balance_before`, `balance_after`, `date_to` | Balance before and after, expiration of the added amount |
+| `allocation_ids`, `overtime_id` | Odoo records touched |
+| `balance_name` | Balance name, stored for grouping, in the company language (D10) |
+| `transfer_id` | The other entry of the same transfer |
 
-### Estensioni
-- `hr.leave.allocation.balance_managed`: allocazione gestita dal modulo. Nomi usati:
-  "Saldo e rettifiche", "Residuo con scadenza gg/mm/aaaa", "Saldo negativo".
+### Extensions
+- `hr.leave.allocation.balance_managed`: allocation managed by the module. Names used
+  (translated): "Balance and adjustments", "Balance expiring on dd/mm/yyyy", "Negative
+  balance".
 - `hr.leave.type.deduction_factor` (default 1, > 0).
-- `hr.employee.overtime_bank` (default vero, tracciato, gruppo `hr.group_hr_user`).
+- `hr.employee.overtime_bank` (default true, tracked, group `hr.group_hr_user`).
 - `hr.employee` / `hr.employee.public`: `leave_balance_visible`, `leave_balance_can_edit`,
-  `leave_balance_html`, `leave_balance_adjustment_ids` (non memorizzati, dipendono da `uid`).
+  `leave_balance_html`, `leave_balance_adjustment_ids` (not stored, depend on `uid`).
 
-## 5. Flussi
+## 5. Flows
 
-### Rettifica (`_apply_adjustment`)
-1. `_check_request`: permessi (`_can_manage`), motivo, tipo.
-2. Saldo attuale con `_current_balance`; variazione = quantità (`add`) o quantità − saldo
-   (`set`), arrotondata a `QTY_PREC` (6).
-3. `_check_delta`: variazione non nulla a 2 decimali, scadenza solo per aggiunte e non
-   anteriore alla data.
-4. Banca ore: crea `hr.attendance.overtime` con `adjustment=True` e `duration` = variazione.
-5. Ferie e permessi: `_add_to_allocations` o `_take_from_allocations` (sotto).
-6. Crea il movimento e rilegge il saldo per `balance_after`.
+### Adjustment (`_apply_adjustment`)
+1. `_check_request`: access rights (`_can_manage`), reason, type.
+2. Current balance with `_current_balance`; change = quantity (`add`) or quantity − balance
+   (`set`), rounded to `QTY_PREC` (6).
+3. `_check_delta`: non-zero change at 2 decimals, expiration only for additions and not before
+   the date.
+4. Overtime bank: creates `hr.attendance.overtime` with `adjustment=True` and `duration` =
+   change.
+5. Time off: `_add_to_allocations` or `_take_from_allocations` (below).
+6. Creates the entry and reads the balance again for `balance_after`.
 
-### Aggiunta (`_add_to_allocations`)
-1. Senza scadenza: `_cover_negative` riporta verso zero le quote "Saldo negativo"; una quota
-   che arriva a zero viene rifiutata.
-2. Il resto va sulla quota gestita positiva con la stessa scadenza (o in una nuova,
-   `_create_managed_allocation`, approvata subito).
+### Addition (`_add_to_allocations`)
+1. Without expiration: `_cover_negative` brings the "Negative balance" allocations back towards
+   zero; an allocation that reaches zero is refused.
+2. The rest goes to the positive managed allocation with the same expiration (or to a new one,
+   `_create_managed_allocation`, approved immediately).
 
-### Riduzione (`_take_from_allocations`)
-1. Ordine (`_reduction_order`): quote gestite con scadenza (prima quelle che scadono prima),
-   quote gestite senza scadenza, allocazioni a maturazione più recenti. Le allocazioni normali
-   create a mano in Odoo non vengono toccate.
-2. Da ciascuna si toglie al massimo il **residuo non goduto né richiesto**
-   (`_get_consumed_leaves` di Odoo); una quota normale che arriva a zero viene rifiutata.
-3. Quello che manca va nel "Saldo negativo" (`_book_negative`).
+### Reduction (`_take_from_allocations`)
+1. Order (`_reduction_order`): managed allocations with expiration (those expiring first come
+   first), managed allocations without expiration, most recent accrual allocations. Regular
+   allocations created by hand in Odoo are not touched.
+2. From each one at most the **remaining amount not taken nor requested** is taken (Odoo's
+   `_get_consumed_leaves`); a regular allocation that reaches zero is refused.
+3. Any shortfall goes into the "Negative balance" (`_book_negative`).
 
-### Trasferimento (`_apply_transfer`)
-Due `_apply_adjustment` in modalità `add` (−origine, +destinazione) nella stessa transazione;
-le quantità arrivano già convertite dalla procedura guidata (unità di ciascun saldo e
-coefficiente di conversione). I movimenti si puntano a vicenda con `transfer_id`.
+### Transfer (`_apply_transfer`)
+Two `_apply_adjustment` calls in `add` mode (−source, +destination) in the same transaction;
+quantities arrive already converted by the wizard (unit of each balance and conversion
+factor). The entries point to each other through `transfer_id`.
 
-### Coefficiente di scalatura (`hr.leave._get_durations`)
-Dopo il calcolo standard (giorni arrotondati per eccesso per i tipi a giorni), giorni e ore di
-ogni assenza vengono moltiplicati per `deduction_factor`. Poiché `number_of_days` e
-`number_of_hours` sono la base di allocazioni, saldi e scalatura della banca ore
-(`hr_holidays_attendance` usa `number_of_hours`), il coefficiente vale ovunque senza altre
-modifiche.
+### Deduction factor (`hr.leave._get_durations`)
+After the standard computation (days rounded up for types in days), the days and hours of each
+time off are multiplied by `deduction_factor`. Since `number_of_days` and `number_of_hours`
+are the basis of allocations, balances and the overtime bank deduction (`hr_holidays_attendance`
+uses `number_of_hours`), the factor applies everywhere with no other changes.
 
-### Straordinari pagati (`hr.employee._compute_total_overtime`)
-Per i dipendenti con `overtime_bank` spento il saldo è la somma delle sole rettifiche
-(`adjustment=True`), che comprendono quelle del modulo e le scalature dei recuperi.
+### Paid overtime (`hr.employee._compute_total_overtime`)
+For employees with `overtime_bank` disabled the balance is the sum of adjustments only
+(`adjustment=True`), which include the module's adjustments and recovery deductions.
 
-## 6. Decisioni
+## 6. Decisions
 
-| # | Decisione | Motivo | Alternativa scartata |
+| # | Decision | Reason | Rejected alternative |
 |---|---|---|---|
-| D1 | Rettifiche come allocazioni e rettifiche di ore extra standard | Il resto di Odoo vede saldi coerenti senza modifiche | Saldo parallelo nel modulo: da sincronizzare con ogni richiesta |
-| D2 | Saldo negativo in una quota separata con valore negativo | Le quote positive restano ≥ goduto, quindi non scatta il controllo di Odoo "You cannot reduce the duration below the duration of leaves already taken" | Ridurre le quote sotto il goduto: Odoo lo vieta se il tipo non consente il negativo |
-| D3 | Vincolo SQL `duration_check` ridefinito con `OR balance_managed` | Odoo vieta allocazioni ≤ 0 di tipo `regular` | Allocazioni di tipo `accrual` (il vincolo non le limita): richiederebbero un piano di maturazione fittizio |
-| D4 | Scritture sulle allocazioni con l'utente di sistema (`_allocation_model`) | `hr_holidays_attendance` vieta, anche in `sudo`, di cambiare la durata di un'allocazione approvata a chi non è responsabile ferie; i permessi sono già verificati da `_can_manage` | Dare ai responsabili diretti il gruppo responsabile ferie: troppi diritti |
-| D5 | Procedura guidata collegata a `hr.employee.public` | I responsabili senza diritti sul personale non possono leggere `hr.employee` | Campo nascosto su `hr.employee`: il client legge comunque il nome |
-| D6 | Campi della tab con `depends_context("uid")` | Senza, il valore calcolato per un utente restava in cache per un altro | — |
-| D7 | Coefficiente applicato in `_get_durations`, non retroattivo | Una sola modifica copre saldi, allocazioni e banca ore; ricalcolare il passato cambierebbe saldi già comunicati | Coefficiente letto al momento della lettura dei saldi |
-| D8 | Precisione: 6 decimali nei calcoli (`QTY_PREC`), 2 per mostrare e confrontare (`PREC`) | 1 ora su un saldo in giorni = 0,125; Odoo arrotonda i saldi a 2 | — |
-| D9 | Movimenti non modificabili né cancellabili | Lo storico deve restare affidabile; si corregge con un nuovo movimento | — |
+| D1 | Adjustments as standard allocations and extra hours adjustments | The rest of Odoo sees consistent balances with no changes | A parallel balance in the module: to be synchronised with every request |
+| D2 | Negative balance in a separate allocation with a negative value | Positive allocations stay ≥ taken, so Odoo's check "You cannot reduce the duration below the duration of leaves already taken" is not triggered | Reducing allocations below what was taken: Odoo forbids it if the type does not allow negatives |
+| D3 | SQL constraint `duration_check` redefined with `OR balance_managed` | Odoo forbids `regular` allocations ≤ 0 | `accrual` allocations (not limited by the constraint): would need a dummy accrual plan |
+| D4 | Allocation writes as the system user (`_allocation_model`) | `hr_holidays_attendance` forbids, even with `sudo`, changing the duration of an approved allocation to anyone who is not a time off officer; access rights are already checked by `_can_manage` | Giving direct managers the time off officer group: too many rights |
+| D5 | Wizard linked to `hr.employee.public` | Managers without HR access rights cannot read `hr.employee` | Hidden field on `hr.employee`: the client still reads its name |
+| D6 | Tab fields with `depends_context("uid")` | Without it, the value computed for one user stayed in cache for another | — |
+| D7 | Factor applied in `_get_durations`, not retroactive | One change covers balances, allocations and overtime bank; recomputing the past would change balances already communicated | Factor applied when reading balances |
+| D8 | Precision: 6 decimals in computations (`QTY_PREC`), 2 to display and compare (`PREC`) | 1 hour on a balance in days = 0.125; Odoo rounds balances to 2 | — |
+| D9 | Entries cannot be edited or deleted | The history must stay reliable; corrections are made with a new entry | — |
+| D10 | Source texts in English, translations in `i18n/`; stored `balance_name` in the company language | Odoo requires English source texts to translate them; a stored value can only have one language, and the company language is the same for every user | `balance_name` not stored: grouping by balance would no longer be possible |
 
-## 7. Verifica
+## 7. Verification
 
-Test in `tests/test_balance_adjustment.py` (`post_install`), 11 su 11 superati:
+Tests in `tests/test_balance_adjustment.py` (`post_install`), 11 out of 11 passing:
 
-| Test | Copre |
+| Test | Covers |
 |---|---|
-| `test_set_add_and_history` | Imposta/aggiungi, giorni e ore, storico, variazione nulla, negativo e copertura |
-| `test_expiring_quota_consumed_first` | Le quote con scadenza si riducono per prime |
-| `test_reduce_with_taken_leaves` | Riduzione con assenze godute, negativo senza scendere sotto il goduto |
-| `test_negative_initial_and_transfer` | Saldo iniziale negativo, trasferimenti "azzera il negativo" e "tutto il saldo" con coefficiente, banca ore negativa |
-| `test_overtime_bank` | Rettifiche della banca ore |
-| `test_employee_sees_only_own` | Visibilità del dipendente e dei colleghi |
-| `test_manager_edits_collaborator` | Responsabile senza diritti sul personale, dalla scheda pubblica |
-| `test_wizard_unit_conversion` | Conversione giorni/ore e precisione a 6 decimali |
-| `test_factor_on_days` | Coefficiente 1,2 su giorni e nota *Scalatura* |
-| `test_factor_on_overtime_recovery` | Coefficiente 0,87 su un recupero dalla banca ore |
-| `test_paid_overtime_not_banked` | Straordinari pagati esclusi dalla banca ore |
+| `test_set_add_and_history` | Set/add, days and hours, history, zero change, negative and coverage |
+| `test_expiring_quota_consumed_first` | Allocations with expiration are reduced first |
+| `test_reduce_with_taken_leaves` | Reduction with time off taken, negative without going below what was taken |
+| `test_negative_initial_and_transfer` | Negative initial balance, "clear the negative" and "whole balance" transfers with factor, negative overtime bank |
+| `test_overtime_bank` | Overtime bank adjustments |
+| `test_employee_sees_only_own` | Visibility for the employee and colleagues |
+| `test_manager_edits_collaborator` | Manager without HR access rights, from the public employee form |
+| `test_wizard_unit_conversion` | Days/hours conversion and 6-decimal precision |
+| `test_factor_on_days` | Factor 1.2 on days and *Deduction* note |
+| `test_factor_on_overtime_recovery` | Factor 0.87 on a recovery from the overtime bank |
+| `test_paid_overtime_not_banked` | Paid overtime excluded from the overtime bank |
 
-Esecuzione (Odoo 18, DB con `hr_holidays_attendance` già installato):
+Running them (Odoo 18, database with `hr_holidays_attendance` already installed):
 
 ```bash
-odoo-bin -c <conf> -d <db_test> -i hr_leave_balance_adjustment --stop-after-init
-odoo-bin -c <conf> -d <db_test> -u hr_leave_balance_adjustment \
-    --test-tags /hr_leave_balance_adjustment --stop-after-init --http-port=<porta libera>
+odoo-bin -c <conf> -d <test_db> -i hr_leave_balance_adjustment --stop-after-init
+odoo-bin -c <conf> -d <test_db> -u hr_leave_balance_adjustment \
+    --test-tags /hr_leave_balance_adjustment --stop-after-init --http-port=<free port>
 ```
 
-Su un DB nuovo installare prima i moduli e poi lanciare i test con `-u`: con `-i` e
-`--test-tags` insieme partono anche i test di `web`, che richiedono `website`.
+On a new database install the modules first and then run the tests with `-u`: with `-i` and
+`--test-tags` together the `web` tests run too, and they require `website`.
 
-La procedura guidata è provata con `Form` (comportamento del client simulato); l'aspetto
-grafico va verificato a mano nel browser.
+The wizard is tested with `Form` (simulated client behaviour); the visual layout must be
+checked by hand in the browser.
 
-## 8. Limiti e debito tecnico
+### Translations
+The template is exported from a database with the module installed:
 
-- Coefficiente non retroattivo (D7).
-- La tab è definita due volte nelle viste (scheda completa e pubblica): Odoo non permette di
-  condividere frammenti di vista fra modelli diversi.
-- Le allocazioni gestite risultano scritte dall'utente di sistema (D4); l'autore reale è nel
-  movimento.
-- Nessuna traduzione `i18n/`: le stringhe sono in italiano nel codice.
-- Versione del manifest ancora `18.0.1.0.0`: da incrementare al primo rilascio.
+```bash
+odoo-bin -c <conf> -d <test_db> --i18n-export=i18n/hr_leave_balance_adjustment.pot \
+    --modules=hr_leave_balance_adjustment --stop-after-init
+```
+
+When source texts change, export the template again and update the `.po` files (for example
+with `msgmerge`, or by loading them in Odoo and exporting each language); all 116 entries are
+translated in each language. To check them, load the languages on a test database
+(`--load-language=it_IT,fr_FR,es_ES,de_DE`).
+
+## 8. Limitations and technical debt
+
+- Factor not retroactive (D7).
+- The tab is defined twice in the views (full and public employee form): Odoo does not allow
+  sharing view fragments between different models.
+- Managed allocations appear as written by the system user (D4); the actual author is in the
+  entry.
+- `_fmt` always formats numbers with a decimal comma, whatever the user's language.
+- Stored `balance_name` in the company language (D10): users with another language see it in
+  the company language when grouping.
+- Manifest version still `18.0.1.0.0`: to be increased at the first release.

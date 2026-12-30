@@ -1,41 +1,47 @@
 # Changelog
 
-Tutte le modifiche rilevanti di `hr_leave_balance_adjustment`.
-Formato [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); le versioni seguono quelle
-del manifest (`18.0.x.y.z`). I riferimenti fra parentesi sono i commit.
+All notable changes to `hr_leave_balance_adjustment`.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow the manifest
+(`18.0.x.y.z`). References in brackets are commits.
 
 ## [Unreleased]
 
-Prima versione, non ancora rilasciata in produzione (manifest `18.0.1.0.0`).
+First version, not yet released to production (manifest `18.0.1.0.0`).
 
 ### Added
-- Tab **Ferie e permessi** sulla scheda del dipendente (completa e pubblica): tabella dei saldi
-  per tipo di assenza con allocazione e banca ore, elenco dei movimenti (291ee50).
-- Procedura **Aggiorna saldo** con "Imposta il saldo a" e "Aggiungi o togli", data, motivo e
-  scadenza facoltativa; storico `hr.leave.balance.adjustment` con saldo prima e dopo; menu
-  *Ferie > Gestione > Rettifiche dei saldi* (291ee50).
-- Permessi: il dipendente vede i propri saldi; responsabile diretto e approvatore ferie
-  modificano quelli dei collaboratori; responsabili ferie tutti (291ee50).
-- Quantità inseribile in giorni o in ore, con conversione secondo l'orario del dipendente;
-  colonna *Inserito* nello storico (6f8df31).
-- **Coefficiente di scalatura** sui tipi di assenza (es. ferie 1,2, recupero straordinari
-  0,87) e riga *Scalatura* sulla richiesta (aeade5e).
-- Opzione per dipendente **Accumula gli straordinari in banca ore** (straordinari pagati)
-  (aeade5e).
-- **Saldi negativi** tramite la quota separata "Saldo negativo", riportata a zero dalle
-  aggiunte successive (fc3a5d9).
-- Operazione **Trasferisci ad altro saldo** con coefficiente di conversione e quantità
-  indicata, tutto il saldo di origine o quanto basta per azzerare il negativo; movimenti
-  collegati e filtro *Trasferimenti* (fc3a5d9).
+- **Time Off Balances** tab on the employee form (full and public): balance table per time
+  off type with allocation and overtime bank, list of entries (291ee50).
+- **Update Balance** wizard with "Set balance to" and "Add or remove", date, reason and
+  optional expiration; `hr.leave.balance.adjustment` history with balance before and after;
+  *Time Off > Management > Balance Adjustments* menu (291ee50).
+- Access rights: employees see their own balances; the direct manager and the time off
+  approver change those of the employees they manage; time off officers change all (291ee50).
+- Quantity can be entered in days or hours, converted with the employee's working schedule;
+  *Entered* column in the history (6f8df31).
+- **Deduction Factor** on time off types (e.g. time off 1.2, overtime recovery 0.87) and
+  *Deduction* line on the request (aeade5e).
+- Per-employee **Bank Overtime Hours** option (paid overtime) (aeade5e).
+- **Negative balances** through the separate "Negative balance" allocation, brought back to
+  zero by later additions (fc3a5d9).
+- **Transfer to another balance** operation with conversion factor and entered quantity, whole
+  source balance or enough to clear the negative balance; linked entries and *Transfers*
+  filter (fc3a5d9).
+- Translations: Italian, French, Spanish and German (`i18n/`).
 
 ### Changed
-- Le etichette delle unità della procedura guidata sono traducibili (cb2cad5).
-- Refactoring senza cambi di comportamento: conversioni, domini delle allocazioni, costanti di
-  precisione, tabella dei saldi in `models/balance_summary.py`, riduzione e copertura del saldo
-  negativo, controlli e anteprima divisi in funzioni, test per scenario (283158b, 1b94715,
-  0de79ec, 023a44c, 98e5fb9, 7ffa798, 17c1dfb, a5a8795, d2d66f2, e5e5cc7, 5b74ce3, b624f05).
+- Source texts (labels, messages, views, menus) are now in English, as Odoo expects; the
+  Italian interface is unchanged through `i18n/it.po`. Documentation, comments and docstrings
+  are in English.
+- The stored balance name of an entry is written in the language of the employee's company,
+  not in the language of the user who records it.
+- Unit labels of the wizard are translatable (cb2cad5).
+- Refactoring with no change in behaviour: conversions, allocation domains, precision
+  constants, balance table in `models/balance_summary.py`, reduction and coverage of the
+  negative balance, checks and preview split into functions, tests by scenario (283158b,
+  1b94715, 0de79ec, 023a44c, 98e5fb9, 7ffa798, 17c1dfb, a5a8795, d2d66f2, e5e5cc7, 5b74ce3,
+  b624f05).
 
 ### Fixed
-- Inserendo ore su un saldo in giorni la quantità veniva arrotondata a 2 decimali
-  (es. 1 ora = 0,13 giorni invece di 0,125) (f44eda4).
-- Una quota ridotta a zero era riconosciuta con 4 decimali invece di 6 (7872d23).
+- Entering hours on a balance in days rounded the quantity to 2 decimals (e.g. 1 hour = 0.13
+  days instead of 0.125) (f44eda4).
+- An allocation reduced to zero was detected with 4 decimals instead of 6 (7872d23).

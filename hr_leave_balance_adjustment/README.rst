@@ -2,140 +2,147 @@
 HR Leave Balance Adjustment
 ============================
 
-Scheda **Ferie e permessi** sul dipendente per vedere e correggere i saldi di
-ferie, permessi e banca ore senza passare dalle singole allocazioni di Odoo.
-Ogni correzione resta nello storico con motivo, data, utente e saldo prima e
-dopo.
+A **Time Off Balances** tab on the employee form to view and correct time off,
+leave permission and overtime bank balances without editing Odoo's individual
+allocations. Every correction is kept in a history with reason, date, user and
+balance before and after.
 
-Odoo 18 Community. Dipende da ``hr_holidays_attendance`` (Ferie + Presenze).
-Documentazione tecnica in ``docs/ARCHITECTURE.md``, modifiche in
+Odoo 18 Community. Depends on ``hr_holidays_attendance`` (Time Off +
+Attendances). Technical documentation in ``docs/ARCHITECTURE.md``, changes in
 ``CHANGELOG.md``.
 
-Installazione
-=============
+Installation
+============
 
-#. Rendere disponibili i sorgenti di ``hr_holidays``, ``hr_attendance`` e
-   ``hr_holidays_attendance`` e mettere il modulo nell'``addons_path``.
-#. Installare **HR Leave Balance Adjustment** da *Applicazioni* (oppure
+#. Make the ``hr_holidays``, ``hr_attendance`` and ``hr_holidays_attendance``
+   sources available and put the module in the ``addons_path``.
+#. Install **HR Leave Balance Adjustment** from *Apps* (or
    ``odoo-bin -i hr_leave_balance_adjustment``).
 
-Non crea azioni pianificate né dati iniziali.
+It creates no scheduled actions and no initial data.
 
-Configurazione
-==============
+Translations are included for Italian, French, Spanish and German
+(``i18n/``). They are loaded with the language; after an update of the
+module, use *Settings > Translations > Languages > Update* or
+``odoo-bin -u hr_leave_balance_adjustment --i18n-overwrite``.
 
-Tipi di assenza
----------------
+Configuration
+=============
 
-In *Ferie > Configurazione > Tipi di assenza*:
-
-* **Unità** (standard): giorni per le ferie, ore per permessi e recuperi.
-  La scheda e le rettifiche usano l'unità del tipo.
-* **Coefficiente di scalatura** (nuovo, predefinito 1): quanto scala ogni
-  giorno o ora *lavorativa* di assenza. Esempi: 1,2 se il contratto conta
-  ogni giorno di ferie come 1,2; 0,87 per un recupero straordinari che scala
-  dalla banca ore meno di un'ora per ogni ora di assenza. La richiesta di
-  assenza mostra la riga *Scalatura* (es. "5 giorni lavorativi × 1,2").
-* **Consenti saldo negativo** (standard): serve solo se il dipendente deve
-  poter *chiedere* assenze oltre il saldo. Le rettifiche del modulo possono
-  portare un saldo in negativo anche senza.
-
-Dipendenti
-----------
-
-Nella scheda *Ferie e permessi* (visibile all'ufficio personale):
-
-* **Accumula gli straordinari in banca ore** (attivo di default). Spento, gli
-  straordinari restano nelle presenze, da pagare, ma non entrano nella banca
-  ore, che contiene solo le rettifiche manuali.
-
-Uso
-===
-
-Scheda Ferie e permessi
------------------------
-
-Sulla scheda del dipendente, tab **Ferie e permessi**:
-
-* tabella dei saldi: per ogni tipo con allocazione assegnato, goduto,
-  richiesto, residuo (in rosso se negativo) e prossima scadenza; in fondo la
-  **Banca ore**;
-* elenco dei **Movimenti** (le rettifiche registrate);
-* pulsante **Aggiorna saldo** per chi può modificare.
-
-Aggiorna saldo
+Time off types
 --------------
 
-Tre operazioni:
+In *Time Off > Configuration > Time Off Types*:
 
-**Imposta il saldo a**
-  Il saldo diventa il valore indicato; viene registrata la differenza. Per i
-  saldi iniziali (dal cedolino) e per allineare un saldo.
+* **Unit** (standard): days for time off, hours for leave permissions and
+  overtime recovery. The tab and the adjustments use the unit of the type.
+* **Deduction Factor** (new, default 1): how much each *working* day or hour
+  of time off deducts. Examples: 1.2 if the contract counts each day of time
+  off as 1.2; 0.87 for an overtime recovery that deducts less than one hour
+  from the overtime bank for each hour of absence. The time off request shows
+  a *Deduction* line (e.g. "5 working days × 1.2").
+* **Allow negative cap** (standard): only needed if the employee must be able
+  to *request* time off beyond the balance. The module's adjustments can make
+  a balance negative even without it.
 
-**Aggiungi o togli**
-  Variazione positiva o negativa. Per le aggiunte si può indicare una
-  **scadenza** (es. residui degli anni precedenti): quella quota viene
-  consumata per prima e azzerata da Odoo alla scadenza.
+Employees
+---------
 
-**Trasferisci ad altro saldo**
-  Toglie da un saldo e aggiunge a un altro in un'unica operazione (es. dalla
-  banca ore ai riposi compensativi), con un **coefficiente di conversione**
-  (predefinito 1) e tre modi di indicare la quantità: quella scritta, *tutto
-  il saldo di origine*, *quanto basta per azzerare il negativo della
-  destinazione*. I due movimenti restano collegati.
+On the *Time Off Balances* tab (visible to the HR office):
 
-In tutte le operazioni:
+* **Bank Overtime Hours** (enabled by default). When disabled, overtime stays
+  in attendances, to be paid, but does not go into the overtime bank, which
+  then contains only manual adjustments.
 
-* la quantità si inserisce in **giorni** o in **ore**; se diversa dall'unità
-  del saldo viene convertita con le ore giornaliere dell'orario del
-  dipendente (es. 8);
-* la finestra mostra saldo attuale e saldo dopo (anche della destinazione) e
-  avvisa se un saldo diventa negativo;
-* data e **motivo** sono obbligatori.
+Usage
+=====
 
-Saldi negativi
+Time Off Balances tab
+---------------------
+
+On the employee form, **Time Off Balances** tab:
+
+* balance table: for each type with allocation, allocated, taken, requested,
+  remaining (in red when negative) and next expiration; the **Overtime Bank**
+  is at the bottom;
+* list of **Entries** (the recorded adjustments);
+* **Update Balance** button for users who can edit.
+
+Update Balance
 --------------
 
-Una riduzione che supera il saldo porta il saldo in negativo: la parte
-mancante va in una quota separata **"Saldo negativo"**, che le aggiunte
-successive riportano prima a zero. Le quote già usate da assenze godute o
-richieste non vengono toccate. Anche la banca ore può andare in negativo.
+Three operations:
 
-Storico
+**Set balance to**
+  The balance becomes the entered value; the difference is recorded. Used for
+  initial balances (from the payslip) and to align a balance.
+
+**Add or remove**
+  Positive or negative change. An **expiration** date can be set for
+  additions (e.g. amounts left from previous years): that amount is used
+  first and cleared by Odoo when it expires.
+
+**Transfer to another balance**
+  Takes from one balance and adds to another in a single operation (e.g. from
+  the overtime bank to compensatory time off), with a **conversion factor**
+  (default 1) and three ways to set the quantity: the entered one, *whole
+  source balance*, *enough to clear the destination's negative balance*. The
+  two entries stay linked.
+
+In all operations:
+
+* the quantity is entered in **days** or **hours**; if it differs from the
+  balance unit, it is converted with the daily hours of the employee's
+  working schedule (e.g. 8);
+* the dialog shows the current balance and the balance after (of the
+  destination too) and warns when a balance becomes negative;
+* date and **reason** are required.
+
+Negative balances
+-----------------
+
+A reduction larger than the balance makes it negative: the shortfall goes
+into a separate **"Negative balance"** allocation, which later additions bring
+back to zero first. Amounts already used by time off taken or requested are
+not touched. The overtime bank can go negative too.
+
+History
 -------
 
-*Ferie > Gestione > Rettifiche dei saldi* (responsabili ferie): tutti i
-movimenti, raggruppabili per dipendente o saldo, con il filtro
-*Trasferimenti*. Ogni movimento riporta il valore inserito (es. "1 giorno"),
-la variazione nell'unità del saldo, saldo prima e dopo, motivo e utente. I
-movimenti non si modificano né si cancellano: un errore si corregge con un
-nuovo movimento.
+*Time Off > Management > Balance Adjustments* (time off officers): all
+entries, grouped by employee or balance, with the *Transfers* filter. Each
+entry shows the entered value (e.g. "1 day"), the change in the balance unit,
+balance before and after, reason and user. Entries cannot be edited or
+deleted: a mistake is corrected with a new entry.
 
-Permessi
-========
+Access rights
+=============
 
-* **Il dipendente** vede i propri saldi e movimenti (anche dalla scheda
-  pubblica), non li modifica e non vede quelli dei colleghi.
-* **Il responsabile diretto e l'approvatore ferie** del dipendente vedono e
-  modificano i saldi dei propri collaboratori, anche senza diritti sul
-  personale.
-* **Responsabili ferie e amministratori** vedono e modificano tutti i saldi.
+* **The employee** sees their own balances and entries (also from the public
+  employee form), cannot change them and does not see those of colleagues.
+* **The direct manager and the time off approver** of the employee see and
+  change the balances of the employees they manage, even without HR access
+  rights.
+* **Time off officers and administrators** see and change all balances.
 
-L'opzione *Accumula gli straordinari in banca ore* è modificabile solo
-dall'ufficio personale.
+The *Bank Overtime Hours* option can only be changed by the HR office.
 
-Limiti noti
-===========
+Known limitations
+=================
 
-* Il coefficiente di scalatura vale per le richieste nuove o di cui si
-  cambiano le date: le assenze già registrate non vengono ricalcolate.
-* Odoo mostra i saldi con 2 decimali; le quantità sono salvate con 6.
-* Riattivando *Accumula gli straordinari in banca ore* rientrano nel saldo
-  anche gli straordinari passati.
-* Le allocazioni create dal modulo risultano modificate dall'utente di
-  sistema (OdooBot): l'autore reale è nello storico delle rettifiche.
+* The deduction factor applies to new requests and to those whose dates are
+  changed: time off already recorded is not recomputed.
+* Odoo shows balances with 2 decimals; quantities are stored with 6.
+* Re-enabling *Bank Overtime Hours* also brings past overtime back into the
+  balance.
+* Allocations created by the module appear as changed by the system user
+  (OdooBot): the actual author is in the adjustment history.
+* Numbers in the balance table, in the *Deduction* line and in the dialog
+  notes always use a decimal comma (e.g. "2,5"), whatever the language.
+* The balance name stored on each entry (used to group them) is written in
+  the language of the employee's company.
 
-Licenza
+License
 =======
 
-AGPL-3 (vedi ``LICENSE``).
+AGPL-3 (see ``LICENSE``).
