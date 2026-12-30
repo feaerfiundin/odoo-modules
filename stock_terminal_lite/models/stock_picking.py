@@ -200,25 +200,9 @@ class StockPicking(models.Model):
             if key in done:
                 continue
             done.add(key)
-            uom = line.product_id.uom_id.name
-            loc = line.location_id.complete_name
             user = line.check_user_id or self.env.user
-            if line.check_state == "ok":
-                body = Markup(
-                    "<p><b>%s</b></p><ul><li>%s: %s</li><li>%s: %s %s</li><li>%s: %s</li></ul>"
-                ) % (_("Giacenza verificata da terminale"), _("Ubicazione"), loc,
-                     _("Quantità confermata"), _fmt(line.counted_qty), uom,
-                     _("Documento"), self.name)
-            else:
-                body = Markup(
-                    "<p><b>%s</b></p><ul><li>%s: %s</li><li>%s: %s %s</li>"
-                    "<li>%s: %s %s</li><li>%s: %s</li></ul><p>%s</p>"
-                ) % (_("Differenza di giacenza rilevata da terminale"),
-                     _("Ubicazione"), loc,
-                     _("Attesa"), _fmt(line.expected_qty), uom,
-                     _("Contata"), _fmt(line.counted_qty), uom,
-                     _("Documento"), self.name,
-                     _("Il conteggio è in Inventario fisico, da controllare e applicare."))
+            body = self._stl_check_message(line)
+            if line.check_state != "ok":
                 self.env["stock.terminal.line"].with_user(user).stl_count(
                     line.product_id, line.location_id, line.counted_qty, absolute=True)
             line.product_id.product_tmpl_id.sudo().message_post(
@@ -227,6 +211,26 @@ class StockPicking(models.Model):
                 message_type="comment",
                 subtype_xmlid="mail.mt_note",
             )
+
+    def _stl_check_message(self, line):
+        """Testo della nota sul prodotto per una verifica: confermata o con differenza."""
+        uom = line.product_id.uom_id.name
+        loc = line.location_id.complete_name
+        if line.check_state == "ok":
+            return Markup(
+                "<p><b>%s</b></p><ul><li>%s: %s</li><li>%s: %s %s</li><li>%s: %s</li></ul>"
+            ) % (_("Giacenza verificata da terminale"), _("Ubicazione"), loc,
+                 _("Quantità confermata"), _fmt(line.counted_qty), uom,
+                 _("Documento"), self.name)
+        return Markup(
+            "<p><b>%s</b></p><ul><li>%s: %s</li><li>%s: %s %s</li>"
+            "<li>%s: %s %s</li><li>%s: %s</li></ul><p>%s</p>"
+        ) % (_("Differenza di giacenza rilevata da terminale"),
+             _("Ubicazione"), loc,
+             _("Attesa"), _fmt(line.expected_qty), uom,
+             _("Contata"), _fmt(line.counted_qty), uom,
+             _("Documento"), self.name,
+             _("Il conteggio è in Inventario fisico, da controllare e applicare."))
 
     # ------------------------------------------------------------------
     # Validazione
