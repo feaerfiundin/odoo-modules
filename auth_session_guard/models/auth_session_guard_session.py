@@ -162,25 +162,29 @@ class AuthSessionGuardSession(models.Model):
     # Richieste HTTP
     # ------------------------------------------------------------------
     @api.model
-    def _guard_write_apart(self, rec_id, vals):
-        """Scrive con un cursore separato: la richiesta può avere un cursore in sola lettura."""
+    def _guard_apart(self, func, what):
+        """Esegue func(model) con un cursore separato, come superutente: la richiesta può
+        avere un cursore in sola lettura. Gli errori (conflitti, richieste parallele della
+        stessa sessione) vengono solo registrati."""
         try:
             with self.env.registry.cursor() as cr:
+                # env in una variabile: la transazione tiene gli ambienti con riferimenti
+                # deboli e alla commit salva solo le scritture di quelli ancora vivi
                 env = api.Environment(cr, SUPERUSER_ID, {})
-                env[self._name].browse(rec_id).write(vals)
-        except Exception as e:  # noqa: BLE001 - conflitti o cursore di sola lettura nei test
-            _logger.debug("auth_session_guard: scrittura saltata (%s)", e)
+                func(env[self._name])
+        except Exception as e:  # noqa: BLE001
+            _logger.debug("auth_session_guard: %s saltata (%s)", what, e)
+
+    @api.model
+    def _guard_write_apart(self, rec_id, vals):
+        self._guard_apart(lambda model: model.browse(rec_id).write(vals), "scrittura")
 
     @api.model
     def _guard_open_apart(self, user_id, token, ip, user_agent, terminal):
-        try:
-            with self.env.registry.cursor() as cr:
-                env = api.Environment(cr, SUPERUSER_ID, {})
-                env[self._name]._guard_open(
-                    env["res.users"].browse(user_id), token, ip, user_agent, terminal)
-        except Exception as e:  # noqa: BLE001
-            # Richieste parallele della stessa sessione: il token esiste già.
-            _logger.debug("auth_session_guard: registrazione saltata (%s)", e)
+        # Richieste parallele della stessa sessione: il token può esistere già.
+        self._guard_apart(lambda model: model._guard_open(
+            model.env["res.users"].browse(user_id), token, ip, user_agent, terminal),
+            "registrazione")
 
     @api.model
     def _guard_check_request(self, request):
