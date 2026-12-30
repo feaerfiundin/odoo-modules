@@ -4,7 +4,10 @@ from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare, float_is_zero, float_round
 
+# Decimali per mostrare e confrontare i saldi (come Odoo, che li arrotonda a 2)
 PREC = 2
+# Decimali per i calcoli sulle quantità: 1 ora su un saldo in giorni vale 0,125 giorni
+QTY_PREC = 6
 
 
 def _fmt(value):
@@ -176,8 +179,7 @@ class HrLeaveBalanceAdjustment(models.Model):
             raise UserError(_("Scegli il tipo di ferie o permesso."))
         date = date or fields.Date.context_today(self)
         before = self._current_balance(employee, kind, leave_type, date)
-        # 6 decimali: 1 ora su un saldo in giorni vale 0,125 giorni
-        delta = float_round(quantity - before if mode == "set" else quantity, precision_digits=6)
+        delta = float_round(quantity - before if mode == "set" else quantity, precision_digits=QTY_PREC)
         if float_is_zero(delta, precision_digits=PREC):
             raise UserError(_("Il saldo è già %s: nessuna variazione.", _fmt(before)))
         if date_to and delta < 0:
@@ -240,14 +242,14 @@ class HrLeaveBalanceAdjustment(models.Model):
             for negative in self._negative_allocations(employee, leave_type):
                 cover = min(days, -negative.number_of_days)
                 new_days = negative.number_of_days + cover
-                if float_is_zero(new_days, precision_digits=6):
+                if float_is_zero(new_days, precision_digits=QTY_PREC):
                     negative.number_of_days = 0.0
                     negative.action_refuse()
                 else:
                     negative.number_of_days = new_days
                 touched |= negative
                 days -= cover
-                if float_is_zero(days, precision_digits=6):
+                if float_is_zero(days, precision_digits=QTY_PREC):
                     return touched
         allocation = Allocation.search(
             self._managed_domain(employee, leave_type)
@@ -311,8 +313,8 @@ class HrLeaveBalanceAdjustment(models.Model):
             else:
                 allocation.number_of_days = max(new_days, 0.0)
             touched |= allocation
-            rest = float_round(rest - take, precision_digits=6)
-            if float_is_zero(rest, precision_digits=6):
+            rest = float_round(rest - take, precision_digits=QTY_PREC)
+            if float_is_zero(rest, precision_digits=QTY_PREC):
                 return touched
         # quello che manca va nel saldo negativo (allocazione separata: le quote positive non
         # scendono mai sotto quanto già goduto o richiesto)
@@ -335,8 +337,8 @@ class HrLeaveBalanceAdjustment(models.Model):
         source, dest: (kind, leave_type o None); quantità nelle unità dei rispettivi saldi."""
         if source[0] == dest[0] and (source[0] == "overtime" or source[1] == dest[1]):
             raise UserError(_("Origine e destinazione del trasferimento coincidono."))
-        if float_compare(source_qty, 0, precision_digits=6) <= 0 \
-                or float_compare(dest_qty, 0, precision_digits=6) <= 0:
+        if float_compare(source_qty, 0, precision_digits=QTY_PREC) <= 0 \
+                or float_compare(dest_qty, 0, precision_digits=QTY_PREC) <= 0:
             raise UserError(_("La quantità da trasferire deve essere maggiore di zero."))
         out = self._apply_adjustment(
             employee, source[0], -source_qty,

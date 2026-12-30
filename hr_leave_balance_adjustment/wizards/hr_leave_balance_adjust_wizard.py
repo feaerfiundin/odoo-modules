@@ -2,7 +2,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
 
-from ..models.hr_leave_balance_adjustment import _fmt
+from ..models.hr_leave_balance_adjustment import PREC, _fmt
 
 KINDS = [("leave", "Ferie e permessi"), ("overtime", "Banca ore")]
 UNITS = [("day", "giorni"), ("hour", "ore")]
@@ -144,9 +144,9 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
             wiz.dest_current_balance = dest_current
             wiz.dest_new_balance = dest_current + dest_qty
             negatives = []
-            if float_compare(wiz.new_balance, 0, precision_digits=2) < 0:
+            if float_compare(wiz.new_balance, 0, precision_digits=PREC) < 0:
                 negatives.append(_("origine") if wiz.mode == "transfer" else _("saldo"))
-            if wiz.mode == "transfer" and float_compare(wiz.dest_new_balance, 0, precision_digits=2) < 0:
+            if wiz.mode == "transfer" and float_compare(wiz.dest_new_balance, 0, precision_digits=PREC) < 0:
                 negatives.append(_("destinazione"))
             wiz.negative_warning = (
                 _("Attenzione: il saldo (%s) diventa negativo.", ", ".join(negatives))
