@@ -143,7 +143,7 @@ class TestBalanceAdjustment(TransactionCase):
         self._reg(self.officer, "overtime", -6, "ore pagate")
         self.assertEqual(self.emp.sudo().total_overtime, 8)
 
-    def test_access_rights(self):
+    def test_employee_sees_only_own(self):
         self._reg(self.officer, "leave", 10, "saldo", mode="set", leave_type=self.ferie)
         # il dipendente vede i propri saldi ma non li modifica
         mine = self.env["hr.employee.public"].with_user(self.worker).browse(self.emp.id)
@@ -159,17 +159,32 @@ class TestBalanceAdjustment(TransactionCase):
         theirs = self.env["hr.employee.public"].with_user(self.other).browse(self.emp.id)
         self.assertFalse(theirs.leave_balance_visible)
         self.assertFalse(self.Adj.with_user(self.other).search([("employee_id", "=", self.emp.id)]))
-        # il responsabile (senza diritti sul personale) modifica dalla scheda pubblica
+
+    def _boss_action(self):
+        """Azione Aggiorna saldo aperta dal responsabile sulla scheda pubblica."""
         boss_view = self.env["hr.employee.public"].with_user(self.boss).browse(self.emp.id)
         self.assertTrue(boss_view.leave_balance_can_edit)
         action = boss_view.action_leave_balance_adjust()
         self.assertEqual(action["res_model"], "hr.leave.balance.adjust.wizard")
+        return action
+
+    def test_manager_edits_collaborator(self):
+        self._reg(self.officer, "leave", 10, "saldo", mode="set", leave_type=self.ferie)
+        # il responsabile (senza diritti sul personale) modifica dalla scheda pubblica
+        action = self._boss_action()
         wiz_form = self._wizard_form(self.boss, action["context"], leave_type_id=self.ferie,
                                      mode="add", quantity=2, reason="accordo")
         self.assertEqual(wiz_form.current_balance, 10)
         self.assertEqual(wiz_form.new_balance, 12)
         wiz_form.save().action_confirm()
         self.assertEqual(self._balance(self.ferie), 12)
+        # ma non quelli di chi non gestisce
+        with self.assertRaises(AccessError):
+            self._reg(self.boss, "leave", 1, "no", leave_type=self.ferie, employee=self.other_emp)
+
+    def test_wizard_unit_conversion(self):
+        self._reg(self.officer, "leave", 12, "saldo", mode="set", leave_type=self.ferie)
+        action = self._boss_action()
         # unità diversa da quella del saldo: 1 giorno di ROL = ore giornaliere
         hpd = self.emp._get_hours_per_day(self.today)
         wiz_form = self._wizard_form(self.boss, action["context"], leave_type_id=self.rol)
@@ -201,9 +216,6 @@ class TestBalanceAdjustment(TransactionCase):
             ("employee_id", "=", self.emp.id), ("holiday_status_id", "=", self.ferie.id),
             ("state", "=", "validate")])
         self.assertAlmostEqual(sum(allocations.mapped("number_of_days")), 12.5 + 1 / hpd, places=6)
-        # ma non quelli di chi non gestisce
-        with self.assertRaises(AccessError):
-            self._reg(self.boss, "leave", 1, "no", leave_type=self.ferie, employee=self.other_emp)
 
 
 @tagged("post_install", "-at_install")
