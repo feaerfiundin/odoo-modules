@@ -12,14 +12,14 @@
                     </group>
                     <group>
                         <field name="date"/>
-                        <field name="reason" placeholder="es. saldo iniziale dal cedolino di dicembre"/>
+                        <field name="reason" placeholder="e.g. initial balance from the December payslip"/>
                     </group>
                 </group>
                 <group>
                     <group>
-                        <separator string="Origine" colspan="2" invisible="mode != 'transfer'"/>
+                        <separator string="Source" colspan="2" invisible="mode != 'transfer'"/>
                         <field name="kind" widget="radio" options="{'horizontal': true}"
-                               string="Saldo"/>
+                               string="Balance"/>
                         <field name="leave_type_id" invisible="kind != 'leave'"
                                required="kind == 'leave'" options="{'no_create': True}"/>
                         <field name="transfer_amount" invisible="mode != 'transfer'"
@@ -44,23 +44,23 @@
                         </div>
                     </group>
                     <group invisible="mode != 'transfer'">
-                        <separator string="Destinazione" colspan="2"/>
+                        <separator string="Destination" colspan="2"/>
                         <field name="dest_kind" widget="radio" options="{'horizontal': true}"
                                required="mode == 'transfer'"/>
                         <field name="dest_leave_type_id" invisible="dest_kind != 'leave'"
                                required="mode == 'transfer' and dest_kind == 'leave'"
                                options="{'no_create': True}"/>
                         <field name="transfer_factor"/>
-                        <label for="dest_quantity" string="Si aggiungono"/>
+                        <label for="dest_quantity" string="Added"/>
                         <div class="o_row">
                             <field name="dest_quantity" digits="[16, 2]"/>
                             <field name="dest_unit_label" nolabel="1"/>
                         </div>
-                        <label for="dest_current_balance" string="Saldo attuale"/>
+                        <label for="dest_current_balance" string="Current Balance"/>
                         <div class="o_row">
                             <field name="dest_current_balance"/> <field name="dest_unit_label" nolabel="1"/>
                         </div>
-                        <label for="dest_new_balance" string="Saldo dopo"/>
+                        <label for="dest_new_balance" string="Balance After"/>
                         <div class="o_row fw-bold">
                             <field name="dest_new_balance"/> <field name="dest_unit_label" nolabel="1"/>
                         </div>
@@ -70,15 +70,15 @@
                     <field name="negative_warning" nolabel="1"/>
                 </div>
                 <div class="text-muted small">
-                    Ferie in giorni, permessi e banca ore in ore: se inserisci l'altra unità
-                    viene convertita con l'orario di lavoro del dipendente.
-                    "Imposta il saldo a" registra la differenza fra il saldo attuale e quello indicato.
-                    Le riduzioni tolgono prima dalle quote che scadono prima; quello che manca va in
-                    "Saldo negativo", che le aggiunte successive riportano verso zero.
+                    Time off in days, leave permissions and overtime bank in hours: if you enter
+                    the other unit, it is converted with the employee's working schedule.
+                    "Set balance to" records the difference between the current balance and the one entered.
+                    Reductions take first from the amounts that expire first; any shortfall goes into
+                    "Negative balance", which later additions bring back towards zero.
                 </div>
                 <footer>
-                    <button name="action_confirm" type="object" string="Registra" class="btn-primary"/>
-                    <button special="cancel" string="Annulla"/>
+                    <button name="action_confirm" type="object" string="Save" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
                 </footer>
             </form>
         </field>

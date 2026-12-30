@@ -1,0 +1,703 @@
+# Translation of Odoo Server.
+# German translation of hr_leave_balance_adjustment.
+# This file contains the translation of the following modules:
+# 	* hr_leave_balance_adjustment
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 16:21+0000\n"
+"PO-Revision-Date: 2026-12-30 16:21+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+msgid "%(qty)s %(unit)s by %(date)s"
+msgstr "%(qty)s %(unit)s bis %(date)s"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave.py:0
+msgid "%(real)s working %(unit)s × %(factor)s"
+msgstr "%(real)s Arbeits-%(unit)s × %(factor)s"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/wizards/hr_leave_balance_adjust_wizard.py:0
+msgid "= %(qty)s %(unit)s (%(hours)s-hour day)"
+msgstr "= %(qty)s %(unit)s (Arbeitstag mit %(hours)s Stunden)"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__mode__add
+msgid "Add or remove"
+msgstr "Hinzufügen oder abziehen"
+
+#. module: hr_leave_balance_adjustment
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjust_wizard_view_form
+msgid "Added"
+msgstr "Hinzugefügt"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+msgid "Allocated"
+msgstr "Zugewiesen"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,help:hr_leave_balance_adjustment.field_hr_leave_allocation__balance_managed
+msgid ""
+"Allocation managed from the employee's Time Off Balances tab (initial "
+"balance and adjustments)."
+msgstr "Zuweisung, die über den Reiter Abwesenheitssalden des Mitarbeiters verwaltet wird (Anfangssaldo und Korrekturen)."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__allocation_ids
+msgid "Allocations"
+msgstr "Zuweisungen"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__transfer_amount
+msgid "Amount to Transfer"
+msgstr "Zu übertragende Menge"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "An expiration date can only be set when adding."
+msgstr "Ein Ablaufdatum kann nur beim Hinzufügen angegeben werden."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__kind
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__kind
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjust_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_search
+msgid "Balance"
+msgstr "Saldo"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.actions.act_window,name:hr_leave_balance_adjustment.action_hr_leave_balance_adjustment
+#: model:ir.ui.menu,name:hr_leave_balance_adjustment.menu_hr_leave_balance_adjustment
+msgid "Balance Adjustments"
+msgstr "Saldokorrekturen"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__new_balance
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__balance_after
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjust_wizard_view_form
+msgid "Balance After"
+msgstr "Saldo danach"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__balance_before
+msgid "Balance Before"
+msgstr "Saldo davor"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__balance_name
+msgid "Balance Of"
+msgstr "Saldo von"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__unit_label
+msgid "Balance Unit"
+msgstr "Saldoeinheit"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "Balance and adjustments"
+msgstr "Saldo und Korrekturen"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "Balance expiring on %s"
+msgstr "Saldo mit Ablauf am %s"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_employee__leave_balance_html
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_employee_public__leave_balance_html
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_mixin__leave_balance_html
+msgid "Balances"
+msgstr "Salden"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_employee__overtime_bank
+msgid "Bank Overtime Hours"
+msgstr "Überstunden auf dem Überstundenkonto sammeln"
+
+#. module: hr_leave_balance_adjustment
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjust_wizard_view_form
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__quantity
+msgid "Change"
+msgstr "Änderung"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__transfer_factor
+msgid "Conversion Factor"
+msgstr "Umrechnungsfaktor"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__conversion_note
+msgid "Conversion Note"
+msgstr "Umrechnungshinweis"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__converted_quantity
+msgid "Converted Quantity"
+msgstr "Umgerechnete Menge"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__create_uid
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__create_uid
+msgid "Created by"
+msgstr "Erstellt von"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__create_date
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__create_date
+msgid "Created on"
+msgstr "Erstellt am"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__current_balance
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjust_wizard_view_form
+msgid "Current Balance"
+msgstr "Aktueller Saldo"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__date
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__date
+msgid "Date"
+msgstr "Datum"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave__deduction_note
+msgid "Deduction"
+msgstr "Abzug"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave__deduction_factor
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_type__deduction_factor
+msgid "Deduction Factor"
+msgstr "Abzugsfaktor"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__dest_unit_label
+msgid "Dest Unit Label"
+msgstr "Einheit des Ziels"
+
+#. module: hr_leave_balance_adjustment
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjust_wizard_view_form
+msgid "Destination"
+msgstr "Ziel"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__dest_new_balance
+msgid "Destination Balance After"
+msgstr "Zielsaldo danach"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__dest_current_balance
+msgid "Destination Current Balance"
+msgstr "Aktueller Zielsaldo"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__dest_quantity
+msgid "Destination Quantity"
+msgstr "Menge im Ziel"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__dest_leave_type_id
+msgid "Destination Type"
+msgstr "Zieltyp"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__display_name
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__display_name
+msgid "Display Name"
+msgstr "Anzeigename"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_employee
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__employee_id
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__employee_id
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_search
+msgid "Employee"
+msgstr "Mitarbeiter"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__transfer_amount__cover
+msgid "Enough to clear the destination's negative balance"
+msgstr "So viel, wie zum Ausgleich des negativen Zielsaldos nötig ist"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__entered
+msgid "Entered"
+msgstr "Eingegeben"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__transfer_amount__manual
+msgid "Entered quantity"
+msgstr "Eingegebene Menge"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_employee__leave_balance_adjustment_ids
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_employee_public__leave_balance_adjustment_ids
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_mixin__leave_balance_adjustment_ids
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_employee_public_view_form_leave_balance
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.view_employee_form_leave_balance
+msgid "Entries"
+msgstr "Buchungen"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__date_to
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__date_to
+msgid "Expiration"
+msgstr "Ablaufdatum"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__overtime_id
+msgid "Extra Hours Adjustment"
+msgstr "Korrektur der Überstunden"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_allocation__balance_managed
+msgid "From Adjustments"
+msgstr "Aus Korrekturen"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__hours_per_day
+msgid "Hours per Day"
+msgstr "Stunden pro Tag"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,help:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__transfer_factor
+msgid ""
+"How much each unit taken from the source is worth in the destination (1 = "
+"one hour of overtime bank becomes one hour of compensatory time off)."
+msgstr "Wert jeder aus der Quelle abgezogenen Einheit im Ziel (1 = eine Stunde Überstundenkonto wird zu einer Stunde Freizeitausgleich)."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,help:hr_leave_balance_adjustment.field_hr_leave__deduction_factor
+#: model:ir.model.fields,help:hr_leave_balance_adjustment.field_hr_leave_type__deduction_factor
+msgid ""
+"How much each working day (or hour) of time off deducts from the balance. "
+"E.g. 1.2: one day of time off deducts 1.2 days; 0.87: one hour of recovery "
+"deducts 0.87 hours from the overtime bank. Applies to new requests and to "
+"those whose dates are changed: time off already recorded does not change."
+msgstr "Wie viel jeder Arbeitstag (oder jede Arbeitsstunde) der Abwesenheit vom Saldo abzieht. Z. B. 1,2: ein Urlaubstag zieht 1,2 Tage ab; 0,87: eine Stunde Ausgleich zieht 0,87 Stunden vom Überstundenkonto ab. Gilt für neue Anträge und für solche, deren Daten geändert werden: bereits erfasste Abwesenheiten ändern sich nicht."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__id
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__id
+msgid "ID"
+msgstr "ID"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,help:hr_leave_balance_adjustment.field_hr_employee__overtime_bank
+msgid ""
+"If disabled, overtime stays in attendances (to be paid) but does not go into"
+" the overtime bank: the balance only contains manual adjustments and no time"
+" off can be taken from it beyond that balance."
+msgstr "Wenn deaktiviert, bleiben Überstunden in den Anwesenheiten (zur Auszahlung), fließen aber nicht in das Überstundenkonto: Der Saldo enthält nur manuelle Korrekturen, und über diesen Saldo hinaus kann kein Ausgleich beantragt werden."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__write_uid
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__write_uid
+msgid "Last Updated by"
+msgstr "Zuletzt aktualisiert von"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__write_date
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__write_date
+msgid "Last Updated on"
+msgstr "Zuletzt aktualisiert am"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_employee__leave_balance_can_edit
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_employee_public__leave_balance_can_edit
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_mixin__leave_balance_can_edit
+msgid "Leave Balance Can Edit"
+msgstr "Salden bearbeitbar"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_employee__leave_balance_visible
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_employee_public__leave_balance_visible
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_mixin__leave_balance_visible
+msgid "Leave Balance Visible"
+msgstr "Salden sichtbar"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__transfer_id
+msgid "Linked Transfer"
+msgstr "Verknüpfte Übertragung"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__negative_warning
+msgid "Negative Warning"
+msgstr "Warnung negativer Saldo"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "Negative balance"
+msgstr "Negativer Saldo"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+msgid "Next Expiration"
+msgstr "Nächster Ablauf"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__mode
+msgid "Operation"
+msgstr "Vorgang"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,help:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__date_to
+msgid ""
+"Optional, additions only: the amount must be used by this date, then Odoo "
+"clears it."
+msgstr "Optional, nur beim Hinzufügen: Die Menge muss bis zu diesem Datum genommen werden, danach setzt Odoo sie auf null."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__dest_kind__overtime
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__kind__overtime
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjustment__kind__overtime
+msgid "Overtime Bank"
+msgstr "Überstundenkonto"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+msgid "Overtime Bank (paid overtime, adjustments only)"
+msgstr "Überstundenkonto (ausbezahlte Überstunden, nur Korrekturen)"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/wizards/hr_leave_balance_adjust_wizard.py:0
+msgid "Please choose the destination balance."
+msgstr "Bitte wählen Sie den Zielsaldo."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "Please choose the time off type."
+msgstr "Bitte wählen Sie den Abwesenheitstyp."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "Please enter the reason for the adjustment."
+msgstr "Bitte geben Sie den Grund der Korrektur an."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/wizards/hr_leave_balance_adjust_wizard.py:0
+msgid "Please enter the reason for the transfer."
+msgstr "Bitte geben Sie den Grund der Übertragung an."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_employee_public
+msgid "Public Employee"
+msgstr "Öffentlicher Mitarbeiter"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__quantity
+msgid "Quantity"
+msgstr "Menge"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__reason
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__reason
+msgid "Reason"
+msgstr "Grund"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__user_id
+msgid "Recorded By"
+msgstr "Erfasst von"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+msgid "Remaining"
+msgstr "Verbleibend"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+msgid "Requested"
+msgstr "Beantragt"
+
+#. module: hr_leave_balance_adjustment
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjust_wizard_view_form
+msgid "Save"
+msgstr "Speichern"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__mode__set
+msgid "Set balance to"
+msgstr "Saldo festlegen auf"
+
+#. module: hr_leave_balance_adjustment
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjust_wizard_view_form
+msgid "Source"
+msgstr "Quelle"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+msgid "Taken"
+msgstr "Genommen"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "The balance is already %s: nothing to change."
+msgstr "Der Saldo beträgt bereits %s: keine Änderung."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/wizards/hr_leave_balance_adjust_wizard.py:0
+msgid "The conversion factor must be greater than zero."
+msgstr "Der Umrechnungsfaktor muss größer als null sein."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_type.py:0
+msgid "The deduction factor must be greater than zero."
+msgstr "Der Abzugsfaktor muss größer als null sein."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.constraint,message:hr_leave_balance_adjustment.constraint_hr_leave_allocation_duration_check
+msgid "The duration must be greater than 0."
+msgstr "Die Dauer muss größer als 0 sein."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "The expiration date must be after the date."
+msgstr "Das Ablaufdatum muss nach dem Datum liegen."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,help:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__transfer_id
+msgid "The other entry of the same transfer."
+msgstr "Die andere Buchung derselben Übertragung."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "The quantity to transfer must be greater than zero."
+msgstr "Die zu übertragende Menge muss größer als null sein."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "The transfer source and destination are the same."
+msgstr "Quelle und Ziel der Übertragung sind identisch."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__dest_kind__leave
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__kind__leave
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjustment__kind__leave
+msgid "Time Off"
+msgstr "Abwesenheiten"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave_allocation
+msgid "Time Off Allocation"
+msgstr "Abwesenheitszuweisung"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave_balance_adjustment
+msgid "Time Off Balance Adjustment"
+msgstr "Korrektur des Abwesenheitssaldos"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave_balance_summary_mixin
+msgid "Time Off Balance Summary"
+msgstr "Übersicht der Abwesenheitssalden"
+
+#. module: hr_leave_balance_adjustment
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_employee_public_view_form_leave_balance
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.view_employee_form_leave_balance
+msgid "Time Off Balances"
+msgstr "Abwesenheitssalden"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave_balance_mixin
+msgid "Time Off Balances Tab"
+msgstr "Reiter Abwesenheitssalden"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave_type
+msgid "Time Off Type"
+msgstr "Abwesenheitstyp"
+
+#. module: hr_leave_balance_adjustment
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjust_wizard_view_form
+msgid ""
+"Time off in days, leave permissions and overtime bank in hours: if you enter\n"
+"                    the other unit, it is converted with the employee's working schedule.\n"
+"                    \"Set balance to\" records the difference between the current balance and the one entered.\n"
+"                    Reductions take first from the amounts that expire first; any shortfall goes into\n"
+"                    \"Negative balance\", which later additions bring back towards zero."
+msgstr "Urlaub in Tagen, Freistellungen und Überstundenkonto in Stunden: Geben Sie die andere Einheit ein, wird sie anhand des Arbeitszeitplans des Mitarbeiters umgerechnet. „Saldo festlegen auf“ erfasst die Differenz zwischen dem aktuellen und dem eingegebenen Saldo. Kürzungen werden zuerst von den zuerst ablaufenden Mengen abgezogen; der Fehlbetrag geht in „Negativer Saldo“, den spätere Zugänge wieder auf null bringen."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__dest_kind
+msgid "To"
+msgstr "Nach"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "Transfer from %(src)s: %(reason)s"
+msgstr "Übertragung von %(src)s: %(reason)s"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "Transfer to %(dest)s: %(reason)s"
+msgstr "Übertragung nach %(dest)s: %(reason)s"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__mode__transfer
+msgid "Transfer to another balance"
+msgstr "Auf einen anderen Saldo übertragen"
+
+#. module: hr_leave_balance_adjustment
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_search
+msgid "Transfers"
+msgstr "Übertragungen"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__leave_type_id
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__leave_type_id
+msgid "Type"
+msgstr "Typ"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__input_unit
+#: model:ir.model.fields,field_description:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__unit
+msgid "Unit"
+msgstr "Einheit"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,help:hr_leave_balance_adjustment.field_hr_leave_balance_adjust_wizard__input_unit
+msgid ""
+"Unit of the entered quantity. If it differs from the balance unit, it is "
+"converted with the daily hours of the employee's working schedule."
+msgstr "Einheit der eingegebenen Menge. Weicht sie von der Saldoeinheit ab, wird sie mit den täglichen Stunden des Arbeitszeitplans des Mitarbeiters umgerechnet."
+
+#. module: hr_leave_balance_adjustment
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_employee_public_view_form_leave_balance
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.view_employee_form_leave_balance
+msgid "Update Balance"
+msgstr "Saldo aktualisieren"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_employee.py:0
+msgid "Update Balance of %s"
+msgstr "Saldo von %s aktualisieren"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave_balance_adjust_wizard
+msgid "Update Time Off and Overtime Balance"
+msgstr "Abwesenheits- und Überstundensaldo aktualisieren"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields,help:hr_leave_balance_adjustment.field_hr_leave_balance_adjustment__entered
+msgid "Value entered in the adjustment, with its unit."
+msgstr "In der Korrektur eingegebener Wert mit seiner Einheit."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/wizards/hr_leave_balance_adjust_wizard.py:0
+msgid "Warning: the balance (%s) becomes negative."
+msgstr "Achtung: Der Saldo (%s) wird negativ."
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__transfer_amount__all
+msgid "Whole source balance"
+msgstr "Gesamter Quellsaldo"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_employee.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "You cannot change the balances of %s."
+msgstr "Sie können die Salden von %s nicht ändern."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/wizards/hr_leave_balance_adjust_wizard.py:0
+msgid "balance"
+msgstr "Saldo"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+msgid "day"
+msgstr "Tag"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__input_unit__day
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjustment__unit__day
+msgid "days"
+msgstr "Tage"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/wizards/hr_leave_balance_adjust_wizard.py:0
+msgid "destination"
+msgstr "Ziel"
+
+#. module: hr_leave_balance_adjustment
+#: model_terms:ir.ui.view,arch_db:hr_leave_balance_adjustment.hr_leave_balance_adjust_wizard_view_form
+msgid "e.g. initial balance from the December payslip"
+msgstr "z. B. Anfangssaldo aus der Dezember-Abrechnung"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+msgid "hour"
+msgstr "Stunde"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/balance_summary.py:0
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__input_unit__hour
+#: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjustment__unit__hour
+msgid "hours"
+msgstr "Stunden"
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/wizards/hr_leave_balance_adjust_wizard.py:0
+msgid "source"
+msgstr "Quelle"

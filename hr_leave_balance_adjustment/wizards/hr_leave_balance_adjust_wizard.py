@@ -4,59 +4,59 @@ from odoo.tools import float_compare
 
 from ..models.balance_summary import PREC, _fmt
 
-KINDS = [("leave", "Ferie e permessi"), ("overtime", "Banca ore")]
-UNITS = [("day", "giorni"), ("hour", "ore")]
+KINDS = [("leave", "Time Off"), ("overtime", "Overtime Bank")]
+UNITS = [("day", "days"), ("hour", "hours")]
 
 
 class HrLeaveBalanceAdjustWizard(models.TransientModel):
     _name = "hr.leave.balance.adjust.wizard"
-    _description = "Aggiorna saldo ferie, permessi e banca ore"
+    _description = "Update Time Off and Overtime Balance"
 
-    # hr.employee.public: leggibile anche dai responsabili senza diritti sul personale
-    employee_id = fields.Many2one("hr.employee.public", "Dipendente", required=True, readonly=True)
-    mode = fields.Selection([("set", "Imposta il saldo a"), ("add", "Aggiungi o togli"),
-                             ("transfer", "Trasferisci ad altro saldo")],
-                            "Operazione", required=True, default="set")
-    kind = fields.Selection(KINDS, "Saldo", required=True, default="leave")
+    # hr.employee.public: readable also by managers without HR access rights
+    employee_id = fields.Many2one("hr.employee.public", "Employee", required=True, readonly=True)
+    mode = fields.Selection([("set", "Set balance to"), ("add", "Add or remove"),
+                             ("transfer", "Transfer to another balance")],
+                            "Operation", required=True, default="set")
+    kind = fields.Selection(KINDS, "Balance", required=True, default="leave")
     leave_type_id = fields.Many2one(
-        "hr.leave.type", "Tipo", domain="[('requires_allocation', '=', 'yes')]")
-    dest_kind = fields.Selection(KINDS, "Verso", default="leave")
+        "hr.leave.type", "Type", domain="[('requires_allocation', '=', 'yes')]")
+    dest_kind = fields.Selection(KINDS, "To", default="leave")
     dest_leave_type_id = fields.Many2one(
-        "hr.leave.type", "Tipo di destinazione", domain="[('requires_allocation', '=', 'yes')]")
+        "hr.leave.type", "Destination Type", domain="[('requires_allocation', '=', 'yes')]")
     transfer_amount = fields.Selection(
-        [("manual", "Quantità indicata"), ("all", "Tutto il saldo di origine"),
-         ("cover", "Quanto basta per azzerare il negativo della destinazione")],
-        "Quanto trasferire", default="manual")
+        [("manual", "Entered quantity"), ("all", "Whole source balance"),
+         ("cover", "Enough to clear the destination's negative balance")],
+        "Amount to Transfer", default="manual")
     transfer_factor = fields.Float(
-        "Coefficiente di conversione", digits=(16, 4), default=1.0,
-        help="Quanto vale nella destinazione ogni unità tolta dall'origine "
-        "(1 = un'ora di banca ore diventa un'ora di riposi compensativi).")
-    quantity = fields.Float("Quantità", digits=(16, 2), compute="_compute_quantity",
+        "Conversion Factor", digits=(16, 4), default=1.0,
+        help="How much each unit taken from the source is worth in the destination "
+        "(1 = one hour of overtime bank becomes one hour of compensatory time off).")
+    quantity = fields.Float("Quantity", digits=(16, 2), compute="_compute_quantity",
                             store=True, readonly=False)
     input_unit = fields.Selection(
-        UNITS, "Unità", required=True,
+        UNITS, "Unit", required=True,
         compute="_compute_input_unit", store=True, readonly=False,
-        help="Unità della quantità inserita. Se diversa da quella del saldo viene "
-        "convertita con le ore giornaliere dell'orario di lavoro del dipendente.")
-    date = fields.Date("Data", required=True, default=fields.Date.context_today)
-    date_to = fields.Date("Scadenza", help="Facoltativa, solo per le aggiunte: entro questa "
-                          "data la quota va goduta, poi Odoo la azzera.")
-    reason = fields.Char("Motivo", required=True)
+        help="Unit of the entered quantity. If it differs from the balance unit, it is "
+        "converted with the daily hours of the employee's working schedule.")
+    date = fields.Date("Date", required=True, default=fields.Date.context_today)
+    date_to = fields.Date("Expiration", help="Optional, additions only: the amount must "
+                          "be used by this date, then Odoo clears it.")
+    reason = fields.Char("Reason", required=True)
 
-    # anteprima
-    hours_per_day = fields.Float("Ore al giorno", compute="_compute_preview")
-    unit_label = fields.Char("Unità del saldo", compute="_compute_preview")
-    converted_quantity = fields.Float("Quantità convertita", digits=(16, 6),
+    # preview
+    hours_per_day = fields.Float("Hours per Day", compute="_compute_preview")
+    unit_label = fields.Char("Balance Unit", compute="_compute_preview")
+    converted_quantity = fields.Float("Converted Quantity", digits=(16, 6),
                                       compute="_compute_preview")
     conversion_note = fields.Char(compute="_compute_preview")
-    current_balance = fields.Float("Saldo attuale", digits=(16, 2), compute="_compute_preview")
-    new_balance = fields.Float("Saldo dopo", digits=(16, 2), compute="_compute_preview")
+    current_balance = fields.Float("Current Balance", digits=(16, 2), compute="_compute_preview")
+    new_balance = fields.Float("Balance After", digits=(16, 2), compute="_compute_preview")
     dest_unit_label = fields.Char(compute="_compute_preview")
-    dest_quantity = fields.Float("Quantità in destinazione", digits=(16, 6),
+    dest_quantity = fields.Float("Destination Quantity", digits=(16, 6),
                                  compute="_compute_preview")
-    dest_current_balance = fields.Float("Saldo attuale destinazione", digits=(16, 2),
+    dest_current_balance = fields.Float("Destination Current Balance", digits=(16, 2),
                                         compute="_compute_preview")
-    dest_new_balance = fields.Float("Saldo dopo destinazione", digits=(16, 2),
+    dest_new_balance = fields.Float("Destination Balance After", digits=(16, 2),
                                     compute="_compute_preview")
     negative_warning = fields.Char(compute="_compute_preview")
 
@@ -125,14 +125,15 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
             wiz.negative_warning = wiz._negative_message()
 
     def _preview_source(self, hpd):
-        """Quantità convertita e saldo prima/dopo del saldo scelto (origine)."""
+        """Converted quantity and before/after of the chosen balance (source)."""
         unit = self._unit_of(self.kind, self.leave_type_id)
         qty = self._convert(self.quantity, self.input_unit, unit, hpd)
         current = self._balance_of(*self._source())
         self.converted_quantity = qty
         self.unit_label = self.env["hr.leave.balance.adjustment"]._unit_label(unit)
         self.conversion_note = (
-            "= %s %s (giornata di %s ore)" % (_fmt(qty), self.unit_label, _fmt(hpd))
+            _("= %(qty)s %(unit)s (%(hours)s-hour day)",
+              qty=_fmt(qty), unit=self.unit_label, hours=_fmt(hpd))
             if self.input_unit != unit and self.quantity else False)
         self.current_balance = current
         if self.mode == "set":
@@ -143,7 +144,7 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
             self.new_balance = current - qty
 
     def _preview_dest(self, hpd):
-        """Quantità e saldo prima/dopo della destinazione di un trasferimento."""
+        """Quantity and before/after of a transfer destination."""
         dest_unit = self._unit_of(self.dest_kind, self.dest_leave_type_id)
         dest_qty = self._convert(self.quantity, self.input_unit, dest_unit, hpd) * self.transfer_factor
         dest_current = (self._balance_of(*self._dest())
@@ -154,15 +155,15 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
         self.dest_new_balance = dest_current + dest_qty
 
     def _negative_message(self):
-        """Avviso se l'operazione porta in negativo origine o destinazione."""
+        """Warning when the operation makes the source or destination negative."""
         negatives = []
         if float_compare(self.new_balance, 0, precision_digits=PREC) < 0:
-            negatives.append(_("origine") if self.mode == "transfer" else _("saldo"))
+            negatives.append(_("source") if self.mode == "transfer" else _("balance"))
         if self.mode == "transfer" and float_compare(self.dest_new_balance, 0, precision_digits=PREC) < 0:
-            negatives.append(_("destinazione"))
+            negatives.append(_("destination"))
         if not negatives:
             return False
-        return _("Attenzione: il saldo (%s) diventa negativo.", ", ".join(negatives))
+        return _("Warning: the balance (%s) becomes negative.", ", ".join(negatives))
 
     # ------------------------------------------------------------------
     def _entered_label(self):
@@ -174,11 +175,11 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
         Adjustment = self.env["hr.leave.balance.adjustment"]
         if self.mode == "transfer":
             if not self._dest_ready():
-                raise UserError(_("Scegli il saldo di destinazione."))
+                raise UserError(_("Please choose the destination balance."))
             if self.transfer_factor <= 0:
-                raise UserError(_("Il coefficiente di conversione deve essere maggiore di zero."))
+                raise UserError(_("The conversion factor must be greater than zero."))
             if not (self.reason or "").strip():
-                raise UserError(_("Indica il motivo del trasferimento."))
+                raise UserError(_("Please enter the reason for the transfer."))
             Adjustment._apply_transfer(
                 self._employee(), self._source(), self._dest(), self.converted_quantity,
                 self.dest_quantity, self.reason.strip(), date=self.date,

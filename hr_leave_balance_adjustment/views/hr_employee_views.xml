@@ -29,41 +29,41 @@
                 <field name="employee_id"/>
                 <field name="leave_type_id"/>
                 <field name="reason"/>
-                <filter name="group_employee" string="Dipendente" context="{'group_by': 'employee_id'}"/>
-                <filter name="group_type" string="Saldo" context="{'group_by': 'balance_name'}"/>
-                <filter name="transfers" string="Trasferimenti" domain="[('transfer_id', '!=', False)]"/>
+                <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                <filter name="group_type" string="Balance" context="{'group_by': 'balance_name'}"/>
+                <filter name="transfers" string="Transfers" domain="[('transfer_id', '!=', False)]"/>
             </search>
         </field>
     </record>
 
     <record id="action_hr_leave_balance_adjustment" model="ir.actions.act_window">
-        <field name="name">Rettifiche dei saldi</field>
+        <field name="name">Balance Adjustments</field>
         <field name="res_model">hr.leave.balance.adjustment</field>
         <field name="view_mode">list</field>
     </record>
 
-    <menuitem id="menu_hr_leave_balance_adjustment" name="Rettifiche dei saldi"
+    <menuitem id="menu_hr_leave_balance_adjustment" name="Balance Adjustments"
               parent="hr_holidays.menu_hr_holidays_management"
               action="action_hr_leave_balance_adjustment" sequence="90"
               groups="hr_holidays.group_hr_holidays_user"/>
 
-    <!-- Scheda completa (ufficio personale) -->
+    <!-- Full employee form (HR office) -->
     <record id="view_employee_form_leave_balance" model="ir.ui.view">
         <field name="name">hr.employee.form.leave.balance</field>
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page name="leave_balance" string="Ferie e permessi" invisible="not leave_balance_visible">
+                <page name="leave_balance" string="Time Off Balances" invisible="not leave_balance_visible">
                     <field name="leave_balance_visible" invisible="1"/>
                     <field name="leave_balance_can_edit" invisible="1"/>
-                    <button name="action_leave_balance_adjust" type="object" string="Aggiorna saldo"
+                    <button name="action_leave_balance_adjust" type="object" string="Update Balance"
                             icon="fa-pencil" class="btn-secondary mb-2" invisible="not leave_balance_can_edit"/>
                     <field name="leave_balance_html" nolabel="1"/>
                     <group groups="hr.group_hr_user">
                         <field name="overtime_bank" widget="boolean_toggle"/>
                     </group>
-                    <separator string="Movimenti"/>
+                    <separator string="Entries"/>
                     <field name="leave_balance_adjustment_ids" nolabel="1" readonly="1"
                            context="{'list_view_ref': 'hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_list'}"/>
                 </page>
@@ -71,7 +71,7 @@
         </field>
     </record>
 
-    <!-- Tipo di assenza: coefficiente di scalatura -->
+    <!-- Time off type: deduction factor -->
     <record id="edit_holiday_status_form_deduction" model="ir.ui.view">
         <field name="name">hr.leave.type.form.deduction</field>
         <field name="model">hr.leave.type</field>
@@ -83,7 +83,7 @@
         </field>
     </record>
 
-    <!-- Richiesta di assenza: durata lavorativa e coefficiente -->
+    <!-- Time off request: working duration and factor -->
     <record id="hr_leave_view_form_deduction" model="ir.ui.view">
         <field name="name">hr.leave.form.deduction</field>
         <field name="model">hr.leave</field>
@@ -95,20 +95,20 @@
         </field>
     </record>
 
-    <!-- Scheda pubblica: dipendente stesso e responsabili senza diritti sul personale -->
+    <!-- Public employee form: the employee and managers without HR access rights -->
     <record id="hr_employee_public_view_form_leave_balance" model="ir.ui.view">
         <field name="name">hr.employee.public.form.leave.balance</field>
         <field name="model">hr.employee.public</field>
         <field name="inherit_id" ref="hr.hr_employee_public_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page name="leave_balance" string="Ferie e permessi" invisible="not leave_balance_visible">
+                <page name="leave_balance" string="Time Off Balances" invisible="not leave_balance_visible">
                     <field name="leave_balance_visible" invisible="1"/>
                     <field name="leave_balance_can_edit" invisible="1"/>
-                    <button name="action_leave_balance_adjust" type="object" string="Aggiorna saldo"
+                    <button name="action_leave_balance_adjust" type="object" string="Update Balance"
                             icon="fa-pencil" class="btn-secondary mb-2" invisible="not leave_balance_can_edit"/>
                     <field name="leave_balance_html" nolabel="1"/>
-                    <separator string="Movimenti"/>
+                    <separator string="Entries"/>
                     <field name="leave_balance_adjustment_ids" nolabel="1" readonly="1"
                            context="{'list_view_ref': 'hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_list'}"/>
                 </page>

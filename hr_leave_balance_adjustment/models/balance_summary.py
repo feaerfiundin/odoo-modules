@@ -3,31 +3,31 @@ from markupsafe import Markup, escape
 from odoo import _, api, fields, models
 from odoo.tools import float_compare
 
-# Decimali per mostrare e confrontare i saldi (come Odoo, che li arrotonda a 2)
+# Decimals to display and compare balances (like Odoo, which rounds them to 2)
 PREC = 2
 
 
 def _fmt(value):
-    """Numero all'italiana senza zeri inutili: 2.50 -> '2,5'."""
+    """Number with a decimal comma and no trailing zeros: 2.50 -> '2,5'."""
     return ("%.2f" % (value or 0.0)).rstrip("0").rstrip(".").replace(".", ",") or "0"
 
 
 class LeaveBalanceSummaryMixin(models.AbstractModel):
-    """Tabella dei saldi della scheda Ferie e permessi.
+    """Balance table of the Time Off Balances tab.
 
-    Usata da hr.leave.balance.adjustment, che fornisce _leave_types, _leave_data
-    e _balance_unit."""
+    Used by hr.leave.balance.adjustment, which provides _leave_types, _leave_data
+    and _balance_unit."""
 
     _name = "hr.leave.balance.summary.mixin"
-    _description = "Tabella dei saldi ferie e permessi"
+    _description = "Time Off Balance Summary"
 
     @api.model
     def _unit_label(self, unit, qty=None):
-        """Etichetta traducibile dell'unità ('day' o 'hour'). Con qty uguale a 1 (o -1)
-        al singolare, altrimenti al plurale."""
+        """Translatable unit label ('day' or 'hour'): singular when qty is 1 (or -1),
+        otherwise plural."""
         if qty is not None and abs(qty) == 1:
-            return _("ora") if unit == "hour" else _("giorno")
-        return _("ore") if unit == "hour" else _("giorni")
+            return _("hour") if unit == "hour" else _("day")
+        return _("hours") if unit == "hour" else _("days")
 
     @api.model
     def _summary_rows(self, employee):
@@ -48,7 +48,7 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
             })
         bank = employee.sudo().overtime_bank
         rows.append({
-            "name": _("Banca ore") if bank else _("Banca ore (straordinari pagati, solo rettifiche)"),
+            "name": _("Overtime Bank") if bank else _("Overtime Bank (paid overtime, adjustments only)"),
             "unit": self._unit_label("hour"), "allocated": None, "taken": None,
             "requested": None, "remaining": employee.sudo().total_overtime,
             "expire": False, "expire_qty": 0.0,
@@ -62,13 +62,13 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
             "<th>%s</th><th class='text-end'>%s</th><th class='text-end'>%s</th>"
             "<th class='text-end'>%s</th><th class='text-end'>%s</th><th>%s</th>"
             "</tr></thead><tbody>"
-        ) % (_("Tipo"), _("Assegnato"), _("Goduto"), _("Richiesto"), _("Residuo"),
-             _("Prossima scadenza"))
+        ) % (_("Type"), _("Allocated"), _("Taken"), _("Requested"), _("Remaining"),
+             _("Next Expiration"))
         body = Markup()
         for row in self._summary_rows(employee):
             expire = ""
             if row["expire"]:
-                expire = _("%(qty)s %(unit)s entro il %(date)s", qty=_fmt(row["expire_qty"]),
+                expire = _("%(qty)s %(unit)s by %(date)s", qty=_fmt(row["expire_qty"]),
                            unit=row["unit"], date=fields.Date.to_date(row["expire"]).strftime("%d/%m/%Y"))
             cls = "text-danger" if float_compare(row["remaining"], 0, precision_digits=PREC) < 0 else ""
             body += Markup(

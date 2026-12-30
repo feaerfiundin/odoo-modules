@@ -8,11 +8,11 @@ class HrLeave(models.Model):
     _inherit = "hr.leave"
 
     deduction_factor = fields.Float(related="holiday_status_id.deduction_factor")
-    deduction_note = fields.Char("Scalatura", compute="_compute_deduction_note")
+    deduction_note = fields.Char("Deduction", compute="_compute_deduction_note")
 
     def _get_durations(self, check_leave_type=True, resource_calendar=None):
-        """Applica il coefficiente del tipo: la durata scalata dal saldo (e dalla
-        banca ore) è la durata lavorativa per il coefficiente."""
+        """Apply the type's factor: the duration deducted from the balance (and from
+        the overtime bank) is the working duration times the factor."""
         result = super()._get_durations(check_leave_type=check_leave_type,
                                         resource_calendar=resource_calendar)
         for leave in self:
@@ -32,5 +32,5 @@ class HrLeave(models.Model):
             hours = leave.leave_type_request_unit == "hour"
             real = leave.number_of_hours / factor if hours else leave.number_of_days / factor
             unit = self.env["hr.leave.balance.adjustment"]._unit_label("hour" if hours else "day")
-            leave.deduction_note = _("%(real)s %(unit)s lavorativi × %(factor)s",
+            leave.deduction_note = _("%(real)s working %(unit)s × %(factor)s",
                                      real=_fmt(real), unit=unit, factor=_fmt(factor))

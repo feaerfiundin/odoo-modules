@@ -3,16 +3,16 @@ from odoo.exceptions import AccessError
 
 
 class LeaveBalanceMixin(models.AbstractModel):
-    """Campi della scheda Ferie e permessi, comuni a dipendente e dipendente pubblico."""
+    """Fields of the Time Off Balances tab, shared by employee and public employee."""
 
     _name = "hr.leave.balance.mixin"
-    _description = "Scheda saldi ferie e permessi"
+    _description = "Time Off Balances Tab"
 
     leave_balance_visible = fields.Boolean(compute="_compute_leave_balance")
     leave_balance_can_edit = fields.Boolean(compute="_compute_leave_balance")
-    leave_balance_html = fields.Html("Saldi", compute="_compute_leave_balance", sanitize=False)
+    leave_balance_html = fields.Html("Balances", compute="_compute_leave_balance", sanitize=False)
     leave_balance_adjustment_ids = fields.Many2many(
-        "hr.leave.balance.adjustment", string="Movimenti", compute="_compute_leave_balance")
+        "hr.leave.balance.adjustment", string="Entries", compute="_compute_leave_balance")
 
     def _leave_balance_employee(self):
         return self.env["hr.employee"].sudo().browse(self.id)
@@ -33,10 +33,10 @@ class LeaveBalanceMixin(models.AbstractModel):
         self.ensure_one()
         employee = self._leave_balance_employee()
         if not self.env["hr.leave.balance.adjustment"]._can_manage(employee):
-            raise AccessError(_("Non puoi modificare i saldi di %s.", employee.name))
+            raise AccessError(_("You cannot change the balances of %s.", employee.name))
         return {
             "type": "ir.actions.act_window",
-            "name": _("Aggiorna saldo di %s", employee.name),
+            "name": _("Update Balance of %s", employee.name),
             "res_model": "hr.leave.balance.adjust.wizard",
             "view_mode": "form",
             "target": "new",
@@ -49,11 +49,11 @@ class HrEmployee(models.Model):
     _inherit = ["hr.employee", "hr.leave.balance.mixin"]
 
     overtime_bank = fields.Boolean(
-        "Accumula gli straordinari in banca ore", default=True, tracking=True,
+        "Bank Overtime Hours", default=True, tracking=True,
         groups="hr.group_hr_user",
-        help="Se disattivato gli straordinari restano nelle presenze (da pagare) ma "
-        "non entrano nella banca ore: il saldo contiene solo le rettifiche manuali "
-        "e non si possono chiedere recuperi oltre quel saldo.")
+        help="If disabled, overtime stays in attendances (to be paid) but does not go "
+        "into the overtime bank: the balance only contains manual adjustments and no "
+        "time off can be taken from it beyond that balance.")
 
     @api.depends("overtime_bank")
     def _compute_total_overtime(self):

@@ -5,12 +5,12 @@ class HrLeaveAllocation(models.Model):
     _inherit = "hr.leave.allocation"
 
     balance_managed = fields.Boolean(
-        "Da rettifiche", copy=False, readonly=True,
-        help="Allocazione gestita dalla scheda Ferie e permessi del dipendente "
-        "(saldo iniziale e rettifiche).")
+        "From Adjustments", copy=False, readonly=True,
+        help="Allocation managed from the employee's Time Off Balances tab "
+        "(initial balance and adjustments).")
 
-    # Come il vincolo standard, ma le allocazioni gestite dalle rettifiche possono essere
-    # negative: è la quota "Saldo negativo" del dipendente.
+    # Like the standard constraint, but allocations managed by adjustments can be
+    # negative: that is the employee's "Negative balance" allocation.
     _sql_constraints = [
         ("duration_check",
          "CHECK((number_of_days > 0 AND allocation_type = 'regular') "
