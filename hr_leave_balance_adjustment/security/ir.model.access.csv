@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_leave_balance_adjustment_user,hr.leave.balance.adjustment user,model_hr_leave_balance_adjustment,base.group_user,1,0,0,0
+access_hr_leave_balance_adjustment_officer,hr.leave.balance.adjustment officer,model_hr_leave_balance_adjustment,hr_holidays.group_hr_holidays_user,1,0,0,0
+access_hr_leave_balance_adjust_wizard_user,hr.leave.balance.adjust.wizard user,model_hr_leave_balance_adjust_wizard,base.group_user,1,1,1,1

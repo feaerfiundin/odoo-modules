@@ -1,0 +1,117 @@
+from datetime import date
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
+
+
+@tagged("post_install", "-at_install")
+class TestBalanceAdjustment(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.today = date(2026, 12, 31)
+        cls.officer = new_test_user(cls.env, "hrba_officer",
+                                    groups="base.group_user,hr_holidays.group_hr_holidays_user")
+        cls.boss = new_test_user(cls.env, "hrba_boss", groups="base.group_user")
+        cls.worker = new_test_user(cls.env, "hrba_worker", groups="base.group_user")
+        cls.other = new_test_user(cls.env, "hrba_other", groups="base.group_user")
+        Employee = cls.env["hr.employee"]
+        cls.boss_emp = Employee.create({"name": "Capo", "user_id": cls.boss.id})
+        cls.emp = Employee.create({"name": "Operaio", "user_id": cls.worker.id,
+                                   "parent_id": cls.boss_emp.id, "leave_manager_id": cls.boss.id})
+        cls.other_emp = Employee.create({"name": "Altro", "user_id": cls.other.id})
+        LeaveType = cls.env["hr.leave.type"]
+        cls.ferie = LeaveType.create({"name": "Ferie T", "requires_allocation": "yes",
+                                      "request_unit": "day", "leave_validation_type": "hr"})
+        cls.rol = LeaveType.create({"name": "ROL T", "requires_allocation": "yes",
+                                    "request_unit": "hour", "leave_validation_type": "hr"})
+        cls.Adj = cls.env["hr.leave.balance.adjustment"]
+
+    def _balance(self, leave_type, employee=None):
+        return self.Adj._current_balance(employee or self.emp, "leave", leave_type, self.today)
+
+    def _reg(self, user, *args, **kw):
+        kw.setdefault("date", self.today)
+        return self.Adj.with_user(user)._apply_adjustment(
+            self.env["hr.employee"].with_user(user).browse((kw.pop("employee", None) or self.emp).id),
+            *args, **kw)
+
+    def test_set_add_and_history(self):
+        rec = self._reg(self.officer, "leave", 10, "saldo iniziale", mode="set", leave_type=self.ferie)
+        self.assertEqual(self._balance(self.ferie), 10)
+        self.assertEqual((rec.balance_before, rec.quantity, rec.balance_after), (0, 10, 10))
+        alloc = rec.allocation_ids
+        self.assertEqual(alloc.state, "validate")
+        self.assertTrue(alloc.balance_managed)
+        self._reg(self.officer, "leave", -2.5, "rettifica", leave_type=self.ferie)
+        self.assertEqual(self._balance(self.ferie), 7.5)
+        self._reg(self.officer, "leave", 20, "ROL iniziali", mode="set", leave_type=self.rol)
+        self._reg(self.officer, "leave", -4, "ROL usati prima", leave_type=self.rol)
+        self.assertAlmostEqual(self._balance(self.rol), 16)
+        with self.assertRaises(UserError):
+            self._reg(self.officer, "leave", 16, "nessuna variazione", mode="set", leave_type=self.rol)
+        with self.assertRaises(UserError):
+            self._reg(self.officer, "leave", -50, "troppo", leave_type=self.rol)
+        self.assertEqual(len(self.Adj.search([("employee_id", "=", self.emp.id)])), 4)
+
+    def test_expiring_quota_consumed_first(self):
+        self._reg(self.officer, "leave", 5, "anno in corso", leave_type=self.ferie)
+        exp = self._reg(self.officer, "leave", 3, "anni precedenti", leave_type=self.ferie,
+                        date_to=date(2027, 6, 30))
+        self.assertEqual(self._balance(self.ferie), 8)
+        red = self._reg(self.officer, "leave", -2, "rettifica", leave_type=self.ferie)
+        self.assertEqual(red.allocation_ids, exp.allocation_ids)
+        self.assertEqual(exp.allocation_ids.number_of_days, 1)
+
+    def test_reduce_with_taken_leaves(self):
+        self._reg(self.officer, "leave", 10, "saldo", mode="set", leave_type=self.ferie)
+        leave = self.env["hr.leave"].create({
+            "employee_id": self.emp.id, "holiday_status_id": self.ferie.id,
+            "request_date_from": date(2027, 1, 4), "request_date_to": date(2027, 1, 5)})
+        leave.sudo().action_validate()
+        self.assertEqual(self._balance(self.ferie), 8)
+        self._reg(self.officer, "leave", 5, "allineamento cedolino", mode="set", leave_type=self.ferie)
+        self.assertEqual(self._balance(self.ferie), 5)
+        with self.assertRaises(UserError):
+            self._reg(self.officer, "leave", -6, "troppo", leave_type=self.ferie)
+
+    def test_overtime_bank(self):
+        rec = self._reg(self.officer, "overtime", 14, "banca ore iniziale", mode="set")
+        self.assertEqual(self.emp.sudo().total_overtime, 14)
+        self.assertTrue(rec.overtime_id.adjustment)
+        self._reg(self.officer, "overtime", -6, "ore pagate")
+        self.assertEqual(self.emp.sudo().total_overtime, 8)
+
+    def test_access_rights(self):
+        self._reg(self.officer, "leave", 10, "saldo", mode="set", leave_type=self.ferie)
+        # il dipendente vede i propri saldi ma non li modifica
+        mine = self.env["hr.employee.public"].with_user(self.worker).browse(self.emp.id)
+        self.assertTrue(mine.leave_balance_visible)
+        self.assertFalse(mine.leave_balance_can_edit)
+        self.assertIn("Ferie T", mine.leave_balance_html)
+        self.assertEqual(len(mine.leave_balance_adjustment_ids), 1)
+        with self.assertRaises(AccessError):
+            self._reg(self.worker, "leave", 5, "furbo", leave_type=self.ferie)
+        with self.assertRaises(AccessError):
+            mine.action_leave_balance_adjust()
+        # non vede quelli dei colleghi
+        theirs = self.env["hr.employee.public"].with_user(self.other).browse(self.emp.id)
+        self.assertFalse(theirs.leave_balance_visible)
+        self.assertFalse(self.Adj.with_user(self.other).search([("employee_id", "=", self.emp.id)]))
+        # il responsabile (senza diritti sul personale) modifica dalla scheda pubblica
+        boss_view = self.env["hr.employee.public"].with_user(self.boss).browse(self.emp.id)
+        self.assertTrue(boss_view.leave_balance_can_edit)
+        action = boss_view.action_leave_balance_adjust()
+        wiz_form = Form(self.env[action["res_model"]].with_user(self.boss).with_context(action["context"]))
+        wiz_form.leave_type_id = self.ferie
+        wiz_form.mode = "add"
+        wiz_form.quantity = 2
+        wiz_form.date = self.today
+        wiz_form.reason = "accordo"
+        self.assertEqual(wiz_form.current_balance, 10)
+        self.assertEqual(wiz_form.new_balance, 12)
+        wiz_form.save().action_confirm()
+        self.assertEqual(self._balance(self.ferie), 12)
+        # ma non quelli di chi non gestisce
+        with self.assertRaises(AccessError):
+            self._reg(self.boss, "leave", 1, "no", leave_type=self.ferie, employee=self.other_emp)

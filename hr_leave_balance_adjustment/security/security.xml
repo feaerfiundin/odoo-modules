@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ognuno vede i propri movimenti e quelli dei collaboratori che gestisce. -->
+    <record id="rule_balance_adjustment_own" model="ir.rule">
+        <field name="name">Rettifiche saldo: propri e collaboratori</field>
+        <field name="model_id" ref="model_hr_leave_balance_adjustment"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', '|',
+            ('employee_id.user_id', '=', user.id),
+            ('employee_id.leave_manager_id', '=', user.id),
+            ('employee_id.parent_id.user_id', '=', user.id)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_balance_adjustment_officer" model="ir.rule">
+        <field name="name">Rettifiche saldo: responsabili ferie</field>
+        <field name="model_id" ref="model_hr_leave_balance_adjustment"/>
+        <field name="groups" eval="[(4, ref('hr_holidays.group_hr_holidays_user'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

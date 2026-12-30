@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_leave_balance_adjustment_view_list" model="ir.ui.view">
+        <field name="name">hr.leave.balance.adjustment.list</field>
+        <field name="model">hr.leave.balance.adjustment</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="date"/>
+                <field name="kind" optional="hide"/>
+                <field name="leave_type_id"/>
+                <field name="quantity" decoration-success="quantity &gt; 0" decoration-danger="quantity &lt; 0"/>
+                <field name="unit"/>
+                <field name="balance_before" optional="show"/>
+                <field name="balance_after"/>
+                <field name="date_to" optional="show"/>
+                <field name="reason"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_leave_balance_adjustment_view_search" model="ir.ui.view">
+        <field name="name">hr.leave.balance.adjustment.search</field>
+        <field name="model">hr.leave.balance.adjustment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="leave_type_id"/>
+                <field name="reason"/>
+                <filter name="group_employee" string="Dipendente" context="{'group_by': 'employee_id'}"/>
+                <filter name="group_type" string="Tipo" context="{'group_by': 'leave_type_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_leave_balance_adjustment" model="ir.actions.act_window">
+        <field name="name">Rettifiche dei saldi</field>
+        <field name="res_model">hr.leave.balance.adjustment</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_hr_leave_balance_adjustment" name="Rettifiche dei saldi"
+              parent="hr_holidays.menu_hr_holidays_management"
+              action="action_hr_leave_balance_adjustment" sequence="90"
+              groups="hr_holidays.group_hr_holidays_user"/>
+
+    <!-- Scheda completa (ufficio personale) -->
+    <record id="view_employee_form_leave_balance" model="ir.ui.view">
+        <field name="name">hr.employee.form.leave.balance</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="leave_balance" string="Ferie e permessi" invisible="not leave_balance_visible">
+                    <field name="leave_balance_visible" invisible="1"/>
+                    <field name="leave_balance_can_edit" invisible="1"/>
+                    <button name="action_leave_balance_adjust" type="object" string="Aggiorna saldo"
+                            icon="fa-pencil" class="btn-secondary mb-2" invisible="not leave_balance_can_edit"/>
+                    <field name="leave_balance_html" nolabel="1"/>
+                    <separator string="Movimenti"/>
+                    <field name="leave_balance_adjustment_ids" nolabel="1" readonly="1"
+                           context="{'list_view_ref': 'hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_list'}"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Scheda pubblica: dipendente stesso e responsabili senza diritti sul personale -->
+    <record id="hr_employee_public_view_form_leave_balance" model="ir.ui.view">
+        <field name="name">hr.employee.public.form.leave.balance</field>
+        <field name="model">hr.employee.public</field>
+        <field name="inherit_id" ref="hr.hr_employee_public_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="leave_balance" string="Ferie e permessi" invisible="not leave_balance_visible">
+                    <field name="leave_balance_visible" invisible="1"/>
+                    <field name="leave_balance_can_edit" invisible="1"/>
+                    <button name="action_leave_balance_adjust" type="object" string="Aggiorna saldo"
+                            icon="fa-pencil" class="btn-secondary mb-2" invisible="not leave_balance_can_edit"/>
+                    <field name="leave_balance_html" nolabel="1"/>
+                    <separator string="Movimenti"/>
+                    <field name="leave_balance_adjustment_ids" nolabel="1" readonly="1"
+                           context="{'list_view_ref': 'hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_list'}"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

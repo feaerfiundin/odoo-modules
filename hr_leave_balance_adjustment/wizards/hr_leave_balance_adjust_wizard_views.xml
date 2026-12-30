@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_leave_balance_adjust_wizard_view_form" model="ir.ui.view">
+        <field name="name">hr.leave.balance.adjust.wizard.form</field>
+        <field name="model">hr.leave.balance.adjust.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="employee_id" options="{'no_open': True}"/>
+                        <field name="kind" widget="radio" options="{'horizontal': true}"/>
+                        <field name="leave_type_id" invisible="kind != 'leave'"
+                               required="kind == 'leave'" options="{'no_create': True}"/>
+                        <field name="mode" widget="radio"/>
+                        <label for="quantity"/>
+                        <div class="o_row">
+                            <field name="quantity"/> <field name="unit_label" nolabel="1"/>
+                        </div>
+                    </group>
+                    <group>
+                        <field name="current_balance"/>
+                        <field name="new_balance" class="fw-bold"/>
+                        <field name="date"/>
+                        <field name="date_to" invisible="kind != 'leave'"/>
+                        <field name="reason" placeholder="es. saldo iniziale dal cedolino di dicembre"/>
+                    </group>
+                </group>
+                <div class="text-muted small">
+                    "Imposta il saldo a" registra la differenza fra il saldo attuale e quello indicato.
+                    Le riduzioni tolgono prima dalle quote che scadono prima.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Registra" class="btn-primary"/>
+                    <button special="cancel" string="Annulla"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
