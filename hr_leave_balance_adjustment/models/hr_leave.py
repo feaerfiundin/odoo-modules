@@ -1,7 +1,7 @@
 from odoo import _, api, fields, models
 from odoo.tools import float_compare
 
-from .hr_leave_balance_adjustment import _fmt
+from .balance_summary import _fmt
 
 
 class HrLeave(models.Model):

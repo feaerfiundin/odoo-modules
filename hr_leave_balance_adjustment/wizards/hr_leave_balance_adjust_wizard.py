@@ -2,7 +2,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
 
-from ..models.hr_leave_balance_adjustment import PREC, _fmt
+from ..models.balance_summary import PREC, _fmt
 
 KINDS = [("leave", "Ferie e permessi"), ("overtime", "Banca ore")]
 UNITS = [("day", "giorni"), ("hour", "ore")]
