@@ -250,7 +250,7 @@ class HrLeaveBalanceAdjustment(models.Model):
                 continue
             take = min(available, rest)
             new_days = allocation.number_of_days - self._to_days(employee, leave_type, take, date)
-            if allocation.allocation_type == "regular" and float_is_zero(new_days, precision_digits=4):
+            if allocation.allocation_type == "regular" and float_is_zero(new_days, precision_digits=QTY_PREC):
                 allocation.action_refuse()
             else:
                 allocation.number_of_days = max(new_days, 0.0)
