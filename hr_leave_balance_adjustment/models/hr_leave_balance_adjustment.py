@@ -226,25 +226,39 @@ class HrLeaveBalanceAdjustment(models.Model):
                           "approver_id": self.env.user.employee_id.id or False})
         return allocation
 
-    @api.model
-    def _take_from_allocations(self, employee, leave_type, qty, date):
-        """Riduce il saldo: prima le quote che scadono prima, poi le rettifiche
-        senza scadenza, infine le allocazioni a maturazione (le più recenti)."""
+    def _reduction_order(self, employee, leave_type, date):
+        """Allocazioni da ridurre, in ordine: prima le quote che scadono prima, poi le
+        rettifiche senza scadenza, infine le allocazioni a maturazione (le più recenti)."""
         Allocation = self._allocation_model()
         base = self._validated_domain(employee, leave_type) + [
             ("date_from", "<=", date), "|", ("date_to", "=", False), ("date_to", ">=", date)]
         managed = Allocation.search(base + [("balance_managed", "=", True)])
-        ordered = (managed.filtered("date_to").sorted("date_to")
-                   + managed.filtered(lambda a: not a.date_to)
-                   + Allocation.search(base + [("balance_managed", "=", False),
-                                               ("allocation_type", "=", "accrual")],
-                                       order="date_from desc, id desc"))
+        return (managed.filtered("date_to").sorted("date_to")
+                + managed.filtered(lambda a: not a.date_to)
+                + Allocation.search(base + [("balance_managed", "=", False),
+                                            ("allocation_type", "=", "accrual")],
+                                    order="date_from desc, id desc"))
+
+    def _book_negative(self, employee, leave_type, days, date):
+        """Aggiunge days (negativo) al saldo negativo, creandolo se manca."""
+        negative = self._negative_allocations(employee, leave_type)[:1]
+        if negative:
+            negative.number_of_days += days
+            return negative
+        return self._create_managed_allocation(
+            employee, leave_type, days, date, False, _("Saldo negativo"))
+
+    @api.model
+    def _take_from_allocations(self, employee, leave_type, qty, date):
+        """Riduce il saldo di qty (unità del tipo) seguendo _reduction_order. Le quote
+        positive non scendono mai sotto quanto già goduto o richiesto: quello che manca
+        va nel saldo negativo, un'allocazione separata."""
+        touched = self._allocation_model()
         # residuo di ogni allocazione, al netto di ferie godute e richieste (unità del tipo)
         consumed = employee.sudo()._get_consumed_leaves(leave_type, date)[0]
         by_allocation = consumed.get(employee.sudo(), {}).get(leave_type, {})
         rest = qty
-        touched = Allocation
-        for allocation in ordered:
+        for allocation in self._reduction_order(employee, leave_type, date):
             available = by_allocation.get(allocation, {}).get("remaining_leaves", 0.0)
             if float_compare(available, 0, precision_digits=PREC) <= 0:
                 continue
@@ -258,15 +272,8 @@ class HrLeaveBalanceAdjustment(models.Model):
             rest = float_round(rest - take, precision_digits=QTY_PREC)
             if float_is_zero(rest, precision_digits=QTY_PREC):
                 return touched
-        # quello che manca va nel saldo negativo (allocazione separata: le quote positive non
-        # scendono mai sotto quanto già goduto o richiesto)
-        days = -self._to_days(employee, leave_type, rest, date)
-        negative = self._negative_allocations(employee, leave_type)[:1]
-        if negative:
-            negative.number_of_days += days
-            return touched | negative
-        return touched | self._create_managed_allocation(
-            employee, leave_type, days, date, False, _("Saldo negativo"))
+        return touched | self._book_negative(
+            employee, leave_type, -self._to_days(employee, leave_type, rest, date), date)
 
     @api.model
     def _balance_label(self, kind, leave_type):
