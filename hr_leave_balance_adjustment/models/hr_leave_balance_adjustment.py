@@ -25,7 +25,7 @@ class HrLeaveBalanceAdjustment(models.Model):
     leave_type_id = fields.Many2one("hr.leave.type", "Tipo", readonly=True)
     unit = fields.Selection([("day", "giorni"), ("hour", "ore")], "Unità", readonly=True)
     date = fields.Date("Data", required=True, readonly=True, default=fields.Date.context_today)
-    quantity = fields.Float("Variazione", digits=(16, PREC), readonly=True)
+    quantity = fields.Float("Variazione", digits=(16, 4), readonly=True)
     entered = fields.Char("Inserito", readonly=True,
                           help="Valore inserito nella rettifica, con la sua unità.")
     balance_before = fields.Float("Saldo prima", digits=(16, PREC), readonly=True)
@@ -149,7 +149,8 @@ class HrLeaveBalanceAdjustment(models.Model):
             raise UserError(_("Scegli il tipo di ferie o permesso."))
         date = date or fields.Date.context_today(self)
         before = self._current_balance(employee, kind, leave_type, date)
-        delta = float_round(quantity - before if mode == "set" else quantity, precision_digits=PREC)
+        # 6 decimali: 1 ora su un saldo in giorni vale 0,125 giorni
+        delta = float_round(quantity - before if mode == "set" else quantity, precision_digits=6)
         if float_is_zero(delta, precision_digits=PREC):
             raise UserError(_("Il saldo è già %s: nessuna variazione.", _fmt(before)))
         if date_to and delta < 0:

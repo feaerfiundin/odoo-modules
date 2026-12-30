@@ -138,6 +138,20 @@ class TestBalanceAdjustment(TransactionCase):
         wiz_form.reason = "mezza giornata"
         wiz_form.save().action_confirm()
         self.assertAlmostEqual(self._balance(self.ferie), 12.5)
+        # 1 ora su un saldo in giorni: nessun arrotondamento a 2 decimali
+        wiz_form = Form(self.env[action["res_model"]].with_user(self.boss).with_context(action["context"]))
+        wiz_form.leave_type_id = self.ferie
+        wiz_form.mode = "add"
+        wiz_form.input_unit = "hour"
+        wiz_form.quantity = 1
+        wiz_form.date = self.today
+        wiz_form.reason = "un'ora"
+        wiz_form.save().action_confirm()
+        # (Odoo mostra i saldi a 2 decimali: si verifica l'allocazione salvata)
+        allocations = self.env["hr.leave.allocation"].search([
+            ("employee_id", "=", self.emp.id), ("holiday_status_id", "=", self.ferie.id),
+            ("state", "=", "validate")])
+        self.assertAlmostEqual(sum(allocations.mapped("number_of_days")), 12.5 + 1 / hpd, places=6)
         # ma non quelli di chi non gestisce
         with self.assertRaises(AccessError):
             self._reg(self.boss, "leave", 1, "no", leave_type=self.ferie, employee=self.other_emp)

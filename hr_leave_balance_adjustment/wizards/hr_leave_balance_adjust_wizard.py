@@ -23,7 +23,7 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
         "convertita con le ore giornaliere dell'orario di lavoro del dipendente.")
     unit_label = fields.Char("Unità del saldo", compute="_compute_preview")
     hours_per_day = fields.Float("Ore al giorno", compute="_compute_preview")
-    converted_quantity = fields.Float("Quantità convertita", digits=(16, 2),
+    converted_quantity = fields.Float("Quantità convertita", digits=(16, 6),
                                       compute="_compute_preview")
     conversion_note = fields.Char(compute="_compute_preview")
     date = fields.Date("Data", required=True, default=fields.Date.context_today)
