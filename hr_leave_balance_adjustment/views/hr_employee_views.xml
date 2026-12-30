@@ -10,6 +10,7 @@
                 <field name="leave_type_id"/>
                 <field name="quantity" decoration-success="quantity &gt; 0" decoration-danger="quantity &lt; 0"/>
                 <field name="unit"/>
+                <field name="entered" optional="show"/>
                 <field name="balance_before" optional="show"/>
                 <field name="balance_after"/>
                 <field name="date_to" optional="show"/>

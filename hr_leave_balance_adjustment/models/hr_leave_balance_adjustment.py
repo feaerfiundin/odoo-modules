@@ -26,6 +26,8 @@ class HrLeaveBalanceAdjustment(models.Model):
     unit = fields.Selection([("day", "giorni"), ("hour", "ore")], "Unità", readonly=True)
     date = fields.Date("Data", required=True, readonly=True, default=fields.Date.context_today)
     quantity = fields.Float("Variazione", digits=(16, PREC), readonly=True)
+    entered = fields.Char("Inserito", readonly=True,
+                          help="Valore inserito nella rettifica, con la sua unità.")
     balance_before = fields.Float("Saldo prima", digits=(16, PREC), readonly=True)
     balance_after = fields.Float("Saldo dopo", digits=(16, PREC), readonly=True)
     date_to = fields.Date("Scadenza", readonly=True)
@@ -135,7 +137,7 @@ class HrLeaveBalanceAdjustment(models.Model):
     # ------------------------------------------------------------------
     @api.model
     def _apply_adjustment(self, employee, kind, quantity, reason, mode="add", leave_type=None,
-                  date=None, date_to=None):
+                  date=None, date_to=None, entered=None):
         """Applica un movimento. mode: 'add' (+/-) oppure 'set' (nuovo saldo)."""
         if not self._can_manage(employee):
             raise AccessError(_("Non puoi modificare i saldi di %s.", employee.sudo().name))
@@ -155,7 +157,7 @@ class HrLeaveBalanceAdjustment(models.Model):
         vals = {
             "employee_id": employee.id, "kind": kind, "date": date, "quantity": delta,
             "balance_before": before, "reason": reason.strip(), "date_to": date_to,
-            "user_id": self.env.uid,
+            "user_id": self.env.uid, "entered": entered,
         }
         if kind == "overtime":
             overtime = self.env["hr.attendance.overtime"].sudo().create({

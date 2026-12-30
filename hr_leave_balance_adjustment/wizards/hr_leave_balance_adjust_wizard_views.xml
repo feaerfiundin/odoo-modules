@@ -14,18 +14,30 @@
                         <field name="mode" widget="radio"/>
                         <label for="quantity"/>
                         <div class="o_row">
-                            <field name="quantity"/> <field name="unit_label" nolabel="1"/>
+                            <field name="quantity"/>
+                            <field name="input_unit" widget="radio" options="{'horizontal': true}" nolabel="1"/>
+                        </div>
+                        <div colspan="2" class="text-muted small text-end" invisible="not conversion_note">
+                            <field name="conversion_note" nolabel="1"/>
                         </div>
                     </group>
                     <group>
-                        <field name="current_balance"/>
-                        <field name="new_balance" class="fw-bold"/>
+                        <label for="current_balance"/>
+                        <div class="o_row">
+                            <field name="current_balance"/> <field name="unit_label" nolabel="1"/>
+                        </div>
+                        <label for="new_balance"/>
+                        <div class="o_row fw-bold">
+                            <field name="new_balance"/> <field name="unit_label" nolabel="1"/>
+                        </div>
                         <field name="date"/>
                         <field name="date_to" invisible="kind != 'leave'"/>
                         <field name="reason" placeholder="es. saldo iniziale dal cedolino di dicembre"/>
                     </group>
                 </group>
                 <div class="text-muted small">
+                    Ferie in giorni, permessi e banca ore in ore: se inserisci l'altra unità
+                    viene convertita con l'orario di lavoro del dipendente.
                     "Imposta il saldo a" registra la differenza fra il saldo attuale e quello indicato.
                     Le riduzioni tolgono prima dalle quote che scadono prima.
                 </div>

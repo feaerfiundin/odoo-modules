@@ -112,6 +112,32 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertEqual(wiz_form.new_balance, 12)
         wiz_form.save().action_confirm()
         self.assertEqual(self._balance(self.ferie), 12)
+        # unità diversa da quella del saldo: 1 giorno di ROL = ore giornaliere
+        hpd = self.emp._get_hours_per_day(self.today)
+        wiz_form = Form(self.env[action["res_model"]].with_user(self.boss).with_context(action["context"]))
+        wiz_form.leave_type_id = self.rol
+        self.assertEqual(wiz_form.input_unit, "hour")
+        wiz_form.mode = "add"
+        wiz_form.input_unit = "day"
+        wiz_form.quantity = 1
+        wiz_form.date = self.today
+        wiz_form.reason = "giornata di permesso"
+        self.assertAlmostEqual(wiz_form.new_balance, hpd)
+        wiz_form.save().action_confirm()
+        self.assertAlmostEqual(self._balance(self.rol), hpd)
+        last = self.Adj.search([("leave_type_id", "=", self.rol.id)], limit=1)
+        self.assertEqual(last.entered, "1 giorno")
+        # ore su un saldo in giorni
+        wiz_form = Form(self.env[action["res_model"]].with_user(self.boss).with_context(action["context"]))
+        wiz_form.leave_type_id = self.ferie
+        self.assertEqual(wiz_form.input_unit, "day")
+        wiz_form.mode = "add"
+        wiz_form.input_unit = "hour"
+        wiz_form.quantity = hpd / 2
+        wiz_form.date = self.today
+        wiz_form.reason = "mezza giornata"
+        wiz_form.save().action_confirm()
+        self.assertAlmostEqual(self._balance(self.ferie), 12.5)
         # ma non quelli di chi non gestisce
         with self.assertRaises(AccessError):
             self._reg(self.boss, "leave", 1, "no", leave_type=self.ferie, employee=self.other_emp)
