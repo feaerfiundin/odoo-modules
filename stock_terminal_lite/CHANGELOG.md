@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to `stock_terminal_lite`.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow the manifest
+(`18.0.x.y.z`). References in brackets are commits.
+
+## [Unreleased]
+
+### Added
+- Translations: Italian, French, Spanish and German (`i18n/`). Pages, messages, document list
+  labels and the `<html lang>` attribute follow the user's language.
+- HTTP tests of the page flows with real form submissions: inventory, delivery with check and
+  backorder, transfer with location change and difference, transfer cancellation (1897a99).
+
+### Changed
+- Source texts are now in English, as Odoo expects; the Italian interface is unchanged through
+  `i18n/it.po`. README, comments, docstrings and tests are in English. URLs stay in Italian.
+- The page header is a separate template (`stock_terminal_lite.header`): Odoo does not
+  translate templates starting with a doctype. The default page title comes from the
+  controller.
+- Refactoring with no change in behaviour: `_try`, `_scanned_product`, `_browse`, `_doc_url`,
+  `_pending_domain`, `_clear_cursor`, `_doc_kind`, a single `_fmt`, `_stl_lines_for`,
+  `_stl_check_open`, `_stl_check_message` (e2a4079, 0aceef8, 4545c5c, 766887c, a600bef,
+  eac22da, 3575363, 0a64efa, 405b1f7).
+
+## [18.0.1.0.0]
+
+### Added
+- Lightweight terminal pages: inventory, picking, receipts, internal transfers with continuous
+  stock check, QR labels (6649c2c).

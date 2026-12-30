@@ -5,12 +5,12 @@ class StockLocation(models.Model):
     _inherit = "stock.location"
 
     def _stl_label_code(self):
-        """Testo del QR dell'etichetta: il codice a barre, se manca il nome completo."""
+        """Text of the label QR code: the barcode, or the full name if missing."""
         self.ensure_one()
         return self.barcode or self.complete_name
 
     def action_stl_generate_barcodes(self):
-        """Assegna un codice breve (LOC00123) alle ubicazioni che non ne hanno."""
+        """Assign a short code (LOC00123) to locations without one."""
         todo = self.filtered(lambda loc: not loc.barcode)
         for location in todo:
             location.barcode = "LOC%05d" % location.id
@@ -19,7 +19,7 @@ class StockLocation(models.Model):
             "tag": "display_notification",
             "params": {
                 "type": "success",
-                "message": _("Codici assegnati: %s", len(todo)),
+                "message": _("Codes assigned: %s", len(todo)),
                 "next": {"type": "ir.actions.act_window_close"},
             },
         }

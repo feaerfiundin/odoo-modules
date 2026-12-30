@@ -1,0 +1,736 @@
+# Translation of Odoo Server.
+# Italian translation of stock_terminal_lite.
+# This file contains the translation of the following modules:
+# 	* stock_terminal_lite
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 17:02+0000\n"
+"PO-Revision-Date: 2026-12-30 17:02+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "%(product)s: %(qty)s counted"
+msgstr "%(product)s: contati %(qty)s"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "%(product)s: %(qty)s from %(src)s"
+msgstr "%(product)s: %(qty)s da %(src)s"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "%s is not a storable product."
+msgstr "%s non è un prodotto a magazzino."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "%s is not available: no reserved quantity."
+msgstr "%s non è disponibile: nessuna quantità riservata."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "%s is not in %s."
+msgstr "%s non è in %s."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "%s is not inside %s."
+msgstr "%s non è dentro %s."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "%s is not part of this transfer."
+msgstr "%s non fa parte di questo trasferimento."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "%s validated"
+msgstr "%s validato"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid ""
+"<br/>\n"
+"                    <span class=\"muted\">Putting into</span>"
+msgstr "<br/>\n                    <span class=\"muted\">Metto in</span>"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid ""
+"<br/>\n"
+"                    <span class=\"muted\">Scan a location to change it.</span>"
+msgstr "<br/>\n                    <span class=\"muted\">Leggi un'ubicazione per cambiarla.</span>"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
+msgid "<span class=\"muted\">From</span><br/>"
+msgstr "<span class=\"muted\">Da</span><br/>"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+msgid "<span class=\"muted\">Location</span><br/>"
+msgstr "<span class=\"muted\">Ubicazione</span><br/>"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "<span class=\"muted\">Taking from</span>"
+msgstr "<span class=\"muted\">Prendo da</span>"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Access denied"
+msgstr "Accesso negato"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "After picking, this location should still hold:"
+msgstr "Dopo il prelievo in questa ubicazione dovrebbero restare:"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "At most %s for this line."
+msgstr "Massimo %s per questa riga."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Back"
+msgstr "Indietro"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Cancel the transfer?"
+msgstr "Annullare il trasferimento?"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Cancel transfer"
+msgstr "Annulla trasferimento"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__check_state
+msgid "Check State"
+msgstr "Stato della verifica"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Check availability"
+msgstr "Controlla disponibilità"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Check the stock first."
+msgstr "Prima verifica le giacenze."
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__check_user_id
+msgid "Checked By"
+msgstr "Verificata da"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__check_date
+msgid "Checked On"
+msgstr "Verificata il"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+msgid "Choose the location"
+msgstr "Scegli l'ubicazione"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_terminal_line.py:0
+msgid "Code %s matches more than one product: fix the product data."
+msgstr "Il codice %s corrisponde a più prodotti: correggi l'anagrafica."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_location.py:0
+msgid "Codes assigned: %s"
+msgstr "Codici assegnati: %s"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Confirm, there are"
+msgstr "Confermo, sono"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields.selection,name:stock_terminal_lite.selection__stock_terminal_line__check_state__ok
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Confirmed quantity"
+msgstr "Quantità confermata"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Count cleared"
+msgstr "Conteggio annullato"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__counted_qty
+msgid "Counted"
+msgstr "Contata"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+msgid "Counted here"
+msgstr "Contati qui"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+msgid "Counts go to Physical Inventory: the office checks and applies them."
+msgstr "I conteggi finiscono in Inventario fisico: l'ufficio li controlla e li applica."
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__create_uid
+msgid "Created by"
+msgstr "Creato da"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,help:stock_terminal_lite.field_stock_picking__stl_direct
+msgid "Created from the terminal: lines carry the exact locations scanned."
+msgstr "Creato dal terminale: le righe portano le ubicazioni esatte lette."
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__create_date
+msgid "Created on"
+msgstr "Creato il"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields.selection,name:stock_terminal_lite.selection__stock_terminal_line__check_state__diff
+msgid "Difference"
+msgstr "Differenza"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Document"
+msgstr "Documento"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Document %s is already closed."
+msgstr "Il documento %s è già chiuso."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Document closed."
+msgstr "Documento chiuso."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Document not found: %s"
+msgstr "Documento non trovato: %s"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_home
+msgid ""
+"Each scan adds 1 unit. To read more, first type the quantity in the small "
+"box."
+msgstr "Ogni lettura aggiunge 1 pezzo. Per leggerne di più scrivi prima la quantità nella casella piccola."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Enter how many units you counted."
+msgstr "Scrivi quanti pezzi hai contato."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__expected_qty
+msgid "Expected"
+msgstr "Attesa"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+msgid "Fix"
+msgstr "Correggi"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__location_id
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "From"
+msgstr "Da"
+
+#. module: stock_terminal_lite
+#: model:ir.actions.server,name:stock_terminal_lite.action_stl_generate_location_barcodes
+msgid "Generate codes for QR labels"
+msgstr "Genera codici per etichette QR"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "I count…"
+msgstr "Ne conto…"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "In transfers use stl_transfer_add."
+msgstr "Nei trasferimenti usa stl_transfer_add."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_home
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
+msgid "Internal transfer"
+msgstr "Trasferimento interno"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Invalid counted quantity."
+msgstr "Quantità contata non valida."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Invalid quantity."
+msgstr "Quantità non valida."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Invalid quantity: %s"
+msgstr "Quantità non valida: %s"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_home
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+msgid "Inventory"
+msgstr "Inventario"
+
+#. module: stock_terminal_lite
+#: model:ir.model,name:stock_terminal_lite.model_stock_location
+msgid "Inventory Locations"
+msgstr "Ubicazioni di magazzino"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__write_uid
+msgid "Last Updated by"
+msgstr "Ultimo aggiornamento di"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__write_date
+msgid "Last Updated on"
+msgstr "Ultimo aggiornamento il"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Line not found."
+msgstr "Riga non trovata."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Location"
+msgstr "Ubicazione"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Location not found: %s"
+msgstr "Ubicazione non trovata: %s"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Location:"
+msgstr "Ubicazione:"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_login
+msgid "Log in"
+msgstr "Entra"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.header
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_message
+msgid "Log out"
+msgstr "Esci"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_login
+msgid "Login"
+msgstr "Accesso"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__move_line_id
+msgid "Move Line"
+msgstr "Riga di movimento"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+msgid "No count in this location yet."
+msgstr "Ancora nessun conteggio in questa ubicazione."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_documents
+msgid "No document to process."
+msgstr "Nessun documento da lavorare."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "No unit read yet."
+msgstr "Ancora nessun pezzo letto."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Not available in stock"
+msgstr "Non disponibile in magazzino"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.scan_form
+msgid "OK"
+msgstr "OK"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid ""
+"Odoo asks for a confirmation the terminal cannot handle: open %s from a "
+"computer."
+msgstr "Odoo chiede una conferma che il terminale non gestisce: apri %s dal PC."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_login
+msgid "Password"
+msgstr "Password"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__picking_id
+msgid "Picking"
+msgstr "Prelievo"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Picking (deliveries)"
+msgstr "Prelievi (consegne)"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__product_id
+msgid "Product"
+msgstr "Prodotto"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Putting into: %s"
+msgstr "Metto in: %s"
+
+#. module: stock_terminal_lite
+#: model:ir.actions.report,name:stock_terminal_lite.action_report_location_qr
+#: model:ir.actions.report,name:stock_terminal_lite.action_report_product_product_qr
+#: model:ir.actions.report,name:stock_terminal_lite.action_report_product_template_qr
+msgid "QR labels (A4 70x37)"
+msgstr "Etichette QR (A4 70x37)"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__qty
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.scan_form
+msgid "Quantity"
+msgstr "Quantità"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Receipts"
+msgstr "Ricevimenti"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Requested"
+msgstr "Richiesti"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Save"
+msgstr "Registra"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.scan_form
+msgid "Scan code"
+msgstr "Leggi codice"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_documents
+msgid "Scan or type the document"
+msgstr "Leggi o scrivi il documento"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Scan product"
+msgstr "Leggi prodotto"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+msgid "Scan product or location"
+msgstr "Leggi prodotto o ubicazione"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
+msgid "Scan the location"
+msgstr "Leggi l'ubicazione"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Some units are missing"
+msgstr "Mancano dei pezzi"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Source and destination are the same."
+msgstr "Origine e destinazione coincidono."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Stock check"
+msgstr "Verifica giacenza"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Stock checked from the terminal"
+msgstr "Giacenza verificata da terminale"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Stock difference found from the terminal"
+msgstr "Differenza di giacenza rilevata da terminale"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Taken with this document:"
+msgstr "Prelevati con questo documento:"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Taking from: %s"
+msgstr "Prendo da: %s"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: model:ir.ui.menu,name:stock_terminal_lite.menu_stl_terminal
+msgid "Terminal"
+msgstr "Terminale"
+
+#. module: stock_terminal_lite
+#: model:ir.model,name:stock_terminal_lite.model_stock_terminal_line
+msgid "Terminal Read Line"
+msgstr "Riga letta dal terminale"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_picking__stl_line_ids
+msgid "Terminal Reads"
+msgstr "Letture terminale"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_picking__stl_direct
+msgid "Terminal Transfer"
+msgstr "Trasferimento da terminale"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "The count is in Physical Inventory, to be checked and applied."
+msgstr "Il conteggio è in Inventario fisico, da controllare e applicare."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "The transfer cannot be changed."
+msgstr "Il trasferimento non è modificabile."
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__location_dest_id
+msgid "To"
+msgstr "A"
+
+#. module: stock_terminal_lite
+#: model:ir.model.fields.selection,name:stock_terminal_lite.selection__stock_terminal_line__check_state__todo
+msgid "To check"
+msgstr "Da verificare"
+
+#. module: stock_terminal_lite
+#: model:ir.model,name:stock_terminal_lite.model_stock_picking
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
+msgid "Transfer"
+msgstr "Trasferimento"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Transfer cancelled"
+msgstr "Trasferimento annullato"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
+msgid "Unfinished transfers"
+msgstr "Trasferimenti non finiti"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/models/stock_terminal_line.py:0
+msgid "Unknown code: %s"
+msgstr "Codice non riconosciuto: %s"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "User %s has no inventory access rights."
+msgstr "L'utente %s non ha i permessi di magazzino."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_login
+msgid "User (email)"
+msgstr "Utente (email)"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Validate"
+msgstr "Valida"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Validate and keep the rest open"
+msgstr "Valida e tieni aperto il resto"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+msgid "Validate without backorder"
+msgstr "Valida senza resto"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Warehouse"
+msgstr "Magazzino"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_login
+msgid "Warehouse login"
+msgstr "Accesso al magazzino"
+
+#. module: stock_terminal_lite
+#: model:ir.actions.act_url,name:stock_terminal_lite.action_stl_open_terminal
+msgid "Warehouse terminal"
+msgstr "Terminale di magazzino"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "Warning: more units received than expected for %s."
+msgstr "Attenzione: ricevuti più pezzi del previsto per %s."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
+msgid "Where are you taking from?"
+msgstr "Da dove prendi?"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
+msgid "Where to?"
+msgstr "Verso dove?"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+msgid "Which product?"
+msgstr "Quale prodotto?"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/controllers/main.py:0
+msgid "Wrong login or password"
+msgstr "Utente o password errati"
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "You are taking from and putting into the same location."
+msgstr "Prendi e metti nella stessa ubicazione."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "You have already read all the expected units of %s."
+msgstr "Hai già letto tutti i pezzi previsti di %s."
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "You have not read any unit."
+msgstr "Non hai letto nessun pezzo."
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
+msgid "change"
+msgstr "cambia"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
+msgid "lines"
+msgstr "righe"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_documents
+msgid "ready"
+msgstr "pronto"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_documents
+msgid "waiting"
+msgstr "in attesa"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.header
+msgid "⌂ Warehouse"
+msgstr "⌂ Magazzino"

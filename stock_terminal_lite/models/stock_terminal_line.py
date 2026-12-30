@@ -3,34 +3,34 @@ from odoo.exceptions import UserError
 
 
 class StockTerminalLine(models.Model):
-    """Pezzi letti dal terminale per un documento di magazzino.
+    """Units read by the terminal for an inventory document.
 
-    Per prelievi e ricevimenti ogni riga è legata a una riga di movimento
-    riservata; per i trasferimenti diretti porta l'ubicazione esatta da cui
-    l'operatore ha preso il pezzo e quella in cui lo ha messo.
+    For picking and receipts each line is linked to a reserved move line; for
+    direct transfers it carries the exact location the operator took the unit
+    from and the one they put it into.
     """
 
     _name = "stock.terminal.line"
-    _description = "Riga letta dal terminale"
+    _description = "Terminal Read Line"
     _order = "id"
 
     picking_id = fields.Many2one(
         "stock.picking", required=True, ondelete="cascade", index=True)
     move_line_id = fields.Many2one("stock.move.line", ondelete="set null")
     product_id = fields.Many2one("product.product", required=True)
-    location_id = fields.Many2one("stock.location", "Da", required=True)
-    location_dest_id = fields.Many2one("stock.location", "A", required=True)
-    qty = fields.Float("Quantità", digits="Product Unit of Measure")
+    location_id = fields.Many2one("stock.location", "From", required=True)
+    location_dest_id = fields.Many2one("stock.location", "To", required=True)
+    qty = fields.Float("Quantity", digits="Product Unit of Measure")
     check_state = fields.Selection(
-        [("todo", "Da verificare"), ("ok", "Confermata"), ("diff", "Differenza")],
+        [("todo", "To check"), ("ok", "Confirmed"), ("diff", "Difference")],
         default="todo", required=True)
-    expected_qty = fields.Float("Attesa", digits="Product Unit of Measure")
-    counted_qty = fields.Float("Contata", digits="Product Unit of Measure")
-    check_user_id = fields.Many2one("res.users", "Verificata da")
-    check_date = fields.Datetime("Verificata il")
+    expected_qty = fields.Float("Expected", digits="Product Unit of Measure")
+    counted_qty = fields.Float("Counted", digits="Product Unit of Measure")
+    check_user_id = fields.Many2one("res.users", "Checked By")
+    check_date = fields.Datetime("Checked On")
 
     # ------------------------------------------------------------------
-    # Ricerca dei codici letti
+    # Lookup of scanned codes
     # ------------------------------------------------------------------
     @api.model
     def _stl_clean(self, code):
@@ -38,7 +38,7 @@ class StockTerminalLine(models.Model):
 
     @api.model
     def _stl_find_location(self, code):
-        """Ubicazione interna dal codice a barre o dal nome completo, altrimenti vuoto."""
+        """Internal location from the barcode or the full name, otherwise empty."""
         code = self._stl_clean(code)
         if not code:
             return self.env["stock.location"]
@@ -53,7 +53,7 @@ class StockTerminalLine(models.Model):
 
     @api.model
     def _stl_find_product(self, code, raise_if_missing=True):
-        """Prodotto dal codice a barre o dal codice interno."""
+        """Product from the barcode or the internal reference."""
         code = self._stl_clean(code)
         Product = self.env["product.product"]
         if not code:
@@ -62,20 +62,20 @@ class StockTerminalLine(models.Model):
         if not product:
             product = Product.search([("default_code", "=ilike", code)], limit=2)
         if len(product) > 1:
-            raise UserError(_("Il codice %s corrisponde a più prodotti: "
-                              "correggi l'anagrafica.", code))
+            raise UserError(_("Code %s matches more than one product: "
+                              "fix the product data.", code))
         if not product and raise_if_missing:
-            raise UserError(_("Codice non riconosciuto: %s", code))
+            raise UserError(_("Unknown code: %s", code))
         return product
 
     # ------------------------------------------------------------------
-    # Inventario
+    # Inventory
     # ------------------------------------------------------------------
     @api.model
     def stl_count(self, product, location, qty, absolute=False):
-        """Registra un conteggio nell'inventario fisico (da applicare in ufficio).
+        """Record a count in the physical inventory (to be applied by the office).
 
-        `qty` si somma al conteggio già fatto, oppure lo sostituisce se `absolute`.
+        `qty` is added to the existing count, or replaces it if `absolute`.
         """
         Quant = self.env["stock.quant"].with_context(inventory_mode=True)
         quant = Quant.search([

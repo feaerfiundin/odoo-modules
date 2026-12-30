@@ -9,27 +9,27 @@ class StockTerminalCommon(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.user = new_test_user(
-            cls.env, login="stl_magazziniere", name="Magazziniere Test",
+            cls.env, login="stl_magazziniere", name="Test Warehouse Operator",
             groups="stock.group_stock_user", password="stl_magazziniere")
         cls.env = cls.env(user=cls.user)
         cls.warehouse = cls.env["stock.warehouse"].search(
             [("company_id", "=", cls.env.company.id)], limit=1)
         cls.stock = cls.warehouse.lot_stock_id
         Location = cls.env["stock.location"].sudo()
-        cls.shelf_a = Location.create({"name": "STL Scaffale A", "location_id": cls.stock.id})
-        cls.shelf_b = Location.create({"name": "STL Scaffale B", "location_id": cls.stock.id})
-        cls.van = Location.create({"name": "STL Furgone", "location_id": cls.stock.id})
+        cls.shelf_a = Location.create({"name": "STL Shelf A", "location_id": cls.stock.id})
+        cls.shelf_b = Location.create({"name": "STL Shelf B", "location_id": cls.stock.id})
+        cls.van = Location.create({"name": "STL Van", "location_id": cls.stock.id})
         Product = cls.env["product.product"].sudo()
         cls.product = Product.create({
-            "name": "STL Filtro", "default_code": "STL-FILTRO", "is_storable": True})
+            "name": "STL Filter", "default_code": "STL-FILTRO", "is_storable": True})
         cls.product_bc = Product.create({
-            "name": "STL Cinghia", "default_code": "STL-CINGHIA", "barcode": "8000000000017",
+            "name": "STL Belt", "default_code": "STL-CINGHIA", "barcode": "8000000000017",
             "is_storable": True})
         Quant = cls.env["stock.quant"].sudo()
         Quant._update_available_quantity(cls.product, cls.shelf_a, 10)
         Quant._update_available_quantity(cls.product_bc, cls.shelf_b, 5)
         cls.Line = cls.env["stock.terminal.line"]
-        cls.customer = cls.env["res.partner"].sudo().create({"name": "STL Cliente"})
+        cls.customer = cls.env["res.partner"].sudo().create({"name": "STL Customer"})
 
     def _qty(self, product, location):
         return sum(self.env["stock.quant"].sudo().search([
@@ -75,7 +75,7 @@ class TestStockTerminal(StockTerminalCommon):
         self.assertEqual(quant.inventory_quantity, 3)
         self.assertTrue(quant.inventory_quantity_set)
         self.assertEqual(quant.user_id, self.user)
-        self.assertEqual(self._qty(self.product, self.shelf_a), 10, "Solo conteggio, non applicato")
+        self.assertEqual(self._qty(self.product, self.shelf_a), 10, "Count only, not applied")
         quant = self.Line.stl_count(self.product, self.shelf_a, 9, absolute=True)
         self.assertEqual(quant.inventory_quantity, 9)
         new = self.Line.stl_count(self.product_bc, self.shelf_a, 2)
@@ -105,7 +105,7 @@ class TestStockTerminal(StockTerminalCommon):
         self.assertEqual(self._qty(self.product, self.shelf_a), 7)
         note = self._last_note(self.product)
         self.assertEqual(note.author_id, self.user.partner_id)
-        self.assertIn("Giacenza verificata", note.body)
+        self.assertIn("Stock checked", note.body)
         self.assertIn(picking.name, note.body)
 
     def test_delivery_with_difference(self):
@@ -119,7 +119,7 @@ class TestStockTerminal(StockTerminalCommon):
         self.assertTrue(quant.inventory_quantity_set)
         self.assertEqual(quant.inventory_quantity, 5)
         self.assertEqual(quant.inventory_diff_quantity, -1)
-        self.assertIn("Differenza", self._last_note(self.product).body)
+        self.assertIn("Stock difference", self._last_note(self.product).body)
 
     def test_delivery_backorder(self):
         picking = self._delivery(self.product, 5)
@@ -168,7 +168,7 @@ class TestStockTerminal(StockTerminalCommon):
         receipt.stl_scan_product(self.product, 5)
         warning = receipt.stl_scan_product(self.product, 1)
         self.assertTrue(warning)
-        self.assertFalse(receipt.stl_next_check(), "Nessuna verifica su ubicazioni esterne")
+        self.assertFalse(receipt.stl_next_check(), "No check on external locations")
         receipt.stl_validate()
         self.assertEqual(receipt.state, "done")
         self.assertEqual(receipt.move_ids.quantity, 6)
@@ -194,7 +194,7 @@ class TestStockTerminal(StockTerminalCommon):
         self.assertEqual(self._qty(self.product, self.van), 4)
         self.assertEqual(self._qty(self.product_bc, self.shelf_b), 3)
         self.assertEqual(self._qty(self.product_bc, self.van), 2)
-        self.assertIn("Giacenza verificata", self._last_note(self.product_bc).body)
+        self.assertIn("Stock checked", self._last_note(self.product_bc).body)
 
     def test_direct_transfer_back_to_shelf(self):
         self.env["stock.quant"].sudo()._update_available_quantity(self.product, self.van, 2)
@@ -233,7 +233,7 @@ class TestStockTerminalHttp(HttpCase):
 
 @tagged("post_install", "-at_install")
 class TestStockTerminalFlows(HttpCase):
-    """Pagine del terminale con invii di form veri (lettore, verifica, validazione)."""
+    """Terminal pages with real form submissions (scanner, check, validation)."""
 
     def setUp(self):
         super().setUp()
@@ -243,12 +243,12 @@ class TestStockTerminalFlows(HttpCase):
             [("company_id", "=", self.env.company.id)], limit=1)
         self.stock = self.warehouse.lot_stock_id
         Location = self.env["stock.location"]
-        self.shelf = Location.create({"name": "STLF Scaffale", "location_id": self.stock.id,
+        self.shelf = Location.create({"name": "STLF Shelf", "location_id": self.stock.id,
                                       "barcode": "STLF-SCAF"})
-        self.van = Location.create({"name": "STLF Furgone", "location_id": self.stock.id,
+        self.van = Location.create({"name": "STLF Van", "location_id": self.stock.id,
                                     "barcode": "STLF-FURG"})
         self.product = self.env["product.product"].create({
-            "name": "STLF Filtro", "default_code": "STLF-FILTRO", "is_storable": True})
+            "name": "STLF Filter", "default_code": "STLF-FILTRO", "is_storable": True})
         self.env["stock.quant"]._update_available_quantity(self.product, self.shelf, 10)
         self.authenticate("stl_flow", "stl_flow_pwd")
 
@@ -285,7 +285,7 @@ class TestStockTerminalFlows(HttpCase):
         self.assertIn("STLF-NULLA", self._flashes(back, "err")[0])
         self._post("/magazzino/inventario/leggi",
                    {"loc": self.shelf.id, "code": "STLF-FILTRO", "qty": "x"})
-        self.assertTrue(self._flashes(back, "err"), "Quantità non valida")
+        self.assertTrue(self._flashes(back, "err"), "Invalid quantity")
         self._post("/magazzino/inventario/imposta",
                    {"quant_id": self._quant(self.shelf).id, "qty": "5"})
         self.assertEqual(self._quant(self.shelf).inventory_quantity, 5)
@@ -315,7 +315,7 @@ class TestStockTerminalFlows(HttpCase):
         page = self._get(doc + "?fase=verifica")
         line_ids = re.search(r'name="line_ids" value="([^"]+)"', page).group(1)
         self.assertTrue(self._post(doc + "/verifica", {"line_ids": line_ids})
-                        .endswith("?fase=verifica"), "Senza conteggio resta sulla verifica")
+                        .endswith("?fase=verifica"), "Without a count it stays on the check")
         missing = self._post(doc + "/verifica", {"line_ids": line_ids, "confirm": "1"})
         self.assertTrue(missing.endswith("?fase=mancanti"))
         self.assertEqual(self._post(doc + "/valida", {"backorder": "1"}),
@@ -331,7 +331,7 @@ class TestStockTerminalFlows(HttpCase):
         self.assertEqual(doc_url, "/magazzino/doc/%s" % picking.id)
         doc = "/magazzino/doc/%s" % picking.id
         self._post(doc + "/leggi", {"code": "STLF-SCAF"})
-        self.assertIn("STLF Scaffale", self._flashes(doc, "ok")[0])
+        self.assertIn("STLF Shelf", self._flashes(doc, "ok")[0])
         self._post(doc + "/leggi", {"code": "STLF-FILTRO", "qty": "4"})
         line = picking.stl_line_ids
         self.assertEqual((line.location_id, line.location_dest_id, line.qty),

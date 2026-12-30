@@ -2,58 +2,68 @@
 Stock Terminal Lite
 ===================
 
-Pagine leggere per terminali di magazzino (lettori Android, anche con browser
-vecchi come Chromium 64), raggiungibili su ``/magazzino``.
+Lightweight pages for warehouse terminals (Android scanners, including old
+browsers such as Chromium 64), available at ``/magazzino``.
 
-Le pagine sono HTML generato dal server, con CSS in linea e pochissimo
-JavaScript: non caricano gli asset di Odoo e pesano pochi KB. Lo scanner
-lavora come una tastiera e chiude ogni lettura con Invio.
+The pages are server-side HTML with inline CSS and very little JavaScript: they
+do not load Odoo's assets and weigh a few KB. The scanner works like a
+keyboard and ends each read with Enter.
 
-Funzioni
+Features
 ========
 
-Inventario
-  Si legge l'ubicazione, poi i prodotti. Ogni lettura aggiunge 1 pezzo, oppure
-  la quantità scritta prima. I conteggi vanno in *Inventario fisico*: li
-  controlla e applica l'ufficio.
+Inventory
+  Scan the location, then the products. Each read adds 1 unit, or the
+  quantity typed first. Counts go to *Physical Inventory*: the office checks
+  and applies them.
 
-Prelievi e ricevimenti
-  Elenco delle consegne e dei ricevimenti da lavorare. Le righe sono ordinate
-  per ubicazione. Ogni lettura aumenta la quantità prelevata. Alla validazione,
-  se mancano pezzi, si sceglie se tenere aperto il resto.
+Picking and receipts
+  List of deliveries and receipts to process. Lines are sorted by location.
+  Each read increases the picked quantity. On validation, if units are
+  missing, the operator chooses whether to keep the rest open.
 
-Trasferimenti interni
-  Si sceglie da dove a dove, per esempio dal magazzino a un furgone (se c'è
-  ``repair_van_stock`` i furgoni compaiono come pulsanti). Leggendo
-  un'ubicazione si cambia lo scaffale da cui si prende o in cui si mette.
-  Il movimento registra le ubicazioni esatte lette.
+Internal transfers
+  Choose from where to where, for example from the warehouse to a van (with
+  ``repair_van_stock`` vans appear as buttons). Scanning a location changes
+  the shelf to take from or to put into. The move records the exact locations
+  scanned.
 
-Verifica continua della giacenza
-  Prima di validare un prelievo o un trasferimento, per ogni prodotto e
-  ubicazione di origine il terminale mostra quanti pezzi dovrebbero restare.
-  L'operatore conferma, oppure scrive quanti ne conta. La verifica viene
-  scritta nei messaggi del prodotto, con autore e data. Se c'è una differenza,
-  il conteggio finisce anche in *Inventario fisico*.
+Continuous stock check
+  Before validating a picking or a transfer, for each product and source
+  location the terminal shows how many units should remain. The operator
+  confirms, or types how many they count. The check is written in the
+  product's messages, with author and date. If there is a difference, the
+  count also goes to *Physical Inventory*.
 
-Etichette QR
-  Stampa *Etichette QR (A4 70x37)* su prodotti e ubicazioni, su fogli adesivi
-  A4 da 3 x 8. Il QR del prodotto contiene il codice a barre, oppure il codice
-  interno. L'azione *Genera codici per etichette QR* assegna alle ubicazioni
-  senza codice un codice breve (``LOC00123``).
+QR labels
+  Print *QR labels (A4 70x37)* on products and locations, on 3 x 8 A4
+  adhesive sheets. The product QR code contains the barcode, or the internal
+  reference. The *Generate codes for QR labels* action gives locations without
+  a code a short one (``LOC00123``).
 
-Configurazione
-==============
+Configuration
+=============
 
-* Gli utenti devono avere il gruppo *Inventario / Utente*.
-* Con ``workers = 0`` Odoo chiude le connessioni ferme da più di 2 secondi.
-  Con terminali su Wi-Fi debole conviene avviare Odoo con
+* Users need the *Inventory / User* group.
+* With ``workers = 0`` Odoo closes connections idle for more than 2 seconds.
+  With terminals on weak Wi-Fi, start Odoo with
   ``ODOO_HTTP_SOCKET_TIMEOUT=30``.
-* Il menu *Inventario > Terminale* apre le pagine dal PC.
+* The *Inventory > Terminal* menu opens the pages from a computer.
+* The URLs (``/magazzino``, ``/inventario``, ...) stay in Italian, so that
+  terminal bookmarks and ``auth_session_guard`` keep working.
 
-Limiti
-======
+Translations
+============
 
-* Lotti, numeri di serie e colli non sono gestiti.
-* Le quantità sono espresse nell'unità di misura del prodotto.
-* Se la validazione richiede altre conferme di Odoo (per esempio i controlli
-  di qualità), il documento va chiuso dal PC.
+Italian, French, Spanish and German are included (``i18n/``); pages follow
+the user's language. After updating the module, reload them with
+``odoo-bin -u stock_terminal_lite --i18n-overwrite`` or from
+*Settings > Translations > Languages*.
+
+Limitations
+===========
+
+* Lots, serial numbers and packages are not supported.
+* Quantities are in the product's unit of measure.
+* If validation requires other Odoo confirmations (for example quality
+  checks), the document must be closed from a computer.

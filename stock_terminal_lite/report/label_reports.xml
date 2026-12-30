@@ -2,7 +2,7 @@
 <odoo>
     <!-- Fogli A4 adesivi 70 x 37 mm, 3 x 8 etichette, senza margini. -->
     <record id="paperformat_stl_labels" model="report.paperformat">
-        <field name="name">Etichette A4 70x37 (3x8)</field>
+        <field name="name">A4 labels 70x37 (3x8)</field>
         <field name="format">A4</field>
         <field name="orientation">Portrait</field>
         <field name="margin_top">0</field>
@@ -15,7 +15,7 @@
         <field name="dpi">96</field>
     </record>
 
-    <template id="label_sheet" name="Foglio etichette QR">
+    <template id="label_sheet" name="QR label sheet">
         <t t-call="web.html_container">
             <style>
                 .stl-sheet,.stl-sheet *{box-sizing:border-box}
@@ -58,7 +58,7 @@
     </template>
 
     <record id="action_report_product_product_qr" model="ir.actions.report">
-        <field name="name">Etichette QR (A4 70x37)</field>
+        <field name="name">QR labels (A4 70x37)</field>
         <field name="model">product.product</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">stock_terminal_lite.report_product_qr</field>
@@ -69,7 +69,7 @@
     </record>
 
     <record id="action_report_product_template_qr" model="ir.actions.report">
-        <field name="name">Etichette QR (A4 70x37)</field>
+        <field name="name">QR labels (A4 70x37)</field>
         <field name="model">product.template</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">stock_terminal_lite.report_product_qr</field>
@@ -80,7 +80,7 @@
     </record>
 
     <record id="action_report_location_qr" model="ir.actions.report">
-        <field name="name">Etichette QR (A4 70x37)</field>
+        <field name="name">QR labels (A4 70x37)</field>
         <field name="model">stock.location</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">stock_terminal_lite.report_location_qr</field>
