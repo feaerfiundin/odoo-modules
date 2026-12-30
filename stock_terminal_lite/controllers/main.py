@@ -139,6 +139,18 @@ class StockTerminal(http.Controller):
         cursors[str(picking.id)] = [src.id, dst.id]
         request.session[SESSION_CURSOR] = cursors
 
+    def _clear_cursor(self, picking):
+        cursors = dict(request.session.get(SESSION_CURSOR) or {})
+        if cursors.pop(str(picking.id), None):
+            request.session[SESSION_CURSOR] = cursors
+
+    def _doc_kind(self, picking):
+        """Elenco a cui torna un documento validato; consegne per gli altri tipi."""
+        for kind, (code, _label) in DOC_TYPES.items():
+            if code == picking.picking_type_code:
+                return kind
+        return "consegne"
+
     def _van_locations(self):
         Location = request.env["stock.location"]
         if "is_van" not in Location._fields:
@@ -545,10 +557,7 @@ class StockTerminal(http.Controller):
         if not ok:
             return request.redirect(back)
         self._flash(_("%s validato", picking.name))
-        cursors = dict(request.session.get(SESSION_CURSOR) or {})
-        if cursors.pop(str(picking.id), None):
-            request.session[SESSION_CURSOR] = cursors
+        self._clear_cursor(picking)
         if picking.stl_direct:
             return request.redirect(f"{BASE}/trasferimento")
-        kind = "ricevimenti" if picking.picking_type_code == "incoming" else "consegne"
-        return request.redirect(f"{BASE}/documenti/{kind}")
+        return request.redirect(f"{BASE}/documenti/{self._doc_kind(picking)}")
