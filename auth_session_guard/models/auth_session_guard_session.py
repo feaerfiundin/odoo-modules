@@ -11,14 +11,14 @@ _logger = logging.getLogger(__name__)
 TOKEN_KEY = "auth_session_guard_token"
 PARAM = "auth_session_guard."
 DEFAULTS = {
-    "timeout": 15,            # minuti di inattività, 0 = nessun limite
-    "warning": 60,            # secondi di preavviso nel browser
-    "terminal_timeout": 15,   # minuti per le pagine del terminale
-    "max_per_ip": 2,          # sessioni per utente e IP, 0 = nessun limite
+    "timeout": 15,            # idle minutes, 0 = no limit
+    "warning": 60,            # warning seconds in the browser
+    "terminal_timeout": 15,   # minutes for the terminal pages
+    "max_per_ip": 2,          # sessions per user and IP, 0 = no limit
 }
 DEFAULT_TERMINAL_PATHS = "/magazzino"
-ACTIVITY_THROTTLE = 60        # secondi fra due aggiornamenti dell'ultima attività
-GRACE = 60                    # secondi di tolleranza lato server
+ACTIVITY_THROTTLE = 60        # seconds between two updates of the last activity
+GRACE = 60                    # server-side tolerance in seconds
 
 
 def _paths(value):
@@ -27,32 +27,32 @@ def _paths(value):
 
 class AuthSessionGuardSession(models.Model):
     _name = "auth.session.guard.session"
-    _description = "Sessione utente controllata"
+    _description = "Guarded User Session"
     _order = "last_activity desc, id desc"
     _rec_name = "user_id"
 
-    user_id = fields.Many2one("res.users", "Utente", required=True, index=True,
+    user_id = fields.Many2one("res.users", "User", required=True, index=True,
                               ondelete="cascade", readonly=True)
     token = fields.Char(required=True, index=True, readonly=True, copy=False,
                         groups="base.group_system")
-    ip = fields.Char("Indirizzo IP", readonly=True, index=True)
+    ip = fields.Char("IP Address", readonly=True, index=True)
     user_agent = fields.Char("Browser", readonly=True)
-    login_date = fields.Datetime("Accesso", readonly=True, default=fields.Datetime.now)
-    last_activity = fields.Datetime("Ultima attività", readonly=True,
+    login_date = fields.Datetime("Login", readonly=True, default=fields.Datetime.now)
+    last_activity = fields.Datetime("Last Activity", readonly=True,
                                     default=fields.Datetime.now)
-    terminal = fields.Boolean("Terminale", readonly=True,
-                              help="Accesso dalle pagine del terminale di magazzino.")
+    terminal = fields.Boolean("Terminal", readonly=True,
+                              help="Login from the warehouse terminal pages.")
     state = fields.Selection(
-        [("active", "Attiva"), ("closed", "Uscita"), ("revoked", "Chiusa per limite"),
-         ("expired", "Scaduta")],
-        "Stato", default="active", required=True, readonly=True, index=True)
-    end_date = fields.Datetime("Fine", readonly=True)
-    end_reason = fields.Char("Motivo", readonly=True)
+        [("active", "Active"), ("closed", "Logged out"), ("revoked", "Closed by limit"),
+         ("expired", "Expired")],
+        "Status", default="active", required=True, readonly=True, index=True)
+    end_date = fields.Datetime("End", readonly=True)
+    end_reason = fields.Char("Reason", readonly=True)
 
-    _sql_constraints = [("token_unique", "unique(token)", "Token di sessione duplicato.")]
+    _sql_constraints = [("token_unique", "unique(token)", "Duplicate session token.")]
 
     # ------------------------------------------------------------------
-    # Configurazione
+    # Configuration
     # ------------------------------------------------------------------
     @api.model
     def _guard_config(self):
@@ -69,7 +69,7 @@ class AuthSessionGuardSession(models.Model):
 
     @api.model
     def _guard_end_vals(self, state, reason, now=None):
-        """Valori per chiudere una sessione."""
+        """Values to close a session."""
         return {"state": state, "end_date": now or fields.Datetime.now(), "end_reason": reason}
 
     @api.model
@@ -89,14 +89,14 @@ class AuthSessionGuardSession(models.Model):
 
     @api.model
     def _guard_timeout(self, user, terminal, cfg):
-        """Minuti di inattività ammessi (0 = nessun limite)."""
+        """Allowed idle minutes (0 = no limit)."""
         if self._guard_exempt(user, "timeout"):
             return 0
         return cfg["terminal_timeout"] if terminal else cfg["timeout"]
 
     @api.model
     def _guard_client_config(self, user, terminal=False, logout_url="/web/session/logout"):
-        """Parametri per il timer del browser."""
+        """Parameters for the browser timer, with its texts in the user's language."""
         cfg = self._guard_config()
         timeout = self._guard_timeout(user, terminal, cfg)
         if not timeout or not user or user._is_public():
@@ -106,6 +106,11 @@ class AuthSessionGuardSession(models.Model):
             "warning": min(cfg["warning"], timeout * 60 - 5),
             "ping_url": "/auth_session_guard/ping",
             "logout_url": logout_url,
+            "texts": {
+                "continue": _("Continue"),
+                # %s is replaced by the browser with the remaining seconds
+                "warning": _("No activity: the session will close in %s seconds."),
+            },
         }
 
     @api.model
@@ -114,11 +119,11 @@ class AuthSessionGuardSession(models.Model):
         return json.dumps(cfg) if cfg else ""
 
     # ------------------------------------------------------------------
-    # Apertura e limite per IP
+    # Opening and limit per IP
     # ------------------------------------------------------------------
     @api.model
     def _guard_open(self, user, token, ip, user_agent=None, terminal=False):
-        """Registra una sessione; oltre il limite chiude le più vecchie dello stesso IP."""
+        """Record a session; beyond the limit, close the least recently used ones of the same IP."""
         cfg = self._guard_config()
         Session = self.sudo()
         if cfg["max_per_ip"] and not self._guard_exempt(user, "limit"):
@@ -128,7 +133,7 @@ class AuthSessionGuardSession(models.Model):
             excess = len(others) - (cfg["max_per_ip"] - 1)
             if excess > 0:
                 others[:excess].write(self._guard_end_vals(
-                    "revoked", _("Nuovo accesso dallo stesso indirizzo IP (limite %s)",
+                    "revoked", _("New login from the same IP address (limit %s)",
                                  cfg["max_per_ip"])))
         return Session.create({
             "user_id": user.id, "token": token, "ip": ip or False,
@@ -137,16 +142,16 @@ class AuthSessionGuardSession(models.Model):
 
     @api.model
     def _guard_expired_vals(self, rec, cfg, now):
-        """Valori di chiusura se la sessione è inattiva oltre il limite, altrimenti None."""
+        """Closing values if the session has been idle beyond the limit, otherwise None."""
         timeout = self._guard_timeout(rec.user_id, rec.terminal, cfg)
         if timeout and rec.last_activity and \
                 now - rec.last_activity > timedelta(minutes=timeout, seconds=GRACE):
-            return self._guard_end_vals("expired", _("Inattività oltre %s minuti", timeout), now)
+            return self._guard_end_vals("expired", _("Idle for more than %s minutes", timeout), now)
         return None
 
     @api.model
     def _guard_evaluate(self, rec, path, cfg, now=None):
-        """Esito per una richiesta: (valida, valori da scrivere o None)."""
+        """Outcome for a request: (valid, values to write or None)."""
         now = now or fields.Datetime.now()
         if rec.state != "active":
             return False, None
@@ -160,50 +165,50 @@ class AuthSessionGuardSession(models.Model):
         return True, None
 
     # ------------------------------------------------------------------
-    # Richieste HTTP
+    # HTTP requests
     # ------------------------------------------------------------------
     @api.model
     def _guard_apart(self, func, what):
-        """Esegue func(model) con un cursore separato, come superutente: la richiesta può
-        avere un cursore in sola lettura. Gli errori (conflitti, richieste parallele della
-        stessa sessione) vengono solo registrati."""
+        """Run func(model) with a separate cursor, as superuser: the request may have a
+        read-only cursor. Errors (conflicts, parallel requests of the same session) are
+        only logged."""
         try:
             with self.env.registry.cursor() as cr:
-                # env in una variabile: la transazione tiene gli ambienti con riferimenti
-                # deboli e alla commit salva solo le scritture di quelli ancora vivi
+                # keep env in a variable: the transaction holds environments through weak
+                # references and on commit only flushes the writes of those still alive
                 env = api.Environment(cr, SUPERUSER_ID, {})
                 func(env[self._name])
         except Exception as e:  # noqa: BLE001
-            _logger.debug("auth_session_guard: %s saltata (%s)", what, e)
+            _logger.debug("auth_session_guard: %s skipped (%s)", what, e)
 
     @api.model
     def _guard_write_apart(self, rec_id, vals):
-        self._guard_apart(lambda model: model.browse(rec_id).write(vals), "scrittura")
+        self._guard_apart(lambda model: model.browse(rec_id).write(vals), "write")
 
     @api.model
     def _guard_open_apart(self, user_id, token, ip, user_agent, terminal):
-        # Richieste parallele della stessa sessione: il token può esistere già.
+        # Parallel requests of the same session: the token may already exist.
         self._guard_apart(lambda model: model._guard_open(
             model.env["res.users"].browse(user_id), token, ip, user_agent, terminal),
-            "registrazione")
+            "registration")
 
     @api.model
     def _guard_request_info(self, request, cfg):
-        """(IP, browser, pagina del terminale) della richiesta."""
+        """(IP, browser, terminal page) of the request."""
         httpreq = request.httprequest
         user_agent = httpreq.user_agent.string if httpreq.user_agent else ""
         return httpreq.remote_addr, user_agent, self._guard_is_terminal(httpreq.path, cfg)
 
     @api.model
     def _guard_check_request(self, request):
-        """Chiamata a ogni richiesta autenticata. False = sessione da chiudere."""
+        """Called on every authenticated request. False = session to close."""
         session = request.session
         httpreq = request.httprequest
         cfg = self._guard_config()
         token = session.get(TOKEN_KEY)
         if not token:
-            # Sessione aperta prima del modulo o senza passare dal login:
-            # token stabile, così le richieste parallele non creano doppioni.
+            # Session opened before the module or without going through the login:
+            # stable token, so parallel requests do not create duplicates.
             token = hashlib.sha256(("asg:" + session.sid).encode()).hexdigest()
             session[TOKEN_KEY] = token
         rec = self.sudo().search([("token", "=", token)], limit=1)
@@ -219,7 +224,7 @@ class AuthSessionGuardSession(models.Model):
 
     @api.model
     def _guard_login(self, user, request):
-        """Login riuscito: nuova sessione con token casuale."""
+        """Successful login: new session with a random token."""
         token = secrets.token_urlsafe(32)
         self._guard_open(user, token, *self._guard_request_info(request, self._guard_config()))
         request.session[TOKEN_KEY] = token
@@ -231,14 +236,14 @@ class AuthSessionGuardSession(models.Model):
             return
         rec = self.sudo().search([("token", "=", token), ("state", "=", "active")], limit=1)
         if rec:
-            self._guard_write_apart(rec.id, self._guard_end_vals("closed", _("Uscita")))
+            self._guard_write_apart(rec.id, self._guard_end_vals("closed", _("Logged out")))
 
     # ------------------------------------------------------------------
-    # Azioni e manutenzione
+    # Actions and maintenance
     # ------------------------------------------------------------------
     def action_revoke(self):
         self.filtered(lambda s: s.state == "active").write(
-            self._guard_end_vals("revoked", _("Chiusa da %s", self.env.user.name)))
+            self._guard_end_vals("revoked", _("Closed by %s", self.env.user.name)))
 
     @api.model
     def _guard_cron_cleanup(self):

@@ -13,8 +13,8 @@
                 <field name="last_activity"/>
                 <field name="state" widget="badge" decoration-success="state == 'active'"/>
                 <field name="end_reason" optional="show"/>
-                <button name="action_revoke" type="object" string="Chiudi" icon="fa-sign-out"
-                        invisible="state != 'active'" confirm="Chiudere la sessione? L'utente dovrà accedere di nuovo."/>
+                <button name="action_revoke" type="object" string="Close" icon="fa-sign-out"
+                        invisible="state != 'active'" confirm="Close the session? The user will have to log in again."/>
             </list>
         </field>
     </record>
@@ -26,23 +26,23 @@
             <search>
                 <field name="user_id"/>
                 <field name="ip"/>
-                <filter name="active_sessions" string="Attive" domain="[('state', '=', 'active')]"/>
-                <filter name="terminal" string="Terminale" domain="[('terminal', '=', True)]"/>
+                <filter name="active_sessions" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="terminal" string="Terminal" domain="[('terminal', '=', True)]"/>
                 <separator/>
-                <filter name="group_user" string="Utente" context="{'group_by': 'user_id'}"/>
-                <filter name="group_ip" string="Indirizzo IP" context="{'group_by': 'ip'}"/>
-                <filter name="group_state" string="Stato" context="{'group_by': 'state'}"/>
+                <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                <filter name="group_ip" string="IP Address" context="{'group_by': 'ip'}"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
             </search>
         </field>
     </record>
 
     <record id="action_auth_session_guard_session" model="ir.actions.act_window">
-        <field name="name">Sessioni</field>
+        <field name="name">Sessions</field>
         <field name="res_model">auth.session.guard.session</field>
         <field name="view_mode">list</field>
         <field name="context">{'search_default_active_sessions': 1}</field>
     </record>
 
-    <menuitem id="menu_auth_session_guard_session" name="Sessioni" parent="base.menu_users"
+    <menuitem id="menu_auth_session_guard_session" name="Sessions" parent="base.menu_users"
               action="action_auth_session_guard_session" sequence="90"/>
 </odoo>

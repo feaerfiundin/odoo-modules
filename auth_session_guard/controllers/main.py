@@ -8,7 +8,7 @@ class SessionGuard(http.Controller):
     @http.route("/auth_session_guard/ping", type="http", auth="user", methods=["GET"],
                 sitemap=False, readonly=False)
     def ping(self, **kw):
-        """Attività dell'utente segnalata dal browser (l'ultima attività la aggiorna ir.http)."""
+        """User activity reported by the browser (ir.http updates the last activity)."""
         return request.make_json_response({"ok": True},
                                           headers=[("Cache-Control", "no-store")])
 

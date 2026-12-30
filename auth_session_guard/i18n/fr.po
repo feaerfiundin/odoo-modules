@@ -1,0 +1,398 @@
+# Translation of Odoo Server.
+# French translation of auth_session_guard.
+# This file contains the translation of the following modules:
+# 	* auth_session_guard
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 16:37+0000\n"
+"PO-Revision-Date: 2026-12-30 16:37+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "/magazzino"
+msgstr "/magazzino"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,help:auth_session_guard.field_res_config_settings__session_guard_max_per_ip
+msgid "0 = no limit. Beyond the limit, the oldest session is closed."
+msgstr "0 = aucune limite. Au-delà de la limite, la session la plus ancienne est fermée."
+
+#. module: auth_session_guard
+#: model:ir.model.fields,help:auth_session_guard.field_res_config_settings__session_guard_timeout
+msgid "0 = sessions never expire for inactivity."
+msgstr "0 = les sessions n'expirent jamais pour inactivité."
+
+#. module: auth_session_guard
+#: model:ir.model.fields.selection,name:auth_session_guard.selection__auth_session_guard_session__state__active
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.auth_session_guard_session_view_search
+msgid "Active"
+msgstr "Active"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Advanced"
+msgstr "Avancé"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid ""
+"After this time without activity the page goes back to the login, even if it"
+" stays open. 0 = never."
+msgstr "Après ce délai sans activité, la page revient à la connexion, même si elle reste ouverte. 0 = jamais."
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Automatic requests"
+msgstr "Requêtes automatiques"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__user_agent
+msgid "Browser"
+msgstr "Navigateur"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.auth_session_guard_session_view_list
+msgid "Close"
+msgstr "Fermer"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Close on inactivity"
+msgstr "Fermeture pour inactivité"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.auth_session_guard_session_view_list
+msgid "Close the session? The user will have to log in again."
+msgstr "Fermer la session ? L'utilisateur devra se reconnecter."
+
+#. module: auth_session_guard
+#. odoo-python
+#: code:addons/auth_session_guard/models/auth_session_guard_session.py:0
+msgid "Closed by %s"
+msgstr "Fermée par %s"
+
+#. module: auth_session_guard
+#: model:ir.model.fields.selection,name:auth_session_guard.selection__auth_session_guard_session__state__revoked
+msgid "Closed by limit"
+msgstr "Fermée par limite"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,help:auth_session_guard.field_res_config_settings__session_guard_terminal_paths
+msgid "Comma-separated paths."
+msgstr "Chemins séparés par des virgules."
+
+#. module: auth_session_guard
+#: model:ir.model.fields,help:auth_session_guard.field_res_config_settings__session_guard_ignore_paths
+msgid "Comma-separated prefixes of the browser's automatic requests."
+msgstr "Préfixes, séparés par des virgules, des requêtes automatiques du navigateur."
+
+#. module: auth_session_guard
+#: model:ir.model,name:auth_session_guard.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Concurrent sessions"
+msgstr "Sessions simultanées"
+
+#. module: auth_session_guard
+#: model:ir.model,name:auth_session_guard.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: auth_session_guard
+#. odoo-python
+#: code:addons/auth_session_guard/models/auth_session_guard_session.py:0
+msgid "Continue"
+msgstr "Continuer"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Different time for the terminal pages (e.g. /magazzino)."
+msgstr "Délai différent pour les pages du terminal (ex. /magazzino)."
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: auth_session_guard
+#: model:ir.model.constraint,message:auth_session_guard.constraint_auth_session_guard_session_token_unique
+msgid "Duplicate session token."
+msgstr "Jeton de session en double."
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__end_date
+msgid "End"
+msgstr "Fin"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Excluded from the limit"
+msgstr "Exclus de la limite"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Excluded from the timeout"
+msgstr "Exclus de l'expiration"
+
+#. module: auth_session_guard
+#: model:ir.model.fields.selection,name:auth_session_guard.selection__auth_session_guard_session__state__expired
+msgid "Expired"
+msgstr "Expirée"
+
+#. module: auth_session_guard
+#: model:ir.model,name:auth_session_guard.model_auth_session_guard_session
+msgid "Guarded User Session"
+msgstr "Session utilisateur surveillée"
+
+#. module: auth_session_guard
+#: model:ir.model,name:auth_session_guard.model_ir_http
+msgid "HTTP Routing"
+msgstr "Routage HTTP"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__id
+msgid "ID"
+msgstr "ID"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__ip
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.auth_session_guard_session_view_search
+msgid "IP Address"
+msgstr "Adresse IP"
+
+#. module: auth_session_guard
+#. odoo-python
+#: code:addons/auth_session_guard/models/auth_session_guard_session.py:0
+msgid "Idle for more than %s minutes"
+msgstr "Inactivité de plus de %s minutes"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Inactivity"
+msgstr "Inactivité"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__last_activity
+msgid "Last Activity"
+msgstr "Dernière activité"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "List of sessions, with the option to close them."
+msgstr "Liste des sessions, avec la possibilité de les fermer."
+
+#. module: auth_session_guard
+#. odoo-python
+#: code:addons/auth_session_guard/models/auth_session_guard_session.py:0
+#: model:ir.model.fields.selection,name:auth_session_guard.selection__auth_session_guard_session__state__closed
+msgid "Logged out"
+msgstr "Déconnectée"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__login_date
+msgid "Login"
+msgstr "Connexion"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,help:auth_session_guard.field_auth_session_guard_session__terminal
+msgid "Login from the warehouse terminal pages."
+msgstr "Connexion depuis les pages du terminal d'entrepôt."
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_res_config_settings__session_guard_timeout
+msgid "Maximum Idle Time (minutes)"
+msgstr "Inactivité maximale (minutes)"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_res_config_settings__session_guard_terminal_timeout
+msgid "Maximum Idle Time on the Terminal (minutes)"
+msgstr "Inactivité maximale sur le terminal (minutes)"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid ""
+"Maximum sessions open by the same user from the same IP address. On a new "
+"login the oldest one is closed. 0 = no limit."
+msgstr "Nombre maximal de sessions ouvertes par le même utilisateur depuis la même adresse IP. À une nouvelle connexion, la plus ancienne est fermée. 0 = aucune limite."
+
+#. module: auth_session_guard
+#. odoo-python
+#: code:addons/auth_session_guard/models/auth_session_guard_session.py:0
+msgid "New login from the same IP address (limit %s)"
+msgstr "Nouvelle connexion depuis la même adresse IP (limite %s)"
+
+#. module: auth_session_guard
+#. odoo-python
+#: code:addons/auth_session_guard/models/auth_session_guard_session.py:0
+msgid "No activity: the session will close in %s seconds."
+msgstr "Aucune activité : la session se fermera dans %s secondes."
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Open sessions"
+msgstr "Sessions ouvertes"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Pages:"
+msgstr "Pages :"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid ""
+"Prefixes of the requests the browser makes on its own, which do not count as"
+" activity."
+msgstr "Préfixes des requêtes que le navigateur effectue de lui-même et qui ne comptent pas comme activité."
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__end_reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_res_config_settings__session_guard_ignore_paths
+msgid "Requests Not Counted as Activity"
+msgstr "Requêtes non comptées comme activité"
+
+#. module: auth_session_guard
+#: model:ir.actions.server,name:auth_session_guard.ir_cron_session_guard_cleanup_ir_actions_server
+msgid "Sessions: close expired sessions and clean up history"
+msgstr "Sessions : fermer les sessions expirées et nettoyer l'historique"
+
+#. module: auth_session_guard
+#: model:ir.actions.act_window,name:auth_session_guard.action_auth_session_guard_session
+#: model:ir.ui.menu,name:auth_session_guard.menu_auth_session_guard_session
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Sessions"
+msgstr "Sessions"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_res_config_settings__session_guard_max_per_ip
+msgid "Sessions per User and IP"
+msgstr "Sessions par utilisateur et IP"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Sessions per user and device"
+msgstr "Sessions par utilisateur et appareil"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__state
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.auth_session_guard_session_view_search
+msgid "Status"
+msgstr "Statut"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__terminal
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.auth_session_guard_session_view_search
+msgid "Terminal"
+msgstr "Terminal"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_res_config_settings__session_guard_terminal_paths
+msgid "Terminal Pages"
+msgstr "Pages du terminal"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "These users are not logged out for inactivity."
+msgstr "Ces utilisateurs ne sont pas déconnectés pour inactivité."
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "These users can open sessions without limit."
+msgstr "Ces utilisateurs peuvent ouvrir des sessions sans limite."
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__token
+msgid "Token"
+msgstr "Jeton"
+
+#. module: auth_session_guard
+#: model:ir.model,name:auth_session_guard.model_res_users
+#: model:ir.model.fields,field_description:auth_session_guard.field_auth_session_guard_session__user_id
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.auth_session_guard_session_view_search
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_res_company__session_guard_no_timeout_user_ids
+#: model:ir.model.fields,field_description:auth_session_guard.field_res_config_settings__session_guard_no_timeout_user_ids
+msgid "Users Without Idle Timeout"
+msgstr "Utilisateurs sans expiration pour inactivité"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_res_company__session_guard_no_limit_user_ids
+#: model:ir.model.fields,field_description:auth_session_guard.field_res_config_settings__session_guard_no_limit_user_ids
+msgid "Users Without Session Limit"
+msgstr "Utilisateurs sans limite de sessions"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "View sessions"
+msgstr "Voir les sessions"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "Warehouse terminal"
+msgstr "Terminal d'entrepôt"
+
+#. module: auth_session_guard
+#: model:ir.model.fields,field_description:auth_session_guard.field_res_config_settings__session_guard_warning
+msgid "Warning (seconds)"
+msgstr "Avertissement (secondes)"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "minutes"
+msgstr "minutes"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid ""
+"minutes,\n"
+"                                warning"
+msgstr "minutes, avertissement"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "seconds before"
+msgstr "secondes avant"
+
+#. module: auth_session_guard
+#: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
+msgid "sessions"
+msgstr "sessions"

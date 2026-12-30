@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="ir_cron_session_guard_cleanup" model="ir.cron">
-        <field name="name">Sessioni: chiudi le scadute e pulisci lo storico</field>
+        <field name="name">Sessions: close expired sessions and clean up history</field>
         <field name="model_id" ref="model_auth_session_guard_session"/>
         <field name="state">code</field>
         <field name="code">model._guard_cron_cleanup()</field>

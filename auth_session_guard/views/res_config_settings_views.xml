@@ -6,50 +6,50 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app data-string="Sessioni" string="Sessioni" name="auth_session_guard"
+                <app data-string="Sessions" string="Sessions" name="auth_session_guard"
                      logo="/auth_session_guard/static/description/icon.png" groups="base.group_system">
-                    <block title="Inattività" name="session_guard_timeout_block">
-                        <setting id="session_guard_timeout" string="Chiusura per inattività"
-                                 help="Dopo questo tempo senza attività la pagina torna al login, anche se resta aperta. 0 = mai.">
+                    <block title="Inactivity" name="session_guard_timeout_block">
+                        <setting id="session_guard_timeout" string="Close on inactivity"
+                                 help="After this time without activity the page goes back to the login, even if it stays open. 0 = never.">
                             <div class="mt-2">
-                                <field name="session_guard_timeout" class="oe_inline"/> minuti,
-                                avviso <field name="session_guard_warning" class="oe_inline"/> secondi prima
+                                <field name="session_guard_timeout" class="oe_inline"/> minutes,
+                                warning <field name="session_guard_warning" class="oe_inline"/> seconds before
                             </div>
                         </setting>
-                        <setting id="session_guard_terminal" string="Terminale di magazzino"
-                                 help="Tempo diverso per le pagine del terminale (es. /magazzino).">
+                        <setting id="session_guard_terminal" string="Warehouse terminal"
+                                 help="Different time for the terminal pages (e.g. /magazzino).">
                             <div class="mt-2">
-                                <field name="session_guard_terminal_timeout" class="oe_inline"/> minuti
+                                <field name="session_guard_terminal_timeout" class="oe_inline"/> minutes
                             </div>
                             <div class="mt-2">
-                                Pagine: <field name="session_guard_terminal_paths" class="oe_inline" placeholder="/magazzino"/>
+                                Pages: <field name="session_guard_terminal_paths" class="oe_inline" placeholder="/magazzino"/>
                             </div>
                         </setting>
-                        <setting id="session_guard_no_timeout" string="Esclusi dalla scadenza"
-                                 help="Questi utenti non vengono disconnessi per inattività.">
+                        <setting id="session_guard_no_timeout" string="Excluded from the timeout"
+                                 help="These users are not logged out for inactivity.">
                             <field name="session_guard_no_timeout_user_ids" widget="many2many_tags"/>
                         </setting>
                     </block>
-                    <block title="Sessioni contemporanee" name="session_guard_limit_block">
-                        <setting id="session_guard_max_per_ip" string="Sessioni per utente e dispositivo"
-                                 help="Massimo di sessioni aperte dallo stesso utente con lo stesso indirizzo IP. Al nuovo accesso si chiude la più vecchia. 0 = nessun limite.">
+                    <block title="Concurrent sessions" name="session_guard_limit_block">
+                        <setting id="session_guard_max_per_ip" string="Sessions per user and device"
+                                 help="Maximum sessions open by the same user from the same IP address. On a new login the oldest one is closed. 0 = no limit.">
                             <div class="mt-2">
-                                <field name="session_guard_max_per_ip" class="oe_inline"/> sessioni
+                                <field name="session_guard_max_per_ip" class="oe_inline"/> sessions
                             </div>
                         </setting>
-                        <setting id="session_guard_no_limit" string="Esclusi dal limite"
-                                 help="Questi utenti possono aprire sessioni senza limite.">
+                        <setting id="session_guard_no_limit" string="Excluded from the limit"
+                                 help="These users can open sessions without limit.">
                             <field name="session_guard_no_limit_user_ids" widget="many2many_tags"/>
                         </setting>
-                        <setting id="session_guard_sessions" string="Sessioni aperte"
-                                 help="Elenco delle sessioni, con la possibilità di chiuderle.">
+                        <setting id="session_guard_sessions" string="Open sessions"
+                                 help="List of sessions, with the option to close them.">
                             <button name="%(action_auth_session_guard_session)d" type="action"
-                                    string="Vedi le sessioni" icon="oi-arrow-right" class="btn-link"/>
+                                    string="View sessions" icon="oi-arrow-right" class="btn-link"/>
                         </setting>
                     </block>
-                    <block title="Avanzate" name="session_guard_advanced_block">
-                        <setting id="session_guard_ignore" string="Richieste automatiche"
-                                 help="Prefissi delle richieste che il browser fa da solo e che non contano come attività.">
+                    <block title="Advanced" name="session_guard_advanced_block">
+                        <setting id="session_guard_ignore" string="Automatic requests"
+                                 help="Prefixes of the requests the browser makes on its own, which do not count as activity.">
                             <field name="session_guard_ignore_paths"/>
                         </setting>
                     </block>

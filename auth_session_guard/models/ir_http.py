@@ -14,8 +14,8 @@ class IrHttp(models.AbstractModel):
         if request.session.uid is not None and request.db:
             try:
                 valid = request.env["auth.session.guard.session"]._guard_check_request(request)
-            except Exception:  # il controllo non deve mai bloccare Odoo
-                _logger.exception("auth_session_guard: controllo della sessione fallito")
+            except Exception:  # the check must never block Odoo
+                _logger.exception("auth_session_guard: session check failed")
                 valid = True
             if not valid:
                 request.session.logout(keep_db=True)

@@ -1,8 +1,8 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 {
     "name": "Auth Session Guard",
-    "summary": "Chiude le sessioni inattive (anche nella pagina aperta) e limita "
-    "le sessioni contemporanee per utente e indirizzo IP",
+    "summary": "Closes idle sessions (even in the open page) and limits "
+    "concurrent sessions per user and IP address",
     "version": "18.0.1.0.0",
     "license": "AGPL-3",
     "author": "feaerfiundin",

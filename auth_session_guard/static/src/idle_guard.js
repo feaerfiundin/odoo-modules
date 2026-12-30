@@ -1,10 +1,12 @@
 /** @odoo-module ignore */
 /*
- * Timer di inattività condiviso fra le schede (localStorage). ES5 senza
- * dipendenze: funziona nell'interfaccia di Odoo e nelle pagine leggere del
- * terminale, anche con browser vecchi.
+ * Idle timer shared between tabs (localStorage). ES5 with no dependencies:
+ * it works in the Odoo interface and in the lightweight terminal pages, even
+ * with old browsers.
  *
- * cfg = {timeout: secondi, warning: secondi, ping_url, logout_url}
+ * cfg = {timeout: seconds, warning: seconds, ping_url, logout_url,
+ *        texts: {continue, warning}} (texts translated by the server; the
+ *        warning contains %s for the remaining seconds)
  */
 (function () {
     "use strict";
@@ -15,13 +17,17 @@
     var KEY_OUT = "auth_session_guard_logout";
     var PING_EVERY = 60000;
     var WRITE_EVERY = 5000;
+    var DEFAULT_TEXTS = {
+        "continue": "Continue",
+        "warning": "No activity: the session will close in %s seconds."
+    };
 
     function now() { return new Date().getTime(); }
     function readLast() {
         try { return parseInt(window.localStorage.getItem(KEY_LAST), 10) || 0; } catch (e) { return 0; }
     }
     function writeLast(t) {
-        try { window.localStorage.setItem(KEY_LAST, String(t)); } catch (e) { /* privata */ }
+        try { window.localStorage.setItem(KEY_LAST, String(t)); } catch (e) { /* private mode */ }
     }
 
     var started = false;
@@ -39,6 +45,9 @@
         var done = false;
         var box = null;
         var boxText = null;
+        var texts = cfg.texts || {};
+        var continueText = texts["continue"] || DEFAULT_TEXTS["continue"];
+        var warningText = texts.warning || DEFAULT_TEXTS.warning;
 
         writeLast(localLast);
 
@@ -49,7 +58,7 @@
                 xhr.open("GET", cfg.ping_url, true);
                 xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
                 xhr.send();
-            } catch (e) { /* rete assente */ }
+            } catch (e) { /* no network */ }
         }
 
         function activity() {
@@ -79,7 +88,7 @@
             if (done) {
                 return;
             }
-            try { window.localStorage.setItem(KEY_OUT, String(now())); } catch (e) { /* privata */ }
+            try { window.localStorage.setItem(KEY_OUT, String(now())); } catch (e) { /* private mode */ }
             goToLogout();
         }
 
@@ -93,7 +102,7 @@
                 boxText = document.createElement("span");
                 var btn = document.createElement("button");
                 btn.type = "button";
-                btn.appendChild(document.createTextNode("Continua"));
+                btn.appendChild(document.createTextNode(continueText));
                 btn.style.cssText = "margin-left:12px;padding:8px 18px;font-size:16px;font-weight:bold;" +
                     "background:#714b67;color:#fff;border:0;border-radius:4px;cursor:pointer";
                 btn.onclick = function () { activity(); ping(); };
@@ -101,7 +110,7 @@
                 box.appendChild(btn);
                 document.body.appendChild(box);
             }
-            boxText.textContent = "Nessuna attività: la sessione si chiude tra " + seconds + " secondi.";
+            boxText.textContent = warningText.replace("%s", String(seconds));
         }
 
         function hideWarning() {
@@ -141,9 +150,9 @@
 
     window.SessionGuard = {start: start};
 
-    // Pagine semplici: <script src="idle_guard.js" data-config='{...}'>
+    // Simple pages: <script src="idle_guard.js" data-config='{...}'>
     var me = document.currentScript;
     if (me && me.getAttribute("data-config")) {
-        try { start(JSON.parse(me.getAttribute("data-config"))); } catch (e) { /* config errata */ }
+        try { start(JSON.parse(me.getAttribute("data-config"))); } catch (e) { /* invalid config */ }
     }
 })();

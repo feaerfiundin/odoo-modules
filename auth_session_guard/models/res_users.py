@@ -15,5 +15,5 @@ class ResUsers(models.Model):
             try:
                 self.env["auth.session.guard.session"]._guard_login(self, request)
             except Exception:
-                _logger.exception("auth_session_guard: registrazione del login fallita")
+                _logger.exception("auth_session_guard: login registration failed")
         return res
