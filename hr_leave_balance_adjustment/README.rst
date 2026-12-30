@@ -21,6 +21,24 @@ senza passare dalle singole allocazioni.
   motivo, data e utente. Elenco completo in *Ferie > Gestione > Rettifiche
   dei saldi*.
 
+Coefficiente di scalatura
+=========================
+
+Sul tipo di assenza (*Ferie > Configurazione > Tipi di assenza*) il campo
+**Coefficiente di scalatura** indica quanto scala ogni giorno o ora lavorativa
+di assenza: con 1,2 un giorno di ferie scala 1,2 giorni, con 0,87 un'ora di
+recupero scala 0,87 ore di banca ore. La richiesta mostra la durata lavorativa
+e il coefficiente (es. "5 giorni lavorativi × 1,2"). Le assenze già registrate
+non cambiano se il coefficiente viene modificato in seguito.
+
+Straordinari pagati
+===================
+
+Sulla scheda del dipendente l'opzione **Accumula gli straordinari in banca ore**
+(attiva di default) si può spegnere per chi preferisce farsi pagare gli
+straordinari: restano nelle presenze ma non entrano nella banca ore, che
+contiene solo le rettifiche manuali.
+
 Permessi
 ========
 

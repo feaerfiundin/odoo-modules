@@ -98,8 +98,10 @@ class HrLeaveBalanceAdjustment(models.Model):
                 "expire": info.get("closest_allocation_expire"),
                 "expire_qty": info.get("closest_allocation_remaining", 0.0),
             })
+        bank = employee.sudo().overtime_bank
         rows.append({
-            "name": _("Banca ore"), "unit": _("ore"), "allocated": None, "taken": None,
+            "name": _("Banca ore") if bank else _("Banca ore (straordinari pagati, solo rettifiche)"),
+            "unit": _("ore"), "allocated": None, "taken": None,
             "requested": None, "remaining": employee.sudo().total_overtime,
             "expire": False, "expire_qty": 0.0,
         })

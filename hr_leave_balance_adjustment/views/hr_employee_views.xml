@@ -58,11 +58,38 @@
                     <button name="action_leave_balance_adjust" type="object" string="Aggiorna saldo"
                             icon="fa-pencil" class="btn-secondary mb-2" invisible="not leave_balance_can_edit"/>
                     <field name="leave_balance_html" nolabel="1"/>
+                    <group groups="hr.group_hr_user">
+                        <field name="overtime_bank" widget="boolean_toggle"/>
+                    </group>
                     <separator string="Movimenti"/>
                     <field name="leave_balance_adjustment_ids" nolabel="1" readonly="1"
                            context="{'list_view_ref': 'hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_list'}"/>
                 </page>
             </xpath>
+        </field>
+    </record>
+
+    <!-- Tipo di assenza: coefficiente di scalatura -->
+    <record id="edit_holiday_status_form_deduction" model="ir.ui.view">
+        <field name="name">hr.leave.type.form.deduction</field>
+        <field name="model">hr.leave.type</field>
+        <field name="inherit_id" ref="hr_holidays.edit_holiday_status_form"/>
+        <field name="arch" type="xml">
+            <field name="request_unit" position="after">
+                <field name="deduction_factor"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Richiesta di assenza: durata lavorativa e coefficiente -->
+    <record id="hr_leave_view_form_deduction" model="ir.ui.view">
+        <field name="name">hr.leave.form.deduction</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
+        <field name="arch" type="xml">
+            <field name="duration_display" position="after">
+                <field name="deduction_note" invisible="not deduction_note"/>
+            </field>
         </field>
     </record>
 

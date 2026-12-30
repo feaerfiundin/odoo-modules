@@ -1,0 +1,37 @@
+from odoo import _, api, fields, models
+from odoo.tools import float_compare
+
+from .hr_leave_balance_adjustment import _fmt
+
+
+class HrLeave(models.Model):
+    _inherit = "hr.leave"
+
+    deduction_factor = fields.Float(related="holiday_status_id.deduction_factor")
+    deduction_note = fields.Char("Scalatura", compute="_compute_deduction_note")
+
+    def _get_durations(self, check_leave_type=True, resource_calendar=None):
+        """Applica il coefficiente del tipo: la durata scalata dal saldo (e dalla
+        banca ore) è la durata lavorativa per il coefficiente."""
+        result = super()._get_durations(check_leave_type=check_leave_type,
+                                        resource_calendar=resource_calendar)
+        for leave in self:
+            factor = leave.holiday_status_id.deduction_factor or 1.0
+            if leave.id in result and float_compare(factor, 1.0, precision_digits=4):
+                days, hours = result[leave.id]
+                result[leave.id] = (days * factor, hours * factor)
+        return result
+
+    @api.depends("number_of_days", "number_of_hours", "deduction_factor", "leave_type_request_unit")
+    def _compute_deduction_note(self):
+        for leave in self:
+            factor = leave.deduction_factor or 1.0
+            if not float_compare(factor, 1.0, precision_digits=4) or not leave.number_of_days:
+                leave.deduction_note = False
+                continue
+            if leave.leave_type_request_unit == "hour":
+                real, unit = leave.number_of_hours / factor, _("ore")
+            else:
+                real, unit = leave.number_of_days / factor, _("giorni")
+            leave.deduction_note = _("%(real)s %(unit)s lavorativi × %(factor)s",
+                                     real=_fmt(real), unit=unit, factor=_fmt(factor))

@@ -48,6 +48,25 @@ class HrEmployee(models.Model):
     _name = "hr.employee"
     _inherit = ["hr.employee", "hr.leave.balance.mixin"]
 
+    overtime_bank = fields.Boolean(
+        "Accumula gli straordinari in banca ore", default=True, tracking=True,
+        groups="hr.group_hr_user",
+        help="Se disattivato gli straordinari restano nelle presenze (da pagare) ma "
+        "non entrano nella banca ore: il saldo contiene solo le rettifiche manuali "
+        "e non si possono chiedere recuperi oltre quel saldo.")
+
+    @api.depends("overtime_bank")
+    def _compute_total_overtime(self):
+        super()._compute_total_overtime()
+        paid = self.filtered(lambda e: not e.sudo().overtime_bank)
+        if not paid:
+            return
+        adjustments = dict(self.env["hr.attendance.overtime"].sudo()._read_group(
+            domain=[("adjustment", "=", True), ("employee_id", "in", paid.ids)],
+            groupby=["employee_id"], aggregates=["duration:sum"]))
+        for employee in paid:
+            employee.total_overtime = adjustments.get(employee, 0.0)
+
 
 class HrEmployeePublic(models.Model):
     _name = "hr.employee.public"

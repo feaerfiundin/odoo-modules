@@ -141,3 +141,60 @@ class TestBalanceAdjustment(TransactionCase):
         # ma non quelli di chi non gestisce
         with self.assertRaises(AccessError):
             self._reg(self.boss, "leave", 1, "no", leave_type=self.ferie, employee=self.other_emp)
+
+
+@tagged("post_install", "-at_install")
+class TestDeductionFactorAndOvertimeBank(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.today = date(2026, 12, 31)
+        cls.emp = cls.env["hr.employee"].create({"name": "Coeff"})
+        cls.paid = cls.env["hr.employee"].create({"name": "Pagato", "overtime_bank": False})
+        LeaveType = cls.env["hr.leave.type"]
+        cls.ferie = LeaveType.create({"name": "Ferie 1,2", "requires_allocation": "yes",
+                                      "request_unit": "day", "leave_validation_type": "hr",
+                                      "deduction_factor": 1.2})
+        cls.recupero = LeaveType.create({"name": "Recupero 0,87", "requires_allocation": "no",
+                                         "request_unit": "hour", "leave_validation_type": "hr",
+                                         "overtime_deductible": True, "deduction_factor": 0.87})
+        cls.Adj = cls.env["hr.leave.balance.adjustment"]
+
+    def _leave(self, leave_type, d_from, d_to, employee=None):
+        leave = self.env["hr.leave"].create({
+            "employee_id": (employee or self.emp).id, "holiday_status_id": leave_type.id,
+            "request_date_from": d_from, "request_date_to": d_to})
+        leave.action_validate()
+        return leave
+
+    def test_factor_on_days(self):
+        self.Adj._apply_adjustment(self.emp, "leave", 10, "saldo", mode="set",
+                                   leave_type=self.ferie, date=self.today)
+        one = self._leave(self.ferie, date(2027, 1, 4), date(2027, 1, 4))
+        self.assertAlmostEqual(one.number_of_days, 1.2)
+        self.assertIn("× 1,2", one.deduction_note)
+        week = self._leave(self.ferie, date(2027, 1, 11), date(2027, 1, 15))
+        self.assertAlmostEqual(week.number_of_days, 6.0)
+        balance = self.Adj._current_balance(self.emp, "leave", self.ferie, self.today)
+        self.assertAlmostEqual(balance, 2.8)
+
+    def test_factor_on_overtime_recovery(self):
+        self.Adj._apply_adjustment(self.emp, "overtime", 10, "banca ore", mode="set", date=self.today)
+        leave = self._leave(self.recupero, date(2027, 1, 4), date(2027, 1, 4))
+        hours = self.emp._get_hours_per_day(date(2027, 1, 4))
+        self.assertAlmostEqual(leave.number_of_hours, hours * 0.87, places=2)
+        self.assertAlmostEqual(self.emp.total_overtime, 10 - hours * 0.87, places=2)
+
+    def test_paid_overtime_not_banked(self):
+        for employee in (self.emp, self.paid):
+            self.env["hr.attendance"].create({
+                "employee_id": employee.id,
+                "check_in": "2026-12-28 06:00:00", "check_out": "2026-12-28 19:00:00"})
+        self.assertGreater(self.emp.total_overtime, 0)
+        self.assertEqual(self.paid.total_overtime, 0)
+        self.Adj._apply_adjustment(self.paid, "overtime", 3, "accordo", date=self.today)
+        self.assertEqual(self.paid.total_overtime, 3)
+        self.assertIn("straordinari pagati", self.Adj._summary_html(self.paid))
+        # attivando l'accumulo gli straordinari tornano nel saldo
+        self.paid.overtime_bank = True
+        self.assertGreater(self.paid.total_overtime, 3)
