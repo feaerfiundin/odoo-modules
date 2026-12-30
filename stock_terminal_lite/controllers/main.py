@@ -14,6 +14,8 @@ from odoo.tools import float_compare
 
 from odoo.addons.web.controllers.utils import ensure_db
 
+from ..models.stock_picking import _fmt
+
 BASE = "/magazzino"
 DOC_TYPES = {
     "consegne": ("outgoing", "Prelievi (consegne)"),
@@ -48,10 +50,6 @@ def _qty(value, default=1.0):
     except ValueError as e:
         raise UserError(_("Quantità non valida: %s", value)) from e
     return value
-
-
-def _fmt(qty):
-    return ("%.3f" % (qty or 0.0)).rstrip("0").rstrip(".")
 
 
 def _short(location):

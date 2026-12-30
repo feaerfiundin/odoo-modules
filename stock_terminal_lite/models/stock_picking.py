@@ -5,6 +5,11 @@ from odoo.exceptions import UserError
 from odoo.tools import float_compare, float_is_zero
 
 
+def _fmt(qty):
+    """Quantità senza zeri inutili: 2.500 -> '2.5'."""
+    return ("%.3f" % (qty or 0.0)).rstrip("0").rstrip(".")
+
+
 class StockPicking(models.Model):
     _inherit = "stock.picking"
 
@@ -294,7 +299,3 @@ class StockPicking(models.Model):
                     "picked": True,
                 })
         self.move_ids.picked = True
-
-
-def _fmt(qty):
-    return ("%.3f" % qty).rstrip("0").rstrip(".")
