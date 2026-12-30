@@ -29,9 +29,8 @@ class HrLeave(models.Model):
             if not float_compare(factor, 1.0, precision_digits=4) or not leave.number_of_days:
                 leave.deduction_note = False
                 continue
-            if leave.leave_type_request_unit == "hour":
-                real, unit = leave.number_of_hours / factor, _("ore")
-            else:
-                real, unit = leave.number_of_days / factor, _("giorni")
+            hours = leave.leave_type_request_unit == "hour"
+            real = leave.number_of_hours / factor if hours else leave.number_of_days / factor
+            unit = self.env["hr.leave.balance.adjustment"]._unit_label("hour" if hours else "day")
             leave.deduction_note = _("%(real)s %(unit)s lavorativi × %(factor)s",
                                      real=_fmt(real), unit=unit, factor=_fmt(factor))
