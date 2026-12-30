@@ -2,12 +2,20 @@
 Web Responsive App Badge
 ========================
 
-Completa ``web_responsive`` (OCA/web):
+Complements ``web_responsive`` (OCA/web):
 
-* **Contatore sull'icona di Comunicazioni** nella schermata delle app, come le
-  icone delle app sullo smartphone: è lo stesso numero della campanella dei
-  messaggi (posta in arrivo da gestire, errori di invio, conversazioni con
-  messaggi non letti) e si aggiorna in tempo reale.
-* **Schermata delle icone dopo il login**: all'installazione attiva *Redirect
-  to Home* per gli utenti interni senza azione iniziale, e lo attiva di default
-  per i nuovi utenti.
+* **Counter on the Discuss icon** in the apps screen, like app icons on a
+  smartphone: it is the same number as the messaging bell (inbox to process,
+  sending failures, conversations with unread messages) and it updates in real
+  time.
+* **App icons screen after login**: on installation it enables *Redirect to
+  Home* for internal users without a home action, and enables it by default
+  for new users.
+
+Translations
+============
+
+Italian, French, Spanish and German are included (``i18n/``). After updating
+the module, reload them with
+``odoo-bin -u web_responsive_app_badge --i18n-overwrite`` or from
+*Settings > Translations > Languages*.

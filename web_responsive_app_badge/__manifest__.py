@@ -1,8 +1,8 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 {
     "name": "Web Responsive App Badge",
-    "summary": "Contatore dei messaggi da leggere sull'icona di Comunicazioni e "
-    "schermata delle icone dopo il login",
+    "summary": "Unread message counter on the Discuss app icon and "
+    "app icons screen after login",
     "version": "18.0.1.0.0",
     "license": "AGPL-3",
     "author": "feaerfiundin",

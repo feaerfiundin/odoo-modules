@@ -3,7 +3,7 @@
     <t t-inherit="web_responsive.AppMenuItem" t-inherit-mode="extension">
         <xpath expr="//img[hasclass('o-app-menu-item__icon')]" position="after">
             <span t-if="badgeCount" class="o-app-menu-item__badge" t-out="badgeLabel"
-                  t-att-title="badgeCount + ' da leggere'"/>
+                  t-att-title="badgeTitle"/>
         </xpath>
     </t>
 </templates>

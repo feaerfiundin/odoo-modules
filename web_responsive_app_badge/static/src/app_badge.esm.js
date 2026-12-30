@@ -1,15 +1,16 @@
 /* License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). */
 import {useState} from "@odoo/owl";
 import {AppMenuItem} from "@web_responsive/components/apps_menu_item/apps_menu_item.esm";
+import {_t} from "@web/core/l10n/translation";
 import {patch} from "@web/core/utils/patch";
 import {useService} from "@web/core/utils/hooks";
 
 export const DISCUSS_XMLID = "mail.menu_root_discuss";
 
 /**
- * Posta in arrivo da gestire ed errori di invio: MessagingMenu.counter di
- * mail/static/src/core/web/messaging_menu_patch.js, senza gli inviti a
- * installare l'app e ad attivare le notifiche.
+ * Inbox to process and sending failures: MessagingMenu.counter of
+ * mail/static/src/core/web/messaging_menu_patch.js, without the prompts to
+ * install the app and to enable notifications.
  */
 export function mailCounter(store) {
     return (
@@ -19,9 +20,9 @@ export function mailCounter(store) {
 }
 
 /**
- * Conversazioni con messaggi non letti, una per conversazione: la parte aggiunta
- * da mail/static/src/discuss/core/web/messaging_menu_patch.js. Toglie le menzioni
- * dei canali, già contate in mailCounter tramite la posta in arrivo.
+ * Conversations with unread messages, one per conversation: the part added by
+ * mail/static/src/discuss/core/web/messaging_menu_patch.js. It removes channel
+ * mentions, already counted in mailCounter through the inbox.
  */
 export function channelsCounter(store) {
     const threads = Object.values(store.Thread?.records || {});
@@ -44,8 +45,8 @@ export function channelsCounter(store) {
 }
 
 /**
- * Stesso numero della campanella dei messaggi: posta in arrivo da gestire, errori
- * di invio e conversazioni con messaggi non letti.
+ * Same number as the messaging menu bell: inbox to process, sending failures and
+ * conversations with unread messages.
  */
 export function discussCounter(store) {
     return Math.max(mailCounter(store) + channelsCounter(store), 0);
@@ -64,5 +65,8 @@ patch(AppMenuItem.prototype, {
     get badgeLabel() {
         const count = this.badgeCount;
         return count > 99 ? "99+" : String(count);
+    },
+    get badgeTitle() {
+        return _t("%s to read", this.badgeCount);
     },
 });
