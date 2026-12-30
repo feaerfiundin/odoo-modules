@@ -1,3 +1,5 @@
+import re
+
 from odoo.exceptions import UserError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
@@ -227,3 +229,127 @@ class TestStockTerminalHttp(HttpCase):
             res = self.url_open(url)
             self.assertEqual(res.status_code, 200, url)
             self.assertNotIn("/web/assets/", res.text, url)
+
+
+@tagged("post_install", "-at_install")
+class TestStockTerminalFlows(HttpCase):
+    """Pagine del terminale con invii di form veri (lettore, verifica, validazione)."""
+
+    def setUp(self):
+        super().setUp()
+        new_test_user(self.env, login="stl_flow", groups="stock.group_stock_user",
+                      password="stl_flow_pwd")
+        self.warehouse = self.env["stock.warehouse"].search(
+            [("company_id", "=", self.env.company.id)], limit=1)
+        self.stock = self.warehouse.lot_stock_id
+        Location = self.env["stock.location"]
+        self.shelf = Location.create({"name": "STLF Scaffale", "location_id": self.stock.id,
+                                      "barcode": "STLF-SCAF"})
+        self.van = Location.create({"name": "STLF Furgone", "location_id": self.stock.id,
+                                    "barcode": "STLF-FURG"})
+        self.product = self.env["product.product"].create({
+            "name": "STLF Filtro", "default_code": "STLF-FILTRO", "is_storable": True})
+        self.env["stock.quant"]._update_available_quantity(self.product, self.shelf, 10)
+        self.authenticate("stl_flow", "stl_flow_pwd")
+
+    def _get(self, url):
+        res = self.url_open(url)
+        self.assertEqual(res.status_code, 200, url)
+        return res.text
+
+    def _post(self, url, data, csrf_from="/magazzino/inventario"):
+        token = re.search(r'name="csrf_token" value="([^"]+)"', self._get(csrf_from)).group(1)
+        res = self.url_open(url, data=dict(data, csrf_token=token), allow_redirects=False)
+        self.assertIn(res.status_code, (302, 303), url)
+        return res.headers["Location"]
+
+    def _flashes(self, url, kind):
+        return re.findall(r'class="flash %s">([^<]*)<' % kind, self._get(url))
+
+    def _quant(self, location):
+        return self.env["stock.quant"].search([
+            ("product_id", "=", self.product.id), ("location_id", "=", location.id)])
+
+    def test_inventory_flow(self):
+        loc_url = self._post("/magazzino/inventario/leggi", {"code": "STLF-SCAF"})
+        self.assertTrue(loc_url.endswith("/magazzino/inventario?loc=%s" % self.shelf.id))
+        back = self._post("/magazzino/inventario/leggi",
+                          {"loc": self.shelf.id, "code": "stlf-filtro", "qty": "2"})
+        self.assertEqual(back, loc_url)
+        self.assertEqual(self._quant(self.shelf).inventory_quantity, 2)
+        self.assertTrue(self._flashes(back, "ok"))
+        self._post("/magazzino/inventario/leggi",
+                   {"loc": self.shelf.id, "pid": self.product.id, "qty": "1,5"})
+        self.assertEqual(self._quant(self.shelf).inventory_quantity, 3.5)
+        self._post("/magazzino/inventario/leggi", {"loc": self.shelf.id, "code": "STLF-NULLA"})
+        self.assertIn("STLF-NULLA", self._flashes(back, "err")[0])
+        self._post("/magazzino/inventario/leggi",
+                   {"loc": self.shelf.id, "code": "STLF-FILTRO", "qty": "x"})
+        self.assertTrue(self._flashes(back, "err"), "Quantità non valida")
+        self._post("/magazzino/inventario/imposta",
+                   {"quant_id": self._quant(self.shelf).id, "qty": "5"})
+        self.assertEqual(self._quant(self.shelf).inventory_quantity, 5)
+        self._post("/magazzino/inventario/imposta",
+                   {"quant_id": self._quant(self.shelf).id, "qty": ""})
+        self.assertFalse(self._quant(self.shelf).inventory_quantity_set)
+
+    def test_delivery_flow(self):
+        customers = self.env.ref("stock.stock_location_customers")
+        picking = self.env["stock.picking"].create({
+            "picking_type_id": self.warehouse.out_type_id.id,
+            "location_id": self.stock.id, "location_dest_id": customers.id,
+            "move_ids": [(0, 0, {
+                "name": "STLF", "product_id": self.product.id, "product_uom_qty": 3,
+                "product_uom": self.product.uom_id.id, "location_id": self.stock.id,
+                "location_dest_id": customers.id})],
+        })
+        picking.action_confirm()
+        picking.action_assign()
+        self.assertEqual(self._post("/magazzino/documenti/consegne/cerca", {"code": picking.name}),
+                         "/magazzino/doc/%s" % picking.id)
+        doc = "/magazzino/doc/%s" % picking.id
+        self._post(doc + "/leggi", {"code": "STLF-FILTRO", "qty": "2"})
+        self._post(doc + "/leggi", {"code": "STLF-NULLA"})
+        self.assertIn("STLF-NULLA", self._flashes(doc, "err")[0])
+        self.assertTrue(self._post(doc + "/valida", {}).endswith("?fase=verifica"))
+        page = self._get(doc + "?fase=verifica")
+        line_ids = re.search(r'name="line_ids" value="([^"]+)"', page).group(1)
+        self.assertTrue(self._post(doc + "/verifica", {"line_ids": line_ids})
+                        .endswith("?fase=verifica"), "Senza conteggio resta sulla verifica")
+        missing = self._post(doc + "/verifica", {"line_ids": line_ids, "confirm": "1"})
+        self.assertTrue(missing.endswith("?fase=mancanti"))
+        self.assertEqual(self._post(doc + "/valida", {"backorder": "1"}),
+                         "/magazzino/documenti/consegne")
+        self.assertEqual(picking.state, "done")
+        self.assertTrue(self.env["stock.picking"].search([("backorder_id", "=", picking.id)]))
+
+    def test_transfer_flow(self):
+        doc_url = self._post("/magazzino/trasferimento/scegli",
+                             {"da": self.stock.id, "code": "STLF-FURG"})
+        picking = self.env["stock.picking"].search(
+            [("stl_direct", "=", True), ("location_dest_id", "=", self.van.id)])
+        self.assertEqual(doc_url, "/magazzino/doc/%s" % picking.id)
+        doc = "/magazzino/doc/%s" % picking.id
+        self._post(doc + "/leggi", {"code": "STLF-SCAF"})
+        self.assertIn("STLF Scaffale", self._flashes(doc, "ok")[0])
+        self._post(doc + "/leggi", {"code": "STLF-FILTRO", "qty": "4"})
+        line = picking.stl_line_ids
+        self.assertEqual((line.location_id, line.location_dest_id, line.qty),
+                         (self.shelf, self.van, 4))
+        self._post(doc + "/riga", {"line_id": line.id, "qty": "3"})
+        self.assertEqual(line.qty, 3)
+        self.assertTrue(self._post(doc + "/valida", {}).endswith("?fase=verifica"))
+        line_ids = re.search(r'name="line_ids" value="([^"]+)"',
+                             self._get(doc + "?fase=verifica")).group(1)
+        self.assertEqual(self._post(doc + "/verifica", {"line_ids": line_ids, "counted": "7"}),
+                         "/magazzino/trasferimento")
+        self.assertEqual(picking.state, "done")
+        self.assertEqual(sum(self._quant(self.van).mapped("quantity")), 3)
+        self.assertTrue(self._flashes("/magazzino/trasferimento", "ok"))
+
+    def test_transfer_cancel(self):
+        self._post("/magazzino/trasferimento/scegli", {"da": self.stock.id, "a": self.van.id})
+        picking = self.env["stock.picking"].search([("stl_direct", "=", True)])
+        self.assertEqual(self._post("/magazzino/doc/%s/annulla" % picking.id, {}),
+                         "/magazzino/trasferimento")
+        self.assertFalse(picking.exists())
