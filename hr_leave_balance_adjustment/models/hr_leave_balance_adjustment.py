@@ -62,6 +62,25 @@ class HrLeaveBalanceAdjustment(models.Model):
         return self._can_manage(employee) or employee.sudo().user_id == self.env.user
 
     # ------------------------------------------------------------------
+    # Unità e conversioni
+    # ------------------------------------------------------------------
+    @api.model
+    def _balance_unit(self, kind, leave_type):
+        """'hour' per la banca ore e i tipi in ore, altrimenti 'day'."""
+        return "hour" if kind == "overtime" or leave_type.request_unit == "hour" else "day"
+
+    @api.model
+    def _hours_per_day(self, employee, date):
+        """Ore giornaliere dell'orario del dipendente (8 se non determinabili)."""
+        return (employee.sudo()._get_hours_per_day(date) if employee else 0.0) or 8.0
+
+    @api.model
+    def _convert(self, qty, from_unit, to_unit, hours_per_day):
+        if from_unit == to_unit:
+            return qty
+        return qty * hours_per_day if from_unit == "day" else qty / hours_per_day
+
+    # ------------------------------------------------------------------
     # Saldi
     # ------------------------------------------------------------------
     @api.model
@@ -98,7 +117,7 @@ class HrLeaveBalanceAdjustment(models.Model):
                 continue
             rows.append({
                 "name": lt.name,
-                "unit": _("ore") if lt.request_unit == "hour" else _("giorni"),
+                "unit": _("ore") if self._balance_unit("leave", lt) == "hour" else _("giorni"),
                 "allocated": info.get("max_leaves", 0.0),
                 "taken": info.get("leaves_taken", 0.0),
                 "requested": info.get("leaves_requested", 0.0),
@@ -180,17 +199,17 @@ class HrLeaveBalanceAdjustment(models.Model):
             allocations = (self._add_to_allocations(employee, leave_type, delta, date, date_to, reason)
                            if delta > 0 else
                            self._take_from_allocations(employee, leave_type, -delta, date))
-            vals.update(unit="hour" if leave_type.request_unit == "hour" else "day",
+            vals.update(unit=self._balance_unit(kind, leave_type),
                         leave_type_id=leave_type.id, allocation_ids=[(6, 0, allocations.ids)])
         rec = self.sudo().create(vals)
         rec.balance_after = self._current_balance(employee, kind, leave_type, date)
         return rec
 
     def _to_days(self, employee, leave_type, qty, date):
-        if leave_type.request_unit != "hour":
+        unit = self._balance_unit("leave", leave_type)
+        if unit == "day":
             return qty
-        hours_per_day = employee.sudo()._get_hours_per_day(date) or 8.0
-        return qty / hours_per_day
+        return self._convert(qty, unit, "day", self._hours_per_day(employee, date))
 
     def _allocation_model(self):
         # Utente di sistema: hr_holidays_attendance vieta di cambiare la durata di

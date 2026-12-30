@@ -62,22 +62,17 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
     negative_warning = fields.Char(compute="_compute_preview")
 
     # ------------------------------------------------------------------
-    @staticmethod
-    def _unit_of(kind, leave_type):
-        return "hour" if kind == "overtime" or leave_type.request_unit == "hour" else "day"
+    def _unit_of(self, kind, leave_type):
+        return self.env["hr.leave.balance.adjustment"]._balance_unit(kind, leave_type)
 
-    @staticmethod
-    def _convert(qty, from_unit, to_unit, hpd):
-        if from_unit == to_unit:
-            return qty
-        return qty * hpd if from_unit == "day" else qty / hpd
+    def _convert(self, qty, from_unit, to_unit, hpd):
+        return self.env["hr.leave.balance.adjustment"]._convert(qty, from_unit, to_unit, hpd)
 
     def _employee(self):
         return self.env["hr.employee"].browse(self.employee_id.id)
 
     def _hpd(self):
-        employee = self._employee()
-        return (employee.sudo()._get_hours_per_day(self.date) if employee else 0.0) or 8.0
+        return self.env["hr.leave.balance.adjustment"]._hours_per_day(self._employee(), self.date)
 
     def _balance_of(self, kind, leave_type):
         employee = self._employee()
