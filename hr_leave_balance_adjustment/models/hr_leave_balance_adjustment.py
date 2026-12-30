@@ -109,25 +109,33 @@ class HrLeaveBalanceAdjustment(models.Model):
     # ------------------------------------------------------------------
     # Registrazione
     # ------------------------------------------------------------------
-    @api.model
-    def _apply_adjustment(self, employee, kind, quantity, reason, mode="add", leave_type=None,
-                  date=None, date_to=None, entered=None):
-        """Applica un movimento. mode: 'add' (+/-) oppure 'set' (nuovo saldo)."""
+    def _check_request(self, employee, kind, reason, leave_type):
+        """Controlli sui dati della rettifica, prima di leggere il saldo."""
         if not self._can_manage(employee):
             raise AccessError(_("Non puoi modificare i saldi di %s.", employee.sudo().name))
         if not (reason or "").strip():
             raise UserError(_("Indica il motivo della rettifica."))
         if kind == "leave" and not leave_type:
             raise UserError(_("Scegli il tipo di ferie o permesso."))
-        date = date or fields.Date.context_today(self)
-        before = self._current_balance(employee, kind, leave_type, date)
-        delta = float_round(quantity - before if mode == "set" else quantity, precision_digits=QTY_PREC)
+
+    def _check_delta(self, delta, before, date, date_to):
+        """Controlli sulla variazione calcolata e sulla scadenza."""
         if float_is_zero(delta, precision_digits=PREC):
             raise UserError(_("Il saldo è già %s: nessuna variazione.", _fmt(before)))
         if date_to and delta < 0:
             raise UserError(_("La scadenza si indica solo per le aggiunte."))
         if date_to and date_to < date:
             raise UserError(_("La scadenza deve essere successiva alla data."))
+
+    @api.model
+    def _apply_adjustment(self, employee, kind, quantity, reason, mode="add", leave_type=None,
+                          date=None, date_to=None, entered=None):
+        """Applica un movimento. mode: 'add' (+/-) oppure 'set' (nuovo saldo)."""
+        self._check_request(employee, kind, reason, leave_type)
+        date = date or fields.Date.context_today(self)
+        before = self._current_balance(employee, kind, leave_type, date)
+        delta = float_round(quantity - before if mode == "set" else quantity, precision_digits=QTY_PREC)
+        self._check_delta(delta, before, date, date_to)
         vals = {
             "employee_id": employee.id, "kind": kind, "date": date, "quantity": delta,
             "balance_before": before, "reason": reason.strip(), "date_to": date_to,
