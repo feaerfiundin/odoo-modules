@@ -146,6 +146,17 @@ class StockTerminal(http.Controller):
             ("default_code", "ilike", code), ("barcode", "ilike", code),
             ("name", "ilike", code)], limit=15)
 
+    def _scanned_product(self, code, pid):
+        """Prodotto scelto dall'elenco (pid) o letto (code): (prodotto, errore).
+        Un codice che non corrisponde a nessun prodotto dà un prodotto vuoto."""
+        if pid:
+            return request.env["product.product"].browse(int(pid)).exists(), None
+        try:
+            return request.env["stock.terminal.line"]._stl_find_product(
+                code, raise_if_missing=False), None
+        except UserError as e:
+            return request.env["product.product"], e.args[0]
+
     # ------------------------------------------------------------------
     # Accesso
     # ------------------------------------------------------------------
@@ -226,20 +237,16 @@ class StockTerminal(http.Controller):
                     "location": None, "quants": [], "location_choices": choices})
             self._flash(_("Ubicazione non trovata: %s", code), "err")
             return request.redirect(back)
-        if pid:
-            product = request.env["product.product"].browse(int(pid)).exists()
-        else:
-            try:
-                product = Line._stl_find_product(code, raise_if_missing=False)
-            except UserError as e:
-                self._flash(e.args[0], "err")
-                return request.redirect(back)
-            if not product and code:
-                choices = self._search_products(code)
-                if choices:
-                    return self._render("stock_terminal_lite.page_inventory", {
-                        "location": location, "quants": Line.stl_counted_quants(location),
-                        "product_choices": choices, "qty": qty})
+        product, error = self._scanned_product(code, pid)
+        if error:
+            self._flash(error, "err")
+            return request.redirect(back)
+        if not product and code and not pid:
+            choices = self._search_products(code)
+            if choices:
+                return self._render("stock_terminal_lite.page_inventory", {
+                    "location": location, "quants": Line.stl_counted_quants(location),
+                    "product_choices": choices, "qty": qty})
         if not product:
             self._flash(_("Codice non riconosciuto: %s", code), "err")
             return request.redirect(back)
@@ -416,18 +423,14 @@ class StockTerminal(http.Controller):
             location = Line._stl_find_location(code)
             if location:
                 return self._move_cursor(picking, location, back)
-        if pid:
-            product = request.env["product.product"].browse(int(pid)).exists()
-        else:
-            try:
-                product = Line._stl_find_product(code, raise_if_missing=False)
-            except UserError as e:
-                self._flash(e.args[0], "err")
-                return request.redirect(back)
-            if not product and code and picking.stl_direct:
-                if self._search_products(code):
-                    return request.redirect(
-                        f"{back}?fase=scegli&code={code}&qty={qty or ''}")
+        product, error = self._scanned_product(code, pid)
+        if error:
+            self._flash(error, "err")
+            return request.redirect(back)
+        if not product and code and not pid and picking.stl_direct:
+            if self._search_products(code):
+                return request.redirect(
+                    f"{back}?fase=scegli&code={code}&qty={qty or ''}")
         if not product:
             self._flash(_("Codice non riconosciuto: %s", code), "err")
             return request.redirect(back)
