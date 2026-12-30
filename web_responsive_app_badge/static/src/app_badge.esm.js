@@ -7,14 +7,23 @@ import {useService} from "@web/core/utils/hooks";
 export const DISCUSS_XMLID = "mail.menu_root_discuss";
 
 /**
- * Stesso numero della campanella dei messaggi (MessagingMenu.counter di mail
- * e discuss): posta in arrivo da gestire, errori di invio e conversazioni con
- * messaggi non letti (una per conversazione).
+ * Posta in arrivo da gestire ed errori di invio: MessagingMenu.counter di
+ * mail/static/src/core/web/messaging_menu_patch.js, senza gli inviti a
+ * installare l'app e ad attivare le notifiche.
  */
-export function discussCounter(store) {
-    let value =
+export function mailCounter(store) {
+    return (
         (store.inbox?.counter || 0) +
-        (store.failures || []).reduce((acc, f) => acc + parseInt(f.notifications.length), 0);
+        (store.failures || []).reduce((acc, f) => acc + parseInt(f.notifications.length), 0)
+    );
+}
+
+/**
+ * Conversazioni con messaggi non letti, una per conversazione: la parte aggiunta
+ * da mail/static/src/discuss/core/web/messaging_menu_patch.js. Toglie le menzioni
+ * dei canali, già contate in mailCounter tramite la posta in arrivo.
+ */
+export function channelsCounter(store) {
     const threads = Object.values(store.Thread?.records || {});
     const channels =
         store.channels?.status !== "fetched"
@@ -31,8 +40,15 @@ export function discussCounter(store) {
             acc + (thread.model === "discuss.channel" ? thread.message_needaction_counter : 0),
         0
     );
-    value += channels - channelsNeedaction;
-    return Math.max(value, 0);
+    return channels - channelsNeedaction;
+}
+
+/**
+ * Stesso numero della campanella dei messaggi: posta in arrivo da gestire, errori
+ * di invio e conversazioni con messaggi non letti.
+ */
+export function discussCounter(store) {
+    return Math.max(mailCounter(store) + channelsCounter(store), 0);
 }
 
 patch(AppMenuItem.prototype, {
