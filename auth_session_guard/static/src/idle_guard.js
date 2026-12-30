@@ -70,13 +70,17 @@
             }
         }
 
+        function goToLogout() {
+            done = true;
+            window.location.href = cfg.logout_url;
+        }
+
         function logout() {
             if (done) {
                 return;
             }
-            done = true;
             try { window.localStorage.setItem(KEY_OUT, String(now())); } catch (e) { /* privata */ }
-            window.location.href = cfg.logout_url;
+            goToLogout();
         }
 
         function showWarning(seconds) {
@@ -127,8 +131,7 @@
         }
         window.addEventListener("storage", function (ev) {
             if (ev.key === KEY_OUT && !done) {
-                done = true;
-                window.location.href = cfg.logout_url;
+                goToLogout();
             } else if (ev.key === KEY_LAST && box) {
                 check();
             }
