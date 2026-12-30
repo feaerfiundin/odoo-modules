@@ -182,6 +182,24 @@ class HrLeaveBalanceAdjustment(models.Model):
         return self._allocation_model().search(
             self._managed_domain(employee, leave_type) + [("number_of_days", "<", 0)], order="id")
 
+    def _cover_negative(self, employee, leave_type, days):
+        """Riporta verso zero il saldo negativo con days (positivo); una quota negativa
+        che arriva a zero viene rifiutata. Restituisce (allocazioni toccate, giorni avanzati)."""
+        touched = self._allocation_model()
+        for negative in self._negative_allocations(employee, leave_type):
+            cover = min(days, -negative.number_of_days)
+            new_days = negative.number_of_days + cover
+            if float_is_zero(new_days, precision_digits=QTY_PREC):
+                negative.number_of_days = 0.0
+                negative.action_refuse()
+            else:
+                negative.number_of_days = new_days
+            touched |= negative
+            days -= cover
+            if float_is_zero(days, precision_digits=QTY_PREC):
+                break
+        return touched, days
+
     @api.model
     def _add_to_allocations(self, employee, leave_type, qty, date, date_to, reason):
         Allocation = self._allocation_model()
@@ -189,18 +207,9 @@ class HrLeaveBalanceAdjustment(models.Model):
         touched = Allocation
         # prima si riporta verso zero l'eventuale saldo negativo (solo aggiunte senza scadenza)
         if not date_to:
-            for negative in self._negative_allocations(employee, leave_type):
-                cover = min(days, -negative.number_of_days)
-                new_days = negative.number_of_days + cover
-                if float_is_zero(new_days, precision_digits=QTY_PREC):
-                    negative.number_of_days = 0.0
-                    negative.action_refuse()
-                else:
-                    negative.number_of_days = new_days
-                touched |= negative
-                days -= cover
-                if float_is_zero(days, precision_digits=QTY_PREC):
-                    return touched
+            touched, days = self._cover_negative(employee, leave_type, days)
+            if float_is_zero(days, precision_digits=QTY_PREC):
+                return touched
         allocation = Allocation.search(
             self._managed_domain(employee, leave_type)
             + [("date_to", "=", date_to or False), ("number_of_days", ">=", 0)],
