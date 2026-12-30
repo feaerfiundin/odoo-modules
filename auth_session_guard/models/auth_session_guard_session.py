@@ -67,6 +67,11 @@ class AuthSessionGuardSession(models.Model):
         return cfg
 
     @api.model
+    def _guard_end_vals(self, state, reason, now=None):
+        """Valori per chiudere una sessione."""
+        return {"state": state, "end_date": now or fields.Datetime.now(), "end_reason": reason}
+
+    @api.model
     def _guard_is_terminal(self, path, cfg):
         return any(path == p or path.startswith(p.rstrip("/") + "/") for p in cfg["terminal_paths"])
 
@@ -121,11 +126,9 @@ class AuthSessionGuardSession(models.Model):
             ], order="last_activity asc, id asc")
             excess = len(others) - (cfg["max_per_ip"] - 1)
             if excess > 0:
-                others[:excess].write({
-                    "state": "revoked", "end_date": fields.Datetime.now(),
-                    "end_reason": _("Nuovo accesso dallo stesso indirizzo IP (limite %s)",
-                                    cfg["max_per_ip"]),
-                })
+                others[:excess].write(self._guard_end_vals(
+                    "revoked", _("Nuovo accesso dallo stesso indirizzo IP (limite %s)",
+                                 cfg["max_per_ip"])))
         return Session.create({
             "user_id": user.id, "token": token, "ip": ip or False,
             "user_agent": (user_agent or "")[:250] or False, "terminal": terminal,
@@ -140,8 +143,8 @@ class AuthSessionGuardSession(models.Model):
         timeout = self._guard_timeout(rec.user_id, rec.terminal, cfg)
         if timeout and rec.last_activity and \
                 now - rec.last_activity > timedelta(minutes=timeout, seconds=GRACE):
-            return False, {"state": "expired", "end_date": now,
-                           "end_reason": _("Inattività oltre %s minuti", timeout)}
+            return False, self._guard_end_vals(
+                "expired", _("Inattività oltre %s minuti", timeout), now)
         if self._guard_is_ignored(path, cfg):
             return True, None
         if not rec.last_activity or now - rec.last_activity > timedelta(seconds=ACTIVITY_THROTTLE):
@@ -215,17 +218,14 @@ class AuthSessionGuardSession(models.Model):
             return
         rec = self.sudo().search([("token", "=", token), ("state", "=", "active")], limit=1)
         if rec:
-            self._guard_write_apart(rec.id, {
-                "state": "closed", "end_date": fields.Datetime.now(), "end_reason": _("Uscita")})
+            self._guard_write_apart(rec.id, self._guard_end_vals("closed", _("Uscita")))
 
     # ------------------------------------------------------------------
     # Azioni e manutenzione
     # ------------------------------------------------------------------
     def action_revoke(self):
-        self.filtered(lambda s: s.state == "active").write({
-            "state": "revoked", "end_date": fields.Datetime.now(),
-            "end_reason": _("Chiusa da %s", self.env.user.name),
-        })
+        self.filtered(lambda s: s.state == "active").write(
+            self._guard_end_vals("revoked", _("Chiusa da %s", self.env.user.name)))
 
     @api.model
     def _guard_cron_cleanup(self):
@@ -235,7 +235,7 @@ class AuthSessionGuardSession(models.Model):
             timeout = self._guard_timeout(rec.user_id, rec.terminal, cfg)
             if timeout and rec.last_activity and \
                     now - rec.last_activity > timedelta(minutes=timeout, seconds=GRACE):
-                rec.write({"state": "expired", "end_date": now,
-                           "end_reason": _("Inattività oltre %s minuti", timeout)})
+                rec.write(self._guard_end_vals(
+                    "expired", _("Inattività oltre %s minuti", timeout), now))
         self.search([("state", "!=", "active"),
                      ("end_date", "<", now - timedelta(days=90))]).unlink()
