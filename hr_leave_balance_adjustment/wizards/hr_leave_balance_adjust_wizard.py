@@ -6,7 +6,6 @@ from ..models.balance_summary import PREC, _fmt
 
 KINDS = [("leave", "Ferie e permessi"), ("overtime", "Banca ore")]
 UNITS = [("day", "giorni"), ("hour", "ore")]
-UNIT_LABEL = {"day": "giorni", "hour": "ore"}
 
 
 class HrLeaveBalanceAdjustWizard(models.TransientModel):
@@ -131,7 +130,7 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
         qty = self._convert(self.quantity, self.input_unit, unit, hpd)
         current = self._balance_of(*self._source())
         self.converted_quantity = qty
-        self.unit_label = UNIT_LABEL[unit]
+        self.unit_label = self.env["hr.leave.balance.adjustment"]._unit_label(unit)
         self.conversion_note = (
             "= %s %s (giornata di %s ore)" % (_fmt(qty), self.unit_label, _fmt(hpd))
             if self.input_unit != unit and self.quantity else False)
@@ -149,7 +148,7 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
         dest_qty = self._convert(self.quantity, self.input_unit, dest_unit, hpd) * self.transfer_factor
         dest_current = (self._balance_of(*self._dest())
                         if self.mode == "transfer" and self._dest_ready() else 0.0)
-        self.dest_unit_label = UNIT_LABEL[dest_unit]
+        self.dest_unit_label = self.env["hr.leave.balance.adjustment"]._unit_label(dest_unit)
         self.dest_quantity = dest_qty
         self.dest_current_balance = dest_current
         self.dest_new_balance = dest_current + dest_qty
@@ -167,9 +166,8 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
 
     # ------------------------------------------------------------------
     def _entered_label(self):
-        one = abs(self.quantity) == 1
-        unit = {"day": ("giorno", "giorni"), "hour": ("ora", "ore")}[self.input_unit]
-        return "%s %s" % (_fmt(self.quantity), unit[0] if one else unit[1])
+        label = self.env["hr.leave.balance.adjustment"]._unit_label(self.input_unit, self.quantity)
+        return "%s %s" % (_fmt(self.quantity), label)
 
     def action_confirm(self):
         self.ensure_one()

@@ -22,6 +22,14 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
     _description = "Tabella dei saldi ferie e permessi"
 
     @api.model
+    def _unit_label(self, unit, qty=None):
+        """Etichetta traducibile dell'unità ('day' o 'hour'). Con qty uguale a 1 (o -1)
+        al singolare, altrimenti al plurale."""
+        if qty is not None and abs(qty) == 1:
+            return _("ora") if unit == "hour" else _("giorno")
+        return _("ore") if unit == "hour" else _("giorni")
+
+    @api.model
     def _summary_rows(self, employee):
         rows = []
         types = self._leave_types(employee)
@@ -30,7 +38,7 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
                 continue
             rows.append({
                 "name": lt.name,
-                "unit": _("ore") if self._balance_unit("leave", lt) == "hour" else _("giorni"),
+                "unit": self._unit_label(self._balance_unit("leave", lt)),
                 "allocated": info.get("max_leaves", 0.0),
                 "taken": info.get("leaves_taken", 0.0),
                 "requested": info.get("leaves_requested", 0.0),
@@ -41,7 +49,7 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
         bank = employee.sudo().overtime_bank
         rows.append({
             "name": _("Banca ore") if bank else _("Banca ore (straordinari pagati, solo rettifiche)"),
-            "unit": _("ore"), "allocated": None, "taken": None,
+            "unit": self._unit_label("hour"), "allocated": None, "taken": None,
             "requested": None, "remaining": employee.sudo().total_overtime,
             "expire": False, "expire_qty": 0.0,
         })
