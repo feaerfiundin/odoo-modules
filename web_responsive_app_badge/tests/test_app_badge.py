@@ -1,3 +1,5 @@
+import re
+
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.web_responsive_app_badge.hooks import post_init_hook
@@ -33,7 +35,6 @@ class TestRedirectHome(TransactionCase):
 @tagged("post_install", "-at_install")
 class TestAppBadgeAssets(HttpCase):
     def test_assets(self):
-        import re
         self.authenticate("admin", "admin")
         page = self.url_open("/odoo").text
         urls = re.findall(r'/web/assets/[^"]+web\.assets_web[^"]*\.js', page)
