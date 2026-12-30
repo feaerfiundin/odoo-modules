@@ -41,7 +41,7 @@ class HrLeaveBalanceAdjustment(models.Model):
     @api.depends("kind", "leave_type_id")
     def _compute_balance_name(self):
         for rec in self:
-            rec.balance_name = _("Banca ore") if rec.kind == "overtime" else rec.leave_type_id.name
+            rec.balance_name = self._balance_label(rec.kind, rec.leave_type_id)
 
     # ------------------------------------------------------------------
     # Permessi
@@ -285,6 +285,7 @@ class HrLeaveBalanceAdjustment(models.Model):
 
     @api.model
     def _balance_label(self, kind, leave_type):
+        """Nome del saldo: "Banca ore" oppure il nome del tipo di assenza."""
         return _("Banca ore") if kind == "overtime" else leave_type.sudo().name
 
     @api.model
