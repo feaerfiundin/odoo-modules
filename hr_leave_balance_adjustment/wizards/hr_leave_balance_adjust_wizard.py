@@ -120,37 +120,50 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
     def _compute_preview(self):
         for wiz in self:
             hpd = wiz._hpd()
-            unit = wiz._unit_of(wiz.kind, wiz.leave_type_id)
-            qty = wiz._convert(wiz.quantity, wiz.input_unit, unit, hpd)
-            current = wiz._balance_of(*wiz._source())
             wiz.hours_per_day = hpd
-            wiz.converted_quantity = qty
-            wiz.unit_label = UNIT_LABEL[unit]
-            wiz.conversion_note = (
-                "= %s %s (giornata di %s ore)" % (_fmt(qty), wiz.unit_label, _fmt(hpd))
-                if wiz.input_unit != unit and wiz.quantity else False)
-            wiz.current_balance = current
-            if wiz.mode == "set":
-                wiz.new_balance = qty
-            elif wiz.mode == "add":
-                wiz.new_balance = current + qty
-            else:
-                wiz.new_balance = current - qty
-            dest_unit = wiz._unit_of(wiz.dest_kind, wiz.dest_leave_type_id)
-            dest_qty = wiz._convert(wiz.quantity, wiz.input_unit, dest_unit, hpd) * wiz.transfer_factor
-            dest_current = wiz._balance_of(*wiz._dest()) if wiz.mode == "transfer" and wiz._dest_ready() else 0.0
-            wiz.dest_unit_label = UNIT_LABEL[dest_unit]
-            wiz.dest_quantity = dest_qty
-            wiz.dest_current_balance = dest_current
-            wiz.dest_new_balance = dest_current + dest_qty
-            negatives = []
-            if float_compare(wiz.new_balance, 0, precision_digits=PREC) < 0:
-                negatives.append(_("origine") if wiz.mode == "transfer" else _("saldo"))
-            if wiz.mode == "transfer" and float_compare(wiz.dest_new_balance, 0, precision_digits=PREC) < 0:
-                negatives.append(_("destinazione"))
-            wiz.negative_warning = (
-                _("Attenzione: il saldo (%s) diventa negativo.", ", ".join(negatives))
-                if negatives else False)
+            wiz._preview_source(hpd)
+            wiz._preview_dest(hpd)
+            wiz.negative_warning = wiz._negative_message()
+
+    def _preview_source(self, hpd):
+        """Quantità convertita e saldo prima/dopo del saldo scelto (origine)."""
+        unit = self._unit_of(self.kind, self.leave_type_id)
+        qty = self._convert(self.quantity, self.input_unit, unit, hpd)
+        current = self._balance_of(*self._source())
+        self.converted_quantity = qty
+        self.unit_label = UNIT_LABEL[unit]
+        self.conversion_note = (
+            "= %s %s (giornata di %s ore)" % (_fmt(qty), self.unit_label, _fmt(hpd))
+            if self.input_unit != unit and self.quantity else False)
+        self.current_balance = current
+        if self.mode == "set":
+            self.new_balance = qty
+        elif self.mode == "add":
+            self.new_balance = current + qty
+        else:
+            self.new_balance = current - qty
+
+    def _preview_dest(self, hpd):
+        """Quantità e saldo prima/dopo della destinazione di un trasferimento."""
+        dest_unit = self._unit_of(self.dest_kind, self.dest_leave_type_id)
+        dest_qty = self._convert(self.quantity, self.input_unit, dest_unit, hpd) * self.transfer_factor
+        dest_current = (self._balance_of(*self._dest())
+                        if self.mode == "transfer" and self._dest_ready() else 0.0)
+        self.dest_unit_label = UNIT_LABEL[dest_unit]
+        self.dest_quantity = dest_qty
+        self.dest_current_balance = dest_current
+        self.dest_new_balance = dest_current + dest_qty
+
+    def _negative_message(self):
+        """Avviso se l'operazione porta in negativo origine o destinazione."""
+        negatives = []
+        if float_compare(self.new_balance, 0, precision_digits=PREC) < 0:
+            negatives.append(_("origine") if self.mode == "transfer" else _("saldo"))
+        if self.mode == "transfer" and float_compare(self.dest_new_balance, 0, precision_digits=PREC) < 0:
+            negatives.append(_("destinazione"))
+        if not negatives:
+            return False
+        return _("Attenzione: il saldo (%s) diventa negativo.", ", ".join(negatives))
 
     # ------------------------------------------------------------------
     def _entered_label(self):
