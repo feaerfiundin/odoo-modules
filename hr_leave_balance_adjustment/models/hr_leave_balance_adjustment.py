@@ -217,11 +217,18 @@ class HrLeaveBalanceAdjustment(models.Model):
         # I permessi qui sono già stati verificati da _can_manage.
         return self.env["hr.leave.allocation"].with_user(SUPERUSER_ID).sudo()
 
+    def _validated_domain(self, employee, leave_type):
+        """Allocazioni approvate del dipendente per il tipo."""
+        return [("employee_id", "=", employee.id), ("holiday_status_id", "=", leave_type.id),
+                ("state", "=", "validate")]
+
+    def _managed_domain(self, employee, leave_type):
+        """Allocazioni approvate gestite dalle rettifiche."""
+        return self._validated_domain(employee, leave_type) + [("balance_managed", "=", True)]
+
     def _negative_allocations(self, employee, leave_type):
-        return self._allocation_model().search([
-            ("employee_id", "=", employee.id), ("holiday_status_id", "=", leave_type.id),
-            ("balance_managed", "=", True), ("state", "=", "validate"),
-            ("number_of_days", "<", 0)], order="id")
+        return self._allocation_model().search(
+            self._managed_domain(employee, leave_type) + [("number_of_days", "<", 0)], order="id")
 
     @api.model
     def _add_to_allocations(self, employee, leave_type, qty, date, date_to, reason):
@@ -242,11 +249,10 @@ class HrLeaveBalanceAdjustment(models.Model):
                 days -= cover
                 if float_is_zero(days, precision_digits=6):
                     return touched
-        allocation = Allocation.search([
-            ("employee_id", "=", employee.id), ("holiday_status_id", "=", leave_type.id),
-            ("balance_managed", "=", True), ("state", "=", "validate"),
-            ("date_to", "=", date_to or False), ("number_of_days", ">=", 0),
-        ], order="id desc", limit=1)
+        allocation = Allocation.search(
+            self._managed_domain(employee, leave_type)
+            + [("date_to", "=", date_to or False), ("number_of_days", ">=", 0)],
+            order="id desc", limit=1)
         if allocation:
             allocation.number_of_days += days
             return touched | allocation
@@ -281,9 +287,8 @@ class HrLeaveBalanceAdjustment(models.Model):
         """Riduce il saldo: prima le quote che scadono prima, poi le rettifiche
         senza scadenza, infine le allocazioni a maturazione (le più recenti)."""
         Allocation = self._allocation_model()
-        base = [("employee_id", "=", employee.id), ("holiday_status_id", "=", leave_type.id),
-                ("state", "=", "validate"), ("date_from", "<=", date),
-                "|", ("date_to", "=", False), ("date_to", ">=", date)]
+        base = self._validated_domain(employee, leave_type) + [
+            ("date_from", "<=", date), "|", ("date_to", "=", False), ("date_to", ">=", date)]
         managed = Allocation.search(base + [("balance_managed", "=", True)])
         ordered = (managed.filtered("date_to").sorted("date_to")
                    + managed.filtered(lambda a: not a.date_to)
