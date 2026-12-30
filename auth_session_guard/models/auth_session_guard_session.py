@@ -187,6 +187,13 @@ class AuthSessionGuardSession(models.Model):
             "registrazione")
 
     @api.model
+    def _guard_request_info(self, request, cfg):
+        """(IP, browser, pagina del terminale) della richiesta."""
+        httpreq = request.httprequest
+        user_agent = httpreq.user_agent.string if httpreq.user_agent else ""
+        return httpreq.remote_addr, user_agent, self._guard_is_terminal(httpreq.path, cfg)
+
+    @api.model
     def _guard_check_request(self, request):
         """Chiamata a ogni richiesta autenticata. False = sessione da chiudere."""
         session = request.session
@@ -200,9 +207,7 @@ class AuthSessionGuardSession(models.Model):
             session[TOKEN_KEY] = token
         rec = self.sudo().search([("token", "=", token)], limit=1)
         if not rec:
-            self._guard_open_apart(session.uid, token, httpreq.remote_addr,
-                                   httpreq.user_agent.string if httpreq.user_agent else "",
-                                   self._guard_is_terminal(httpreq.path, cfg))
+            self._guard_open_apart(session.uid, token, *self._guard_request_info(request, cfg))
             return True
         if rec.user_id.id != session.uid:
             return False
@@ -214,12 +219,8 @@ class AuthSessionGuardSession(models.Model):
     @api.model
     def _guard_login(self, user, request):
         """Login riuscito: nuova sessione con token casuale."""
-        httpreq = request.httprequest
-        cfg = self._guard_config()
         token = secrets.token_urlsafe(32)
-        self._guard_open(user, token, httpreq.remote_addr,
-                         httpreq.user_agent.string if httpreq.user_agent else "",
-                         self._guard_is_terminal(httpreq.path, cfg))
+        self._guard_open(user, token, *self._guard_request_info(request, self._guard_config()))
         request.session[TOKEN_KEY] = token
 
     @api.model
