@@ -110,6 +110,16 @@ class StockTerminal(http.Controller):
         records = request.env[model]
         return records.browse(int(record_id)).exists() if record_id else records
 
+    def _doc_url(self, picking, fase=None):
+        """Pagina del documento, eventualmente aperta su una fase (verifica, mancanti)."""
+        url = f"{BASE}/doc/{picking.id}"
+        return f"{url}?fase={fase}" if fase else url
+
+    def _pending_domain(self, picking_type_code):
+        """Documenti da lavorare di un tipo: pronti o in attesa di disponibilità."""
+        return [("picking_type_code", "=", picking_type_code),
+                ("state", "in", ("assigned", "confirmed"))]
+
     def _picking(self, picking_id):
         picking = request.env["stock.picking"].browse(int(picking_id)).exists()
         if not picking:
@@ -205,8 +215,7 @@ class StockTerminal(http.Controller):
         Picking = request.env["stock.picking"]
         counts = {}
         for key, (code, _label) in DOC_TYPES.items():
-            counts[key] = Picking.search_count([
-                ("picking_type_code", "=", code), ("state", "in", ("assigned", "confirmed"))])
+            counts[key] = Picking.search_count(self._pending_domain(code))
         return self._render("stock_terminal_lite.page_home", {
             "counts": counts, "doc_types": DOC_TYPES})
 
@@ -292,9 +301,8 @@ class StockTerminal(http.Controller):
         if kind not in DOC_TYPES:
             raise NotFound()
         code, label = DOC_TYPES[kind]
-        pickings = request.env["stock.picking"].search([
-            ("picking_type_code", "=", code), ("state", "in", ("assigned", "confirmed"))],
-            order="scheduled_date, id", limit=80)
+        pickings = request.env["stock.picking"].search(
+            self._pending_domain(code), order="scheduled_date, id", limit=80)
         return self._render("stock_terminal_lite.page_documents", {
             "kind": kind, "label": label, "pickings": pickings})
 
@@ -312,7 +320,7 @@ class StockTerminal(http.Controller):
         if not picking:
             self._flash(_("Documento non trovato: %s", code), "err")
             return request.redirect(f"{BASE}/documenti/{kind}")
-        return request.redirect(f"{BASE}/doc/{picking.id}")
+        return request.redirect(self._doc_url(picking))
 
     # ------------------------------------------------------------------
     # Trasferimenti diretti
@@ -358,7 +366,7 @@ class StockTerminal(http.Controller):
 
         response = self._run(action, f"{BASE}/trasferimento?da={src.id}")
         if picking:
-            return request.redirect(f"{BASE}/doc/{picking.id}")
+            return request.redirect(self._doc_url(picking))
         return response
 
     # ------------------------------------------------------------------
@@ -420,7 +428,7 @@ class StockTerminal(http.Controller):
     @_terminal_page
     def document_scan(self, picking_id, code=None, qty=None, pid=None, **kw):
         picking = self._picking(picking_id)
-        back = f"{BASE}/doc/{picking.id}"
+        back = self._doc_url(picking)
         Line = request.env["stock.terminal.line"]
         code = (code or "").strip()
         if picking.stl_direct and code and not pid:
@@ -479,14 +487,14 @@ class StockTerminal(http.Controller):
         picking = self._picking(picking_id)
         line = self._browse("stock.terminal.line", line_id)
         return self._run(lambda: picking.stl_set_line_qty(line, _qty(qty, 0.0)),
-                         f"{BASE}/doc/{picking.id}")
+                         self._doc_url(picking))
 
     @http.route(f"{BASE}/doc/<int:picking_id>/riserva", type="http", auth="public",
                 methods=["POST"], sitemap=False)
     @_terminal_page
     def document_reserve(self, picking_id, **kw):
         picking = self._picking(picking_id)
-        return self._run(picking.action_assign, f"{BASE}/doc/{picking.id}")
+        return self._run(picking.action_assign, self._doc_url(picking))
 
     @http.route(f"{BASE}/doc/<int:picking_id>/annulla", type="http", auth="public",
                 methods=["POST"], sitemap=False)
@@ -517,7 +525,7 @@ class StockTerminal(http.Controller):
         ids = [int(i) for i in (line_ids or "").split(",") if i.isdigit()]
         lines = request.env["stock.terminal.line"].browse(ids).exists().filtered(
             lambda tl: tl.picking_id == picking)
-        back = f"{BASE}/doc/{picking.id}?fase=verifica"
+        back = self._doc_url(picking, "verifica")
         if not confirm and counted in (None, ""):
             self._flash(_("Scrivi quanti pezzi hai contato."), "err")
             return request.redirect(back)
@@ -528,11 +536,11 @@ class StockTerminal(http.Controller):
         return self._validate_flow(picking, kw.get("backorder"))
 
     def _validate_flow(self, picking, backorder):
-        back = f"{BASE}/doc/{picking.id}"
+        back = self._doc_url(picking)
         if picking.stl_next_check():
-            return request.redirect(f"{back}?fase=verifica")
+            return request.redirect(self._doc_url(picking, "verifica"))
         if backorder in (None, "") and picking.stl_missing():
-            return request.redirect(f"{back}?fase=mancanti")
+            return request.redirect(self._doc_url(picking, "mancanti"))
         ok, _result = self._try(lambda: picking.stl_validate(backorder=backorder != "0"))
         if not ok:
             return request.redirect(back)
