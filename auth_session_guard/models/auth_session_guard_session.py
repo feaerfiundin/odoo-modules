@@ -135,16 +135,23 @@ class AuthSessionGuardSession(models.Model):
         })
 
     @api.model
+    def _guard_expired_vals(self, rec, cfg, now):
+        """Valori di chiusura se la sessione è inattiva oltre il limite, altrimenti None."""
+        timeout = self._guard_timeout(rec.user_id, rec.terminal, cfg)
+        if timeout and rec.last_activity and \
+                now - rec.last_activity > timedelta(minutes=timeout, seconds=GRACE):
+            return self._guard_end_vals("expired", _("Inattività oltre %s minuti", timeout), now)
+        return None
+
+    @api.model
     def _guard_evaluate(self, rec, path, cfg, now=None):
         """Esito per una richiesta: (valida, valori da scrivere o None)."""
         now = now or fields.Datetime.now()
         if rec.state != "active":
             return False, None
-        timeout = self._guard_timeout(rec.user_id, rec.terminal, cfg)
-        if timeout and rec.last_activity and \
-                now - rec.last_activity > timedelta(minutes=timeout, seconds=GRACE):
-            return False, self._guard_end_vals(
-                "expired", _("Inattività oltre %s minuti", timeout), now)
+        expired = self._guard_expired_vals(rec, cfg, now)
+        if expired:
+            return False, expired
         if self._guard_is_ignored(path, cfg):
             return True, None
         if not rec.last_activity or now - rec.last_activity > timedelta(seconds=ACTIVITY_THROTTLE):
@@ -232,10 +239,8 @@ class AuthSessionGuardSession(models.Model):
         cfg = self._guard_config()
         now = fields.Datetime.now()
         for rec in self.search([("state", "=", "active")]):
-            timeout = self._guard_timeout(rec.user_id, rec.terminal, cfg)
-            if timeout and rec.last_activity and \
-                    now - rec.last_activity > timedelta(minutes=timeout, seconds=GRACE):
-                rec.write(self._guard_end_vals(
-                    "expired", _("Inattività oltre %s minuti", timeout), now))
+            expired = self._guard_expired_vals(rec, cfg, now)
+            if expired:
+                rec.write(expired)
         self.search([("state", "!=", "active"),
                      ("end_date", "<", now - timedelta(days=90))]).unlink()
