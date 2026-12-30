@@ -88,15 +88,21 @@ class StockTerminal(http.Controller):
             return ""
         return request.env[GUARD_MODEL]._guard_client_config_json(user, terminal=True, logout_url=f"{BASE}/esci")
 
-    def _run(self, action, redirect):
-        """Esegue `action` in un savepoint; un errore diventa un messaggio rosso."""
+    def _try(self, func):
+        """Esegue `func` in un savepoint; un errore diventa un messaggio rosso.
+        Restituisce (riuscito, risultato)."""
         try:
             with request.env.cr.savepoint():
-                result = action()
-            if isinstance(result, str) and result:
-                self._flash(result, "warn")
+                return True, func()
         except (UserError, ValidationError) as e:
             self._flash(e.args[0] if e.args else str(e), "err")
+            return False, None
+
+    def _run(self, action, redirect):
+        """Esegue `action` con _try; un testo restituito diventa un avviso giallo."""
+        ok, result = self._try(action)
+        if ok and isinstance(result, str) and result:
+            self._flash(result, "warn")
         return request.redirect(redirect)
 
     def _picking(self, picking_id):
@@ -508,11 +514,9 @@ class StockTerminal(http.Controller):
         if not confirm and counted in (None, ""):
             self._flash(_("Scrivi quanti pezzi hai contato."), "err")
             return request.redirect(back)
-        try:
-            with request.env.cr.savepoint():
-                picking.stl_confirm_check(lines, None if confirm else _qty(counted))
-        except (UserError, ValidationError) as e:
-            self._flash(e.args[0], "err")
+        ok, _result = self._try(
+            lambda: picking.stl_confirm_check(lines, None if confirm else _qty(counted)))
+        if not ok:
             return request.redirect(back)
         return self._validate_flow(picking, kw.get("backorder"))
 
@@ -522,11 +526,8 @@ class StockTerminal(http.Controller):
             return request.redirect(f"{back}?fase=verifica")
         if backorder in (None, "") and picking.stl_missing():
             return request.redirect(f"{back}?fase=mancanti")
-        try:
-            with request.env.cr.savepoint():
-                picking.stl_validate(backorder=backorder != "0")
-        except (UserError, ValidationError) as e:
-            self._flash(e.args[0], "err")
+        ok, _result = self._try(lambda: picking.stl_validate(backorder=backorder != "0"))
+        if not ok:
             return request.redirect(back)
         self._flash(_("%s validato", picking.name))
         cursors = dict(request.session.get(SESSION_CURSOR) or {})
