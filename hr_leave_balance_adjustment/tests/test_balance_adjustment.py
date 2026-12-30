@@ -30,6 +30,16 @@ class TestBalanceAdjustment(TransactionCase):
     def _balance(self, leave_type, employee=None):
         return self.Adj._current_balance(employee or self.emp, "leave", leave_type, self.today)
 
+    def _wizard_form(self, user, context=None, **values):
+        """Procedura guidata Aggiorna saldo, compilata come farebbe l'utente.
+        I valori sono impostati nell'ordine dato; la data è quella del test."""
+        Wizard = self.env["hr.leave.balance.adjust.wizard"].with_user(user)
+        form = Form(Wizard.with_context(context or {"default_employee_id": self.emp.id}))
+        form.date = self.today
+        for name, value in values.items():
+            setattr(form, name, value)
+        return form
+
     def _reg(self, user, *args, **kw):
         kw.setdefault("date", self.today)
         return self.Adj.with_user(user)._apply_adjustment(
@@ -94,15 +104,9 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertAlmostEqual(self._balance(self.rol), -10)
         self._reg(self.officer, "overtime", 12, "banca ore iniziale", mode="set")
         # trasferimento "quanto basta per azzerare il negativo"
-        Wizard = self.env["hr.leave.balance.adjust.wizard"].with_user(self.officer)
-        wiz_form = Form(Wizard.with_context(default_employee_id=self.emp.id))
-        wiz_form.mode = "transfer"
-        wiz_form.kind = "overtime"
-        wiz_form.dest_kind = "leave"
-        wiz_form.dest_leave_type_id = self.rol
-        wiz_form.date = self.today
-        wiz_form.transfer_amount = "cover"
-        wiz_form.reason = "copertura riposi"
+        wiz_form = self._wizard_form(
+            self.officer, mode="transfer", kind="overtime", dest_kind="leave",
+            dest_leave_type_id=self.rol, transfer_amount="cover", reason="copertura riposi")
         self.assertAlmostEqual(wiz_form.quantity, 10)
         self.assertAlmostEqual(wiz_form.new_balance, 2)
         self.assertAlmostEqual(wiz_form.dest_new_balance, 0)
@@ -114,15 +118,10 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertEqual(moves[0].transfer_id, moves[1])
         self.assertEqual(set(moves.mapped("balance_name")), {"Banca ore", "ROL T"})
         # trasferimento di tutto il saldo, con coefficiente, verso un saldo in giorni
-        wiz_form = Form(Wizard.with_context(default_employee_id=self.emp.id))
-        wiz_form.mode = "transfer"
-        wiz_form.kind = "overtime"
-        wiz_form.dest_kind = "leave"
-        wiz_form.dest_leave_type_id = self.ferie
-        wiz_form.date = self.today
-        wiz_form.transfer_amount = "all"
-        wiz_form.transfer_factor = 0.5
-        wiz_form.reason = "conversione"
+        wiz_form = self._wizard_form(
+            self.officer, mode="transfer", kind="overtime", dest_kind="leave",
+            dest_leave_type_id=self.ferie, transfer_amount="all", transfer_factor=0.5,
+            reason="conversione")
         self.assertAlmostEqual(wiz_form.quantity, 2)
         wiz_form.save().action_confirm()
         hpd = self.emp._get_hours_per_day(self.today)
@@ -164,25 +163,20 @@ class TestBalanceAdjustment(TransactionCase):
         boss_view = self.env["hr.employee.public"].with_user(self.boss).browse(self.emp.id)
         self.assertTrue(boss_view.leave_balance_can_edit)
         action = boss_view.action_leave_balance_adjust()
-        wiz_form = Form(self.env[action["res_model"]].with_user(self.boss).with_context(action["context"]))
-        wiz_form.leave_type_id = self.ferie
-        wiz_form.mode = "add"
-        wiz_form.quantity = 2
-        wiz_form.date = self.today
-        wiz_form.reason = "accordo"
+        self.assertEqual(action["res_model"], "hr.leave.balance.adjust.wizard")
+        wiz_form = self._wizard_form(self.boss, action["context"], leave_type_id=self.ferie,
+                                     mode="add", quantity=2, reason="accordo")
         self.assertEqual(wiz_form.current_balance, 10)
         self.assertEqual(wiz_form.new_balance, 12)
         wiz_form.save().action_confirm()
         self.assertEqual(self._balance(self.ferie), 12)
         # unità diversa da quella del saldo: 1 giorno di ROL = ore giornaliere
         hpd = self.emp._get_hours_per_day(self.today)
-        wiz_form = Form(self.env[action["res_model"]].with_user(self.boss).with_context(action["context"]))
-        wiz_form.leave_type_id = self.rol
+        wiz_form = self._wizard_form(self.boss, action["context"], leave_type_id=self.rol)
         self.assertEqual(wiz_form.input_unit, "hour")
         wiz_form.mode = "add"
         wiz_form.input_unit = "day"
         wiz_form.quantity = 1
-        wiz_form.date = self.today
         wiz_form.reason = "giornata di permesso"
         self.assertAlmostEqual(wiz_form.new_balance, hpd)
         wiz_form.save().action_confirm()
@@ -190,24 +184,17 @@ class TestBalanceAdjustment(TransactionCase):
         last = self.Adj.search([("leave_type_id", "=", self.rol.id)], limit=1)
         self.assertEqual(last.entered, "1 giorno")
         # ore su un saldo in giorni
-        wiz_form = Form(self.env[action["res_model"]].with_user(self.boss).with_context(action["context"]))
-        wiz_form.leave_type_id = self.ferie
+        wiz_form = self._wizard_form(self.boss, action["context"], leave_type_id=self.ferie)
         self.assertEqual(wiz_form.input_unit, "day")
         wiz_form.mode = "add"
         wiz_form.input_unit = "hour"
         wiz_form.quantity = hpd / 2
-        wiz_form.date = self.today
         wiz_form.reason = "mezza giornata"
         wiz_form.save().action_confirm()
         self.assertAlmostEqual(self._balance(self.ferie), 12.5)
         # 1 ora su un saldo in giorni: nessun arrotondamento a 2 decimali
-        wiz_form = Form(self.env[action["res_model"]].with_user(self.boss).with_context(action["context"]))
-        wiz_form.leave_type_id = self.ferie
-        wiz_form.mode = "add"
-        wiz_form.input_unit = "hour"
-        wiz_form.quantity = 1
-        wiz_form.date = self.today
-        wiz_form.reason = "un'ora"
+        wiz_form = self._wizard_form(self.boss, action["context"], leave_type_id=self.ferie,
+                                     mode="add", input_unit="hour", quantity=1, reason="un'ora")
         wiz_form.save().action_confirm()
         # (Odoo mostra i saldi a 2 decimali: si verifica l'allocazione salvata)
         allocations = self.env["hr.leave.allocation"].search([
