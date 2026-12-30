@@ -42,11 +42,14 @@ class StockPicking(models.Model):
     def _stl_rounding(self, product):
         return product.uom_id.rounding
 
+    def _stl_check_open(self):
+        if self.state in ("done", "cancel"):
+            raise UserError(_("Il documento %s è già chiuso.", self.name))
+
     def stl_scan_product(self, product, qty=1.0):
         """Aggiunge `qty` pezzi letti di `product`. Restituisce un avviso o ''."""
         self.ensure_one()
-        if self.state in ("done", "cancel"):
-            raise UserError(_("Il documento %s è già chiuso.", self.name))
+        self._stl_check_open()
         if float_compare(qty, 0, precision_rounding=self._stl_rounding(product)) <= 0:
             raise UserError(_("Quantità non valida."))
         if self.stl_direct:
@@ -144,7 +147,7 @@ class StockPicking(models.Model):
         return self.stl_line_ids.filtered(
             lambda tl: tl.location_id.usage == "internal"
             and tl.product_id.is_storable
-            and not float_is_zero(tl.qty, precision_rounding=tl.product_id.uom_id.rounding))
+            and not float_is_zero(tl.qty, precision_rounding=self._stl_rounding(tl.product_id)))
 
     def stl_next_check(self):
         """Gruppo di righe (stesso prodotto e ubicazione) ancora da verificare."""
@@ -179,7 +182,7 @@ class StockPicking(models.Model):
         if counted < 0:
             raise UserError(_("Quantità contata non valida."))
         same = float_is_zero(counted - expected,
-                             precision_rounding=first.product_id.uom_id.rounding)
+                             precision_rounding=self._stl_rounding(first.product_id))
         lines.write({
             "check_state": "ok" if same else "diff",
             "expected_qty": expected,
@@ -244,8 +247,7 @@ class StockPicking(models.Model):
 
     def stl_validate(self, backorder=True):
         self.ensure_one()
-        if self.state in ("done", "cancel"):
-            raise UserError(_("Il documento %s è già chiuso.", self.name))
+        self._stl_check_open()
         if not self.stl_line_ids:
             raise UserError(_("Non hai letto nessun pezzo."))
         if self.stl_next_check():
