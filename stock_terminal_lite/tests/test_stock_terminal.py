@@ -69,6 +69,15 @@ class TestStockTerminal(StockTerminalCommon):
         self.assertEqual(self.Line._stl_find_location(self.shelf_a.barcode), self.shelf_a)
         self.assertEqual(self.Line._stl_find_location(self.shelf_b.complete_name), self.shelf_b)
 
+    def test_find_codes_literal(self):
+        """'_' and '%' in a scanned code are characters, not LIKE wildcards."""
+        Product = self.env["product.product"].sudo()
+        exact = Product.create({"name": "STL U", "default_code": "STL_U1", "is_storable": True})
+        Product.create({"name": "STL X", "default_code": "STLXU1", "is_storable": True})
+        self.assertEqual(self.Line._stl_find_product("stl_u1"), exact)
+        self.assertFalse(self.Line._stl_find_product("STL%", raise_if_missing=False))
+        self.assertFalse(self.Line._stl_find_location("%"))
+
     def test_inventory_count(self):
         self.Line.stl_count(self.product, self.shelf_a, 1)
         quant = self.Line.stl_count(self.product, self.shelf_a, 2)
@@ -196,6 +205,23 @@ class TestStockTerminal(StockTerminalCommon):
         self.assertEqual(self._qty(self.product_bc, self.van), 2)
         self.assertIn("Stock checked", self._last_note(self.product_bc).body)
 
+    def test_transfer_add_down_to_zero(self):
+        picking = self.env["stock.picking"].stl_transfer_create(self.shelf_a, self.stock)
+        picking.stl_transfer_add(self.product, self.shelf_a, self.van, 2)
+        self.assertFalse(picking.stl_transfer_add(self.product, self.shelf_a, self.van, -2))
+        self.assertFalse(picking.stl_line_ids)
+
+    def test_check_covers_earlier_lines(self):
+        """A later check of the same product and location replaces the earlier result."""
+        picking = self.env["stock.picking"].stl_transfer_create(self.shelf_a, self.stock)
+        first = picking.stl_transfer_add(self.product, self.shelf_a, self.van, 1)
+        picking.stl_confirm_check(picking.stl_next_check())
+        self.assertEqual(first.check_state, "ok")
+        second = picking.stl_transfer_add(self.product, self.shelf_a, self.shelf_b, 1)
+        picking.stl_confirm_check(picking.stl_next_check(), counted=5)
+        self.assertEqual((first | second).mapped("check_state"), ["diff", "diff"])
+        self.assertEqual(first.counted_qty, 5)
+
     def test_direct_transfer_back_to_shelf(self):
         self.env["stock.quant"].sudo()._update_available_quantity(self.product, self.van, 2)
         picking = self.env["stock.picking"].stl_transfer_create(self.van, self.stock)
@@ -292,6 +318,41 @@ class TestStockTerminalFlows(HttpCase):
         self._post("/magazzino/inventario/imposta",
                    {"quant_id": self._quant(self.shelf).id, "qty": ""})
         self.assertFalse(self._quant(self.shelf).inventory_quantity_set)
+
+    def test_inventory_invalid_numbers(self):
+        back = self._post("/magazzino/inventario/leggi", {"code": "STLF-SCAF"})
+        for qty in ("nan", "inf"):
+            self._post("/magazzino/inventario/leggi",
+                       {"loc": self.shelf.id, "code": "STLF-FILTRO", "qty": qty})
+            self.assertTrue(self._flashes(back, "err"), qty)
+        self.assertFalse(self._quant(self.shelf).inventory_quantity_set)
+
+    def test_inventory_fix_row_with_owner(self):
+        """'Fix' writes on the row shown, even when it has an owner."""
+        owner = self.env["res.partner"].create({"name": "STLF Owner"})
+        self.env["stock.quant"]._update_available_quantity(
+            self.product, self.shelf, 4, owner_id=owner)
+        quants = self._quant(self.shelf)
+        owned = quants.filtered("owner_id")
+        self._post("/magazzino/inventario/imposta", {"quant_id": owned.id, "qty": "6"})
+        self.assertEqual(owned.inventory_quantity, 6)
+        self.assertTrue(owned.inventory_quantity_set)
+        self.assertFalse((quants - owned).inventory_quantity_set)
+        self.assertEqual(self._quant(self.shelf), quants, "No new row")
+
+    def test_transfer_start_bad_input(self):
+        self.assertEqual(self._post("/magazzino/trasferimento/scegli", {"code": ""}),
+                         "/magazzino/trasferimento")
+        self._get("/magazzino/trasferimento?da=False")
+        self._get("/magazzino/inventario?loc=abc")
+
+    def test_transfer_choose_product_url(self):
+        self.env["product.product"].create({"name": "STLF A&B #1", "is_storable": True})
+        self._post("/magazzino/trasferimento/scegli", {"da": self.stock.id, "a": self.van.id})
+        picking = self.env["stock.picking"].search([("stl_direct", "=", True)])
+        url = self._post("/magazzino/doc/%s/leggi" % picking.id, {"code": "A&B #1", "qty": "2"})
+        self.assertIn("code=A%26B+%231", url)
+        self.assertIn("STLF A&amp;B #1", self._get(url))
 
     def test_delivery_flow(self):
         customers = self.env.ref("stock.stock_location_customers")

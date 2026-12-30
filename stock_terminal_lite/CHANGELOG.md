@@ -12,6 +12,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 - HTTP tests of the page flows with real form submissions: inventory, delivery with check and
   backorder, transfer with location change and difference, transfer cancellation (1897a99).
 
+### Fixed
+- A stock check now updates every read line of the same product and location, so a later
+  difference is no longer hidden by an earlier "confirmed" result.
+- A transfer line brought down to zero is removed without a red error.
+- Scanned codes with `_` or `%` are matched literally (products, locations, documents).
+- An empty scan on the new-transfer page, or an id that is not a number, no longer gives a
+  server error.
+- The "choose product" URL is encoded, so codes with `&`, `#` or `+` work.
+- `nan` and `inf` are rejected as quantities.
+- "Fix" on a counted inventory row writes on that row, also when it has a lot, package or owner.
+
 ### Changed
 - Source texts are now in English, as Odoo expects; the Italian interface is unchanged through
   `i18n/it.po`. README, comments, docstrings and tests are in English. URLs stay in Italian.

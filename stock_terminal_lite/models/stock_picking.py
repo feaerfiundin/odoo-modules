@@ -122,6 +122,7 @@ class StockPicking(models.Model):
             })
         if float_is_zero(line.qty, precision_rounding=self._stl_rounding(product)):
             line.unlink()
+            return self.env["stock.terminal.line"]
         return line
 
     def stl_set_line_qty(self, line, qty):
@@ -176,6 +177,10 @@ class StockPicking(models.Model):
         first = lines[:1]
         if not first:
             return
+        # The check covers every line of this product and location, also those
+        # checked earlier: otherwise their stale result would be the one posted.
+        lines = self._stl_lines_to_check().filtered(
+            lambda tl: tl.product_id == first.product_id and tl.location_id == first.location_id)
         expected = self.stl_expected_after(first.product_id, first.location_id)
         if counted is None:
             counted = expected

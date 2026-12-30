@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.sql import escape_psql
 
 
 class StockTerminalLine(models.Model):
@@ -46,7 +47,7 @@ class StockTerminalLine(models.Model):
         base = [("usage", "in", ("internal", "transit"))]
         loc = Location.search(base + [("barcode", "=", code)], limit=1)
         if not loc:
-            loc = Location.search(base + [("complete_name", "=ilike", code)], limit=2)
+            loc = Location.search(base + [("complete_name", "=ilike", escape_psql(code))], limit=2)
             if len(loc) != 1:
                 return Location
         return loc
@@ -60,7 +61,7 @@ class StockTerminalLine(models.Model):
             return Product
         product = Product.search([("barcode", "=", code)], limit=2)
         if not product:
-            product = Product.search([("default_code", "=ilike", code)], limit=2)
+            product = Product.search([("default_code", "=ilike", escape_psql(code))], limit=2)
         if len(product) > 1:
             raise UserError(_("Code %s matches more than one product: "
                               "fix the product data.", code))

@@ -4,6 +4,8 @@ They also work with old browsers (Chromium 64): each scanner read is a plain for
 submission and the response is a page of a few KB.
 """
 import functools
+import math
+from urllib.parse import urlencode
 
 from werkzeug.exceptions import NotFound
 
@@ -11,6 +13,7 @@ from odoo import _, http
 from odoo.exceptions import AccessDenied, UserError, ValidationError
 from odoo.http import request
 from odoo.tools import float_compare
+from odoo.tools.sql import escape_psql
 
 from odoo.addons.web.controllers.utils import ensure_db
 
@@ -53,6 +56,8 @@ def _qty(value, default=1.0):
         value = float(str(value).replace(",", ".")) if value not in (None, "") else default
     except ValueError as e:
         raise UserError(_("Invalid quantity: %s", value)) from e
+    if not math.isfinite(value):
+        raise UserError(_("Invalid quantity: %s", value))
     return value
 
 
@@ -116,7 +121,9 @@ class StockTerminal(http.Controller):
     def _browse(self, model, record_id):
         """Existing record with that id; empty if the id is missing or the record does not exist."""
         records = request.env[model]
-        return records.browse(int(record_id)).exists() if record_id else records
+        if not record_id or not str(record_id).isdigit():
+            return records
+        return records.browse(int(record_id)).exists()
 
     def _doc_url(self, picking, fase=None):
         """Document page, optionally opened on a phase (verifica = check, mancanti = missing)."""
@@ -308,8 +315,10 @@ class StockTerminal(http.Controller):
                 # Clear the count
                 quant.with_context(inventory_mode=True).action_clear_inventory_quantity()
                 return _("Count cleared")
-            request.env["stock.terminal.line"].stl_count(
-                quant.product_id, quant.location_id, _qty(qty), absolute=True)
+            # Write on the row shown (it may carry a lot, package or owner).
+            quant.with_context(inventory_mode=True).write({
+                "inventory_quantity": max(_qty(qty), 0.0), "user_id": request.env.uid,
+                "inventory_quantity_set": True})
             return ""
 
         return self._run(action, back)
@@ -339,7 +348,8 @@ class StockTerminal(http.Controller):
         picking = request.env["stock.picking"].search([
             ("picking_type_code", "=", _doc_types()[kind][0]),
             ("state", "not in", ("done", "cancel")),
-            "|", ("name", "=ilike", code), ("origin", "=ilike", code)], limit=1)
+            "|", ("name", "=ilike", escape_psql(code)), ("origin", "=ilike", escape_psql(code))],
+            limit=1)
         if not picking:
             self._flash(_("Document not found: %s", code), "err")
             return request.redirect(f"{BASE}/documenti/{kind}")
@@ -378,6 +388,8 @@ class StockTerminal(http.Controller):
                 dst = found
             else:
                 src = found
+        if not src:
+            return request.redirect(f"{BASE}/trasferimento")
         if not dst:
             return request.redirect(f"{BASE}/trasferimento?da={src.id}")
 
@@ -464,7 +476,7 @@ class StockTerminal(http.Controller):
         if not product and code and not pid and picking.stl_direct:
             if self._search_products(code):
                 return request.redirect(
-                    f"{back}?fase=scegli&code={code}&qty={qty or ''}")
+                    f"{back}?" + urlencode({"fase": "scegli", "code": code, "qty": qty or ""}))
         if not product:
             self._flash(_("Unknown code: %s", code), "err")
             return request.redirect(back)
