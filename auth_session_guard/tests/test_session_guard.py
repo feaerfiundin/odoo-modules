@@ -1,0 +1,136 @@
+from datetime import timedelta
+
+from odoo import fields
+from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
+
+
+class TestSessionGuardModel(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Session = cls.env["auth.session.guard.session"]
+        cls.user = new_test_user(cls.env, login="asg_utente", groups="base.group_user")
+        cls.ICP = cls.env["ir.config_parameter"].sudo()
+        cls.ICP.set_param("auth_session_guard.max_per_ip", 2)
+        cls.ICP.set_param("auth_session_guard.timeout", 15)
+        cls.ICP.set_param("auth_session_guard.terminal_timeout", 60)
+        cls.ICP.set_param("auth_session_guard.terminal_paths", "/magazzino")
+
+    def _open(self, token, ip="10.0.0.1", **kw):
+        return self.Session._guard_open(self.user, token, ip, "test", **kw)
+
+    def test_limit_per_ip(self):
+        s1 = self._open("t1")
+        s2 = self._open("t2")
+        s3 = self._open("t3")
+        self.assertEqual(s1.state, "revoked")
+        self.assertEqual((s2 | s3).mapped("state"), ["active", "active"])
+        # Altro IP: altre 2 sessioni, quelle del primo IP restano.
+        s4 = self._open("t4", ip="10.0.0.2")
+        s5 = self._open("t5", ip="10.0.0.2")
+        self.assertEqual((s2 | s3 | s4 | s5).mapped("state"), ["active"] * 4)
+        # Si chiude la meno usata, non la più vecchia per accesso.
+        s2.last_activity = fields.Datetime.now() + timedelta(minutes=1)
+        self._open("t6")
+        self.assertEqual(s3.state, "revoked")
+        self.assertEqual(s2.state, "active")
+
+    def test_limit_disabled_and_exempt(self):
+        self.ICP.set_param("auth_session_guard.max_per_ip", 0)
+        sessions = [self._open("d%s" % i) for i in range(4)]
+        self.assertTrue(all(s.state == "active" for s in sessions))
+        self.ICP.set_param("auth_session_guard.max_per_ip", 1)
+        self.user.company_id.session_guard_no_limit_user_ids = [(4, self.user.id)]
+        self._open("d9")
+        self.assertTrue(all(s.state == "active" for s in sessions))
+
+    def test_evaluate_timeout(self):
+        cfg = self.Session._guard_config()
+        rec = self._open("e1")
+        now = fields.Datetime.now()
+        valid, vals = self.Session._guard_evaluate(rec, "/odoo", cfg, now + timedelta(minutes=10))
+        self.assertTrue(valid)
+        self.assertEqual(vals, {"last_activity": now + timedelta(minutes=10)})
+        valid, vals = self.Session._guard_evaluate(rec, "/websocket", cfg, now + timedelta(minutes=10))
+        self.assertTrue(valid)
+        self.assertIsNone(vals, "Le richieste automatiche non sono attività")
+        valid, vals = self.Session._guard_evaluate(rec, "/odoo", cfg, now + timedelta(minutes=17))
+        self.assertFalse(valid)
+        self.assertEqual(vals["state"], "expired")
+        # Terminale: tempo proprio
+        term = self._open("e2", terminal=True)
+        valid, _vals = self.Session._guard_evaluate(term, "/magazzino", cfg, now + timedelta(minutes=30))
+        self.assertTrue(valid)
+        # Esente dalla scadenza
+        self.user.company_id.session_guard_no_timeout_user_ids = [(4, self.user.id)]
+        valid, _vals = self.Session._guard_evaluate(rec, "/odoo", cfg, now + timedelta(days=3))
+        self.assertTrue(valid)
+
+    def test_client_config(self):
+        cfg = self.Session._guard_client_config(self.user)
+        self.assertEqual(cfg["timeout"], 15 * 60)
+        self.assertEqual(cfg["warning"], 60)
+        self.assertEqual(self.Session._guard_client_config(self.user, terminal=True)["timeout"], 3600)
+        self.ICP.set_param("auth_session_guard.timeout", 0)
+        self.assertEqual(self.Session._guard_client_config(self.user), {})
+        self.assertFalse(self.Session._guard_is_terminal("/magazzinox", self.Session._guard_config()))
+        self.assertTrue(self.Session._guard_is_terminal("/magazzino/doc/3", self.Session._guard_config()))
+
+    def test_cron_and_revoke(self):
+        rec = self._open("c1")
+        old = self._open("c2", ip="10.0.0.9")
+        old.last_activity = fields.Datetime.now() - timedelta(hours=2)
+        self.Session._guard_cron_cleanup()
+        self.assertEqual(old.state, "expired")
+        self.assertEqual(rec.state, "active")
+        rec.action_revoke()
+        self.assertEqual(rec.state, "revoked")
+
+
+@tagged("post_install", "-at_install")
+class TestSessionGuardHttp(HttpCase):
+    def setUp(self):
+        super().setUp()
+        self.user = new_test_user(self.env, login="asg_web", password="asg_web_pwd",
+                                  groups="base.group_user")
+        ICP = self.env["ir.config_parameter"].sudo()
+        ICP.set_param("auth_session_guard.max_per_ip", 2)
+        ICP.set_param("auth_session_guard.timeout", 15)
+        self.Session = self.env["auth.session.guard.session"].sudo()
+
+    def _get(self, sid, url="/odoo"):
+        self.opener.cookies.clear()
+        self.opener.cookies.set("session_id", sid)
+        return self.url_open(url, allow_redirects=False)
+
+    def _new_session(self):
+        self.session = None  # non cancellare la sessione precedente
+        self.authenticate("asg_web", "asg_web_pwd")
+        sid = self.session.sid
+        res = self._get(sid)
+        self.assertEqual(res.status_code, 200)
+        return sid
+
+    def test_flow(self):
+        sid1 = self._new_session()
+        sid2 = self._new_session()
+        self.assertEqual(self.Session.search_count([("user_id", "=", self.user.id)]), 2)
+        self.assertEqual(self._get(sid1).status_code, 200)
+        sid3 = self._new_session()
+        recs = self.Session.search([("user_id", "=", self.user.id)], order="id")
+        self.assertEqual(recs.mapped("state"), ["revoked", "active", "active"])
+        res = self._get(sid1)
+        self.assertEqual(res.status_code, 303)
+        self.assertIn("/web/login", res.headers["Location"])
+        # Scadenza per inattività
+        recs[1].last_activity = fields.Datetime.now() - timedelta(minutes=20)
+        self.env.flush_all()
+        res = self._get(sid2)
+        self.assertIn("/web/login", res.headers.get("Location", ""))
+        self.assertEqual(recs[1].state, "expired")
+        # Configurazione per il browser e ping
+        info = self._get(sid3, "/auth_session_guard/ping")
+        self.assertEqual(info.json(), {"ok": True})
+        # Uscita: la sessione risulta chiusa
+        self._get(sid3, "/web/session/logout")
+        self.assertEqual(recs[2].state, "closed")

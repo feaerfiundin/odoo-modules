@@ -21,6 +21,7 @@ DOC_TYPES = {
 }
 SESSION_FLASH = "stl_flash"
 SESSION_CURSOR = "stl_cursor"
+GUARD_MODEL = "auth.session.guard.session"
 
 
 def _terminal_page(func):
@@ -74,10 +75,18 @@ class StockTerminal(http.Controller):
         values = dict(values or {})
         values.setdefault("flashes", request.session.pop(SESSION_FLASH, None) or [])
         values.update({"base": BASE, "fmt": _fmt, "short": _short,
-                       "user": request.env.user, "csrf": request.csrf_token()})
+                       "user": request.env.user, "csrf": request.csrf_token(),
+                       "guard_config": self._guard_config()})
         response = request.render(template, values)
         response.headers["Cache-Control"] = "no-store"
         return response
+
+    def _guard_config(self):
+        """Timer di inattività di auth_session_guard, se installato."""
+        user = request.env.user
+        if GUARD_MODEL not in request.env or not request.session.uid or user._is_public():
+            return ""
+        return request.env[GUARD_MODEL]._guard_client_config_json(user, terminal=True, logout_url=f"{BASE}/esci")
 
     def _run(self, action, redirect):
         """Esegue `action` in un savepoint; un errore diventa un messaggio rosso."""
@@ -163,6 +172,8 @@ class StockTerminal(http.Controller):
 
     @http.route(f"{BASE}/esci", type="http", auth="public", sitemap=False)
     def logout(self, **kw):
+        if request.session.uid and GUARD_MODEL in request.env:
+            request.env[GUARD_MODEL]._guard_logout(request)
         request.session.logout(keep_db=True)
         return request.redirect(f"{BASE}/login")
 

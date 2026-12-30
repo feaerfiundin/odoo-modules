@@ -7,6 +7,7 @@ un modulo per cartella, branch `18.0`). Tutti i nuovi moduli Odoo vanno aggiunti
 
 | Modulo | Descrizione | Licenza |
 |---|---|---|
+| [auth_session_guard](auth_session_guard/) | Chiusura delle sessioni inattive anche nella pagina aperta (avviso e logout nel browser), limite di sessioni per utente e IP, impostazioni e elenco sessioni | AGPL-3 |
 | [base_repair](base_repair/) | Riparazioni: data, durata, calendario, servizi fatturabili a fine lavoro, ubicazione del prodotto (porting da [OCA/manufacture](https://github.com/OCA/manufacture/tree/14.0/base_repair) 14.0; richiede `repair_service` di OCA/repair) | AGPL-3 |
 | [hr_attendance_auto_checkout_shift_end](hr_attendance_auto_checkout_shift_end/) | Timbrature dimenticate, uscita automatica a fine turno, anomalie, scaglioni straordinari/ritardi | LGPL-3 |
 | [openmes_connector](openmes_connector/) | Connettore OpenMES: ordini di lavoro, richieste di modifica, webhook, magazzino e anagrafiche (fork di [Mes-Open/OpenMES-Odoo-integration](https://github.com/Mes-Open/OpenMES-Odoo-integration)) | LGPL-3 |

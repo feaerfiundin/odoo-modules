@@ -69,6 +69,7 @@
                         }
                     })();
                 </script>
+                <script t-if="guard_config" src="/auth_session_guard/static/src/idle_guard.js" t-att-data-config="guard_config"/>
             </body>
         </html>
     </template>
