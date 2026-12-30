@@ -105,6 +105,11 @@ class StockTerminal(http.Controller):
             self._flash(result, "warn")
         return request.redirect(redirect)
 
+    def _browse(self, model, record_id):
+        """Record esistente con quell'id; vuoto se l'id manca o il record non esiste."""
+        records = request.env[model]
+        return records.browse(int(record_id)).exists() if record_id else records
+
     def _picking(self, picking_id):
         picking = request.env["stock.picking"].browse(int(picking_id)).exists()
         if not picking:
@@ -150,7 +155,7 @@ class StockTerminal(http.Controller):
         """Prodotto scelto dall'elenco (pid) o letto (code): (prodotto, errore).
         Un codice che non corrisponde a nessun prodotto dà un prodotto vuoto."""
         if pid:
-            return request.env["product.product"].browse(int(pid)).exists(), None
+            return self._browse("product.product", pid), None
         try:
             return request.env["stock.terminal.line"]._stl_find_product(
                 code, raise_if_missing=False), None
@@ -212,7 +217,7 @@ class StockTerminal(http.Controller):
     @_terminal_page
     def inventory(self, loc=None, **kw):
         Line = request.env["stock.terminal.line"]
-        location = request.env["stock.location"].browse(int(loc)).exists() if loc else None
+        location = self._browse("stock.location", loc)
         quants = Line.stl_counted_quants(location) if location else []
         return self._render("stock_terminal_lite.page_inventory", {
             "location": location, "quants": quants})
@@ -222,7 +227,7 @@ class StockTerminal(http.Controller):
     @_terminal_page
     def inventory_scan(self, loc=None, code=None, qty=None, pid=None, **kw):
         Line = request.env["stock.terminal.line"]
-        location = request.env["stock.location"].browse(int(loc)).exists() if loc else None
+        location = self._browse("stock.location", loc)
         back = f"{BASE}/inventario" + (f"?loc={location.id}" if location else "")
         code = (code or "").strip()
         scanned_loc = Line._stl_find_location(code) if code and not pid else None
@@ -315,8 +320,7 @@ class StockTerminal(http.Controller):
     @http.route(f"{BASE}/trasferimento", type="http", auth="public", sitemap=False)
     @_terminal_page
     def transfer(self, da=None, **kw):
-        Location = request.env["stock.location"]
-        src = Location.browse(int(da)).exists() if da else Location
+        src = self._browse("stock.location", da)
         open_transfers = request.env["stock.picking"].search([
             ("stl_direct", "=", True), ("state", "=", "draft"),
             ("create_uid", "=", request.env.uid)], order="id desc")
@@ -329,8 +333,8 @@ class StockTerminal(http.Controller):
     @_terminal_page
     def transfer_choose(self, da=None, a=None, code=None, **kw):
         Location = request.env["stock.location"]
-        src = Location.browse(int(da)).exists() if da else Location
-        dst = Location.browse(int(a)).exists() if a else Location
+        src = self._browse("stock.location", da)
+        dst = self._browse("stock.location", a)
         if code:
             found = request.env["stock.terminal.line"]._stl_find_location(code)
             if not found:
@@ -473,7 +477,7 @@ class StockTerminal(http.Controller):
     @_terminal_page
     def document_line(self, picking_id, line_id=None, qty=None, **kw):
         picking = self._picking(picking_id)
-        line = request.env["stock.terminal.line"].browse(int(line_id or 0)).exists()
+        line = self._browse("stock.terminal.line", line_id)
         return self._run(lambda: picking.stl_set_line_qty(line, _qty(qty, 0.0)),
                          f"{BASE}/doc/{picking.id}")
 
