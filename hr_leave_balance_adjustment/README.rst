@@ -21,6 +21,21 @@ senza passare dalle singole allocazioni.
   motivo, data e utente. Elenco completo in *Ferie > Gestione > Rettifiche
   dei saldi*.
 
+Saldi negativi e trasferimenti
+==============================
+
+* I saldi possono andare **in negativo** (es. saldo iniziale negativo dei
+  riposi, anticipo di ferie): la parte mancante finisce in un'allocazione
+  separata "Saldo negativo", e le aggiunte successive la riportano prima verso
+  zero. Le quote positive non scendono mai sotto quanto già goduto. Anche la
+  banca ore può essere negativa. Perché il dipendente possa *chiedere* assenze
+  oltre il saldo serve l'opzione standard "Consenti saldo negativo" sul tipo.
+* **Trasferisci ad altro saldo**: in un'unica operazione toglie da un saldo e
+  aggiunge a un altro (es. dalla banca ore ai riposi compensativi), con
+  coefficiente di conversione e tre modalità: quantità indicata, tutto il
+  saldo di origine, quanto basta per azzerare il negativo della destinazione.
+  I due movimenti restano collegati nello storico.
+
 Coefficiente di scalatura
 =========================
 

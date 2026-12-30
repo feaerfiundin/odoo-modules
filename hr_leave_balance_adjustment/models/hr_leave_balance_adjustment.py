@@ -36,6 +36,14 @@ class HrLeaveBalanceAdjustment(models.Model):
                               default=lambda self: self.env.user)
     allocation_ids = fields.Many2many("hr.leave.allocation", string="Allocazioni", readonly=True)
     overtime_id = fields.Many2one("hr.attendance.overtime", "Rettifica ore extra", readonly=True)
+    balance_name = fields.Char("Saldo di", compute="_compute_balance_name", store=True)
+    transfer_id = fields.Many2one("hr.leave.balance.adjustment", "Trasferimento collegato",
+                                  readonly=True, help="L'altro movimento dello stesso trasferimento.")
+
+    @api.depends("kind", "leave_type_id")
+    def _compute_balance_name(self):
+        for rec in self:
+            rec.balance_name = _("Banca ore") if rec.kind == "overtime" else rec.leave_type_id.name
 
     # ------------------------------------------------------------------
     # Permessi
@@ -190,20 +198,50 @@ class HrLeaveBalanceAdjustment(models.Model):
         # I permessi qui sono già stati verificati da _can_manage.
         return self.env["hr.leave.allocation"].with_user(SUPERUSER_ID).sudo()
 
+    def _negative_allocations(self, employee, leave_type):
+        return self._allocation_model().search([
+            ("employee_id", "=", employee.id), ("holiday_status_id", "=", leave_type.id),
+            ("balance_managed", "=", True), ("state", "=", "validate"),
+            ("number_of_days", "<", 0)], order="id")
+
     @api.model
     def _add_to_allocations(self, employee, leave_type, qty, date, date_to, reason):
         Allocation = self._allocation_model()
+        days = self._to_days(employee, leave_type, qty, date)
+        touched = Allocation
+        # prima si riporta verso zero l'eventuale saldo negativo (solo aggiunte senza scadenza)
+        if not date_to:
+            for negative in self._negative_allocations(employee, leave_type):
+                cover = min(days, -negative.number_of_days)
+                new_days = negative.number_of_days + cover
+                if float_is_zero(new_days, precision_digits=6):
+                    negative.number_of_days = 0.0
+                    negative.action_refuse()
+                else:
+                    negative.number_of_days = new_days
+                touched |= negative
+                days -= cover
+                if float_is_zero(days, precision_digits=6):
+                    return touched
         allocation = Allocation.search([
             ("employee_id", "=", employee.id), ("holiday_status_id", "=", leave_type.id),
             ("balance_managed", "=", True), ("state", "=", "validate"),
-            ("date_to", "=", date_to or False),
+            ("date_to", "=", date_to or False), ("number_of_days", ">=", 0),
         ], order="id desc", limit=1)
-        days = self._to_days(employee, leave_type, qty, date)
         if allocation:
             allocation.number_of_days += days
-            return allocation
-        name = _("Saldo e rettifiche") if not date_to else _(
-            "Residuo con scadenza %s", date_to.strftime("%d/%m/%Y"))
+            return touched | allocation
+        return touched | self._create_managed_allocation(
+            employee, leave_type, days, date, date_to, reason)
+
+    def _create_managed_allocation(self, employee, leave_type, days, date, date_to, reason):
+        Allocation = self._allocation_model()
+        if days < 0:
+            name = _("Saldo negativo")
+        elif date_to:
+            name = _("Residuo con scadenza %s", date_to.strftime("%d/%m/%Y"))
+        else:
+            name = _("Saldo e rettifiche")
         allocation = Allocation.create({
             "name": name,
             "employee_id": employee.id,
@@ -249,10 +287,41 @@ class HrLeaveBalanceAdjustment(models.Model):
             else:
                 allocation.number_of_days = max(new_days, 0.0)
             touched |= allocation
-            rest = float_round(rest - take, precision_digits=PREC)
-            if float_is_zero(rest, precision_digits=PREC):
+            rest = float_round(rest - take, precision_digits=6)
+            if float_is_zero(rest, precision_digits=6):
                 return touched
-        raise UserError(_(
-            "Non ci sono abbastanza giorni o ore assegnati a %(employee)s per togliere "
-            "%(qty)s da %(type)s: mancano %(rest)s.",
-            employee=employee.sudo().name, qty=_fmt(qty), type=leave_type.name, rest=_fmt(rest)))
+        # quello che manca va nel saldo negativo (allocazione separata: le quote positive non
+        # scendono mai sotto quanto già goduto o richiesto)
+        days = -self._to_days(employee, leave_type, rest, date)
+        negative = self._negative_allocations(employee, leave_type)[:1]
+        if negative:
+            negative.number_of_days += days
+            return touched | negative
+        return touched | self._create_managed_allocation(
+            employee, leave_type, days, date, False, _("Saldo negativo"))
+
+    @api.model
+    def _balance_label(self, kind, leave_type):
+        return _("Banca ore") if kind == "overtime" else leave_type.sudo().name
+
+    @api.model
+    def _apply_transfer(self, employee, source, dest, source_qty, dest_qty, reason, date=None,
+                        entered=None):
+        """Trasferisce da un saldo a un altro in un'unica operazione.
+        source, dest: (kind, leave_type o None); quantità nelle unità dei rispettivi saldi."""
+        if source[0] == dest[0] and (source[0] == "overtime" or source[1] == dest[1]):
+            raise UserError(_("Origine e destinazione del trasferimento coincidono."))
+        if float_compare(source_qty, 0, precision_digits=6) <= 0 \
+                or float_compare(dest_qty, 0, precision_digits=6) <= 0:
+            raise UserError(_("La quantità da trasferire deve essere maggiore di zero."))
+        out = self._apply_adjustment(
+            employee, source[0], -source_qty,
+            _("Trasferimento a %(dest)s: %(reason)s", dest=self._balance_label(*dest), reason=reason),
+            mode="add", leave_type=source[1], date=date, entered=entered)
+        inn = self._apply_adjustment(
+            employee, dest[0], dest_qty,
+            _("Trasferimento da %(src)s: %(reason)s", src=self._balance_label(*source), reason=reason),
+            mode="add", leave_type=dest[1], date=date, entered=entered)
+        out.transfer_id = inn
+        inn.transfer_id = out
+        return out | inn

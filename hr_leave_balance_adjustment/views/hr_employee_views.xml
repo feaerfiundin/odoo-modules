@@ -7,7 +7,7 @@
             <list create="false" edit="false" delete="false">
                 <field name="date"/>
                 <field name="kind" optional="hide"/>
-                <field name="leave_type_id"/>
+                <field name="balance_name"/>
                 <field name="quantity" decoration-success="quantity &gt; 0" decoration-danger="quantity &lt; 0"/>
                 <field name="unit"/>
                 <field name="entered" optional="show"/>
@@ -15,6 +15,7 @@
                 <field name="balance_after"/>
                 <field name="date_to" optional="show"/>
                 <field name="reason"/>
+                <field name="transfer_id" optional="hide"/>
                 <field name="user_id" widget="many2one_avatar_user"/>
             </list>
         </field>
@@ -29,7 +30,8 @@
                 <field name="leave_type_id"/>
                 <field name="reason"/>
                 <filter name="group_employee" string="Dipendente" context="{'group_by': 'employee_id'}"/>
-                <filter name="group_type" string="Tipo" context="{'group_by': 'leave_type_id'}"/>
+                <filter name="group_type" string="Saldo" context="{'group_by': 'balance_name'}"/>
+                <filter name="transfers" string="Trasferimenti" domain="[('transfer_id', '!=', False)]"/>
             </search>
         </field>
     </record>

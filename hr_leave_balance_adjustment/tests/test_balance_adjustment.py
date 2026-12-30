@@ -50,9 +50,17 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertAlmostEqual(self._balance(self.rol), 16)
         with self.assertRaises(UserError):
             self._reg(self.officer, "leave", 16, "nessuna variazione", mode="set", leave_type=self.rol)
-        with self.assertRaises(UserError):
-            self._reg(self.officer, "leave", -50, "troppo", leave_type=self.rol)
-        self.assertEqual(len(self.Adj.search([("employee_id", "=", self.emp.id)])), 4)
+        # oltre il saldo: il resto va nel saldo negativo
+        neg = self._reg(self.officer, "leave", -50, "anticipo", leave_type=self.rol)
+        self.assertAlmostEqual(self._balance(self.rol), -34)
+        self.assertEqual(neg.balance_after, -34)
+        negative = neg.allocation_ids.filtered(lambda a: a.number_of_days < 0)
+        self.assertEqual(negative.name, "Saldo negativo")
+        # un'aggiunta riporta prima a zero il negativo
+        self._reg(self.officer, "leave", 40, "ROL maturati", leave_type=self.rol)
+        self.assertAlmostEqual(self._balance(self.rol), 6)
+        self.assertEqual(negative.state, "refuse")
+        self.assertEqual(len(self.Adj.search([("employee_id", "=", self.emp.id)])), 6)
 
     def test_expiring_quota_consumed_first(self):
         self._reg(self.officer, "leave", 5, "anno in corso", leave_type=self.ferie)
@@ -72,8 +80,62 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertEqual(self._balance(self.ferie), 8)
         self._reg(self.officer, "leave", 5, "allineamento cedolino", mode="set", leave_type=self.ferie)
         self.assertEqual(self._balance(self.ferie), 5)
+        # sotto zero con ferie già godute: le quote positive restano sopra il goduto
+        self._reg(self.officer, "leave", -1.5, "negativo", mode="set", leave_type=self.ferie)
+        self.assertEqual(self._balance(self.ferie), -1.5)
+        positive = self.env["hr.leave.allocation"].search([
+            ("employee_id", "=", self.emp.id), ("holiday_status_id", "=", self.ferie.id),
+            ("state", "=", "validate"), ("number_of_days", ">", 0)])
+        self.assertEqual(sum(positive.mapped("number_of_days")), 2)
+
+    def test_negative_initial_and_transfer(self):
+        # saldo iniziale negativo dei riposi, banca ore positiva
+        self._reg(self.officer, "leave", -10, "saldo iniziale", mode="set", leave_type=self.rol)
+        self.assertAlmostEqual(self._balance(self.rol), -10)
+        self._reg(self.officer, "overtime", 12, "banca ore iniziale", mode="set")
+        # trasferimento "quanto basta per azzerare il negativo"
+        Wizard = self.env["hr.leave.balance.adjust.wizard"].with_user(self.officer)
+        wiz_form = Form(Wizard.with_context(default_employee_id=self.emp.id))
+        wiz_form.mode = "transfer"
+        wiz_form.kind = "overtime"
+        wiz_form.dest_kind = "leave"
+        wiz_form.dest_leave_type_id = self.rol
+        wiz_form.date = self.today
+        wiz_form.transfer_amount = "cover"
+        wiz_form.reason = "copertura riposi"
+        self.assertAlmostEqual(wiz_form.quantity, 10)
+        self.assertAlmostEqual(wiz_form.new_balance, 2)
+        self.assertAlmostEqual(wiz_form.dest_new_balance, 0)
+        wiz_form.save().action_confirm()
+        self.assertAlmostEqual(self.emp.sudo().total_overtime, 2)
+        self.assertAlmostEqual(self._balance(self.rol), 0)
+        moves = self.Adj.search([("transfer_id", "!=", False)])
+        self.assertEqual(len(moves), 2)
+        self.assertEqual(moves[0].transfer_id, moves[1])
+        self.assertEqual(set(moves.mapped("balance_name")), {"Banca ore", "ROL T"})
+        # trasferimento di tutto il saldo, con coefficiente, verso un saldo in giorni
+        wiz_form = Form(Wizard.with_context(default_employee_id=self.emp.id))
+        wiz_form.mode = "transfer"
+        wiz_form.kind = "overtime"
+        wiz_form.dest_kind = "leave"
+        wiz_form.dest_leave_type_id = self.ferie
+        wiz_form.date = self.today
+        wiz_form.transfer_amount = "all"
+        wiz_form.transfer_factor = 0.5
+        wiz_form.reason = "conversione"
+        self.assertAlmostEqual(wiz_form.quantity, 2)
+        wiz_form.save().action_confirm()
+        hpd = self.emp._get_hours_per_day(self.today)
+        self.assertAlmostEqual(self.emp.sudo().total_overtime, 0)
+        allocations = self.env["hr.leave.allocation"].search([
+            ("employee_id", "=", self.emp.id), ("holiday_status_id", "=", self.ferie.id),
+            ("state", "=", "validate")])
+        self.assertAlmostEqual(sum(allocations.mapped("number_of_days")), 1 / hpd, places=6)
+        # la banca ore può andare in negativo
+        self._reg(self.officer, "overtime", -3, "anticipo")
+        self.assertAlmostEqual(self.emp.sudo().total_overtime, -3)
         with self.assertRaises(UserError):
-            self._reg(self.officer, "leave", -6, "troppo", leave_type=self.ferie)
+            self.Adj._apply_transfer(self.emp, ("leave", self.rol), ("leave", self.rol), 1, 1, "x")
 
     def test_overtime_bank(self):
         rec = self._reg(self.officer, "overtime", 14, "banca ore iniziale", mode="set")
