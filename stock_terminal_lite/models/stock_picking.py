@@ -35,6 +35,10 @@ class StockPicking(models.Model):
             "stl_direct": True,
         })
 
+    def _stl_lines_for(self, move_line):
+        """Righe lette collegate a una riga di movimento riservata."""
+        return self.stl_line_ids.filtered(lambda tl: tl.move_line_id == move_line)
+
     def _stl_rounding(self, product):
         return product.uom_id.rounding
 
@@ -58,7 +62,7 @@ class StockPicking(models.Model):
         remaining = qty
         last = Line
         for ml in mls:
-            line = self.stl_line_ids.filtered(lambda tl: tl.move_line_id == ml)[:1]
+            line = self._stl_lines_for(ml)[:1]
             free = ml.quantity - (line.qty if line else 0.0)
             if float_compare(free, 0, precision_rounding=rounding) <= 0:
                 last = line or last
@@ -262,7 +266,7 @@ class StockPicking(models.Model):
 
     def _stl_prepare_reserved(self):
         for ml in self.move_line_ids:
-            read = sum(self.stl_line_ids.filtered(lambda tl: tl.move_line_id == ml).mapped("qty"))
+            read = sum(self._stl_lines_for(ml).mapped("qty"))
             if float_is_zero(read, precision_rounding=ml.product_uom_id.rounding):
                 ml.unlink()
             else:

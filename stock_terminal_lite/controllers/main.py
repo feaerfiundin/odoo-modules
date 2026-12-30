@@ -416,13 +416,12 @@ class StockTerminal(http.Controller):
                 rows.append({"line": tl, "product": tl.product_id, "src": tl.location_id,
                              "dst": tl.location_dest_id, "read": tl.qty, "todo": None})
             return rows
-        lines = picking.stl_line_ids
         internal_src = picking.picking_type_code != "incoming"
         mls = picking.move_line_ids.sorted(
             lambda ml: (ml.location_id.complete_name or "", ml.product_id.default_code or "")
             if internal_src else (ml.product_id.default_code or "", ml.id))
         for ml in mls:
-            tl = lines.filtered(lambda tl: tl.move_line_id == ml)[:1]
+            tl = picking._stl_lines_for(ml)[:1]
             rows.append({"line": tl, "product": ml.product_id, "src": ml.location_id,
                          "dst": ml.location_dest_id, "read": tl.qty if tl else 0.0,
                          "todo": ml.quantity})
