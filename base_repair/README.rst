@@ -18,6 +18,25 @@ Differenze rispetto alla 14.0:
   se è una sola;
 * le note interne non vengono stampate sul documento di riparazione.
 
+Ubicazione proposta per la macchina
+===================================
+
+L'origine e la destinazione del prodotto da riparare partono dal default del tipo
+operazione. Se il prodotto (o il seriale indicato) ha giacenza in **una sola**
+ubicazione cliente, si propone quella. L'ubicazione clienti generica
+(*Partners/Customers*), dove finisce tutto il venduto con le consegne standard, non
+viene mai proposta: valgono le sotto-ubicazioni per cliente.
+
+Limiti noti:
+
+* la proposta non controlla che l'ubicazione sia del cliente della riparazione:
+  vale quando ogni macchina è un prodotto a sé o ha il seriale;
+* cambiando il prodotto, un'ubicazione scelta a mano viene ricalcolata;
+* un seriale compilato dal core dopo la creazione (riparazione da un reso) non
+  ricalcola le ubicazioni.
+
+Test: ``odoo-bin -u base_repair --test-tags /base_repair``.
+
 README originale (14.0)
 =======================
 
