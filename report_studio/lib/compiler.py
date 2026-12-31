@@ -728,6 +728,7 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
         if op not in OPERATORS:
             raise CompileError(_("Operator not allowed: %r"), op)
         expression = "%s.%s %s %s" % (var, path, op, _literal(value))
+        opening = '<t t-if="%s">' % _attr(expression)
         children = _render_children(
             block.get("children", []), model, var, depth + 1, ctx, tree_path
         )
@@ -741,7 +742,7 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
             hidden = ctx.gettext(_("Condition false for this record: content hidden"))
             return (
                 ['<div class="o_rs_cv_if_label">%s</div>' % escape(label)]
-                + ['<t t-if="%s">' % _attr(expression)]
+                + [opening]
                 + children
                 + [
                     "</t>",
@@ -749,7 +750,7 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
                     % escape(hidden),
                 ]
             )
-        return ['<t t-if="%s">' % _attr(expression)] + children + ["</t>"]
+        return [opening] + children + ["</t>"]
 
     raise CompileError(_("Unknown block type: %r"), btype)
 
