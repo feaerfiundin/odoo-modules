@@ -108,7 +108,7 @@ class RsReportOverride(models.Model):
         for override in self:
             rs_report = override.rs_report_id
             override.warning = (
-                rs_report
+                bool(rs_report)
                 and not (rs_report.active and rs_report.enabled)
                 and self.env._(
                     "The Report Studio report is disabled or archived: the "
@@ -283,8 +283,9 @@ class RsReportOverride(models.Model):
         it, the current company otherwise."""
         Model = self.env.get(model)
         if res_ids and Model is not None and "company_id" in Model._fields:
-            companies = Model.sudo().browse(res_ids).exists().company_id
-            if len(companies) == 1:
+            records = Model.sudo().browse(res_ids).exists()
+            companies = records.company_id
+            if len(companies) == 1 and all(r.company_id for r in records):
                 return companies
         return self.env.company
 
