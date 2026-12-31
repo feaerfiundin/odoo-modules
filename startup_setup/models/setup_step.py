@@ -139,15 +139,21 @@ class StartupSetupStep(models.Model):
                 apps.setdefault(node.get("name"), app.get("name"))
         return apps
 
+    def _config_records(self):
+        """(settings fields, menus with an action) created by the module, empty until
+        it is installed."""
+        if self.module_id.state not in INSTALLED:
+            return self.env["ir.model.fields"], self.env["ir.ui.menu"]
+        fields_ = self._owned_records("ir.model.fields").filtered(
+            lambda f: f.model == "res.config.settings"
+        )
+        return fields_, self._owned_records("ir.ui.menu").filtered("action")
+
     @api.depends("module_id.state", "check_ids.done")
     def _compute_config_items(self):
         apps = None
         for step in self:
-            installed = step.module_id.state in INSTALLED
-            fields_ = step._owned_records("ir.model.fields").filtered(
-                lambda f: f.model == "res.config.settings"
-            ) if installed else self.env["ir.model.fields"]
-            menus = step._owned_records("ir.ui.menu").filtered("action") if installed else self.env["ir.ui.menu"]
+            fields_, menus = step._config_records()
             step.settings_field_ids = fields_
             step.menu_ids = menus
             step.checks_todo = len(step.check_ids.filtered(lambda c: not c.done))
@@ -171,7 +177,6 @@ class StartupSetupStep(models.Model):
     def _form_action(self):
         self.ensure_one()
         return form_action(self._name, self.id)
-
 
     def action_install(self):
         """Install this step's module alone.
