@@ -1,0 +1,2292 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * attendance_kiosks
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 23:41+0000\n"
+"PO-Revision-Date: 2026-12-31 23:41+0000\n"
+"Last-Translator: \n"
+"Language: it\n"
+"Language-Team: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+msgid "\"Until\" cannot be before \"From\"."
+msgstr "La data \"Fino a\" non può essere precedente a \"Da\"."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+#, python-format
+msgid "%(action)s for %(employee)s at %(time)s: %(error)s"
+msgstr "%(action)s di %(employee)s alle %(time)s: %(error)s"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "%s has been told that you are here."
+msgstr "%s ha ricevuto l'avviso del tuo arrivo."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py
+#, python-format
+msgid "%s is not a valid email address."
+msgstr "%s non è un indirizzo email valido."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "%s waiting to sync"
+msgstr "%s in attesa di sincronizzazione"
+
+#. module: attendance_kiosks
+msgid ""
+"<span class=\"k-conn\" id=\"k-conn\">Connecting...</span>\n"
+"            <span class=\"k-pending\" id=\"k-pending\" hidden=\"hidden\"/>"
+msgstr ""
+"<span class=\"k-conn\" id=\"k-conn\">Connessione...</span>\n"
+"            <span class=\"k-pending\" id=\"k-pending\" hidden=\"hidden\"/>"
+
+#. module: attendance_kiosks
+msgid "<span class=\"k-question-text\">Contact email <span class=\"k-required\">*</span></span>"
+msgstr "<span class=\"k-question-text\">Email di contatto <span class=\"k-required\">*</span></span>"
+
+#. module: attendance_kiosks
+msgid "<span class=\"k-question-text\">Who are you visiting? <span class=\"k-required\">*</span></span>"
+msgstr "<span class=\"k-question-text\">Chi vieni a trovare? <span class=\"k-required\">*</span></span>"
+
+#. module: attendance_kiosks
+msgid "<span class=\"k-question-text\">Your company <span class=\"k-required\">*</span></span>"
+msgstr "<span class=\"k-question-text\">La tua azienda <span class=\"k-required\">*</span></span>"
+
+#. module: attendance_kiosks
+msgid "<span class=\"k-question-text\">Your name <span class=\"k-required\">*</span></span>"
+msgstr "<span class=\"k-question-text\">Nome e cognome <span class=\"k-required\">*</span></span>"
+
+#. module: attendance_kiosks
+msgid "<span class=\"o_stat_text\">Alerts</span>"
+msgstr "<span class=\"o_stat_text\">Avvisi</span>"
+
+#. module: attendance_kiosks
+msgid "<span>I have read the privacy notice</span>"
+msgstr "<span>Ho letto l'informativa sulla privacy</span>"
+
+#. module: attendance_kiosks
+msgid "<span>Visitors</span>"
+msgstr "<span>Visitatori</span>"
+
+#. module: attendance_kiosks
+msgid "<span>to</span>"
+msgstr "<span>a</span>"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py
+#, python-format
+msgid "A later sign in already exists for %s."
+msgstr "Esiste già un ingresso successivo per %s."
+
+#. module: attendance_kiosks
+msgid "Access Token"
+msgstr "Token di accesso"
+
+#. module: attendance_kiosks
+msgid "Action"
+msgstr "Azione"
+
+#. module: attendance_kiosks
+msgid "Action Needed"
+msgstr "Azione richiesta"
+
+#. module: attendance_kiosks
+msgid "Active"
+msgstr "Attivo"
+
+#. module: attendance_kiosks
+msgid "Added to the message, e.g. \"Please collect your parcel from reception.\""
+msgstr "Aggiunto al messaggio, es. \"Ritira il tuo pacco alla reception.\""
+
+#. module: attendance_kiosks
+msgid "After (Hours)"
+msgstr "Dopo (ore)"
+
+#. module: attendance_kiosks
+msgid "After a number of hours"
+msgstr "Dopo un numero di ore"
+
+#. module: attendance_kiosks
+msgid "Alert"
+msgstr "Avviso"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+#, python-format
+msgid "Alert \"%(alert)s\": you can only post to channels you are a member of: %(channels)s."
+msgstr "Avviso \"%(alert)s\": puoi pubblicare solo nei canali di cui sei membro: %(channels)s."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+#, python-format
+msgid "Alert \"%(alert)s\": you can only watch the sites of the kiosks you are responsible for (%(sites)s). Choose them in Sites."
+msgstr "Avviso \"%(alert)s\": puoi seguire solo le sedi dei chioschi di cui sei responsabile (%(sites)s). Sceglile in Sedi."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+#, python-format
+msgid "Alert \"%s\" must message you, post to a channel, or both."
+msgstr "L'avviso \"%s\" deve inviarti un messaggio, pubblicare in un canale o entrambi."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+#, python-format
+msgid "Alert \"%s\" needs at least one condition."
+msgstr "L'avviso \"%s\" richiede almeno una condizione."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+#, python-format
+msgid "Alert \"%s\" needs at least one employee to watch."
+msgstr "L'avviso \"%s\" richiede almeno un dipendente da seguire."
+
+#. module: attendance_kiosks
+msgid "Alert History"
+msgstr "Storico avvisi"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+#, python-format
+msgid "Alert: %s"
+msgstr "Avviso: %s"
+
+#. module: attendance_kiosks
+msgid "Alerts"
+msgstr "Avvisi"
+
+#. module: attendance_kiosks
+msgid "All companies"
+msgstr "Tutte le aziende"
+
+#. module: attendance_kiosks
+msgid "Allow - sign them out from here"
+msgstr "Consenti: registra l'uscita da qui"
+
+#. module: attendance_kiosks
+msgid "Allow Offline Use"
+msgstr "Consenti l'uso offline"
+
+#. module: attendance_kiosks
+msgid "Also post the arrival or departure in these Discuss channels."
+msgstr "Pubblica l'ingresso o l'uscita anche in questi canali di Discuss."
+
+#. module: attendance_kiosks
+msgid "An answer in this response stopped the worker signing in."
+msgstr "Una risposta di questo questionario ha impedito l'ingresso."
+
+#. module: attendance_kiosks
+msgid "And"
+msgstr "E"
+
+#. module: attendance_kiosks
+msgid "Answer"
+msgstr "Risposta"
+
+#. module: attendance_kiosks
+msgid "Answer Type"
+msgstr "Tipo di risposta"
+
+#. module: attendance_kiosks
+msgid "Answers"
+msgstr "Risposte"
+
+#. module: attendance_kiosks
+msgid "Answers given on the kiosks when workers sign in appear here."
+msgstr "Qui compaiono le risposte date sui chioschi al momento dell'ingresso."
+
+#. module: attendance_kiosks
+msgid "Any site"
+msgstr "Qualsiasi sede"
+
+#. module: attendance_kiosks
+msgid "Applies To"
+msgstr "Si applica a"
+
+#. module: attendance_kiosks
+msgid "Archived"
+msgstr "Archiviato"
+
+#. module: attendance_kiosks
+msgid "Are you affected by alcohol, drugs, medication or fatigue that could make you unsafe at work?"
+msgstr "Sei sotto l'effetto di alcol, droghe, farmaci o stanchezza che potrebbero renderti un pericolo al lavoro?"
+
+#. module: attendance_kiosks
+msgid "Are you feeling unwell or showing symptoms of an illness?"
+msgstr "Ti senti poco bene o hai sintomi di una malattia?"
+
+#. module: attendance_kiosks
+msgid "Ask"
+msgstr "Chiedi"
+
+#. module: attendance_kiosks
+msgid "At (Time of Day)"
+msgstr "Alle (ora del giorno)"
+
+#. module: attendance_kiosks
+msgid "At a time of day"
+msgstr "A un'ora del giorno"
+
+#. module: attendance_kiosks
+msgid "Attachment Count"
+msgstr "Numero allegati"
+
+#. module: attendance_kiosks
+msgid "Attendance"
+msgstr "Presenza"
+
+#. module: attendance_kiosks
+msgid "Attendance Alert Condition"
+msgstr "Condizione dell'avviso presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Alert History"
+msgstr "Storico degli avvisi presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Count"
+msgstr "Numero presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk"
+msgstr "Chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk Failed Identification"
+msgstr "Identificazione non riuscita al chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk Question"
+msgstr "Domanda del chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk Question Choice"
+msgstr "Scelta della domanda del chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk Questionnaire"
+msgstr "Questionario del chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk Questionnaire Answer"
+msgstr "Risposta al questionario del chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk Questionnaire Response"
+msgstr "Compilazione del questionario del chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk Questionnaire Trigger"
+msgstr "Attivazione del questionario del chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk Sign In Rule"
+msgstr "Regola di ingresso del chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk Visit"
+msgstr "Visita al chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosk Visitor Badge"
+msgstr "Badge visitatore del chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosks: Automatic Sign Out"
+msgstr "Chioschi presenze: uscita automatica"
+
+#. module: attendance_kiosks
+msgid "Attendance Kiosks: Close and Delete Visits"
+msgstr "Chioschi presenze: chiudi ed elimina le visite"
+
+#. module: attendance_kiosks
+msgid "Attendance Sign In / Out Alert"
+msgstr "Avviso di ingresso / uscita"
+
+#. module: attendance_kiosks
+msgid "Attendance officers responsible for this kiosk: they can create sign in / out alerts for its work location. Attendance administrators can do it for every site."
+msgstr "Responsabili presenze di questo chiosco: possono creare avvisi di ingresso / uscita per la sua sede. Gli amministratori delle presenze possono farlo per tutte le sedi."
+
+#. module: attendance_kiosks
+msgid "Attendances"
+msgstr "Presenze"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_payload.py
+msgid "Attendances app"
+msgstr "App Presenze"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py
+#, python-format
+msgid "Attendances: %s"
+msgstr "Presenze: %s"
+
+#. module: attendance_kiosks
+msgid "Automatic Sign Out"
+msgstr "Uscita automatica"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py
+msgid "Automatic sign out needs a number of hours greater than zero."
+msgstr "L'uscita automatica richiede un numero di ore maggiore di zero."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py
+msgid "Automatic sign out time must be between 00:00 and 23:59."
+msgstr "L'ora dell'uscita automatica deve essere tra 00:00 e 23:59."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py
+#, python-format
+msgid "Automatically signed out by kiosk %(kiosk)s at %(time)s."
+msgstr "Uscita registrata automaticamente dal chiosco %(kiosk)s alle %(time)s."
+
+#. module: attendance_kiosks
+msgid "Badge"
+msgstr "Badge"
+
+#. module: attendance_kiosks
+msgid "Badge Scan"
+msgstr "Lettura del badge"
+
+#. module: attendance_kiosks
+msgid "Badge code"
+msgstr "Codice del badge"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Badge not recognised"
+msgstr "Badge non riconosciuto"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+msgid "Badge not recognised."
+msgstr "Badge non riconosciuto."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#: code:addons/attendance_kiosks/models/attendance_kiosk_response.py
+msgid "Based on your answers you cannot sign in."
+msgstr "In base alle tue risposte non puoi registrare l'ingresso."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_questionnaire.py
+msgid "Based on your answers you cannot sign in. Please speak to your supervisor."
+msgstr "In base alle tue risposte non puoi registrare l'ingresso. Parla con il tuo responsabile."
+
+#. module: attendance_kiosks
+msgid "Based on your answers you cannot start work yet. Please speak to your supervisor before signing in."
+msgstr "In base alle tue risposte non puoi ancora iniziare a lavorare. Parla con il tuo responsabile prima di registrare l'ingresso."
+
+#. module: attendance_kiosks
+msgid "Between"
+msgstr "Tra"
+
+#. module: attendance_kiosks
+msgid "Can Edit"
+msgstr "Può modificare"
+
+#. module: attendance_kiosks
+msgid "Can Sign In"
+msgstr "Può entrare"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py
+#, python-format
+msgid "Can Sign In: %s"
+msgstr "Può entrare: %s"
+
+#. module: attendance_kiosks
+msgid "Cancel"
+msgstr "Annulla"
+
+#. module: attendance_kiosks
+msgid "Check In"
+msgstr "Ingresso"
+
+#. module: attendance_kiosks
+msgid "Check Out"
+msgstr "Uscita"
+
+#. module: attendance_kiosks
+msgid "Choice"
+msgstr "Scelta"
+
+#. module: attendance_kiosks
+msgid "Choices"
+msgstr "Scelte"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visitor_settings.py
+#, python-format
+msgid "Choose at least one host for the visitors of kiosk %s."
+msgstr "Scegli almeno un referente per i visitatori del chiosco %s."
+
+#. module: attendance_kiosks
+msgid ""
+"Choose who to watch and when, e.g. their first sign in today or every sign out at a site.\n"
+"               You get a Discuss message, and arrivals and departures can also be posted to channels."
+msgstr ""
+"Scegli chi seguire e quando, es. il primo ingresso di oggi oppure ogni uscita da una sede.\n"
+"               Ricevi un messaggio in Discuss, e ingressi e uscite possono essere pubblicati anche nei canali."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Choose..."
+msgstr "Scegli..."
+
+#. module: attendance_kiosks
+msgid "Close"
+msgstr "Chiudi"
+
+#. module: attendance_kiosks
+msgid "Close camera"
+msgstr "Chiudi la fotocamera"
+
+#. module: attendance_kiosks
+msgid "Code"
+msgstr "Codice"
+
+#. module: attendance_kiosks
+msgid "Code read by the badge scanner or the camera. Only attendance administrators see it: with the kiosk URL it lets anyone register visitors."
+msgstr "Codice letto dal lettore di badge o dalla fotocamera. Lo vedono solo gli amministratori delle presenze: insieme all'URL del chiosco permette a chiunque di registrare visitatori."
+
+#. module: attendance_kiosks
+msgid "Company"
+msgstr "Azienda"
+
+#. module: attendance_kiosks
+msgid "Conditions"
+msgstr "Condizioni"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Connecting..."
+msgstr "Connessione..."
+
+#. module: attendance_kiosks
+msgid "Contact Email"
+msgstr "Email di contatto"
+
+#. module: attendance_kiosks
+msgid "Continue"
+msgstr "Continua"
+
+#. module: attendance_kiosks
+msgid "Create a kiosk questionnaire"
+msgstr "Crea un questionario per il chiosco"
+
+#. module: attendance_kiosks
+msgid "Create a sign in kiosk"
+msgstr "Crea un chiosco presenze"
+
+#. module: attendance_kiosks
+msgid "Created by"
+msgstr "Creato da"
+
+#. module: attendance_kiosks
+msgid "Created on"
+msgstr "Creato il"
+
+#. module: attendance_kiosks
+msgid "Current Visit"
+msgstr "Visita in corso"
+
+#. module: attendance_kiosks
+msgid "Date"
+msgstr "Data"
+
+#. module: attendance_kiosks
+msgid "Dates"
+msgstr "Date"
+
+#. module: attendance_kiosks
+msgid "Days"
+msgstr "Giorni"
+
+#. module: attendance_kiosks
+msgid "Devices using the current URL will stop working until they are set up with the new URL. Continue?"
+msgstr "I dispositivi che usano l'URL attuale smetteranno di funzionare finché non verranno configurati con il nuovo URL. Continuare?"
+
+#. module: attendance_kiosks
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: attendance_kiosks
+msgid "Do you have the personal protective equipment you need for today's work?"
+msgstr "Hai i dispositivi di protezione individuale necessari per il lavoro di oggi?"
+
+#. module: attendance_kiosks
+msgid "Do you know where the emergency exits and assembly area are?"
+msgstr "Sai dove sono le uscite di emergenza e il punto di raccolta?"
+
+#. module: attendance_kiosks
+msgid "Do you know where the first aid kit is and who the first aid officer is?"
+msgstr "Sai dov'è la cassetta di primo soccorso e chi è l'addetto al primo soccorso?"
+
+#. module: attendance_kiosks
+msgid "Done"
+msgstr "Fatto"
+
+#. module: attendance_kiosks
+msgid ""
+"Each kiosk has its own URL, sign in rules, questionnaires and automatic sign out,\n"
+"               and can be installed on a tablet as an app that works offline."
+msgstr ""
+"Ogni chiosco ha il suo URL, le sue regole di ingresso, i suoi questionari e la sua uscita automatica,\n"
+"               e si può installare su un tablet come app che funziona anche offline."
+
+#. module: attendance_kiosks
+msgid "Each kiosk must have its own URL."
+msgstr "Ogni chiosco deve avere un proprio URL."
+
+#. module: attendance_kiosks
+msgid "Each visitor badge of a company must have its own code."
+msgstr "Ogni badge visitatore di un'azienda deve avere un codice proprio."
+
+#. module: attendance_kiosks
+msgid "Eligible Employee Count"
+msgstr "Numero dipendenti ammessi"
+
+#. module: attendance_kiosks
+msgid "Employee"
+msgstr "Dipendente"
+
+#. module: attendance_kiosks
+msgid "Employee Requirements"
+msgstr "Requisiti del dipendente"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+msgid "Employee not found."
+msgstr "Dipendente non trovato."
+
+#. module: attendance_kiosks
+msgid "Employee the visitor came for: they receive a Discuss message on arrival."
+msgstr "Dipendente che il visitatore viene a trovare: riceve un messaggio in Discuss all'arrivo."
+
+#. module: attendance_kiosks
+msgid "Employees"
+msgstr "Dipendenti"
+
+#. module: attendance_kiosks
+msgid "Employees visitors can choose as the person they are visiting; those with a user receive a Discuss message when their visitor arrives."
+msgstr "Dipendenti che i visitatori possono scegliere come referente; chi ha un utente riceve un messaggio in Discuss all'arrivo del visitatore."
+
+#. module: attendance_kiosks
+msgid "Enter your PIN, then press OK"
+msgstr "Inserisci il PIN e premi OK"
+
+#. module: attendance_kiosks
+msgid "Event"
+msgstr "Evento"
+
+#. module: attendance_kiosks
+msgid "Every sign in"
+msgstr "Ogni ingresso"
+
+#. module: attendance_kiosks
+msgid ""
+"Every sign in: every time the worker signs in at this kiosk.\n"
+"First sign in of the day: only when the worker has not signed in anywhere yet today.\n"
+"First sign in of the day at this location: only when the worker has not signed in at this kiosk's work location yet today.\n"
+"First ever sign in at this location: only the first time the worker signs in at this kiosk's work location."
+msgstr ""
+"Ogni ingresso: ogni volta che il dipendente entra da questo chiosco.\n"
+"Primo ingresso del giorno: solo se oggi il dipendente non è ancora entrato da nessuna parte.\n"
+"Primo ingresso del giorno in questa sede: solo se oggi il dipendente non è ancora entrato nella sede di questo chiosco.\n"
+"Primo ingresso in assoluto in questa sede: solo la prima volta che il dipendente entra nella sede di questo chiosco."
+
+#. module: attendance_kiosks
+msgid "Every sign out"
+msgstr "Ogni uscita"
+
+#. module: attendance_kiosks
+msgid "Everyone in the Company"
+msgstr "Tutti i dipendenti dell'azienda"
+
+#. module: attendance_kiosks
+msgid "Exit Not Recorded"
+msgstr "Uscita non registrata"
+
+#. module: attendance_kiosks
+msgid "Extra Message"
+msgstr "Messaggio aggiuntivo"
+
+#. module: attendance_kiosks
+msgid "First ever sign in at the site"
+msgstr "Primo ingresso in assoluto nella sede"
+
+#. module: attendance_kiosks
+msgid "First ever sign in at this location"
+msgstr "Primo ingresso in assoluto in questa sede"
+
+#. module: attendance_kiosks
+msgid "First sign in at the site today"
+msgstr "Primo ingresso di oggi nella sede"
+
+#. module: attendance_kiosks
+msgid "First sign in of the day"
+msgstr "Primo ingresso del giorno"
+
+#. module: attendance_kiosks
+msgid "First sign in of the day at this location"
+msgstr "Primo ingresso del giorno in questa sede"
+
+#. module: attendance_kiosks
+msgid "First sign in today"
+msgstr "Primo ingresso di oggi"
+
+#. module: attendance_kiosks
+msgid "First sign out from the site today"
+msgstr "Prima uscita di oggi dalla sede"
+
+#. module: attendance_kiosks
+msgid "First sign out today"
+msgstr "Prima uscita di oggi"
+
+#. module: attendance_kiosks
+msgid "Fit for Work Declaration"
+msgstr "Dichiarazione di idoneità al lavoro"
+
+#. module: attendance_kiosks
+msgid "Followers"
+msgstr "Follower"
+
+#. module: attendance_kiosks
+msgid "Followers (Partners)"
+msgstr "Follower (partner)"
+
+#. module: attendance_kiosks
+msgid "Fri"
+msgstr "Ven"
+
+#. module: attendance_kiosks
+msgid "From"
+msgstr "Da"
+
+#. module: attendance_kiosks
+msgid "From now"
+msgstr "Da adesso"
+
+#. module: attendance_kiosks
+msgid "Get a message when someone arrives or leaves"
+msgstr "Ricevi un messaggio quando qualcuno entra o esce"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Goodbye, %s"
+msgstr "Arrivederci, %s"
+
+#. module: attendance_kiosks
+msgid "Has Message"
+msgstr "Contiene messaggi"
+
+#. module: attendance_kiosks
+msgid "Help"
+msgstr "Aiuto"
+
+#. module: attendance_kiosks
+msgid "History"
+msgstr "Storico"
+
+#. module: attendance_kiosks
+msgid "Home Screen"
+msgstr "Schermata iniziale"
+
+#. module: attendance_kiosks
+msgid "Host"
+msgstr "Referente"
+
+#. module: attendance_kiosks
+msgid "Hosts"
+msgstr "Referenti"
+
+#. module: attendance_kiosks
+msgid "How often the kiosk refreshes its offline copy of workers and rules."
+msgstr "Ogni quanto il chiosco aggiorna la sua copia offline di dipendenti e regole."
+
+#. module: attendance_kiosks
+msgid "ID"
+msgstr "ID"
+
+#. module: attendance_kiosks
+msgid "Identification"
+msgstr "Identificazione"
+
+#. module: attendance_kiosks
+msgid "If checked, new messages require your attention."
+msgstr "Se selezionato, nuovi messaggi richiedono attenzione."
+
+#. module: attendance_kiosks
+msgid "If checked, some messages have a delivery error."
+msgstr "Se selezionato, alcuni messaggi hanno un errore di consegna."
+
+#. module: attendance_kiosks
+msgid "In the employee's timezone."
+msgstr "Nel fuso orario del dipendente."
+
+#. module: attendance_kiosks
+msgid "Install app"
+msgstr "Installa l'app"
+
+#. module: attendance_kiosks
+msgid "Introduction"
+msgstr "Introduzione"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py
+msgid "Invalid request."
+msgstr "Richiesta non valida."
+
+#. module: attendance_kiosks
+msgid "Is Follower"
+msgstr "È un follower"
+
+#. module: attendance_kiosks
+msgid "Keep Visits For (Months)"
+msgstr "Conserva le visite per (mesi)"
+
+#. module: attendance_kiosks
+msgid "Keep a copy of who may sign in on the device so the kiosk keeps working without a connection. Sign ins and sign outs recorded offline are synced when the connection returns. Warning: the copy holds the badge IDs and PINs only hashed, and anyone with the kiosk link can download it, so short PINs can be recovered from it. Use it only on a trusted network."
+msgstr "Tiene sul dispositivo una copia di chi può entrare, così il chiosco funziona anche senza connessione. Ingressi e uscite registrati offline vengono sincronizzati quando la connessione torna. Attenzione: la copia contiene i badge e i PIN solo in forma di hash e chiunque abbia il link del chiosco può scaricarla, quindi i PIN corti si possono ricavare. Usalo solo su una rete fidata."
+
+#. module: attendance_kiosks
+msgid "Keep it with you and pass it again when you leave."
+msgstr "Tienilo con te e ripassalo quando esci."
+
+#. module: attendance_kiosks
+msgid ""
+"Keep the URL private: anyone with it can use the kiosk. Use\n"
+"                                    <strong>Regenerate URL</strong> if it gets out."
+msgstr ""
+"Tieni riservato l'URL: chiunque lo abbia può usare il chiosco. Usa\n"
+"                                    <strong>Rigenera URL</strong> se viene diffuso."
+
+#. module: attendance_kiosks
+msgid ""
+"Keep the badges next to the kiosk. A visitor registers with\n"
+"                                    <strong>Visitors</strong> on the kiosk, passes a free badge and passes it again\n"
+"                                    when leaving. Print the cards with <strong>Print Visitor Badges</strong>, or\n"
+"                                    use pre-printed cards and type their code."
+msgstr ""
+"Tieni i badge vicino al chiosco. Il visitatore si registra con\n"
+"                                    <strong>Visitatori</strong> sul chiosco, passa un badge libero e lo ripassa\n"
+"                                    quando esce. Stampa le tessere con <strong>Stampa badge visitatori</strong>, oppure\n"
+"                                    usa tessere già stampate e inserisci il loro codice."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Keep typing to find your name."
+msgstr "Continua a scrivere per trovare il tuo nome."
+
+#. module: attendance_kiosks
+msgid "Kind"
+msgstr "Tipo"
+
+#. module: attendance_kiosks
+msgid "Kiosk"
+msgstr "Chiosco"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py
+#, python-format
+msgid "Kiosk \"%s\" needs at least one way for workers to identify themselves."
+msgstr "Il chiosco \"%s\" richiede almeno un modo per identificarsi."
+
+#. module: attendance_kiosks
+msgid "Kiosk Display"
+msgstr "Aspetto del chiosco"
+
+#. module: attendance_kiosks
+msgid "Kiosk Event In"
+msgstr "Evento chiosco di ingresso"
+
+#. module: attendance_kiosks
+msgid "Kiosk Event Out"
+msgstr "Evento chiosco di uscita"
+
+#. module: attendance_kiosks
+msgid "Kiosk Questionnaire"
+msgstr "Questionario del chiosco"
+
+#. module: attendance_kiosks
+msgid "Kiosk Questionnaires"
+msgstr "Questionari del chiosco"
+
+#. module: attendance_kiosks
+msgid "Kiosk Sign Out Location"
+msgstr "Sede del chiosco di uscita"
+
+#. module: attendance_kiosks
+msgid "Kiosk URL"
+msgstr "URL del chiosco"
+
+#. module: attendance_kiosks
+msgid "Kiosk Work Location"
+msgstr "Sede del chiosco"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py
+msgid "Kiosk not found."
+msgstr "Chiosco non trovato."
+
+#. module: attendance_kiosks
+msgid "Kiosks"
+msgstr "Chioschi"
+
+#. module: attendance_kiosks
+msgid "Label printed on the badge, e.g. Visitor 7."
+msgstr "Etichetta stampata sul badge, es. Visitatore 7."
+
+#. module: attendance_kiosks
+msgid "Language"
+msgstr "Lingua"
+
+#. module: attendance_kiosks
+msgid "Language of the texts shown on the kiosk."
+msgstr "Lingua dei testi mostrati sul chiosco."
+
+#. module: attendance_kiosks
+msgid "Last Contact"
+msgstr "Ultimo contatto"
+
+#. module: attendance_kiosks
+msgid "Last Triggered"
+msgstr "Ultima attivazione"
+
+#. module: attendance_kiosks
+msgid "Last Updated by"
+msgstr "Ultimo aggiornamento di"
+
+#. module: attendance_kiosks
+msgid "Last Updated on"
+msgstr "Ultimo aggiornamento il"
+
+#. module: attendance_kiosks
+msgid "Leave empty to run until archived."
+msgstr "Lascia vuoto per farlo funzionare finché non viene archiviato."
+
+#. module: attendance_kiosks
+msgid "Leave empty to start straight away."
+msgstr "Lascia vuoto per iniziare subito."
+
+#. module: attendance_kiosks
+msgid "Leave empty to use this questionnaire in every company."
+msgstr "Lascia vuoto per usare questo questionario in tutte le aziende."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Loading workers..."
+msgstr "Caricamento dei dipendenti..."
+
+#. module: attendance_kiosks
+msgid "Log Count"
+msgstr "Numero di registrazioni"
+
+#. module: attendance_kiosks
+msgid "Managers"
+msgstr "Responsabili"
+
+#. module: attendance_kiosks
+msgid "Message Delivery error"
+msgstr "Errore di consegna del messaggio"
+
+#. module: attendance_kiosks
+msgid "Message Me"
+msgstr "Inviami un messaggio"
+
+#. module: attendance_kiosks
+msgid "Message When Refused"
+msgstr "Messaggio in caso di rifiuto"
+
+#. module: attendance_kiosks
+msgid "Messages"
+msgstr "Messaggi"
+
+#. module: attendance_kiosks
+msgid "Mon"
+msgstr "Lun"
+
+#. module: attendance_kiosks
+msgid "Multiple Choice"
+msgstr "Scelta multipla"
+
+#. module: attendance_kiosks
+msgid "Must meet requirements"
+msgstr "Deve soddisfare i requisiti"
+
+#. module: attendance_kiosks
+msgid ""
+"Must meet requirements: the employees this rule applies to can only sign in if they meet the requirements below.\n"
+"Refuse sign in: the employees this rule applies to cannot sign in at this kiosk."
+msgstr ""
+"Deve soddisfare i requisiti: i dipendenti a cui si applica la regola possono entrare solo se soddisfano i requisiti qui sotto.\n"
+"Rifiuta l'ingresso: i dipendenti a cui si applica la regola non possono entrare da questo chiosco."
+
+#. module: attendance_kiosks
+msgid "My Alerts"
+msgstr "I miei avvisi"
+
+#. module: attendance_kiosks
+msgid "Name"
+msgstr "Nome"
+
+#. module: attendance_kiosks
+msgid "Next page"
+msgstr "Pagina successiva"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#: code:addons/attendance_kiosks/models/attendance_kiosk_response.py
+msgid "No"
+msgstr "No"
+
+#. module: attendance_kiosks
+msgid "No alerts sent yet"
+msgstr "Nessun avviso inviato finora"
+
+#. module: attendance_kiosks
+msgid "No end"
+msgstr "Nessuna fine"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "No one matches that name."
+msgstr "Nessuno corrisponde a quel nome."
+
+#. module: attendance_kiosks
+msgid "No questionnaire responses yet"
+msgstr "Nessun questionario compilato finora"
+
+#. module: attendance_kiosks
+msgid "No visitors"
+msgstr "Nessun visitatore"
+
+#. module: attendance_kiosks
+msgid "None"
+msgstr "Nessuno"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Not signed in"
+msgstr "Non presente"
+
+#. module: attendance_kiosks
+msgid "Number"
+msgstr "Numero"
+
+#. module: attendance_kiosks
+msgid "Number of Actions"
+msgstr "Numero di azioni"
+
+#. module: attendance_kiosks
+msgid "Number of errors"
+msgstr "Numero di errori"
+
+#. module: attendance_kiosks
+msgid "Number of messages requiring action"
+msgstr "Numero di messaggi che richiedono un'azione"
+
+#. module: attendance_kiosks
+msgid "Number of messages with delivery error"
+msgstr "Numero di messaggi con errore di consegna"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "OK"
+msgstr "OK"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Offline"
+msgstr "Offline"
+
+#. module: attendance_kiosks
+msgid "Offline Salt"
+msgstr "Salt offline"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+msgid "Offline use is turned off for this kiosk."
+msgstr "L'uso offline è disattivato per questo chiosco."
+
+#. module: attendance_kiosks
+msgid "On Site"
+msgstr "Presente"
+
+#. module: attendance_kiosks
+msgid "Once"
+msgstr "Una volta"
+
+#. module: attendance_kiosks
+msgid "Once - archive after it runs"
+msgstr "Una volta: archivia dopo l'esecuzione"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Online"
+msgstr "Online"
+
+#. module: attendance_kiosks
+msgid "Only This Company's Employees"
+msgstr "Solo i dipendenti di questa azienda"
+
+#. module: attendance_kiosks
+msgid "Only ask employees matching this filter. Leave empty to ask everyone."
+msgstr "Chiedi solo ai dipendenti che corrispondono a questo filtro. Lascia vuoto per chiedere a tutti."
+
+#. module: attendance_kiosks
+msgid "Only at these work locations. Leave empty for any site (administrators only)."
+msgstr "Solo in queste sedi. Lascia vuoto per qualsiasi sede (solo amministratori)."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visitor_settings.py
+msgid "Only attendance administrators can print visitor badges."
+msgstr "Solo gli amministratori delle presenze possono stampare i badge visitatori."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py
+msgid "Only attendance administrators can regenerate the kiosk URL."
+msgstr "Solo gli amministratori delle presenze possono rigenerare l'URL del chiosco."
+
+#. module: attendance_kiosks
+msgid "Only employees matching this filter can sign in. Leave empty to allow everyone."
+msgstr "Possono entrare solo i dipendenti che corrispondono a questo filtro. Lascia vuoto per ammettere tutti."
+
+#. module: attendance_kiosks
+msgid "Open Kiosk"
+msgstr "Apri il chiosco"
+
+#. module: attendance_kiosks
+msgid ""
+"Open the kiosk URL on the device and use the browser's\n"
+"                                    <strong>Install</strong> or <strong>Add to Home Screen</strong> option to\n"
+"                                    install it as an app. Each kiosk has its own URL and its own app."
+msgstr ""
+"Apri l'URL del chiosco sul dispositivo e usa l'opzione del browser\n"
+"                                    <strong>Installa</strong> o <strong>Aggiungi a schermata Home</strong> per\n"
+"                                    installarlo come app. Ogni chiosco ha il suo URL e la sua app."
+
+#. module: attendance_kiosks
+msgid "Option"
+msgstr "Opzione"
+
+#. module: attendance_kiosks
+msgid "Optional extra guidance shown under the question"
+msgstr "Indicazioni aggiuntive facoltative mostrate sotto la domanda"
+
+#. module: attendance_kiosks
+msgid "Optional extra text added to the message"
+msgstr "Testo aggiuntivo facoltativo da aggiungere al messaggio"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Page %s of %s"
+msgstr "Pagina %s di %s"
+
+#. module: attendance_kiosks
+msgid "People from outside the company register at the kiosk when they enter, take a visitor badge from those next to the kiosk and pass it again when they leave."
+msgstr "Le persone esterne all'azienda si registrano al chiosco quando entrano, prendono uno dei badge visitatore vicino al chiosco e lo ripassano quando escono."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Please answer every question marked *."
+msgstr "Rispondi a tutte le domande segnate con *."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py
+msgid "Please answer every question."
+msgstr "Rispondi a tutte le domande."
+
+#. module: attendance_kiosks
+msgid "Please answer these questions honestly before starting work."
+msgstr "Rispondi sinceramente a queste domande prima di iniziare a lavorare."
+
+#. module: attendance_kiosks
+msgid "Please ask a supervisor to take you through the site safety briefing before signing in."
+msgstr "Prima di registrare l'ingresso chiedi a un responsabile di illustrarti le norme di sicurezza della sede."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py
+msgid "Please choose who you are visiting."
+msgstr "Scegli chi vieni a trovare."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py
+msgid "Please confirm that you have read the privacy notice."
+msgstr "Conferma di aver letto l'informativa sulla privacy."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py
+msgid "Please enter a valid email address."
+msgstr "Inserisci un indirizzo email valido."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Please fill in every field marked *."
+msgstr "Compila tutti i campi segnati con *."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py
+msgid "Please fill in your name, your company and a contact email."
+msgstr "Inserisci nome, azienda e una email di contatto."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+msgid "Please identify yourself again."
+msgstr "Identificati di nuovo."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Please put visitor badge %s back next to the kiosk."
+msgstr "Rimetti il badge visitatore %s vicino al chiosco."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Please scan your badge or select your name again."
+msgstr "Passa di nuovo il badge o seleziona di nuovo il tuo nome."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Please see your supervisor."
+msgstr "Rivolgiti al tuo responsabile."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Please try again"
+msgstr "Riprova"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Please try again or see your supervisor."
+msgstr "Riprova o rivolgiti al tuo responsabile."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Please try again shortly or see your supervisor."
+msgstr "Riprova tra poco o rivolgiti al tuo responsabile."
+
+#. module: attendance_kiosks
+msgid "Post to Channels"
+msgstr "Pubblica nei canali"
+
+#. module: attendance_kiosks
+msgid "Previous page"
+msgstr "Pagina precedente"
+
+#. module: attendance_kiosks
+msgid "Print Visitor Badges"
+msgstr "Stampa badge visitatori"
+
+#. module: attendance_kiosks
+msgid "Privacy Notice"
+msgstr "Informativa sulla privacy"
+
+#. module: attendance_kiosks
+msgid "Privacy Notice Accepted"
+msgstr "Informativa accettata"
+
+#. module: attendance_kiosks
+msgid "Question"
+msgstr "Domanda"
+
+#. module: attendance_kiosks
+msgid "Question Count"
+msgstr "Numero di domande"
+
+#. module: attendance_kiosks
+msgid "Question Record"
+msgstr "Domanda registrata"
+
+#. module: attendance_kiosks
+msgid "Questionnaire"
+msgstr "Questionario"
+
+#. module: attendance_kiosks
+msgid "Questionnaire Response"
+msgstr "Questionario compilato"
+
+#. module: attendance_kiosks
+msgid "Questionnaire Responses"
+msgstr "Questionari compilati"
+
+#. module: attendance_kiosks
+msgid "Questionnaires"
+msgstr "Questionari"
+
+#. module: attendance_kiosks
+msgid ""
+"Questionnaires pop up on the kiosk when workers sign in. Add them to a kiosk\n"
+"               and choose when they are asked."
+msgstr ""
+"I questionari compaiono sul chiosco al momento dell'ingresso. Aggiungili a un chiosco\n"
+"               e scegli quando vanno chiesti."
+
+#. module: attendance_kiosks
+msgid "Questions"
+msgstr "Domande"
+
+#. module: attendance_kiosks
+msgid "Record Exit"
+msgstr "Registra l'uscita"
+
+#. module: attendance_kiosks
+msgid "Recorded Offline"
+msgstr "Registrato offline"
+
+#. module: attendance_kiosks
+msgid "Recurring"
+msgstr "Ricorrente"
+
+#. module: attendance_kiosks
+msgid "Recurring - keep running"
+msgstr "Ricorrente: continua a funzionare"
+
+#. module: attendance_kiosks
+msgid "Refresh Every (Minutes)"
+msgstr "Aggiorna ogni (minuti)"
+
+#. module: attendance_kiosks
+msgid "Refuse - they must sign out at this kiosk"
+msgstr "Rifiuta: deve registrare l'uscita da questo chiosco"
+
+#. module: attendance_kiosks
+msgid "Refuse Sign In When"
+msgstr "Rifiuta l'ingresso se"
+
+#. module: attendance_kiosks
+msgid "Refuse sign in"
+msgstr "Rifiuta l'ingresso"
+
+#. module: attendance_kiosks
+msgid "Refuse the sign in when the worker gives this answer."
+msgstr "Rifiuta l'ingresso se il dipendente dà questa risposta."
+
+#. module: attendance_kiosks
+msgid "Refuse until they sign out here"
+msgstr "Rifiuta finché non esce da qui"
+
+#. module: attendance_kiosks
+msgid "Refused Sign In"
+msgstr "Ingresso rifiutato"
+
+#. module: attendance_kiosks
+msgid "Refuses Sign In"
+msgstr "Rifiuta l'ingresso"
+
+#. module: attendance_kiosks
+msgid "Regenerate URL"
+msgstr "Rigenera URL"
+
+#. module: attendance_kiosks
+msgid "Requested By"
+msgstr "Richiesto da"
+
+#. module: attendance_kiosks
+msgid "Require PIN"
+msgstr "Richiedi il PIN"
+
+#. module: attendance_kiosks
+msgid "Required"
+msgstr "Obbligatoria"
+
+#. module: attendance_kiosks
+msgid "Response"
+msgstr "Compilazione"
+
+#. module: attendance_kiosks
+msgid "Response Count"
+msgstr "Numero di compilazioni"
+
+#. module: attendance_kiosks
+msgid "Responses"
+msgstr "Compilazioni"
+
+#. module: attendance_kiosks
+msgid "Rule"
+msgstr "Regola"
+
+#. module: attendance_kiosks
+msgid ""
+"Rules are checked in order for everyone who passes the filter above.\n"
+"                                A rule applies to the employees it matches and either refuses them\n"
+"                                or requires them to meet extra requirements."
+msgstr ""
+"Le regole si controllano in ordine per tutti quelli che passano il filtro qui sopra.\n"
+"                                Una regola si applica ai dipendenti che corrispondono e li rifiuta\n"
+"                                oppure chiede loro di soddisfare requisiti aggiuntivi."
+
+#. module: attendance_kiosks
+msgid "Runs"
+msgstr "Esecuzioni"
+
+#. module: attendance_kiosks
+msgid "SMS Delivery error"
+msgstr "Errore di consegna SMS"
+
+#. module: attendance_kiosks
+msgid "Sat"
+msgstr "Sab"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Scan your badge to sign in or out"
+msgstr "Passa il badge per entrare o uscire"
+
+#. module: attendance_kiosks
+msgid "Scan your badge with the camera"
+msgstr "Leggi il badge con la fotocamera"
+
+#. module: attendance_kiosks
+msgid "Schedule"
+msgstr "Programmazione"
+
+#. module: attendance_kiosks
+msgid "Search your name"
+msgstr "Cerca il tuo nome"
+
+#. module: attendance_kiosks
+msgid "Select Name"
+msgstr "Selezione del nome"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Select your name"
+msgstr "Seleziona il tuo nome"
+
+#. module: attendance_kiosks
+msgid "Send To"
+msgstr "Invia a"
+
+#. module: attendance_kiosks
+msgid "Send the requester a direct message in Discuss."
+msgstr "Invia a chi lo ha richiesto un messaggio diretto in Discuss."
+
+#. module: attendance_kiosks
+msgid "Sent"
+msgstr "Inviato"
+
+#. module: attendance_kiosks
+msgid "Sequence"
+msgstr "Sequenza"
+
+#. module: attendance_kiosks
+msgid "Show On"
+msgstr "Mostra"
+
+#. module: attendance_kiosks
+msgid "Shown above the questions"
+msgstr "Mostrato sopra le domande"
+
+#. module: attendance_kiosks
+msgid "Shown above the questions on the kiosk."
+msgstr "Mostrato sopra le domande sul chiosco."
+
+#. module: attendance_kiosks
+msgid "Shown on the kiosk home screen, e.g. site safety reminders."
+msgstr "Mostrato nella schermata iniziale del chiosco, es. promemoria sulla sicurezza."
+
+#. module: attendance_kiosks
+msgid "Shown on the kiosk when this rule refuses someone"
+msgstr "Mostrato sul chiosco quando questa regola rifiuta qualcuno"
+
+#. module: attendance_kiosks
+msgid "Shown on the kiosk when this rule stops someone signing in. Leave empty to show the rule name and what is missing."
+msgstr "Mostrato sul chiosco quando questa regola impedisce l'ingresso. Lascia vuoto per mostrare il nome della regola e cosa manca."
+
+#. module: attendance_kiosks
+msgid "Shown to visitors when they register: they must confirm they have read it. Leave it empty to ask no confirmation."
+msgstr "Mostrata ai visitatori quando si registrano: devono confermare di averla letta. Lasciala vuota per non chiedere conferma."
+
+#. module: attendance_kiosks
+msgid "Shown when an answer refuses the sign in."
+msgstr "Mostrato quando una risposta fa rifiutare l'ingresso."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Sign In"
+msgstr "Entra"
+
+#. module: attendance_kiosks
+msgid "Sign In / Out Alert"
+msgstr "Avviso di ingresso / uscita"
+
+#. module: attendance_kiosks
+msgid "Sign In / Out Alerts"
+msgstr "Avvisi di ingresso / uscita"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Sign In Here"
+msgstr "Entra qui"
+
+#. module: attendance_kiosks
+msgid "Sign In Refused"
+msgstr "Ingresso rifiutato"
+
+#. module: attendance_kiosks
+msgid "Sign In Rule"
+msgstr "Regola di ingresso"
+
+#. module: attendance_kiosks
+msgid "Sign In Rules"
+msgstr "Regole di ingresso"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Sign Out"
+msgstr "Esci"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+msgid "Sign in"
+msgstr "Ingresso"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Sign in is not available."
+msgstr "L'ingresso non è disponibile."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_app.py
+#, python-format
+msgid "Sign in kiosk for %(location)s, %(company)s"
+msgstr "Chiosco presenze per %(location)s, %(company)s"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_eligibility.py
+#, python-format
+msgid "Sign in refused: %s"
+msgstr "Ingresso rifiutato: %s"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+msgid "Sign out"
+msgstr "Uscita"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Sign out at %s first."
+msgstr "Prima registra l'uscita da %s."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py
+#, python-format
+msgid "Sign out time corrected from the offline kiosk %s."
+msgstr "Ora di uscita corretta dal chiosco offline %s."
+
+#. module: attendance_kiosks
+msgid "Sign them out here and sign them in there"
+msgstr "Registra l'uscita da qui e l'ingresso là"
+
+#. module: attendance_kiosks
+msgid "Signature of a used ticket."
+msgstr "Firma di un biglietto già usato."
+
+#. module: attendance_kiosks
+msgid "Signed In"
+msgstr "Entrato"
+
+#. module: attendance_kiosks
+msgid "Signed In At"
+msgstr "Entrato da"
+
+#. module: attendance_kiosks
+msgid "Signed In Now"
+msgstr "Presente ora"
+
+#. module: attendance_kiosks
+msgid "Signed In Offline"
+msgstr "Ingresso offline"
+
+#. module: attendance_kiosks
+msgid "Signed In at a Kiosk"
+msgstr "Entrato da un chiosco"
+
+#. module: attendance_kiosks
+msgid "Signed Out At"
+msgstr "Uscito da"
+
+#. module: attendance_kiosks
+msgid "Signed Out Offline"
+msgstr "Uscita offline"
+
+#. module: attendance_kiosks
+msgid "Signed Out by Signing In Elsewhere"
+msgstr "Uscita per ingresso da un altro chiosco"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Signed in"
+msgstr "Presente"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Signed in at %s"
+msgstr "Entrato alle %s"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Signed in at %s (offline)"
+msgstr "Entrato alle %s (offline)"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Signed in at %s since %s"
+msgstr "Presente a %s dalle %s"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Signed in here since %s"
+msgstr "Presente qui dalle %s"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Signed out at %s"
+msgstr "Uscito alle %s"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Signed out at %s (offline)"
+msgstr "Uscito alle %s (offline)"
+
+#. module: attendance_kiosks
+msgid "Signed out because the worker signed in at another kiosk."
+msgstr "Uscita registrata perché il dipendente è entrato da un altro chiosco."
+
+#. module: attendance_kiosks
+msgid "Signs In at Another Kiosk"
+msgstr "Entra da un altro chiosco"
+
+#. module: attendance_kiosks
+msgid "Signs Out at Another Kiosk"
+msgstr "Esce da un altro chiosco"
+
+#. module: attendance_kiosks
+msgid "Site"
+msgstr "Sede"
+
+#. module: attendance_kiosks
+msgid "Site Safety Briefing"
+msgstr "Informativa sulla sicurezza della sede"
+
+#. module: attendance_kiosks
+msgid "Sites"
+msgstr "Sedi"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+#, python-format
+msgid "Some sign ins or sign outs recorded offline could not be synced and need checking: %s"
+msgstr "Alcuni ingressi o uscite registrati offline non sono stati sincronizzati e vanno controllati: %s"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Something went wrong. Please try again."
+msgstr "Qualcosa è andato storto. Riprova."
+
+#. module: attendance_kiosks
+msgid "Sun"
+msgstr "Dom"
+
+#. module: attendance_kiosks
+msgid "Take a visitor badge and pass it on the reader"
+msgstr "Prendi un badge visitatore e passalo sul lettore"
+
+#. module: attendance_kiosks
+msgid "Technical: the user can correct visits (attendance administrators); officers only read them and record exits."
+msgstr "Tecnico: l'utente può correggere le visite (amministratori delle presenze); i responsabili possono solo leggerle e registrare le uscite."
+
+#. module: attendance_kiosks
+msgid "Text"
+msgstr "Testo"
+
+#. module: attendance_kiosks
+msgid "The alert runs when any of these conditions is met."
+msgstr "L'avviso parte quando si verifica una qualsiasi di queste condizioni."
+
+#. module: attendance_kiosks
+msgid ""
+"The alert runs when any one of these happens. A site is the work location of the\n"
+"                        kiosk used; sign ins made elsewhere count as at the employee's own work location."
+msgstr ""
+"L'avviso parte quando succede una qualsiasi di queste cose. La sede è quella del\n"
+"                        chiosco usato; gli ingressi fatti altrove contano come fatti nella sede del dipendente."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/hr_employee.py
+#, python-format
+msgid "The badge ID of %s is already the code of a visitor badge."
+msgstr "Il badge di %s è già il codice di un badge visitatore."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "The camera is not available"
+msgstr "La fotocamera non è disponibile"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visitor_badge.py
+#, python-format
+msgid "The code of visitor badge %s is already the badge of an employee."
+msgstr "Il codice del badge visitatore %s è già il badge di un dipendente."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_eligibility.py
+#, python-format
+msgid "The employee filter is not valid: %s"
+msgstr "Il filtro dei dipendenti non è valido: %s"
+
+#. module: attendance_kiosks
+msgid "The employees this rule applies to must also match this filter, e.g. have a badge, a particular job position or tag."
+msgstr "I dipendenti a cui si applica la regola devono corrispondere anche a questo filtro, es. avere un badge, una certa mansione o etichetta."
+
+#. module: attendance_kiosks
+msgid "The employees this rule applies to. Leave empty for everyone."
+msgstr "I dipendenti a cui si applica la regola. Lascia vuoto per tutti."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py
+msgid "The kiosk URL was regenerated. Devices using the old URL must be set up again."
+msgstr "L'URL del chiosco è stato rigenerato. I dispositivi con il vecchio URL vanno configurati di nuovo."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "The kiosk has been updated."
+msgstr "Il chiosco è stato aggiornato."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "The kiosk is offline"
+msgstr "Il chiosco è offline"
+
+#. module: attendance_kiosks
+msgid "The last time the kiosk device contacted the server."
+msgstr "L'ultima volta che il dispositivo del chiosco ha contattato il server."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visitor_settings.py
+msgid "The months to keep visits for cannot be negative."
+msgstr "I mesi di conservazione delle visite non possono essere negativi."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_questionnaire.py
+#, python-format
+msgid "The multiple choice question \"%s\" needs at least one choice."
+msgstr "La domanda a scelta multipla \"%s\" richiede almeno una scelta."
+
+#. module: attendance_kiosks
+msgid "The question as it was asked."
+msgstr "La domanda così come è stata posta."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+msgid "The time window must be between 00:00 and 24:00 and end after it starts."
+msgstr "La fascia oraria deve essere tra 00:00 e 24:00 e finire dopo l'inizio."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py
+msgid "The visit cannot end before it starts."
+msgstr "La visita non può finire prima di iniziare."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visitor_settings.py
+msgid "The visitor closing time must be between 00:00 and 24:00."
+msgstr "L'ora di chiusura per i visitatori deve essere tra le 00:00 e le 24:00."
+
+#. module: attendance_kiosks
+msgid "The visitor left without returning the badge at the kiosk: the visit was closed at the closing time of the kiosk."
+msgstr "Il visitatore è uscito senza ripassare il badge al chiosco: la visita è stata chiusa all'ora di chiusura del chiosco."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py
+msgid "This is not a visitor badge of this kiosk."
+msgstr "Questo non è un badge visitatore di questo chiosco."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py
+msgid "This kiosk does not register visitors."
+msgstr "Questo chiosco non registra visitatori."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_app.py
+msgid "This kiosk link is not valid. Ask your administrator for the current link."
+msgstr "Questo link del chiosco non è valido. Chiedi il link attuale all'amministratore."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "This kiosk needs a connection the first time it starts."
+msgstr "Al primo avvio il chiosco ha bisogno di una connessione."
+
+#. module: attendance_kiosks
+msgid "This user is sent a Discuss message when the alert runs."
+msgstr "Quando l'avviso parte, questo utente riceve un messaggio in Discuss."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py
+msgid "This visitor badge is already in use. Please take another one."
+msgstr "Questo badge visitatore è già in uso. Prendine un altro."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py
+msgid "This visitor badge is not in use. To enter, touch Visitors."
+msgstr "Questo badge visitatore non è in uso. Per entrare, tocca Visitatori."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+msgid "This way of signing in is not available at this kiosk."
+msgstr "Questo modo di entrare non è disponibile su questo chiosco."
+
+#. module: attendance_kiosks
+msgid "Thu"
+msgstr "Gio"
+
+#. module: attendance_kiosks
+msgid "Times"
+msgstr "Orari"
+
+#. module: attendance_kiosks
+msgid "Timezone"
+msgstr "Fuso orario"
+
+#. module: attendance_kiosks
+msgid "Today"
+msgstr "Oggi"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py
+msgid "Too many unknown badges. Please wait a few minutes and try again."
+msgstr "Troppi badge sconosciuti. Attendi qualche minuto e riprova."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py
+msgid "Too many visitors registered in the last hour. Please see your host."
+msgstr "Troppi visitatori registrati nell'ultima ora. Rivolgiti al tuo referente."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Too many wrong PINs. Please wait a few minutes and try again."
+msgstr "Troppi PIN errati. Attendi qualche minuto e riprova."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+msgid "Too old to sync."
+msgstr "Troppo vecchio per la sincronizzazione."
+
+#. module: attendance_kiosks
+msgid "Tue"
+msgstr "Mar"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Type part of your name."
+msgstr "Scrivi una parte del tuo nome."
+
+#. module: attendance_kiosks
+msgid "Type your name"
+msgstr "Scrivi il tuo nome"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+msgid "Unexpected error, see the server log."
+msgstr "Errore imprevisto, vedi il log del server."
+
+#. module: attendance_kiosks
+msgid "Unknown Badge"
+msgstr "Badge sconosciuto"
+
+#. module: attendance_kiosks
+msgid "Until"
+msgstr "Fino a"
+
+#. module: attendance_kiosks
+msgid "Use the camera"
+msgstr "Usa la fotocamera"
+
+#. module: attendance_kiosks
+msgid "Used Ticket"
+msgstr "Biglietto usato"
+
+#. module: attendance_kiosks
+msgid "Used to work out the day for questionnaires and the time of day for automatic sign out."
+msgstr "Serve a stabilire il giorno dei questionari e l'ora dell'uscita automatica."
+
+#. module: attendance_kiosks
+msgid "VISITOR"
+msgstr "VISITATORE"
+
+#. module: attendance_kiosks
+msgid "Value"
+msgstr "Valore"
+
+#. module: attendance_kiosks
+msgid "Visit"
+msgstr "Visita"
+
+#. module: attendance_kiosks
+msgid "Visit of the visitor who has the badge now."
+msgstr "Visita del visitatore che ha ora il badge."
+
+#. module: attendance_kiosks
+msgid "Visitor"
+msgstr "Visitatore"
+
+#. module: attendance_kiosks
+msgid "Visitor Badges"
+msgstr "Badge visitatori"
+
+#. module: attendance_kiosks
+msgid "Visitor Closing Time"
+msgstr "Ora di chiusura visitatori"
+
+#. module: attendance_kiosks
+msgid "Visitor Company"
+msgstr "Azienda del visitatore"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py
+#, python-format
+msgid "Visitor badge %s is already in use."
+msgstr "Il badge visitatore %s è già in uso."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Visitor badge: %s"
+msgstr "Badge visitatore: %s"
+
+#. module: attendance_kiosks
+msgid "Visitor registration"
+msgstr "Registrazione visitatori"
+
+#. module: attendance_kiosks
+msgid "Visitors"
+msgstr "Visitatori"
+
+#. module: attendance_kiosks
+msgid "Visitors On Site"
+msgstr "Visitatori presenti"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Visitors can register only when the kiosk is online."
+msgstr "I visitatori possono registrarsi solo quando il chiosco è online."
+
+#. module: attendance_kiosks
+msgid ""
+"Visitors register at a kiosk that takes visitors (kiosk, Visitors tab) when they enter\n"
+"               and pass their visitor badge again when they leave."
+msgstr ""
+"I visitatori si registrano a un chiosco che accetta visitatori (chiosco, scheda Visitatori) quando entrano\n"
+"               e ripassano il badge visitatore quando escono."
+
+#. module: attendance_kiosks
+msgid "Visitors: register when you enter"
+msgstr "Visitatori: registrati quando entri"
+
+#. module: attendance_kiosks
+msgid "Visits"
+msgstr "Visite"
+
+#. module: attendance_kiosks
+msgid "Visits older than this are deleted automatically; 0 keeps them."
+msgstr "Le visite più vecchie vengono eliminate in automatico; 0 le conserva."
+
+#. module: attendance_kiosks
+msgid "Visits still open at this time of day are closed as \"exit not recorded\", the badge becomes free and the host receives a message."
+msgstr "Le visite ancora aperte a quest'ora vengono chiuse come \"uscita non registrata\", il badge torna libero e il referente riceve un messaggio."
+
+#. module: attendance_kiosks
+msgid "Watch every employee of the company, e.g. to post all arrivals and departures to a channel."
+msgstr "Segui tutti i dipendenti dell'azienda, es. per pubblicare tutti gli ingressi e le uscite in un canale."
+
+#. module: attendance_kiosks
+msgid "Website Messages"
+msgstr "Messaggi sito web"
+
+#. module: attendance_kiosks
+msgid "Website communication history"
+msgstr "Cronologia comunicazioni sito web"
+
+#. module: attendance_kiosks
+msgid "Wed"
+msgstr "Mer"
+
+#. module: attendance_kiosks
+msgid "Welcome Message"
+msgstr "Messaggio di benvenuto"
+
+#. module: attendance_kiosks
+msgid "Welcome to this site. Please confirm you understand the site safety arrangements."
+msgstr "Benvenuto in questa sede. Conferma di aver compreso le norme di sicurezza."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "Welcome, %s"
+msgstr "Benvenuto, %s"
+
+#. module: attendance_kiosks
+msgid "What happens when a worker who is signed in at this kiosk signs in at a different kiosk."
+msgstr "Cosa succede quando un dipendente presente da questo chiosco entra da un altro chiosco."
+
+#. module: attendance_kiosks
+msgid "What happens when a worker who is signed in at this kiosk tries to sign out at a different kiosk."
+msgstr "Cosa succede quando un dipendente presente da questo chiosco prova a uscire da un altro chiosco."
+
+#. module: attendance_kiosks
+msgid "When"
+msgstr "Quando"
+
+#. module: attendance_kiosks
+msgid "When the visitor confirmed reading the privacy notice of the kiosk."
+msgstr "Quando il visitatore ha confermato di aver letto l'informativa del chiosco."
+
+#. module: attendance_kiosks
+msgid "Who"
+msgstr "Chi"
+
+#. module: attendance_kiosks
+msgid "Who Can Sign In"
+msgstr "Chi può entrare"
+
+#. module: attendance_kiosks
+msgid "Work Location"
+msgstr "Sede di lavoro"
+
+#. module: attendance_kiosks
+msgid "Workers Signed In Here Who..."
+msgstr "Dipendenti presenti da qui che..."
+
+#. module: attendance_kiosks
+msgid "Workers find and tap their name on the kiosk."
+msgstr "I dipendenti cercano e toccano il proprio nome sul chiosco."
+
+#. module: attendance_kiosks
+msgid "Workers sign in by scanning the barcode on their badge (the employee's Badge ID)."
+msgstr "I dipendenti entrano passando il codice a barre del badge (l'ID badge del dipendente)."
+
+#. module: attendance_kiosks
+msgid "Workers still signed in at this time are signed out. Workers who sign in after this time are signed out at this time the next day."
+msgstr "Ai dipendenti ancora presenti a quest'ora viene registrata l'uscita. A chi entra dopo quest'ora l'uscita viene registrata alla stessa ora del giorno dopo."
+
+#. module: attendance_kiosks
+msgid "Workers who select their name must also enter their employee PIN."
+msgstr "I dipendenti che selezionano il proprio nome devono inserire anche il PIN."
+
+#. module: attendance_kiosks
+msgid "Wrong PIN"
+msgstr "PIN errato"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Wrong PIN."
+msgstr "PIN errato."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "Wrong PIN. Please try again."
+msgstr "PIN errato. Riprova."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#: code:addons/attendance_kiosks/models/attendance_kiosk_response.py
+msgid "Yes"
+msgstr "Sì"
+
+#. module: attendance_kiosks
+msgid "Yes / No"
+msgstr "Sì / No"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py
+msgid "You are already signed in here."
+msgstr "Sei già presente qui."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+#: code:addons/attendance_kiosks/models/attendance_kiosk_eligibility.py
+msgid "You are not permitted to sign in at this kiosk."
+msgstr "Non sei autorizzato a entrare da questo chiosco."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py
+msgid "You are not signed in."
+msgstr "Non risulti presente."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py
+#, python-format
+msgid "You are signed in at %(kiosk)s. Please sign out there first."
+msgstr "Risulti presente a %(kiosk)s. Prima registra l'uscita da lì."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "You cannot sign in"
+msgstr "Non puoi entrare"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "You cannot sign in here"
+msgstr "Non puoi entrare da qui"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+msgid "You do not have a PIN yet"
+msgstr "Non hai ancora un PIN"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py
+msgid "You do not have a PIN yet. Please see your supervisor."
+msgstr "Non hai ancora un PIN. Rivolgiti al tuo responsabile."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "You have been signed out of %s."
+msgstr "È stata registrata la tua uscita da %s."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py
+#, python-format
+msgid "You must sign out at %s."
+msgstr "Devi registrare l'uscita da %s."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py
+#, python-format
+msgid "You signed in at %(kiosk)s, so you must sign out there."
+msgstr "Sei entrato da %(kiosk)s, quindi devi uscire da lì."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+#, python-format
+msgid "at %(time)s on %(date)s"
+msgstr "alle %(time)s del %(date)s"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+#, python-format
+msgid "at %s"
+msgstr "presso %s"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py
+#, python-format
+msgid "did not return visitor badge %(badge)s at kiosk %(kiosk)s: the visit was closed at the closing time. Please check that they have left and that the badge is back."
+msgstr "non ha ripassato il badge visitatore %(badge)s al chiosco %(kiosk)s: la visita è stata chiusa all'ora di chiusura. Controlla che il visitatore sia uscito e che il badge sia stato restituito."
+
+#. module: attendance_kiosks
+msgid "e.g. Contractors need a site induction"
+msgstr "es. Gli esterni devono aver fatto la formazione in sede"
+
+#. module: attendance_kiosks
+msgid "e.g. Fit for Work Declaration"
+msgstr "es. Dichiarazione di idoneità al lavoro"
+
+#. module: attendance_kiosks
+msgid "e.g. Hard hats and hi-vis must be worn past this point."
+msgstr "es. Oltre questo punto sono obbligatori casco e giubbotto ad alta visibilità."
+
+#. module: attendance_kiosks
+msgid "e.g. Tell me when Alice arrives"
+msgstr "es. Avvisami quando arriva Alice"
+
+#. module: attendance_kiosks
+msgid "e.g. Workshop Front Door"
+msgstr "es. Ingresso officina"
+
+#. module: attendance_kiosks
+msgid "e.g. Your data is used only to know who is on site and is deleted after 12 months."
+msgstr "es. I tuoi dati servono solo a sapere chi è presente e vengono eliminati dopo 12 mesi."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py
+#, python-format
+msgid "is waiting for you at kiosk %(kiosk)s, with visitor badge %(badge)s."
+msgstr "ti aspetta al chiosco %(kiosk)s, con il badge visitatore %(badge)s."
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+msgid "none"
+msgstr "nessuna"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_eligibility.py
+msgid "requirements not met"
+msgstr "requisiti non soddisfatti"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+msgid "signed in"
+msgstr "è entrato"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+msgid "signed out"
+msgstr "è uscito"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py
+msgid "was automatically signed out"
+msgstr "è uscito automaticamente"
+

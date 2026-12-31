@@ -1,0 +1,2894 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* attendance_kiosks
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 23:41+0000\n"
+"PO-Revision-Date: 2026-12-31 23:41+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "\"Until\" cannot be before \"From\"."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "%(action)s for %(employee)s at %(time)s: %(error)s"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "%s has been told that you are here."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py:0
+msgid "%s is not a valid email address."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "%s waiting to sync"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid ""
+"<span class=\"k-conn\" id=\"k-conn\">Connecting...</span>\n"
+"            <span class=\"k-pending\" id=\"k-pending\" hidden=\"hidden\"/>"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid ""
+"<span class=\"k-question-text\">Contact email <span "
+"class=\"k-required\">*</span></span>"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid ""
+"<span class=\"k-question-text\">Who are you visiting? <span "
+"class=\"k-required\">*</span></span>"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid ""
+"<span class=\"k-question-text\">Your company <span "
+"class=\"k-required\">*</span></span>"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid ""
+"<span class=\"k-question-text\">Your name <span "
+"class=\"k-required\">*</span></span>"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_employee_form_attendance_alert
+msgid "<span class=\"o_stat_text\">Alerts</span>"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "<span>I have read the privacy notice</span>"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "<span>Visitors</span>"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "<span>to</span>"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py:0
+msgid "A later sign in already exists for %s."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__access_token
+msgid "Access Token"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__rule_type
+msgid "Action"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__message_needaction
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__message_needaction
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__active
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__active
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__active
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__active
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__active
+msgid "Active"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__note
+msgid "Added to the message, e.g. \"Please collect your parcel from reception.\""
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__auto_sign_out_hours
+msgid "After (Hours)"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk__auto_sign_out_type__duration
+msgid "After a number of hours"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__alert_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__alert_id
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_log_search
+msgid "Alert"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid ""
+"Alert \"%(alert)s\": you can only post to channels you are a member of: "
+"%(channels)s."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid ""
+"Alert \"%(alert)s\": you can only watch the sites of the kiosks you are "
+"responsible for (%(sites)s). Choose them in Sites."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "Alert \"%s\" must message you, post to a channel, or both."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "Alert \"%s\" needs at least one condition."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "Alert \"%s\" needs at least one employee to watch."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.actions.act_window,name:attendance_kiosks.action_attendance_alert_log
+#: model:ir.ui.menu,name:attendance_kiosks.menu_attendance_alert_log
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_log_list
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_log_search
+msgid "Alert History"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "Alert: %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.ui.menu,name:attendance_kiosks.menu_attendance_alerts_root
+msgid "Alerts"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_form
+msgid "All companies"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk__other_sign_out_action__allow
+msgid "Allow - sign them out from here"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__offline_enabled
+msgid "Allow Offline Use"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__channel_ids
+msgid "Also post the arrival or departure in these Discuss channels."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_response__blocked
+msgid "An answer in this response stopped the worker signing in."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__time_to
+msgid "And"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__answer
+msgid "Answer"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__question_type
+msgid "Answer Type"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__line_ids
+msgid "Answers"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_kiosk_response
+msgid "Answers given on the kiosks when workers sign in appear here."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Any site"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__applies_domain
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_rule_form
+msgid "Applies To"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_search
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_search
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_search
+msgid "Archived"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.question,name:attendance_kiosks.question_fit_for_work_impaired
+msgid ""
+"Are you affected by alcohol, drugs, medication or fatigue that could make "
+"you unsafe at work?"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.question,name:attendance_kiosks.question_fit_for_work_unwell
+msgid "Are you feeling unwell or showing symptoms of an illness?"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__employee_domain
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_line_form
+msgid "Ask"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__auto_sign_out_time
+msgid "At (Time of Day)"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk__auto_sign_out_type__time
+msgid "At a time of day"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__message_attachment_count
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__message_attachment_count
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_hr_attendance
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__attendance_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__attendance_id
+msgid "Attendance"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_alert_condition
+msgid "Attendance Alert Condition"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_alert_log
+msgid "Attendance Alert History"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__attendance_count
+msgid "Attendance Count"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk
+msgid "Attendance Kiosk"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_attempt
+msgid "Attendance Kiosk Failed Identification"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_question
+msgid "Attendance Kiosk Question"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_question_option
+msgid "Attendance Kiosk Question Choice"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_questionnaire
+msgid "Attendance Kiosk Questionnaire"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_response_line
+msgid "Attendance Kiosk Questionnaire Answer"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_response
+msgid "Attendance Kiosk Questionnaire Response"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_questionnaire_line
+msgid "Attendance Kiosk Questionnaire Trigger"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_rule
+msgid "Attendance Kiosk Sign In Rule"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_visit
+msgid "Attendance Kiosk Visit"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_visitor_badge
+msgid "Attendance Kiosk Visitor Badge"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.actions.server,name:attendance_kiosks.ir_cron_attendance_kiosk_auto_sign_out_ir_actions_server
+msgid "Attendance Kiosks: Automatic Sign Out"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.actions.server,name:attendance_kiosks.ir_cron_attendance_kiosk_visits_ir_actions_server
+msgid "Attendance Kiosks: Close and Delete Visits"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_alert
+msgid "Attendance Sign In / Out Alert"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__manager_ids
+msgid ""
+"Attendance officers responsible for this kiosk: they can create sign in / "
+"out alerts for its work location. Attendance administrators can do it for "
+"every site."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Attendances"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_payload.py:0
+msgid "Attendances app"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py:0
+msgid "Attendances: %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__auto_sign_out
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Automatic Sign Out"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py:0
+msgid "Automatic sign out needs a number of hours greater than zero."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py:0
+msgid "Automatic sign out time must be between 00:00 and 23:59."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py:0
+msgid "Automatically signed out by kiosk %(kiosk)s at %(time)s."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__badge_id
+msgid "Badge"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__identify_badge
+msgid "Badge Scan"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.report_visitor_badges
+msgid "Badge code"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Badge not recognised"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "Badge not recognised."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+#: code:addons/attendance_kiosks/models/attendance_kiosk_response.py:0
+msgid "Based on your answers you cannot sign in."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_questionnaire.py:0
+msgid ""
+"Based on your answers you cannot sign in. Please speak to your supervisor."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.questionnaire,blocked_message:attendance_kiosks.questionnaire_fit_for_work
+msgid ""
+"Based on your answers you cannot start work yet. Please speak to your "
+"supervisor before signing in."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__time_from
+msgid "Between"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__can_edit
+msgid "Can Edit"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Can Sign In"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py:0
+msgid "Can Sign In: %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Cancel"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__check_in
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_search
+msgid "Check In"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__check_out
+msgid "Check Out"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question_option__name
+msgid "Choice"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__option_ids
+msgid "Choices"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visitor_settings.py:0
+msgid "Choose at least one host for the visitors of kiosk %s."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_alert
+msgid ""
+"Choose who to watch and when, e.g. their first sign in today or every sign out at a site.\n"
+"               You get a Discuss message, and arrivals and departures can also be posted to channels."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Choose..."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Close"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Close camera"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__code
+msgid "Code"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visitor_badge__code
+msgid ""
+"Code read by the badge scanner or the camera. Only attendance administrators"
+" see it: with the kiosk URL it lets anyone register visitors."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__company_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__company_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__company_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__company_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__company_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__company_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__company_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__company_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__company_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__company_id
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_search
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_search
+msgid "Company"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__condition_ids
+msgid "Conditions"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Connecting..."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__email
+msgid "Contact Email"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Continue"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_kiosk_questionnaire
+msgid "Create a kiosk questionnaire"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_kiosk
+msgid "Create a sign in kiosk"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question_option__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__create_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question_option__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__create_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__visit_id
+msgid "Current Visit"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_attempt__date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__date
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_log_search
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_search
+msgid "Date"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Dates"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Days"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid ""
+"Devices using the current URL will stop working until they are set up with "
+"the new URL. Continue?"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_attempt__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question_option__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__display_name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.question,name:attendance_kiosks.question_fit_for_work_ppe
+msgid ""
+"Do you have the personal protective equipment you need for today's work?"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.question,name:attendance_kiosks.question_site_induction_exits
+msgid "Do you know where the emergency exits and assembly area are?"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.question,name:attendance_kiosks.question_site_induction_first_aid
+msgid ""
+"Do you know where the first aid kit is and who the first aid officer is?"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Done"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_kiosk
+msgid ""
+"Each kiosk has its own URL, sign in rules, questionnaires and automatic sign out,\n"
+"               and can be installed on a tablet as an app that works offline."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.constraint,message:attendance_kiosks.constraint_attendance_kiosk_access_token_unique
+msgid "Each kiosk must have its own URL."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.constraint,message:attendance_kiosks.constraint_attendance_kiosk_visitor_badge_code_company_unique
+msgid "Each visitor badge of a company must have its own code."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__eligible_employee_count
+msgid "Eligible Employee Count"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_hr_employee
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__employee_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_attempt__employee_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__employee_id
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_log_search
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_search
+msgid "Employee"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__requirement_domain
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_rule_form
+msgid "Employee Requirements"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "Employee not found."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visit__host_id
+msgid ""
+"Employee the visitor came for: they receive a Discuss message on arrival."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__employee_ids
+msgid "Employees"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__visitor_host_ids
+msgid ""
+"Employees visitors can choose as the person they are visiting; those with a "
+"user receive a Discuss message when their visitor arrives."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Enter your PIN, then press OK"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__event
+msgid "Event"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_condition__event__in_every
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_log__event__in_every
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_questionnaire_line__trigger__always
+msgid "Every sign in"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire_line__trigger
+msgid ""
+"Every sign in: every time the worker signs in at this kiosk.\n"
+"First sign in of the day: only when the worker has not signed in anywhere yet today.\n"
+"First sign in of the day at this location: only when the worker has not signed in at this kiosk's work location yet today.\n"
+"First ever sign in at this location: only the first time the worker signs in at this kiosk's work location."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_condition__event__out_every
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_log__event__out_every
+msgid "Every sign out"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__all_employees
+msgid "Everyone in the Company"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__exit_not_recorded
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_search
+msgid "Exit Not Recorded"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__note
+msgid "Extra Message"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_condition__event__in_first_site
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_log__event__in_first_site
+msgid "First ever sign in at the site"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_questionnaire_line__trigger__first_at_location
+msgid "First ever sign in at this location"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_condition__event__in_first_site_today
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_log__event__in_first_site_today
+msgid "First sign in at the site today"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_questionnaire_line__trigger__first_of_day
+msgid "First sign in of the day"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_questionnaire_line__trigger__first_of_day_location
+msgid "First sign in of the day at this location"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_condition__event__in_first_today
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_log__event__in_first_today
+msgid "First sign in today"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_condition__event__out_first_site_today
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_log__event__out_first_site_today
+msgid "First sign out from the site today"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_condition__event__out_first_today
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert_log__event__out_first_today
+msgid "First sign out today"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.questionnaire,name:attendance_kiosks.questionnaire_fit_for_work
+msgid "Fit for Work Declaration"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__message_follower_ids
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__message_follower_ids
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__message_partner_ids
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__message_partner_ids
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__fri
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Fri"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__date_start
+msgid "From"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "From now"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_alert
+msgid "Get a message when someone arrives or leaves"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Goodbye, %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__has_message
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__has_message
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__help_text
+msgid "Help"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__log_ids
+msgid "History"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Home Screen"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__host_id
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_search
+msgid "Host"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_host_ids
+msgid "Hosts"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__roster_refresh_minutes
+msgid "How often the kiosk refreshes its offline copy of workers and rules."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_attempt__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question_option__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__id
+msgid "ID"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Identification"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__message_needaction
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__message_needaction
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__message_has_error
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__message_has_sms_error
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__message_has_error
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__message_has_sms_error
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire__message_has_error
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__time_from
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__time_to
+msgid "In the employee's timezone."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Install app"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__introduction
+msgid "Introduction"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py:0
+msgid "Invalid request."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__message_is_follower
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__message_is_follower
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_retention_months
+msgid "Keep Visits For (Months)"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__offline_enabled
+msgid ""
+"Keep a copy of who may sign in on the device so the kiosk keeps working "
+"without a connection. Sign ins and sign outs recorded offline are synced "
+"when the connection returns. Warning: the copy holds the badge IDs and PINs "
+"only hashed, and anyone with the kiosk link can download it, so short PINs "
+"can be recovered from it. Use it only on a trusted network."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Keep it with you and pass it again when you leave."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid ""
+"Keep the URL private: anyone with it can use the kiosk. Use\n"
+"                                    <strong>Regenerate URL</strong> if it gets out."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid ""
+"Keep the badges next to the kiosk. A visitor registers with\n"
+"                                    <strong>Visitors</strong> on the kiosk, passes a free badge and passes it again\n"
+"                                    when leaving. Print the cards with <strong>Print Visitor Badges</strong>, or\n"
+"                                    use pre-printed cards and type their code."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Keep typing to find your name."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_attempt__kind
+msgid "Kind"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_attempt__kiosk_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__kiosk_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__kiosk_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__kiosk_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__kiosk_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__kiosk_id
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.hr_attendance_view_filter_kiosk
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_search
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_search
+msgid "Kiosk"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py:0
+msgid "Kiosk \"%s\" needs at least one way for workers to identify themselves."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Kiosk Display"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_hr_attendance__kiosk_event_in
+msgid "Kiosk Event In"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_hr_attendance__kiosk_event_out
+msgid "Kiosk Event Out"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_line_form
+msgid "Kiosk Questionnaire"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.actions.act_window,name:attendance_kiosks.action_attendance_kiosk_questionnaire
+#: model:ir.ui.menu,name:attendance_kiosks.menu_attendance_kiosk_questionnaire
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_list
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_search
+msgid "Kiosk Questionnaires"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_hr_attendance__kiosk_out_work_location_id
+msgid "Kiosk Sign Out Location"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__kiosk_url
+msgid "Kiosk URL"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_hr_attendance__kiosk_work_location_id
+msgid "Kiosk Work Location"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py:0
+msgid "Kiosk not found."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.actions.act_window,name:attendance_kiosks.action_attendance_kiosk
+#: model:ir.ui.menu,name:attendance_kiosks.menu_attendance_kiosk
+#: model:ir.ui.menu,name:attendance_kiosks.menu_attendance_kiosks_root
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_list
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_search
+msgid "Kiosks"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visitor_badge__name
+msgid "Label printed on the badge, e.g. Visitor 7."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__lang
+msgid "Language"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__lang
+msgid "Language of the texts shown on the kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__last_contact
+msgid "Last Contact"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__last_triggered
+msgid "Last Triggered"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question_option__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__write_uid
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question_option__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__write_date
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__date_end
+msgid "Leave empty to run until archived."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__date_start
+msgid "Leave empty to start straight away."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire__company_id
+msgid "Leave empty to use this questionnaire in every company."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Loading workers..."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__log_count
+msgid "Log Count"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__manager_ids
+msgid "Managers"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__message_has_error
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__message_has_error
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__notify_requester
+msgid "Message Me"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__blocked_message
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__message
+msgid "Message When Refused"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__message_ids
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__message_ids
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__mon
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Mon"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_question__question_type__choice
+msgid "Multiple Choice"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_rule__rule_type__require
+msgid "Must meet requirements"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_rule__rule_type
+msgid ""
+"Must meet requirements: the employees this rule applies to can only sign in if they meet the requirements below.\n"
+"Refuse sign in: the employees this rule applies to cannot sign in at this kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_search
+msgid "My Alerts"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_badge__name
+msgid "Name"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Next page"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+#: code:addons/attendance_kiosks/models/attendance_kiosk_response.py:0
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_question__blocking_answer__no
+msgid "No"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_alert_log
+msgid "No alerts sent yet"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "No end"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "No one matches that name."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_kiosk_response
+msgid "No questionnaire responses yet"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_kiosk_visit
+msgid "No visitors"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_question__blocking_answer__none
+msgid "None"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Not signed in"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_question__question_type__number
+msgid "Number"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__message_needaction_counter
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__message_needaction_counter
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__message_has_error_counter
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__message_has_error_counter
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__message_needaction_counter
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__message_needaction_counter
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__message_has_error_counter
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__message_has_error_counter
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "OK"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Offline"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__offline_salt
+msgid "Offline Salt"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "Offline use is turned off for this kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__on_site
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_search
+msgid "On Site"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_search
+msgid "Once"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert__recurrence__once
+msgid "Once - archive after it runs"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Online"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__restrict_to_company
+msgid "Only This Company's Employees"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire_line__employee_domain
+msgid "Only ask employees matching this filter. Leave empty to ask everyone."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert_condition__location_ids
+msgid ""
+"Only at these work locations. Leave empty for any site (administrators "
+"only)."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visitor_settings.py:0
+msgid "Only attendance administrators can print visitor badges."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py:0
+msgid "Only attendance administrators can regenerate the kiosk URL."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__employee_domain
+msgid ""
+"Only employees matching this filter can sign in. Leave empty to allow "
+"everyone."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Open Kiosk"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid ""
+"Open the kiosk URL on the device and use the browser's\n"
+"                                    <strong>Install</strong> or <strong>Add to Home Screen</strong> option to\n"
+"                                    install it as an app. Each kiosk has its own URL and its own app."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__option_id
+msgid "Option"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_question_form
+msgid "Optional extra guidance shown under the question"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Optional extra text added to the message"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Page %s of %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__visitor_enabled
+msgid ""
+"People from outside the company register at the kiosk when they enter, take "
+"a visitor badge from those next to the kiosk and pass it again when they "
+"leave."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Please answer every question marked *."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py:0
+msgid "Please answer every question."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.questionnaire,introduction:attendance_kiosks.questionnaire_fit_for_work
+msgid "Please answer these questions honestly before starting work."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.questionnaire,blocked_message:attendance_kiosks.questionnaire_site_induction
+msgid ""
+"Please ask a supervisor to take you through the site safety briefing before "
+"signing in."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py:0
+msgid "Please choose who you are visiting."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py:0
+msgid "Please confirm that you have read the privacy notice."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py:0
+msgid "Please enter a valid email address."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Please fill in every field marked *."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py:0
+msgid "Please fill in your name, your company and a contact email."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "Please identify yourself again."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Please put visitor badge %s back next to the kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Please scan your badge or select your name again."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Please see your supervisor."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Please try again"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Please try again or see your supervisor."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Please try again shortly or see your supervisor."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__channel_ids
+msgid "Post to Channels"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Previous page"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Print Visitor Badges"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_privacy_notice
+msgid "Privacy Notice"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__privacy_accepted
+msgid "Privacy Notice Accepted"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__name
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question_option__question_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__question
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_question_form
+msgid "Question"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__question_count
+msgid "Question Count"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__question_id
+msgid "Question Record"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__questionnaire_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__questionnaire_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__questionnaire_id
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_search
+msgid "Questionnaire"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_form
+msgid "Questionnaire Response"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.actions.act_window,name:attendance_kiosks.action_attendance_kiosk_response
+#: model:ir.model.fields,field_description:attendance_kiosks.field_hr_attendance__kiosk_response_ids
+#: model:ir.ui.menu,name:attendance_kiosks.menu_attendance_kiosk_response
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.hr_attendance_view_form_kiosk
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_list
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_search
+msgid "Questionnaire Responses"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__questionnaire_line_ids
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Questionnaires"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_kiosk_questionnaire
+msgid ""
+"Questionnaires pop up on the kiosk when workers sign in. Add them to a kiosk\n"
+"               and choose when they are asked."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__question_ids
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_list
+msgid "Questions"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_list
+msgid "Record Exit"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__offline
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.hr_attendance_view_filter_kiosk
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_search
+msgid "Recorded Offline"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_search
+msgid "Recurring"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_alert__recurrence__recurring
+msgid "Recurring - keep running"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__roster_refresh_minutes
+msgid "Refresh Every (Minutes)"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk__other_sign_out_action__block
+msgid "Refuse - they must sign out at this kiosk"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__blocking_answer
+msgid "Refuse Sign In When"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_rule__rule_type__deny
+msgid "Refuse sign in"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_question__blocking_answer
+msgid "Refuse the sign in when the worker gives this answer."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk__other_sign_in_action__block
+msgid "Refuse until they sign out here"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__blocks_sign_in
+msgid "Refused Sign In"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question_option__blocks_sign_in
+msgid "Refuses Sign In"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Regenerate URL"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__requester_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__requester_id
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_search
+msgid "Requested By"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__require_pin
+msgid "Require PIN"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__required
+msgid "Required"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response_line__response_id
+msgid "Response"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__response_count
+msgid "Response Count"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Responses"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__name
+msgid "Rule"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid ""
+"Rules are checked in order for everyone who passes the filter above.\n"
+"                                A rule applies to the employees it matches and either refuses them\n"
+"                                or requires them to meet extra requirements."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__recurrence
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Runs"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__message_has_sms_error
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__message_has_sms_error
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__sat
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Sat"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Scan your badge to sign in or out"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Scan your badge with the camera"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Schedule"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Search your name"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__identify_name
+msgid "Select Name"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Select your name"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Send To"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__notify_requester
+msgid "Send the requester a direct message in Discuss."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Sent"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__sequence
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__sequence
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question__sequence
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_question_option__sequence
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__sequence
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__sequence
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_rule__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire_line__trigger
+msgid "Show On"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_form
+msgid "Shown above the questions"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire__introduction
+msgid "Shown above the questions on the kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__welcome_message
+msgid "Shown on the kiosk home screen, e.g. site safety reminders."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_rule_form
+msgid "Shown on the kiosk when this rule refuses someone"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_rule__message
+msgid ""
+"Shown on the kiosk when this rule stops someone signing in. Leave empty to "
+"show the rule name and what is missing."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__visitor_privacy_notice
+msgid ""
+"Shown to visitors when they register: they must confirm they have read it. "
+"Leave it empty to ask no confirmation."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire__blocked_message
+msgid "Shown when an answer refuses the sign in."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Sign In"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Sign In / Out Alert"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.actions.act_window,name:attendance_kiosks.action_attendance_alert
+#: model:ir.actions.act_window,name:attendance_kiosks.action_attendance_alert_for_employee
+#: model:ir.ui.menu,name:attendance_kiosks.menu_attendance_alert
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_list
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_search
+msgid "Sign In / Out Alerts"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Sign In Here"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__blocked
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_search
+msgid "Sign In Refused"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_rule_form
+msgid "Sign In Rule"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__rule_ids
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_rule_list
+msgid "Sign In Rules"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__auto_sign_out_type
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Sign Out"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "Sign in"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Sign in is not available."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_app.py:0
+msgid "Sign in kiosk for %(location)s, %(company)s"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_eligibility.py:0
+msgid "Sign in refused: %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "Sign out"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Sign out at %s first."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py:0
+msgid "Sign out time corrected from the offline kiosk %s."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk__other_sign_in_action__sign_out
+msgid "Sign them out here and sign them in there"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_attempt__value
+msgid "Signature of a used ticket."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Signed In"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_hr_attendance__in_kiosk_id
+msgid "Signed In At"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__present_count
+msgid "Signed In Now"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_hr_attendance__kiosk_offline_in
+msgid "Signed In Offline"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.hr_attendance_view_filter_kiosk
+msgid "Signed In at a Kiosk"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_hr_attendance__out_kiosk_id
+msgid "Signed Out At"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_hr_attendance__kiosk_offline_out
+msgid "Signed Out Offline"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_hr_attendance__kiosk_transferred
+msgid "Signed Out by Signing In Elsewhere"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Signed in"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Signed in at %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Signed in at %s (offline)"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Signed in at %s since %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Signed in here since %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Signed out at %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Signed out at %s (offline)"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_hr_attendance__kiosk_transferred
+msgid "Signed out because the worker signed in at another kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__other_sign_in_action
+msgid "Signs In at Another Kiosk"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__other_sign_out_action
+msgid "Signs Out at Another Kiosk"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_log__work_location_id
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_log_search
+msgid "Site"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.questionnaire,name:attendance_kiosks.questionnaire_site_induction
+msgid "Site Safety Briefing"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__location_ids
+msgid "Sites"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid ""
+"Some sign ins or sign outs recorded offline could not be synced and need "
+"checking: %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__sun
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Sun"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Take a visitor badge and pass it on the reader"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visit__can_edit
+msgid ""
+"Technical: the user can correct visits (attendance administrators); officers"
+" only read them and record exits."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_question__question_type__text
+msgid "Text"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__condition_ids
+msgid "The alert runs when any of these conditions is met."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid ""
+"The alert runs when any one of these happens. A site is the work location of the\n"
+"                        kiosk used; sign ins made elsewhere count as at the employee's own work location."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/hr_employee.py:0
+msgid "The badge ID of %s is already the code of a visitor badge."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "The camera is not available"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visitor_badge.py:0
+msgid "The code of visitor badge %s is already the badge of an employee."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_eligibility.py:0
+msgid "The employee filter is not valid: %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_rule__requirement_domain
+msgid ""
+"The employees this rule applies to must also match this filter, e.g. have a "
+"badge, a particular job position or tag."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_rule__applies_domain
+msgid "The employees this rule applies to. Leave empty for everyone."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk.py:0
+msgid ""
+"The kiosk URL was regenerated. Devices using the old URL must be set up "
+"again."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "The kiosk has been updated."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "The kiosk is offline"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__last_contact
+msgid "The last time the kiosk device contacted the server."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visitor_settings.py:0
+msgid "The months to keep visits for cannot be negative."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_questionnaire.py:0
+msgid "The multiple choice question \"%s\" needs at least one choice."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_response_line__question
+msgid "The question as it was asked."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid ""
+"The time window must be between 00:00 and 24:00 and end after it starts."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py:0
+msgid "The visit cannot end before it starts."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visitor_settings.py:0
+msgid "The visitor closing time must be between 00:00 and 24:00."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visit__exit_not_recorded
+msgid ""
+"The visitor left without returning the badge at the kiosk: the visit was "
+"closed at the closing time of the kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py:0
+msgid "This is not a visitor badge of this kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py:0
+msgid "This kiosk does not register visitors."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_app.py:0
+msgid ""
+"This kiosk link is not valid. Ask your administrator for the current link."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "This kiosk needs a connection the first time it starts."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__requester_id
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert_log__requester_id
+msgid "This user is sent a Discuss message when the alert runs."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py:0
+msgid "This visitor badge is already in use. Please take another one."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py:0
+msgid "This visitor badge is not in use. To enter, touch Visitors."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "This way of signing in is not available at this kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__thu
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Thu"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Times"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__tz
+msgid "Timezone"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_search
+msgid "Today"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py:0
+msgid "Too many unknown badges. Please wait a few minutes and try again."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_visitor.py:0
+msgid "Too many visitors registered in the last hour. Please see your host."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Too many wrong PINs. Please wait a few minutes and try again."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "Too old to sync."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__tue
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Tue"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Type part of your name."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Type your name"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "Unexpected error, see the server log."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_attempt__kind__badge
+msgid "Unknown Badge"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__date_end
+msgid "Until"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Use the camera"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_attempt__kind__ticket
+msgid "Used Ticket"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__tz
+msgid ""
+"Used to work out the day for questionnaires and the time of day for "
+"automatic sign out."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.report_visitor_badges
+msgid "VISITOR"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_attempt__value
+msgid "Value"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_form
+msgid "Visit"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visitor_badge__visit_id
+msgid "Visit of the visitor who has the badge now."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__visitor_name
+msgid "Visitor"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.actions.report,name:attendance_kiosks.action_report_visitor_badges
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_badge_ids
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visitor_badge_list
+msgid "Visitor Badges"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_close_time
+msgid "Visitor Closing Time"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visit__visitor_company
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_search
+msgid "Visitor Company"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py:0
+msgid "Visitor badge %s is already in use."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Visitor badge: %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Visitor registration"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.actions.act_window,name:attendance_kiosks.action_attendance_kiosk_visit
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_enabled
+#: model:ir.ui.menu,name:attendance_kiosks.menu_attendance_kiosk_visit
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Visitors"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_on_site_count
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Visitors On Site"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Visitors can register only when the kiosk is online."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.actions.act_window,help:attendance_kiosks.action_attendance_kiosk_visit
+msgid ""
+"Visitors register at a kiosk that takes visitors (kiosk, Visitors tab) when they enter\n"
+"               and pass their visitor badge again when they leave."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid "Visitors: register when you enter"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_list
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visit_search
+msgid "Visits"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__visitor_retention_months
+msgid "Visits older than this are deleted automatically; 0 keeps them."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__visitor_close_time
+msgid ""
+"Visits still open at this time of day are closed as \"exit not recorded\", "
+"the badge becomes free and the host receives a message."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__all_employees
+msgid ""
+"Watch every employee of the company, e.g. to post all arrivals and "
+"departures to a channel."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__website_message_ids
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__website_message_ids
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_questionnaire__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_alert__website_message_ids
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__website_message_ids
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_questionnaire__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert__wed
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Wed"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__welcome_message
+msgid "Welcome Message"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:attendance.kiosk.questionnaire,introduction:attendance_kiosks.questionnaire_site_induction
+msgid ""
+"Welcome to this site. Please confirm you understand the site safety "
+"arrangements."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Welcome, %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__other_sign_in_action
+msgid ""
+"What happens when a worker who is signed in at this kiosk signs in at a "
+"different kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__other_sign_out_action
+msgid ""
+"What happens when a worker who is signed in at this kiosk tries to sign out "
+"at a different kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_alert_condition__event
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "When"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visit__privacy_accepted
+msgid "When the visitor confirmed reading the privacy notice of the kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "Who"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__employee_domain
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Who Can Sign In"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__work_location_id
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_response__work_location_id
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.hr_attendance_view_filter_kiosk
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_response_search
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_search
+msgid "Work Location"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "Workers Signed In Here Who..."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__identify_name
+msgid "Workers find and tap their name on the kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__identify_badge
+msgid ""
+"Workers sign in by scanning the barcode on their badge (the employee's Badge"
+" ID)."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__auto_sign_out_time
+msgid ""
+"Workers still signed in at this time are signed out. Workers who sign in "
+"after this time are signed out at this time the next day."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__require_pin
+msgid "Workers who select their name must also enter their employee PIN."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_attempt__kind__pin
+msgid "Wrong PIN"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Wrong PIN."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "Wrong PIN. Please try again."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+#: code:addons/attendance_kiosks/models/attendance_kiosk_response.py:0
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_question__blocking_answer__yes
+msgid "Yes"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model.fields.selection,name:attendance_kiosks.selection__attendance_kiosk_question__question_type__yes_no
+msgid "Yes / No"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py:0
+msgid "You are already signed in here."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+#: code:addons/attendance_kiosks/models/attendance_kiosk_eligibility.py:0
+msgid "You are not permitted to sign in at this kiosk."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py:0
+msgid "You are not signed in."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py:0
+msgid "You are signed in at %(kiosk)s. Please sign out there first."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "You cannot sign in"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "You cannot sign in here"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "You do not have a PIN yet"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/attendance_kiosk_main.py:0
+msgid "You do not have a PIN yet. Please see your supervisor."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "You have been signed out of %s."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/controllers/kiosk_i18n.py:0
+msgid "You must sign out at %s."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_signing.py:0
+msgid "You signed in at %(kiosk)s, so you must sign out there."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "at %(time)s on %(date)s"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "at %s"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py:0
+msgid ""
+"did not return visitor badge %(badge)s at kiosk %(kiosk)s: the visit was "
+"closed at the closing time. Please check that they have left and that the "
+"badge is back."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_rule_form
+msgid "e.g. Contractors need a site induction"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_questionnaire_form
+msgid "e.g. Fit for Work Declaration"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "e.g. Hard hats and hi-vis must be worn past this point."
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_alert_form
+msgid "e.g. Tell me when Alice arrives"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid "e.g. Workshop Front Door"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
+msgid ""
+"e.g. Your data is used only to know who is on site and is deleted after 12 "
+"months."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_visit.py:0
+msgid "is waiting for you at kiosk %(kiosk)s, with visitor badge %(badge)s."
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "none"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_kiosk_eligibility.py:0
+msgid "requirements not met"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "signed in"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "signed out"
+msgstr ""
+
+#. module: attendance_kiosks
+#. odoo-python
+#: code:addons/attendance_kiosks/models/attendance_alert.py:0
+msgid "was automatically signed out"
+msgstr ""

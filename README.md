@@ -7,6 +7,7 @@ un modulo per cartella, branch `18.0`). Tutti i nuovi moduli Odoo vanno aggiunti
 
 | Modulo | Descrizione | Licenza |
 |---|---|---|
+| [attendance_kiosks](attendance_kiosks/) | Più chioschi presenze, uno per ingresso, ognuno con URL, dipendenti ammessi, regole, questionari, uscita automatica, avvisi e registrazione dei visitatori con badge riutilizzabili; pagina per tablet con 21 nomi per pagina e ricerca (fork per la 18 di attendance_kiosks di [dan-cliff/system](https://github.com/dan-cliff/system)) | LGPL-3 |
 | [auth_session_guard](auth_session_guard/) | Chiusura delle sessioni inattive anche nella pagina aperta (avviso e logout nel browser), limite di sessioni per utente e IP, impostazioni e elenco sessioni | AGPL-3 |
 | [base_repair](base_repair/) | Riparazioni: data, durata, calendario, servizi fatturabili a fine lavoro, ubicazione del prodotto (porting da [OCA/manufacture](https://github.com/OCA/manufacture/tree/14.0/base_repair) 14.0; richiede `repair_service` di OCA/repair) | AGPL-3 |
 | [hr_attendance_auto_checkout_shift_end](hr_attendance_auto_checkout_shift_end/) | Timbrature dimenticate, uscita automatica a fine turno, anomalie, scaglioni straordinari/ritardi | LGPL-3 |
