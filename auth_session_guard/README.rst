@@ -16,7 +16,10 @@ Close on inactivity
 * The browser's automatic requests (websocket, notifications, images) do not
   count as activity.
 * The terminal pages (``/magazzino`` of ``stock_terminal_lite``) can have
-  their own timeout.
+  their own timeout. A session that reaches them, even if opened from
+  ``/web/login``, keeps the terminal timeout from then on, in the backend too.
+* The server allows 150 seconds more than the timer, because it records the
+  activity at most once a minute and the browser pings at most once a minute.
 
 Concurrent sessions
 ===================
@@ -27,6 +30,19 @@ goes back to the login. From different IP addresses each device has its own
 *N* sessions.
 
 Tabs of the same browser share the same session and count as one.
+
+Only interactive logins count: XML-RPC / JSON-RPC authentications are not
+recorded. With two-factor authentication (TOTP) the session is recorded after
+the second step, so the password alone does not close other sessions.
+
+Exemptions set in any of the user's companies apply.
+
+Closing a session
+=================
+
+*Close* in the session list, or deleting the row, logs the user out at their
+next request. Sessions that were already open when the module was installed
+are recorded at their first request with a token derived from the session id.
 
 Configuration
 =============
@@ -50,6 +66,20 @@ warning shown by the browser timer, whose texts are sent by the server in the
 user's language. After updating the module, reload the translations with
 ``odoo-bin -u auth_session_guard --i18n-overwrite`` or from
 *Settings > Translations > Languages*.
+
+How it works
+============
+
+* ``models/auth_session_guard_session.py``: session record, settings,
+  checks; ``ir_http.py`` runs the check before every authenticated request
+  and sends the timer parameters to the web client; ``res_users.py`` records
+  the login; ``controllers/main.py``: activity ping and logout.
+* The check writes with a separate cursor, because the request may be
+  read-only; a failure of the check is logged and never blocks Odoo.
+* ``static/src/idle_guard.js``: ES5 timer without dependencies, shared
+  between tabs through ``localStorage``; in the terminal pages it reads its
+  configuration from ``data-config``.
+* Tests: ``odoo-bin -u auth_session_guard --test-tags /auth_session_guard``.
 
 Notes
 =====
