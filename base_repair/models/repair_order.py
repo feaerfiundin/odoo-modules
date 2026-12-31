@@ -23,20 +23,20 @@ class RepairOrder(models.Model):
     @api.depends("picking_type_id", "product_id")
     def _compute_product_location_src_id(self):
         res = super()._compute_product_location_src_id()
-        for repair in self:
-            location = repair._get_customer_product_location()
-            if location:
-                repair.product_location_src_id = location
+        self._set_customer_product_location("product_location_src_id")
         return res
 
     @api.depends("picking_type_id", "product_id")
     def _compute_product_location_dest_id(self):
         res = super()._compute_product_location_dest_id()
+        self._set_customer_product_location("product_location_dest_id")
+        return res
+
+    def _set_customer_product_location(self, field_name):
         for repair in self:
             location = repair._get_customer_product_location()
             if location:
-                repair.product_location_dest_id = location
-        return res
+                repair[field_name] = location
 
     def _get_customer_product_location(self):
         """Ubicazione cliente del prodotto, solo se è una sola."""
