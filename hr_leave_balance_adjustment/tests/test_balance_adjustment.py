@@ -182,6 +182,24 @@ class TestBalanceAdjustment(TransactionCase):
         with self.assertRaises(AccessError):
             self._reg(self.boss, "leave", 1, "no", leave_type=self.ferie, employee=self.other_emp)
 
+    def test_type_and_company_checked(self):
+        other_company = self.env["res.company"].create({"name": "LBA Other Company"})
+        foreign_type = self.env["hr.leave.type"].create({
+            "name": "Foreign type", "requires_allocation": "yes",
+            "company_id": other_company.id})
+        with self.assertRaises(UserError):
+            self._reg(self.officer, "leave", 1, "wrong type", leave_type=foreign_type)
+        no_alloc = self.env["hr.leave.type"].create({
+            "name": "No allocation", "requires_allocation": "no"})
+        with self.assertRaises(UserError):
+            self._reg(self.officer, "leave", 1, "wrong type", leave_type=no_alloc)
+        # an officer cannot change the balances of another company's employees
+        foreign_emp = self.env["hr.employee"].create({
+            "name": "Foreign employee", "company_id": other_company.id})
+        with self.assertRaises(AccessError):
+            self._reg(self.officer, "leave", 1, "other company", leave_type=self.ferie,
+                      employee=foreign_emp)
+
     def test_wizard_unit_conversion(self):
         self._reg(self.officer, "leave", 12, "balance", mode="set", leave_type=self.ferie)
         action = self._boss_action()

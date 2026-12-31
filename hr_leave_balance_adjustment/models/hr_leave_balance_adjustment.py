@@ -53,9 +53,10 @@ class HrLeaveBalanceAdjustment(models.Model):
     def _can_manage(self, employee):
         """Time off officers, administrators, the direct manager or the time off approver."""
         user = self.env.user
-        if user.has_group("hr_holidays.group_hr_holidays_user"):
-            return True
         emp = employee.sudo()
+        if user.has_group("hr_holidays.group_hr_holidays_user"):
+            # officers only within the companies they can access
+            return not emp.company_id or emp.company_id in user.company_ids
         return user in (emp.leave_manager_id | emp.parent_id.user_id)
 
     @api.model
@@ -120,6 +121,9 @@ class HrLeaveBalanceAdjustment(models.Model):
             raise UserError(_("Please enter the reason for the adjustment."))
         if kind == "leave" and not leave_type:
             raise UserError(_("Please choose the time off type."))
+        if kind == "leave" and leave_type.sudo() not in self._leave_types(employee):
+            raise UserError(_("The time off type %s cannot be adjusted for this employee.",
+                              leave_type.sudo().name))
 
     def _check_delta(self, delta, before, date, date_to):
         """Checks on the computed change and on the expiration date."""
