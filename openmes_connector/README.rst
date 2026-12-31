@@ -626,3 +626,41 @@ Known limitations
   finished OpenMES work order per MO is used; with several none is added. An
   MO with by-products shares the added cost with them as Odoo's cost share
   says.
+
+Development
+===========
+
+Structure
+---------
+
+* ``models/openmes_client.py``: HTTP client of the ERP API (``/api/v1/erp``),
+  URL checks and error messages.
+* ``models/openmes_work_order.py``: work orders, sending, status and
+  change-request pulls; ``openmes_work_order_attention.py`` (quantity
+  differences, To-Dos) and ``openmes_work_order_settlement.py`` (settlements)
+  extend it.
+* ``models/openmes_cancellation.py``: cancellations that wait for OpenMES
+  (holds, releases, component MOs, sale orders).
+* ``models/openmes_sync.py``: master data, stock and lot pushes;
+  ``openmes_stock_document.py``: booking of the OpenMES stock documents.
+* ``models/openmes_webhook.py`` and ``controllers/webhook.py``: signed
+  deliveries, the event queue and its cron.
+* ``models/res_company.py`` and ``res_config_settings.py``: settings per
+  company, webhook registration.
+* ``migrations/``: data migrations from 18.0.1.1.0.
+
+Every function has a ``Summary`` / ``Parameters`` / ``Return`` docstring.
+
+Tests
+-----
+
+The tests mock every OpenMES call (``tests/common.py``: ``mock_openmes`` and
+the ``FakeMes`` stand-in), so no OpenMES instance is needed::
+
+    odoo-bin -d test_db -i openmes_connector --test-tags /openmes_connector \
+        --stop-after-init
+
+They need the modules the connector depends on (``sale_management``,
+``sale_stock``, ``mrp``) in the addons path; the MO cost tests also use
+``mrp_account`` (Odoo installs it automatically with stock accounting). Tracebacks of the expected failures (OpenMES unreachable,
+timeouts, refused imports) appear in the log of a successful run.
