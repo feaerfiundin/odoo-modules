@@ -34,7 +34,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 - Refactoring with no change in behaviour: `_try`, `_scanned_product`, `_browse`, `_doc_url`,
   `_pending_domain`, `_clear_cursor`, `_doc_kind`, a single `_fmt`, `_stl_lines_for`,
   `_stl_check_open`, `_stl_check_message` (e2a4079, 0aceef8, 4545c5c, 766887c, a600bef,
-  eac22da, 3575363, 0a64efa, 405b1f7).
+  eac22da, 3575363, 0a64efa, 405b1f7); `_fail` for an error message followed by a redirect.
+- Code comments (Summary / Parameters / Return, paragraphs) (51ab53d).
+- README: security and development sections.
 
 ## [18.0.1.0.0]
 

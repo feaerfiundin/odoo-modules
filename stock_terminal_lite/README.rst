@@ -52,6 +52,31 @@ Configuration
 * The URLs (``/magazzino``, ``/inventario``, ...) stay in Italian, so that
   terminal bookmarks and ``auth_session_guard`` keep working.
 
+Security
+========
+
+* Every page except the login requires a logged-in user with the
+  *Inventory / User* group; the others are sent to the login or get an
+  "access denied" page.
+* Forms are sent by POST with Odoo's CSRF token; documents, rows and quants
+  are read with the user's access rights, and rows sent by a page are used
+  only if they belong to the document of the URL.
+* The lightweight login uses Odoo's authentication (failed-login throttling
+  included); with two-factor authentication it hands over to
+  ``/web/login/totp``.
+* With ``auth_session_guard`` the pages carry the idle timer and logging out
+  closes the session in its register.
+
+Development
+===========
+
+* ``controllers/main.py``: pages and forms (URLs under ``/magazzino``);
+  ``models/stock_picking.py``: reads, checks and validation on the document;
+  ``models/stock_terminal_line.py``: rows read and inventory counts;
+  ``views/terminal_templates.xml``: lightweight pages without the web client.
+* Tests: ``odoo-bin -u stock_terminal_lite --test-tags /stock_terminal_lite``
+  (model tests and HTTP flows with real form submissions).
+
 Translations
 ============
 
