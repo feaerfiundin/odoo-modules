@@ -82,17 +82,20 @@ class OpenmesCostUpdate(models.Model):
             return self.browse()
         if action == "apply":
             pending.write({"state": "superseded", "reason": _("Replaced by an automatic update.")})
-            update = self.sudo().create(dict(vals, product_id=product.id, company_id=company.id, state="applied", mode="auto",
-                                             decided_on=fields.Datetime.now()))
+            update = self._create_update(product, company, vals, state="applied", mode="auto", decided_on=fields.Datetime.now())
             update._apply_cost()
             return update
         if pending:
             pending[0].write(vals)
             (pending - pending[0]).write({"state": "superseded"})
             return pending[0]
-        update = self.sudo().create(dict(vals, product_id=product.id, company_id=company.id, state="pending"))
+        update = self._create_update(product, company, vals, state="pending")
         update._notify_proposal()
         return update
+
+    @api.model
+    def _create_update(self, product, company, vals, **extra):
+        return self.sudo().create(dict(vals, product_id=product.id, company_id=company.id, **extra))
 
     def _apply_cost(self):
         """Write the new cost on the product and send it to OpenMES."""
