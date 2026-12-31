@@ -88,6 +88,22 @@ class TestRounding(AttendanceShiftCase):
         })
         self.assertEqual(self._balance(date(2024, 2, 3)), 0)
 
+    def test_day_without_shift_on_dst_change(self):
+        # 2026-03-29, Sunday in Rome: the local day lasts 23 hours (UTC+1 -> UTC+2).
+        # Odoo starts it at 22:00 UTC (the offset of the badge): Saturday 23:10
+        # local must not count on Sunday.
+        self.env["hr.attendance"].create([
+            {"employee_id": self.rome_employee.id,
+             "check_in": datetime(2026, 3, 28, 22, 10),    # Saturday 23:10 local
+             "check_out": datetime(2026, 3, 28, 22, 40)},  # Saturday 23:40 local
+            {"employee_id": self.rome_employee.id,
+             "check_in": datetime(2026, 3, 29, 8, 3),      # Sunday 10:03 local
+             "check_out": datetime(2026, 3, 29, 9, 20)},   # Sunday 11:20 local
+        ])
+        # 10:15-11:15 on Sunday, 23:15-23:30 on Saturday
+        self.assertEqual(self._balance(date(2026, 3, 29), employee=self.rome_employee), 60)
+        self.assertEqual(self._balance(date(2026, 3, 28), employee=self.rome_employee), 15)
+
     # Settings ---------------------------------------------------------------
 
     def test_no_rounding_when_disabled(self):

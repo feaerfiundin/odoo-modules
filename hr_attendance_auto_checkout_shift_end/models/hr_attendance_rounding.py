@@ -25,12 +25,22 @@ def _snap_to_planned(dt, planned, early, late):
     return dt
 
 
-def _has_shift(employee, day_start, day, tz):
+def _local_day_bounds(day, tz):
+    """Local midnight of `day` and of the next day, as naive UTC datetimes. On
+    DST change days the local day lasts 23 or 25 hours, and the day start
+    given by Odoo keeps the UTC offset of the badge, so it can be an hour off."""
+    start, stop = (
+        tz.localize(datetime.combine(d, time.min)).astimezone(pytz.utc).replace(tzinfo=None)
+        for d in (day, day + timedelta(days=1))
+    )
+    return start, stop
+
+
+def _has_shift(employee, day_start, day_stop, day, tz):
     """Whether the employee has scheduled work starting on `day` (naive UTC
-    `day_start` is its local midnight)."""
-    day_start_utc = pytz.utc.localize(day_start)
+    `day_start` and `day_stop` are its local midnight and the next one)."""
     intervals = employee._employee_attendance_intervals(
-        day_start_utc, day_start_utc + timedelta(days=1)
+        pytz.utc.localize(day_start), pytz.utc.localize(day_stop)
     )
     return any(start.astimezone(tz).date() == day for start, _stop, _rec in intervals)
 
@@ -127,13 +137,14 @@ class HrAttendance(models.Model):
             if not step or employee.is_flexible:
                 continue
             tz = pytz.timezone(employee._get_tz())
-            for day_start, day in dates:
-                if _has_shift(employee, day_start, day, tz):
+            for day in {day for _day_start, day in dates}:
+                day_start, day_stop = _local_day_bounds(day, tz)
+                if _has_shift(employee, day_start, day_stop, day, tz):
                     continue  # working day: handled by _get_pre_post_work_time
                 attendances = self.search([
                     ("employee_id", "=", employee.id),
                     ("check_in", ">=", day_start),
-                    ("check_in", "<", day_start + timedelta(days=1)),
+                    ("check_in", "<", day_stop),
                 ])
                 if not attendances or any(not att.check_out for att in attendances):
                     continue
