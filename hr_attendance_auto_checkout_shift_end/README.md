@@ -121,6 +121,8 @@ uscite anticipate). Con straordinari ogni 15 e ritardi ogni 10:
 - Cambiare uno scaglione ricalcola gli straordinari di tutte le presenze dell'azienda, come fa
   Odoo con le tolleranze. Le ore validate modificate a mano non vengono toccate.
 - Gli orari flessibili sono esclusi.
+- Nei giorni senza turno il giorno va da mezzanotte a mezzanotte **locali**, anche nei giorni
+  del cambio d'ora (23 o 25 ore).
 
 ## Configurazione
 
@@ -148,3 +150,22 @@ odoo -d <db> -i hr_attendance_auto_checkout_shift_end --test-tags /hr_attendance
 
 Con il modulo installato i test standard di `hr_attendance` sull'uscita automatica falliscono:
 verificano l'orario calcolato con la tolleranza, che il modulo sostituisce.
+
+I test sono 50. Per lo straordinario conta anche il cambio d'ora: il test sul 29/03/2026 (Roma)
+verifica che la presenza del sabato sera non finisca nella domenica.
+
+## Struttura
+
+- `models/hr_attendance.py`: uscita automatica, doppia timbratura, uscita in un giorno
+  successivo, uscita dopo la chiusura automatica, pausa dimenticata, anomalie e attività.
+- `models/hr_attendance_rounding.py`: scaglioni di straordinari e ritardi.
+- `models/hr_employee.py`: punto d'ingresso delle timbrature (chiosco e pulsante).
+- `models/mail_activity.py`: completare l'attività chiude l'anomalia da controllare.
+- `models/res_company.py`, `models/res_config_settings.py`: impostazioni per azienda.
+
+## Limiti noti
+
+- Giorno del cambio d'ora di ottobre: se un dipendente timbra sia prima delle 03:00 sia dopo,
+  Odoo calcola due inizi del giorno diversi per la stessa data e prova a creare due record di
+  straordinario per quel giorno, che il vincolo del database rifiuta. È un comportamento di
+  Odoo 18 standard, non di questo modulo.
