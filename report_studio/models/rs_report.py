@@ -933,13 +933,20 @@ class RsReport(models.Model):
         ).id
 
     @api.model
-    def _source_values(self, source_key):
-        """(model, mode, definition, comment) of a starting document."""
+    def _parse_source_key(self, source_key):
+        """("report" or "action", id) of a starting document key such as
+        "report:12"; raise UserError when the id is not a number."""
         kind, _sep, raw_id = (source_key or "").partition(":")
         if not raw_id.isdigit():
             raise UserError(self.env._("Invalid starting document."))
+        return kind, int(raw_id)
+
+    @api.model
+    def _source_values(self, source_key):
+        """(model, mode, definition, comment) of a starting document."""
+        kind, source_id = self._parse_source_key(source_key)
         if kind == "report":
-            source = self.browse(int(raw_id)).exists()
+            source = self.browse(source_id).exists()
             if not source:
                 raise UserError(self.env._("Starting report not found."))
             return (
@@ -949,7 +956,7 @@ class RsReport(models.Model):
                 self.env._("Copy of %s", source.name),
             )
         if kind == "action":
-            action = self.env["ir.actions.report"].browse(int(raw_id)).exists()
+            action = self.env["ir.actions.report"].browse(source_id).exists()
             if not action:
                 raise UserError(self.env._("Starting document not found."))
             view = self.env["ir.ui.view"].sudo().search(
@@ -970,11 +977,11 @@ class RsReport(models.Model):
     @api.model
     def create_from_source(self, name, source_key):
         """Create an editable report from an Odoo document or a Studio report."""
-        kind, _sep, raw_id = (source_key or "").partition(":")
+        kind, source_id = self._parse_source_key(source_key)
         field = {"report": "source_report_id", "action": "source_action_id"}.get(kind)
-        if not field or not raw_id.isdigit():
+        if not field:
             raise UserError(self.env._("Invalid starting document."))
-        return self.create({"name": name, field: int(raw_id)}).id
+        return self.create({"name": name, field: source_id}).id
 
     def action_copy_version_to_new_report(self, version, name=None):
         """Create a new report from the definition of a version, without history.
