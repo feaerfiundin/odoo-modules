@@ -213,6 +213,13 @@ class AuthSessionGuardSession(models.Model):
         return httpreq.remote_addr, user_agent, self._guard_is_terminal(httpreq.path, cfg)
 
     @api.model
+    def _guard_find(self, token):
+        """Session record of a token (empty if the token is empty or unknown)."""
+        if not token:
+            return self.sudo().browse()
+        return self.sudo().search([("token", "=", token)], limit=1)
+
+    @api.model
     def _guard_check_request(self, request):
         """Called on every authenticated request. False = session to close."""
         session = request.session
@@ -225,7 +232,7 @@ class AuthSessionGuardSession(models.Model):
             # stable token, so parallel requests do not create duplicates.
             token = derived
             session[TOKEN_KEY] = token
-        rec = self.sudo().search([("token", "=", token)], limit=1)
+        rec = self._guard_find(token)
         if not rec:
             if token != derived or session.get(SEEN_KEY):
                 # The session was registered (by the login or by an earlier request) and its
@@ -255,18 +262,12 @@ class AuthSessionGuardSession(models.Model):
     def _guard_session_terminal(self, request):
         """Whether the session of the request is recorded as a terminal session."""
         token = request.session.get(TOKEN_KEY) if request else None
-        if not token:
-            return False
-        rec = self.sudo().search([("token", "=", token)], limit=1)
-        return bool(rec.terminal)
+        return bool(self._guard_find(token).terminal)
 
     @api.model
     def _guard_logout(self, request):
-        token = request.session.get(TOKEN_KEY)
-        if not token:
-            return
-        rec = self.sudo().search([("token", "=", token), ("state", "=", "active")], limit=1)
-        if rec:
+        rec = self._guard_find(request.session.get(TOKEN_KEY))
+        if rec.state == "active":
             self._guard_write_apart(rec.id, self._guard_end_vals("closed", _("Logged out")))
 
     # ------------------------------------------------------------------
