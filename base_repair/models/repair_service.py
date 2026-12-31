@@ -17,8 +17,15 @@ class RepairService(models.Model):
     )
 
     def _prepare_sale_order_line_vals(self, product_qty):
+        """
+        Summary: Valori della riga d'ordine del servizio, collegata al servizio; se la
+                 riparazione è già completata la riga nasce consegnata
+        Parameters: product_qty - quantità della riga
+        Return: Dict dei valori della sale.order.line
+        """
         vals = super()._prepare_sale_order_line_vals(product_qty)
         vals["repair_service_ids"] = [Command.link(self.id)]
+
         if self.repair_id.state == "done":
             # preventivo creato dopo la fine della riparazione: alla creazione della riga
             # il default (0) di qty_delivered prevale sul calcolo
