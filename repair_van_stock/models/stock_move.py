@@ -31,22 +31,17 @@ class StockMove(models.Model):
         poi i furgoni.
         """
         self.ensure_one()
-        if strict:
-            return super()._update_reserved_quantity_vals(
-                need, location_id, lot_id, package_id, owner_id, strict)
-        van_locs = self._repair_van_location_ids(location_id)
+        van_locs = [] if strict else self._repair_van_location_ids(location_id)
         if not van_locs:
             return super()._update_reserved_quantity_vals(
                 need, location_id, lot_id, package_id, owner_id, strict)
         args = (lot_id, package_id, owner_id, strict)
-        steps = []
+        steps = [(location_id, {"repair_van_exclude_location_ids": van_locs})]
         if self.repair_id:
             van = self.repair_id.van_location_id
             if van and van._child_of(location_id):
-                steps.append((van, {}))
-            steps.append((location_id, {"repair_van_exclude_location_ids": van_locs}))
+                steps.insert(0, (van, {}))
         else:
-            steps.append((location_id, {"repair_van_exclude_location_ids": van_locs}))
             steps.append((location_id, {"repair_van_only_location_ids": van_locs}))
         vals_list, taken = [], 0.0
         for location, ctx in steps:
