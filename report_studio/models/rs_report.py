@@ -941,7 +941,8 @@ class RsReport(models.Model):
         """("report" or "action", id) of a starting document key such as
         "report:12"; raise UserError when the id is not a number."""
         kind, _sep, raw_id = (source_key or "").partition(":")
-        if not (raw_id.isascii() and raw_id.isdigit()):
+        # ids are PostgreSQL integers: a larger number would fail in the query
+        if not (raw_id.isascii() and raw_id.isdigit()) or int(raw_id) > 2**31 - 1:
             raise UserError(self.env._("Invalid starting document."))
         return kind, int(raw_id)
 
@@ -1072,6 +1073,8 @@ class RsReport(models.Model):
         """Make an existing version the active (printed) one, without copying it."""
         self._check_editable()
         version = self._get_own_version(int(version_id))
+        # an old free QWeb version runs code again when printed
+        self._check_definition_permission(version.definition)
         self.current_version_id = version
         self._ensure_report_action(version.view_id.key)
         self._log(self.env._("Version %s is now the active one", version.version_no))

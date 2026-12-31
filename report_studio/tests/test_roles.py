@@ -116,6 +116,20 @@ class TestRoles(TransactionCase):
         report_id = self._rs(admin).create_from_source("Order", "action:%s" % action.id)
         self.assertEqual(self._rs(admin).browse(report_id).report_mode, "qweb")
 
+    def test_activate_qweb_version_only_for_system(self):
+        admin = new_test_user(
+            self.env, login="rs_sysadmin2",
+            groups="base.group_user,base.group_system,%s,report_studio.group_rs_manager" % SALES)
+        action = self.env.ref("sale.action_report_saleorder")
+        report = self._rs(admin).browse(
+            self._rs(admin).create_from_source("Order", "action:%s" % action.id))
+        qweb_version = report.current_version_id
+        report.action_save_version(json.dumps({"mode": "qweb", "arch": "<div>v2</div>"}))
+        with self.assertRaises(UserError):
+            self._rs(self.editor).browse(report.id).activate_version_by_id(qweb_version.id)
+        report.activate_version_by_id(qweb_version.id)
+        self.assertEqual(report.current_version_id, qweb_version)
+
     def test_role_field(self):
         user = new_test_user(self.env, login="rs_role", groups="base.group_user")
         self.assertEqual(user.report_studio_role, "none")

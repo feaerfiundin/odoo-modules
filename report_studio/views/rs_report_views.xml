@@ -123,6 +123,15 @@
                                 name="source_report_id"
                                 invisible="id or source_action_id or report_kind != 'report'"
                                 options="{'no_create': True, 'no_open': True}"
+                                groups="base.group_system"
+                            />
+                            <!-- a copy of a free QWeb report is free QWeb too: system administrators only -->
+                            <field
+                                name="source_report_id"
+                                invisible="id or source_action_id or report_kind != 'report'"
+                                options="{'no_create': True, 'no_open': True}"
+                                domain="[('report_kind', '=', 'report'), ('report_mode', '!=', 'qweb')]"
+                                groups="!base.group_system"
                             />
                             <field
                                 name="source_action_id"

@@ -241,7 +241,7 @@
                             <i class="fa fa-cube"/><span>Save as Block</span>
                         </button>
                         <button class="btn o_rs_tb_btn btn-outline-secondary o_rs_btn_preview" title="PDF Preview"
-                                t-att-disabled="!state.recordId" t-on-click="preview">
+                                t-att-disabled="!state.recordId or (state.mode === 'qweb' and !userCanEditQweb)" t-on-click="preview">
                             <i class="fa fa-eye"/><span>Preview</span>
                         </button>
                         <button class="btn o_rs_tb_btn btn-outline-secondary o_rs_btn_versions" title="Versions of the report"
@@ -255,7 +255,7 @@
                             <t t-set="icon" t-value="'fa-question-circle'"/><t t-set="label" t-value="soonButtons.help"/>
                         </t>
                         <button class="btn o_rs_tb_btn btn-primary o_rs_btn_save" title="Save: new version or draft"
-                                t-att-disabled="!state.reportId or !state.canWrite" t-on-click="saveVersion">
+                                t-att-disabled="!state.reportId or !state.canWrite or (state.mode === 'qweb' and !userCanEditQweb)" t-on-click="saveVersion">
                             <i class="fa fa-save"/><span>Save</span>
                         </button>
                     </div>
