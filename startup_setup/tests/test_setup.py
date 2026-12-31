@@ -46,6 +46,17 @@ class TestStartupSetup(TransactionCase):
         # listed, and also needed by mail
         self.assertEqual(self.steps["base"].required_by, "mail")
         self.assertTrue(self.steps["base"].is_core)
+        # core addons outside the odoo package (source checkout) count too
+        self.assertTrue(self.steps["mail"].is_core)
+        self.assertFalse(self.steps["not_a_real_module_xyz"].is_core)
+
+    def test_listed_module_keeps_its_area(self):
+        text = "## area: sales | Sales\nmail\n## area: core | Core\nbase\n"
+        wizard = self.env["startup.setup.import"].create({"file": base64.b64encode(text.encode())})
+        plan = self.env["startup.setup.plan"].browse(wizard.action_import()["res_id"])
+        steps = {s.module_name: s for s in plan.step_ids}
+        self.assertEqual(steps["base"].area, "Core", "base is listed: not the area of mail")
+        self.assertEqual(steps["mail"].area, "Sales")
 
     def test_states_and_counts(self):
         self.assertEqual(self.steps["not_a_real_module_xyz"].state, "missing")
@@ -87,6 +98,13 @@ class TestStartupSetup(TransactionCase):
         with self.assertRaises(UserError):
             self.env["startup.setup.guide"].create({
                 "module_name": "base", "name": "No target", "target_type": "menu"})
+
+    def test_guide_target_of_wrong_kind(self):
+        guide = self.env["startup.setup.guide"].create({
+            "module_name": "base", "name": "Wrong kind", "target_type": "menu",
+            "target_ref": "base.action_res_users"})
+        with self.assertRaises(UserError):
+            guide._target_action(self.steps["base"])
 
     def test_empty_and_invalid_files(self):
         Import = self.env["startup.setup.import"]

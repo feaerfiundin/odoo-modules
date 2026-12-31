@@ -54,6 +54,9 @@ class StartupSetupImport(models.TransientModel):
             done.add(name)
             order.append(name)
 
+        # A listed module keeps its own area, even when an earlier one needs it.
+        for name, list_area in listed:
+            area[name] = list_area
         for name, list_area in listed:
             visit(name, name, list_area)
         return order, area, required_by, modules

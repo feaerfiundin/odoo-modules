@@ -15,7 +15,7 @@ Accepted format (the one of docker_odoo_openmes and odoo_startup)::
 import re
 
 NAME_RE = re.compile(r"^[a-z0-9_]+$")
-AREA_RE = re.compile(r"^##\s*area:\s*([a-z0-9_]+)\s*(?:\|\s*(.+?))?\s*$")
+AREA_RE = re.compile(r"^##\s*area:\s*([\w-]+)\s*(?:\|\s*(.+?))?\s*$", re.IGNORECASE)
 RULE_RE = re.compile(r"^#\s*[=\-─━#*]{5,}\s*$")
 HINTS = {"#git", "#apps"}
 

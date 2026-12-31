@@ -53,6 +53,12 @@ class StartupSetupGuide(models.Model):
                     ref=self.target_ref,
                 )
             )
+        # The XML ID must name a record of the kind the guide opens.
+        is_menu = record._name == "ir.ui.menu"
+        if self.target_type == "menu" and not is_menu:
+            raise UserError(_("%(ref)s is not a menu.", ref=self.target_ref))
+        if self.target_type != "menu" and not record._name.startswith("ir.actions."):
+            raise UserError(_("%(ref)s is not an action.", ref=self.target_ref))
         if self.target_type == "menu":
             if not record.action:
                 raise UserError(_("The menu %s does not open anything.", record.complete_name))

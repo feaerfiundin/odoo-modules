@@ -37,6 +37,11 @@ class TestModuleList(unittest.TestCase):
             [("mrp_tag", "Manufacturing"), ("mrp_note", "Manufacturing"), ("mrp_x", "Manufacturing"), ("queue_job", "base")],
         )
 
+    def test_area_header_case_insensitive(self):
+        modules, errors = module_list.parse("## Area: MRP | Manufacturing\nmrp\n")
+        self.assertEqual(errors, [])
+        self.assertEqual(modules, [("mrp", "Manufacturing")])
+
     def test_duplicates_and_errors(self):
         modules, errors = module_list.parse("﻿a_mod\nBad-Name\na_mod\ntwo names\n")
         self.assertEqual(modules, [("a_mod", "")])

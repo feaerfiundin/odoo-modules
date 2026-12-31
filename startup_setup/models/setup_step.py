@@ -14,6 +14,9 @@ from .setup_plan import FOCUS_PARAM
 _logger = logging.getLogger(__name__)
 
 ODOO_DIR = os.path.realpath(os.path.dirname(odoo.__file__)) + os.sep
+# Core addons: odoo/addons (packaged installs) and, in a source checkout, the
+# addons folder next to the odoo package.
+CORE_DIRS = (ODOO_DIR, os.path.realpath(os.path.join(ODOO_DIR, os.pardir, "addons")) + os.sep)
 INSTALLED = ("installed", "to upgrade")
 STATES = [
     ("missing", "Not available"),
@@ -27,7 +30,7 @@ STATES = [
 def is_core_module(name):
     """True when the module ships with Odoo itself (not in an extra addons path)."""
     path = get_module_path(name, display_warning=False)
-    return bool(path) and os.path.realpath(path).startswith(ODOO_DIR)
+    return bool(path) and os.path.realpath(path).startswith(CORE_DIRS)
 
 
 def record_error(dbname, step_ids, message):
@@ -218,6 +221,10 @@ class StartupSetupStep(models.Model):
         """
         ids, names, dbname = self.ids, sorted(self.mapped("module_name")), self.env.cr.dbname
         plan_ids = self.plan_id.ids
+        # Steps whose module is not installed yet: only these get an install date.
+        not_installed = self.search([("plan_id", "in", plan_ids), ("installed_date", "=", False)]).filtered(
+            lambda s: s.module_id.state not in INSTALLED
+        ).ids
         _logger.info("startup_setup: installing %s", ", ".join(names))
         try:
             result = self.module_id.button_immediate_install()
@@ -233,9 +240,7 @@ class StartupSetupStep(models.Model):
         Step.browse(ids).write({"last_error": False})
         # Every step of the plans whose module is now installed (dependencies
         # installed along with the selection included).
-        installed = Step.search([("plan_id", "in", plan_ids), ("installed_date", "=", False)]).filtered(
-            lambda s: s.module_id.state in INSTALLED
-        )
+        installed = Step.browse(not_installed).exists().filtered(lambda s: s.module_id.state in INSTALLED)
         installed.write({"installed_date": now})
         installed._sync_checks()
         self.env["ir.config_parameter"].sudo().set_param(FOCUS_PARAM, focus)

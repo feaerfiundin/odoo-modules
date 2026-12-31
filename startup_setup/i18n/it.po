@@ -802,3 +802,15 @@ msgstr "dipendenza circolare attraverso %s"
 #: model:ir.model.fields,help:startup_setup.field_startup_setup_import__file
 msgid "modules.txt: one technical name per line."
 msgstr "modules.txt: un nome tecnico per riga."
+
+#. module: startup_setup
+#. odoo-python
+#: code:addons/startup_setup/models/setup_guide.py:0
+msgid "%(ref)s is not a menu."
+msgstr "%(ref)s non è un menu."
+
+#. module: startup_setup
+#. odoo-python
+#: code:addons/startup_setup/models/setup_guide.py:0
+msgid "%(ref)s is not an action."
+msgstr "%(ref)s non è un'azione."
