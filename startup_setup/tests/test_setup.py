@@ -18,6 +18,10 @@ Bad Line!
 class TestStartupSetup(TransactionCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Plan imported from LIST: base, mail with its dependencies, a missing
+                 module and an invalid line
+        """
         super().setUpClass()
         wizard = cls.env["startup.setup.import"].create({
             "file": base64.b64encode(LIST.encode()),
@@ -29,6 +33,9 @@ class TestStartupSetup(TransactionCase):
         cls.steps = {s.module_name: s for s in cls.plan.step_ids}
 
     def test_import_order_and_origin(self):
+        """
+        Summary: Check: import order and origin
+        """
         self.assertEqual(self.plan.import_errors, "8: Bad Line!")
         names = self.plan.step_ids.sorted("sequence").mapped("module_name")
         # every module comes after its dependencies
@@ -51,6 +58,9 @@ class TestStartupSetup(TransactionCase):
         self.assertFalse(self.steps["not_a_real_module_xyz"].is_core)
 
     def test_listed_module_keeps_its_area(self):
+        """
+        Summary: Check: listed module keeps its area
+        """
         text = "## area: sales | Sales\nmail\n## area: core | Core\nbase\n"
         wizard = self.env["startup.setup.import"].create({"file": base64.b64encode(text.encode())})
         plan = self.env["startup.setup.plan"].browse(wizard.action_import()["res_id"])
@@ -59,6 +69,9 @@ class TestStartupSetup(TransactionCase):
         self.assertEqual(steps["mail"].area, "Sales")
 
     def test_states_and_counts(self):
+        """
+        Summary: Check: states and counts
+        """
         self.assertEqual(self.steps["not_a_real_module_xyz"].state, "missing")
         self.assertIn(self.steps["base"].state, ("done", "configure"))
         mail = self.steps["mail"]
@@ -74,6 +87,9 @@ class TestStartupSetup(TransactionCase):
             Step.search([("state", "like", "miss")])
 
     def test_guides_and_configuration(self):
+        """
+        Summary: Check: guides and configuration
+        """
         base = self.steps["base"]
         guides = self.env["startup.setup.guide"].search([("module_name", "=", "base")])
         self.assertEqual(base.check_ids.guide_id, guides)
@@ -95,11 +111,17 @@ class TestStartupSetup(TransactionCase):
             self.assertEqual(menu_guide._target_action(base)["type"], "ir.actions.act_window")
 
     def test_guide_target_required(self):
+        """
+        Summary: Check: guide target required
+        """
         with self.assertRaises(UserError):
             self.env["startup.setup.guide"].create({
                 "module_name": "base", "name": "No target", "target_type": "menu"})
 
     def test_guide_target_of_wrong_kind(self):
+        """
+        Summary: Check: guide target of wrong kind
+        """
         guide = self.env["startup.setup.guide"].create({
             "module_name": "base", "name": "Wrong kind", "target_type": "menu",
             "target_ref": "base.action_res_users"})
@@ -107,6 +129,9 @@ class TestStartupSetup(TransactionCase):
             guide._target_action(self.steps["base"])
 
     def test_empty_and_invalid_files(self):
+        """
+        Summary: Check: empty and invalid files
+        """
         Import = self.env["startup.setup.import"]
         with self.assertRaises(UserError):
             Import.create({"file": base64.b64encode(b"# only comments\n")}).action_import()
@@ -114,6 +139,9 @@ class TestStartupSetup(TransactionCase):
             Import.create({"file": base64.b64encode(b"\xff\xfe\x00bad")}).action_import()
 
     def test_install_next_without_pending(self):
+        """
+        Summary: Check: install next without pending
+        """
         plan = self.env["startup.setup.plan"].create({"name": "Empty"})
         with self.assertRaises(UserError):
             plan.action_install_next()

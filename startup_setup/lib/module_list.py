@@ -21,7 +21,12 @@ HINTS = {"#git", "#apps"}
 
 
 def _area_title(lines, index):
-    """Title of an area written as a comment between two rule lines, or None."""
+    """
+    Summary: Title of an area written as a comment between two rule lines
+    Parameters: lines - lines of the file
+                index - position of the comment line
+    Return: String, None when the line is not such a title
+    """
     if 0 < index < len(lines) - 1:
         before, line, after = (lines[i].strip() for i in (index - 1, index, index + 1))
         if RULE_RE.match(before) and RULE_RE.match(after) and not RULE_RE.match(line):
@@ -30,13 +35,13 @@ def _area_title(lines, index):
 
 
 def parse(text):
-    """Parse a module list.
-
-    :param str text: content of the file
-    :returns: ``(modules, errors)``. ``modules`` lists ``(name, area)`` in file
-        order, each name once (later duplicates are dropped); ``area`` is ""
-        before the first area. ``errors`` lists ``(line number, line)`` of
-        lines that are neither comments nor a valid module name.
+    """
+    Summary: Parse a module list
+    Parameters: text - content of the file
+    Return: Tuple (modules, errors). modules lists (name, area) in file order, each
+            name once (later duplicates are dropped); area is "" before the first
+            area. errors lists (line number, line) of lines that are neither
+            comments nor a valid module name
     """
     lines = text.lstrip("﻿").splitlines()
     modules, seen, errors = [], set(), []

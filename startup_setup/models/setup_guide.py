@@ -34,12 +34,22 @@ class StartupSetupGuide(models.Model):
 
     @api.constrains("target_type", "target_ref")
     def _check_target(self):
+        """
+        Summary: Menu and action guides need the XML ID of their target; raise UserError
+                 otherwise
+        """
         for guide in self:
             if guide.target_type in ("menu", "action") and not guide.target_ref:
                 raise UserError(_("Guide %s: set the XML ID of the menu or action to open.", guide.name))
 
     def _target_action(self, step):
-        """Return the action that opens the target of this guide for ``step``."""
+        """
+        Summary: Action that opens the target of this guide for a step: the settings, the
+                 action of a menu, or an action. Raise UserError when the target is not
+                 installed yet, is of the wrong kind or the menu opens nothing
+        Parameters: step - startup.setup.step
+        Return: Dict of the action, False for guides without a target
+        """
         self.ensure_one()
         if self.target_type == "settings":
             return step.action_open_settings()
@@ -86,10 +96,18 @@ class StartupSetupCheck(models.Model):
     ]
 
     def action_open_target(self):
+        """
+        Summary: Button "Open" of a guide task
+        Return: Dict of the action
+        """
         self.ensure_one()
         return self.guide_id._target_action(self.step_id)
 
     def action_toggle_done(self):
+        """
+        Summary: Switch the done flag of the guide tasks
+        Return: True
+        """
         for check in self:
             check.done = not check.done
         return True

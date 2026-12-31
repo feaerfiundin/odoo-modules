@@ -11,6 +11,9 @@ SPEC.loader.exec_module(module_list)
 
 class TestModuleList(unittest.TestCase):
     def test_areas_between_rules(self):
+        """
+        Summary: Check: areas between rules
+        """
         text = (
             "# header comment\n"
             "base_first\n"
@@ -29,6 +32,9 @@ class TestModuleList(unittest.TestCase):
         )
 
     def test_area_directive_and_hints(self):
+        """
+        Summary: Check: area directive and hints
+        """
         text = "## area: mrp | Manufacturing\nmrp_tag\n#apps mrp_note\nmrp_x # trailing\n## area: base\nqueue_job\n"
         modules, errors = module_list.parse(text)
         self.assertEqual(errors, [])
@@ -38,16 +44,25 @@ class TestModuleList(unittest.TestCase):
         )
 
     def test_area_header_case_insensitive(self):
+        """
+        Summary: Check: area header case insensitive
+        """
         modules, errors = module_list.parse("## Area: MRP | Manufacturing\nmrp\n")
         self.assertEqual(errors, [])
         self.assertEqual(modules, [("mrp", "Manufacturing")])
 
     def test_duplicates_and_errors(self):
+        """
+        Summary: Check: duplicates and errors
+        """
         modules, errors = module_list.parse("﻿a_mod\nBad-Name\na_mod\ntwo names\n")
         self.assertEqual(modules, [("a_mod", "")])
         self.assertEqual(errors, [(2, "Bad-Name"), (4, "two names")])
 
     def test_real_list(self):
+        """
+        Summary: Check: real list
+        """
         path = Path(__file__).resolve().parents[1] / "examples" / "modules.txt"
         modules, errors = module_list.parse(path.read_text(encoding="utf-8"))
         self.assertEqual(errors, [])

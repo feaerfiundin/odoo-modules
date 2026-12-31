@@ -35,6 +35,9 @@ class StartupSetupPlan(models.Model):
 
     @api.depends("step_ids.state", "step_ids.sequence")
     def _compute_counts(self):
+        """
+        Summary: Number of steps per state and the next step to install
+        """
         for plan in self:
             states = Counter(plan.step_ids.mapped("state"))
             plan.count_total = len(plan.step_ids)
@@ -45,18 +48,29 @@ class StartupSetupPlan(models.Model):
             plan.next_step_id = plan._pending_steps()[:1]
 
     def _pending_steps(self):
-        """Steps still to install, in install order."""
+        """
+        Summary: Steps still to install, in install order
+        Return: startup.setup.step
+        """
         return self.step_ids.sorted("sequence").filtered(lambda s: s.state == "pending")
 
     def action_install_next(self):
-        """Install the first module still to install (its dependencies come before it)."""
+        """
+        Summary: Install the first module still to install (its dependencies come before
+                 it); raise UserError when none is left
+        Return: Action of the install
+        """
         self.ensure_one()
         if not self.next_step_id:
             raise UserError(_("Every installable module of this plan is installed."))
         return self.next_step_id.action_install()
 
     def action_install_batch(self):
-        """Install the next modules to install, together (batch_size of them)."""
+        """
+        Summary: Install the next modules to install together (batch_size of them); raise
+                 UserError when batch_size is below 1 or none is left
+        Return: Action of the install
+        """
         self.ensure_one()
         if self.batch_size < 1:
             raise UserError(_("Set how many modules to install together (at least 1)."))
@@ -66,11 +80,19 @@ class StartupSetupPlan(models.Model):
         return steps._install(focus="plan:%d" % self.id)
 
     def action_refresh_guides(self):
-        """Add the checklist lines of guides added after the import."""
+        """
+        Summary: Add the checklist lines of guides added after the import
+        Return: True
+        """
         self.step_ids._sync_checks()
         return True
 
     def _open_steps(self, states):
+        """
+        Summary: List of the steps of this plan in some states, grouped by area
+        Parameters: states - list of step states
+        Return: Dict of the window action
+        """
         self.ensure_one()
         action = self.env["ir.actions.actions"]._for_xml_id("startup_setup.action_startup_setup_step")
         action["domain"] = [("plan_id", "=", self.id), ("state", "in", states)]
@@ -78,22 +100,42 @@ class StartupSetupPlan(models.Model):
         return action
 
     def action_open_pending(self):
+        """
+        Summary: Counter button: steps to install
+        Return: Dict of the window action
+        """
         return self._open_steps(["pending"])
 
     def action_open_configure(self):
+        """
+        Summary: Counter button: steps to configure
+        Return: Dict of the window action
+        """
         return self._open_steps(["configure"])
 
     def action_open_done(self):
+        """
+        Summary: Counter button: steps done
+        Return: Dict of the window action
+        """
         return self._open_steps(["done"])
 
     def action_open_problem(self):
+        """
+        Summary: Counter button: steps missing or blocked
+        Return: Dict of the window action
+        """
         return self._open_steps(["missing", "blocked"])
 
     @api.model
     def _action_open_current(self):
-        """Action of the menu entry and of the reload after an install: the
-        step installed alone, if it needs configuring; the plan of the last
-        install; otherwise the latest plan (or the import wizard)."""
+        """
+        Summary: Action of the menu entry and of the reload after an install: the step
+                 installed alone, if it needs configuring; the plan of the last install;
+                 otherwise the latest plan (or the import wizard). The stored focus is
+                 cleared
+        Return: Dict of the action
+        """
         params = self.env["ir.config_parameter"].sudo()
         kind, _sep, ident = (params.get_param(FOCUS_PARAM) or "").partition(":")
         params.set_param(FOCUS_PARAM, "")

@@ -20,26 +20,38 @@ class StartupSetupImport(models.TransientModel):
     name = fields.Char("Plan name", help="Defaults to the file name and the date.")
 
     def _read_text(self):
+        """
+        Summary: Text of the uploaded file; raise UserError when it is not UTF-8
+        Return: String
+        """
         try:
             return base64.b64decode(self.file).decode("utf-8")
         except (ValueError, UnicodeDecodeError) as error:
             raise UserError(_("The file is not a UTF-8 text file.")) from error
 
     def _resolve(self, listed):
-        """Return the install order of the listed modules and their dependencies.
-
-        Depth first, in list order: every module comes after its dependencies.
-        :param listed: list of ``(name, area)`` from the file
-        :returns: ``(order, area, required_by)`` where ``order`` lists names,
-            ``area`` maps name -> area (dependencies take the area of the first
-            listed module that needs them) and ``required_by`` maps name -> set
-            of listed modules
+        """
+        Summary: Install order of the listed modules and their dependencies: depth first, in
+                 list order, every module after its dependencies. A listed module keeps its
+                 own area; a dependency takes the area of the first listed module that
+                 needs it
+        Parameters: listed - list of (name, area) from the file
+        Return: Tuple (order, area, required_by, modules): names in install order, dict
+                name -> area, dict name -> set of listed modules needing it, dict
+                name -> ir.module.module
         """
         modules = {m.name: m for m in self.env["ir.module.module"].search([])}
         order, done, visiting = [], set(), set()
         area, required_by = {}, defaultdict(set)
 
         def visit(name, root, root_area):
+            """
+            Summary: Visit a module after its dependencies (cycles are skipped: the step state
+                     reports them)
+            Parameters: name      - module to visit
+                        root      - listed module the visit started from
+                        root_area - area of that listed module
+            """
             if name != root:
                 required_by[name].add(root)
             area.setdefault(name, root_area)
@@ -62,6 +74,12 @@ class StartupSetupImport(models.TransientModel):
         return order, area, required_by, modules
 
     def action_import(self):
+        """
+        Summary: Create a plan from the file: the module list of Odoo is updated, then one
+                 step per module in install order, with the guide tasks. Raise UserError
+                 when the file lists no module
+        Return: Dict of the form action of the plan
+        """
         self.ensure_one()
         listed, errors = module_list.parse(self._read_text())
         if not listed:
