@@ -107,18 +107,21 @@ class OpenmesCostAnalysis(models.Model):
                   FROM base b
                   LEFT JOIN stats s ON s.company_id = b.company_id AND s.product_id = b.product_id AND b.in_window
                   LEFT JOIN mad m ON m.company_id = b.company_id AND m.product_id = b.product_id AND b.in_window
+            ),
+            flagged AS (
+                SELECT sc.*,
+                       COALESCE(sc.in_window AND sc.n >= sc.min_orders AND abs(sc.z_score) > sc.threshold, false) AS anomaly
+                  FROM scored sc
             )
             SELECT sc.work_order_id AS id, sc.work_order_id, sc.company_id, sc.product_id, sc.date_done,
                    sc.qty, sc.scrap_qty, sc.scrap_rate, sc.total_cost, sc.material_cost, sc.labor_cost, sc.additional_cost,
                    sc.unit_cost, sc.unit_material, sc.unit_labor, sc.unit_additional, sc.in_window,
                    sc.n AS orders_in_window, sc.median_cost, sc.mean_cost, sc.mad, sc.z_score,
                    (sc.unit_cost - sc.median_cost) / NULLIF(sc.median_cost, 0) * 100 AS deviation_pct,
-                   COALESCE(sc.in_window AND sc.n >= sc.min_orders AND abs(sc.z_score) > sc.threshold, false) AS is_anomaly,
-                   CASE WHEN COALESCE(sc.in_window AND sc.n >= sc.min_orders AND abs(sc.z_score) > sc.threshold, false)
-                        THEN 1 ELSE 0 END AS anomaly_count,
-                   CASE WHEN COALESCE(sc.in_window AND sc.n >= sc.min_orders AND abs(sc.z_score) > sc.threshold, false)
-                        THEN CASE WHEN sc.z_score > 0 THEN 'high' ELSE 'low' END END AS direction,
-                   CASE WHEN COALESCE(sc.in_window AND sc.n >= sc.min_orders AND abs(sc.z_score) > sc.threshold, false) THEN
+                   sc.anomaly AS is_anomaly,
+                   CASE WHEN sc.anomaly THEN 1 ELSE 0 END AS anomaly_count,
+                   CASE WHEN sc.anomaly THEN CASE WHEN sc.z_score > 0 THEN 'high' ELSE 'low' END END AS direction,
+                   CASE WHEN sc.anomaly THEN
                         CASE WHEN sc.unit_material - sc.median_material >= sc.unit_labor - sc.median_labor
                               AND sc.unit_material - sc.median_material >= sc.unit_additional - sc.median_additional THEN 'material'
                              WHEN sc.unit_labor - sc.median_labor >= sc.unit_additional - sc.median_additional THEN 'labor'
@@ -126,7 +129,7 @@ class OpenmesCostAnalysis(models.Model):
                    END AS driver,
                    CASE WHEN COALESCE(sc.in_window AND sc.n >= sc.min_orders AND sc.z_score > sc.threshold, false)
                         THEN (sc.unit_cost - sc.median_cost) * sc.qty ELSE 0 END AS excess_cost
-              FROM scored sc
+              FROM flagged sc
             )
             """
         )
