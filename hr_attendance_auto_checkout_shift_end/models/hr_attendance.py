@@ -176,14 +176,17 @@ class HrAttendance(models.Model):
         )._fix_auto_check_out()
         return res
 
+    def _flag_auto_standard(self):
+        self._flag_anomaly(
+            "auto_standard",
+            _("Check-out forgotten: closed with the tolerance."),
+        )
+
     def _fix_auto_check_out(self):
         now = fields.Datetime.now()
         for attendance in self:
             if not attendance.employee_id.company_id.auto_check_out_at_shift_end:
-                attendance._flag_anomaly(
-                    "auto_standard",
-                    _("Check-out forgotten: closed with the tolerance."),
-                )
+                attendance._flag_auto_standard()
                 continue
             intervals, check_in = attendance._get_check_in_day_intervals()
             if not intervals:
@@ -204,10 +207,7 @@ class HrAttendance(models.Model):
                       "following badges. No hours are counted."),
                 )
             elif shift_end > now or attendance._overlaps_other_attendance(shift_end):
-                attendance._flag_anomaly(
-                    "auto_standard",
-                    _("Check-out forgotten: closed with the tolerance."),
-                )
+                attendance._flag_auto_standard()
             else:
                 attendance._close_with_anomaly(
                     shift_end,
