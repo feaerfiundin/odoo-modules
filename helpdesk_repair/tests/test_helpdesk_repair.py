@@ -2,7 +2,7 @@ from markupsafe import Markup
 
 from odoo.tests import TransactionCase
 
-from odoo.addons.steda_helpdesk_repair.hooks import post_init_hook
+from odoo.addons.helpdesk_repair.hooks import post_init_hook
 
 
 class TestHelpdeskRepair(TransactionCase):

@@ -1,6 +1,6 @@
 # Changelog
 
-Modifiche rilevanti di `steda_helpdesk_repair`.
+Modifiche rilevanti di `helpdesk_repair`.
 Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); le versioni seguono il
 manifest (`18.0.x.y.z`). Fra parentesi i commit.
 

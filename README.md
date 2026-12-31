@@ -20,7 +20,7 @@ un modulo per cartella, branch `18.0`). Tutti i nuovi moduli Odoo vanno aggiunti
 | [stock_terminal_lite](stock_terminal_lite/) | Pagine leggere `/magazzino` per terminali (anche browser vecchi): inventario, prelievi, ricevimenti, trasferimenti con verifica continua della giacenza; etichette QR | AGPL-3 |
 | [web_responsive_app_badge](web_responsive_app_badge/) | Contatore dei messaggi da leggere sull'icona di Comunicazioni e schermata delle icone dopo il login (richiede `web_responsive` di OCA/web) | AGPL-3 |
 | [startup_setup](startup_setup/) | Installazione e configurazione guidata dei moduli da `modules.txt` | AGPL-3 |
-| [steda_helpdesk_repair](steda_helpdesk_repair/) | Riparazioni dai ticket helpdesk e viceversa, collegate fra loro (richiede `helpdesk_mgmt` e `helpdesk_product` di OCA/helpdesk) | AGPL-3 |
+| [helpdesk_repair](helpdesk_repair/) | Riparazioni dai ticket helpdesk e viceversa, collegate fra loro (richiede `helpdesk_mgmt` e `helpdesk_product` di OCA/helpdesk) | AGPL-3 |
 
 ## Strumenti di progetto
 

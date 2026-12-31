@@ -33,7 +33,7 @@ Il modulo ha `auto_install`: si installa da solo quando le dipendenze sono prese
   passerebbero anche ai ricambi).
 - `models/tools.py`: azione che apre un form, azienda del documento di partenza.
 - `hooks.py`: collegamento dello storico all'installazione (SQL).
-- Test: `odoo-bin -u steda_helpdesk_repair --test-tags /steda_helpdesk_repair`.
+- Test: `odoo-bin -u helpdesk_repair --test-tags /helpdesk_repair`.
 
 Il nome tecnico del modulo resta quello storico: cambiarlo su un database installato richiede
 una migrazione dei riferimenti (moduli, XML ID, viste).
