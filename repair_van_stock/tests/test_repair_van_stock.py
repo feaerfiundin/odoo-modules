@@ -64,11 +64,14 @@ class TestRepairVanStock(TransactionCase):
         repair.location_id = self.stock
         return repair
 
-    def _reserved(self, repair):
+    def _by_location(self, move_lines):
         res = {}
-        for ml in repair.move_ids.move_line_ids:
+        for ml in move_lines:
             res[ml.location_id] = res.get(ml.location_id, 0) + ml.quantity
         return res
+
+    def _reserved(self, repair):
+        return self._by_location(repair.move_ids.move_line_ids)
 
     def test_default_from_technician(self):
         repair = self._repair(1, user_id=self.tech.id)
@@ -148,10 +151,7 @@ class TestRepairVanStock(TransactionCase):
         })
         move._action_confirm()
         move._action_assign()
-        res = {}
-        for ml in move.move_line_ids:
-            res[ml.location_id] = res.get(ml.location_id, 0) + ml.quantity
-        return move, res
+        return move, self._by_location(move.move_line_ids)
 
     def test_transfer_warehouse_first(self):
         move, reserved = self._internal_move(2)
