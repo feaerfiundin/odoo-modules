@@ -30,14 +30,19 @@ class RepairOrder(models.Model):
         """Valori dal ticket (pulsante "Crea riparazione"). Chiave di contesto dedicata e non
         default_*: quelle passerebbero anche ai ricambi creati insieme alla riparazione."""
         res = super().default_get(fields_list)
-        ticket = self.env["helpdesk.ticket"].browse(
-            self.env.context.get("helpdesk_repair_from_ticket_id")
-        ).exists()
+        ticket = self._source_ticket()
         if ticket:
             res.update(
                 {k: v for k, v in self._vals_from_ticket(ticket).items() if k in fields_list}
             )
         return res
+
+    def _source_ticket(self):
+        return (
+            self.env["helpdesk.ticket"]
+            .browse(self.env.context.get("helpdesk_repair_from_ticket_id"))
+            .exists()
+        )
 
     @api.model
     def _vals_from_ticket(self, ticket):
