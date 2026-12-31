@@ -1,3 +1,5 @@
+from collections import Counter
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -34,13 +36,17 @@ class StartupSetupPlan(models.Model):
     @api.depends("step_ids")
     def _compute_counts(self):
         for plan in self:
-            steps = plan.step_ids
-            plan.count_total = len(steps)
-            plan.count_pending = len(steps.filtered(lambda s: s.state == "pending"))
-            plan.count_configure = len(steps.filtered(lambda s: s.state == "configure"))
-            plan.count_done = len(steps.filtered(lambda s: s.state == "done"))
-            plan.count_problem = len(steps.filtered(lambda s: s.state in ("missing", "blocked")))
-            plan.next_step_id = steps.sorted("sequence").filtered(lambda s: s.state == "pending")[:1]
+            states = Counter(plan.step_ids.mapped("state"))
+            plan.count_total = len(plan.step_ids)
+            plan.count_pending = states["pending"]
+            plan.count_configure = states["configure"]
+            plan.count_done = states["done"]
+            plan.count_problem = states["missing"] + states["blocked"]
+            plan.next_step_id = plan._pending_steps()[:1]
+
+    def _pending_steps(self):
+        """Steps still to install, in install order."""
+        return self.step_ids.sorted("sequence").filtered(lambda s: s.state == "pending")
 
     def action_install_next(self):
         """Install the first module still to install (its dependencies come before it)."""
@@ -54,7 +60,7 @@ class StartupSetupPlan(models.Model):
         self.ensure_one()
         if self.batch_size < 1:
             raise UserError(_("Set how many modules to install together (at least 1)."))
-        steps = self.step_ids.sorted("sequence").filtered(lambda s: s.state == "pending")[: self.batch_size]
+        steps = self._pending_steps()[: self.batch_size]
         if not steps:
             raise UserError(_("Every installable module of this plan is installed."))
         return steps._install(focus="plan:%d" % self.id)
