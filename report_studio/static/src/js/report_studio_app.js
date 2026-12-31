@@ -97,7 +97,11 @@ const ALIGNMENTS = [
     ["justify", "fa-align-justify"],
 ];
 
-// Optional properties always present in the editor (panel reactivity).
+/*
+ * Summary: Optional properties always present in the editor (panel reactivity)
+ * Parameters: block - block of the definition, changed in place
+ * Return: The block
+ */
 function ensureEditorKeys(block) {
     if (ALIGN_TYPES.includes(block.type) && block.align === undefined) block.align = "";
     if (block.vpos === undefined && !["column", "cell"].includes(block.type)) block.vpos = "";
@@ -165,10 +169,15 @@ td.o_rs_cv_column, td.o_rs_cv_cell { outline-offset: -2px; }
 .o_rs_cv_drop.o_rs_box { border: 2px dashed #017e84; background: rgba(1, 126, 132, .08); }
 `;
 
-// Field paths of a block relative to the document model: field and condition
-// paths, table sources (table columns are relative to the source lines).
-// Blocks inside a section with a source use its fields, unless they set
-// use_document: only the paths relative to the document are visited.
+/*
+ * Summary: Field paths of a block relative to the document model: field and condition
+ *          paths, table sources (table columns are relative to the source lines).
+ *          Blocks inside a section with a source use its fields, unless they set
+ *          use_document: only the paths relative to the document are visited
+ * Parameters: block    - block to visit
+ *             fn       - function (object, key) called on every root path
+ *             inSource - true inside a section with a source
+ */
 function walkRootPaths(block, fn, inSource = false) {
     const root = !inSource || block.use_document;
     if (root) {
@@ -189,8 +198,14 @@ const sectionLayout = (block) => ({
     position: block.position || "flow",
 });
 
-// Copy of a block with every root path prefixed ("name" -> "partner_id.name")
-// or unprefixed (the opposite), for reusable blocks.
+/*
+ * Summary: Copy of a block with every root path prefixed ("name" -> "partner_id.name")
+ *          or unprefixed (the opposite), for reusable blocks
+ * Parameters: block  - block to copy
+ *             prefix - path of the linking field, without the final dot
+ *             remove - true to take the prefix away
+ * Return: The copy
+ */
 function withPathPrefix(block, prefix, remove = false) {
     const copy = JSON.parse(JSON.stringify(block));
     if (prefix) {
@@ -206,7 +221,12 @@ function withPathPrefix(block, prefix, remove = false) {
     return copy;
 }
 
-// Does the block (or one of its descendants) own this list of children?
+/*
+ * Summary: Does the block (or one of its descendants) own this list of children?
+ * Parameters: block - block to search
+ *             list  - array of children
+ * Return: Boolean
+ */
 function ownsList(block, list) {
     if (block.children === list) return true;
     return (block.children || []).some((child) => ownsList(child, list));
@@ -217,10 +237,20 @@ const CANVAS_DELAY = 400;
 let uidCounter = 0;
 const nextUid = () => ++uidCounter;
 
+/*
+ * Summary: New block of a type, complete with the keys the editor panels need
+ * Parameters: type - block type
+ * Return: Block
+ */
 function defaultBlock(type) {
     return ensureEditorKeys(baseBlock(type));
 }
 
+/*
+ * Summary: New block of a type with its default values and a new _uid
+ * Parameters: type - block type
+ * Return: Block
+ */
 function baseBlock(type) {
     const base = { _uid: nextUid(), type };
     switch (type) {
@@ -270,8 +300,12 @@ function baseBlock(type) {
     return base;
 }
 
-// Add _uid to blocks and columns, for the editor only, and complete the
-// blocks saved before the font controls and the column widths existed.
+/*
+ * Summary: Add _uid to blocks and columns, for the editor only, and complete the
+ *          blocks saved before the font controls and the column widths existed
+ * Parameters: block - saved block, changed in place
+ * Return: The block
+ */
 function withUids(block) {
     const copy = { ...block, _uid: nextUid() };
     if (Array.isArray(block.children)) copy.children = block.children.map(withUids);
@@ -307,7 +341,11 @@ function withUids(block) {
     return ensureEditorKeys(copy);
 }
 
-// Only the font properties that are set; undefined when none.
+/*
+ * Summary: Only the font properties that are set; undefined when none
+ * Parameters: font - font settings of a block
+ * Return: Object, or undefined
+ */
 function cleanFont(font) {
     const out = {};
     if (font?.size) out.size = Number(font.size);
@@ -317,6 +355,11 @@ function cleanFont(font) {
     return Object.keys(out).length ? out : undefined;
 }
 
+/*
+ * Summary: Value typed in a condition: true, false, null, a number or the text
+ * Parameters: text - text typed
+ * Return: Boolean, null, number or string
+ */
 function parseLiteral(text) {
     if (text === "" || text === null || text === undefined) return null;
     if (text === "true") return true;
@@ -326,7 +369,11 @@ function parseLiteral(text) {
     return String(text);
 }
 
-// Translations {language: text} without the empty ones; undefined when none.
+/*
+ * Summary: Translations {language: text} without the empty ones; undefined when none
+ * Parameters: translations - object {language: text}
+ * Return: Object, or undefined
+ */
 function cleanTranslations(translations) {
     const out = Object.fromEntries(
         Object.entries(translations || {}).filter(([, text]) => typeof text === "string" && text.trim())
@@ -342,7 +389,12 @@ const TRANSLATION_KEY = {
     text: "translations",
 };
 
-// Languages in which the report has at least one translated text.
+/*
+ * Summary: Languages in which the report has at least one translated text
+ * Parameters: blocks - blocks to visit
+ *             found  - languages found so far
+ * Return: Set of language codes
+ */
 function translatedLangs(blocks, found = new Set()) {
     for (const block of blocks) {
         for (const tr of [block.translations, block.label_translations, block.title?.translations,
@@ -354,7 +406,11 @@ function translatedLangs(blocks, found = new Set()) {
     return found;
 }
 
-// Remove the _uid and normalize the values before sending to the server.
+/*
+ * Summary: Remove the _uid and normalize the values before sending to the server
+ * Parameters: block - block of the editor
+ * Return: Block ready for the server
+ */
 function cleanBlock(block) {
     const { _uid, ...rest } = block;
     const out = { ...rest };
@@ -454,6 +510,11 @@ function cleanBlock(block) {
     return out;
 }
 
+/*
+ * Summary: Definition ready for the server: clean blocks, layout and language options
+ * Parameters: definition - definition of the editor
+ * Return: Object
+ */
 function cleanDefinition(definition) {
     const out = {
         layout: definition.layout || "external",
@@ -466,11 +527,22 @@ function cleanDefinition(definition) {
     return out;
 }
 
-// Readable message from an Odoo RPC error (UserError, ValidationError...).
+/*
+ * Summary: Readable message from an Odoo RPC error (UserError, ValidationError...)
+ * Parameters: error    - error of an RPC call
+ *             fallback - text when the error has no message
+ * Return: String
+ */
 function errorMessage(error, fallback) {
     return error?.data?.message || (typeof error?.message === "string" && error.message) || fallback;
 }
 
+/*
+ * Summary: Find a block by _uid in the tree
+ * Parameters: children - blocks to search
+ *             target   - _uid of the block
+ * Return: Object {node, list, index}, or null
+ */
 function findNode(children, target) {
     for (let index = 0; index < children.length; index++) {
         const node = children[index];
@@ -495,6 +567,10 @@ class PreviewDialog extends Component {
         recordId: [Number, Boolean],
     };
 
+    /*
+     * Summary: Services and state of the preview; the PDF is loaded before the popup
+     *          opens and its URL is released on close
+     */
     setup() {
         this.notification = useService("notification");
         this.state = useState({ recordId: this.props.recordId, url: null, loading: false, error: "" });
@@ -502,11 +578,20 @@ class PreviewDialog extends Component {
         onWillUnmount(() => this.state.url && URL.revokeObjectURL(this.state.url));
     }
 
+    /*
+     * Summary: Another record chosen: load its preview
+     * Parameters: ev - change event of the input
+     */
     onRecordChange(ev) {
         this.state.recordId = parseInt(ev.target.value);
         this.load();
     }
 
+    /*
+     * Summary: Load the PDF of the definition on the chosen record from the preview
+     *          route; errors are shown in the popup
+     * Return: Promise
+     */
     async load() {
         if (!this.state.recordId) {
             this.state.error = _t("No record available for the preview.");
@@ -541,6 +626,11 @@ export class ReportStudioApp extends Component {
     static components = { Dropdown, DropdownItem, FieldSelector, CompanyColorInput };
     static props = ["*"];
 
+    /*
+     * Summary: State of the editor and services. Before the first render: user rights,
+     *          languages and labels, then the editor, the new report page or the list
+     *          depending on the action parameters
+     */
     setup() {
         this.orm = useService("orm");
         this.notification = useService("notification");
@@ -644,7 +734,10 @@ export class ReportStudioApp extends Component {
         );
     }
 
-    // Translated labels of toolbox, margins, alignments and separator styles.
+    /*
+     * Summary: Translated labels of toolbox, margins, alignments and separator styles
+     * Parameters: labels - labels from rs.report.get_editor_labels
+     */
     setLabels(labels) {
         this.labels = labels;
         this.blockLabels = labels.blocks;
@@ -663,8 +756,11 @@ export class ReportStudioApp extends Component {
         this.cssPresets = labels.css_classes;
     }
 
-    // Toolbox groups: Content, Custom Content (only when there are reusable
-    // blocks for this report), Layout.
+    /*
+     * Summary: Toolbox groups: Content, Custom Content (only when there are reusable
+     *          blocks for this report), Layout
+     * Return: Array of groups {label, items}
+     */
     get blockGroups() {
         const custom = this.state.customBlocks.map((block) => ({
             type: "custom",
@@ -683,8 +779,11 @@ export class ReportStudioApp extends Component {
 
     // ----- list -----
 
-    // Back to the Saved Layouts list: restore the one we came from (with its
-    // search, filters and groupings), otherwise open it from scratch.
+    /*
+     * Summary: Back to the Saved Layouts list: restore the one we came from (with its
+     *          search, filters and groupings), otherwise open it from scratch
+     * Return: Promise
+     */
     async goToList() {
         const stack = this.env.config?.breadcrumbs || [];
         if (stack.length > 1) {
@@ -698,12 +797,21 @@ export class ReportStudioApp extends Component {
         await this.action.doAction("report_studio.action_rs_report_list", { clearBreadcrumbs: true });
     }
 
+    /*
+     * Summary: Back to the list (button of the new report page)
+     * Return: Promise
+     */
     showList() {
         return this.goToList();
     }
 
     // ----- new report -----
 
+    /*
+     * Summary: New report page: empty fields, models and starting documents from the
+     *          server
+     * Return: Promise
+     */
     async openNew() {
         this.state.newName = "";
         this.state.newModel = "";
@@ -713,18 +821,34 @@ export class ReportStudioApp extends Component {
         this.state.view = "new";
     }
 
+    /*
+     * Summary: Starting documents of Odoo and of the modules
+     * Return: Array
+     */
     get nativeSources() {
         return this.state.sources.filter((s) => s.key.startsWith("action:"));
     }
 
+    /*
+     * Summary: Starting documents among the Studio reports
+     * Return: Array
+     */
     get studioSources() {
         return this.state.sources.filter((s) => s.key.startsWith("report:"));
     }
 
+    /*
+     * Summary: Starting document chosen
+     * Parameters: ev - change event of the input
+     */
     onNewSourceChange(ev) {
         this.state.newSource = ev.target.value;
     }
 
+    /*
+     * Summary: Button "Open Visual Editor": a copy of the starting document after a
+     *          confirmation, otherwise a new empty report; the name is required
+     */
     onOpenVisualEditor() {
         if (!this.state.newName) {
             this.notification.add(_t("Enter the report name"), { type: "warning" });
@@ -737,6 +861,11 @@ export class ReportStudioApp extends Component {
         }
     }
 
+    /*
+     * Summary: Create an empty report on the chosen model and open it; the model is
+     *          required
+     * Return: Promise
+     */
     async createNew() {
         if (!this.state.newModel) {
             this.notification.add(_t("Choose the model"), { type: "warning" });
@@ -749,6 +878,10 @@ export class ReportStudioApp extends Component {
         await this.openEditor(newId);
     }
 
+    /*
+     * Summary: Ask before creating the editable copy of the starting document, then
+     *          open it
+     */
     confirmCopy() {
         this.dialog.add(ConfirmationDialog, {
             title: _t("Create Editable Copy"),
@@ -769,12 +902,21 @@ export class ReportStudioApp extends Component {
 
     // ----- editor -----
 
+    /*
+     * Summary: Open a report in the editor
+     * Parameters: reportId - id of the rs.report
+     * Return: Promise
+     */
     async openEditor(reportId) {
         await this.selectReport(reportId);
         this.state.view = "edit";
     }
 
-    // Fields of a model, read once and cached.
+    /*
+     * Summary: Fields of a model, read once and cached
+     * Parameters: model - technical name of the model
+     * Return: Promise of the field list
+     */
     async fetchFields(model) {
         if (!this.state.fieldCache[model]) {
             this.state.fieldCache[model] = await this.orm.call("rs.report", "get_model_fields", [model]);
@@ -782,9 +924,13 @@ export class ReportStudioApp extends Component {
         return this.state.fieldCache[model];
     }
 
-    // Load the fields of the models linked to tables, to suggest the columns.
-    // Load the fields of the models reached by table and section sources,
-    // following the context of each block (sections with a source).
+    /*
+     * Summary: Load the fields of the models reached by table and section sources,
+     *          following the context of each block (sections with a source)
+     * Parameters: blocks - blocks to visit
+     *             model  - model of their paths
+     * Return: Promise
+     */
     async loadTableFields(blocks, model = this.state.modelName) {
         for (const block of blocks) {
             const base = block.use_document ? this.state.modelName : model;
@@ -798,8 +944,12 @@ export class ReportStudioApp extends Component {
         }
     }
 
-    // Model the paths of a block are relative to: the document model, or the
-    // model of the closest section with a source ("use_document" resets it).
+    /*
+     * Summary: Model the paths of a block are relative to: the document model, or the
+     *          model of the closest section with a source ("use_document" resets it)
+     * Parameters: uid - _uid of the block
+     * Return: String, technical name of the model
+     */
     contextModel(uid) {
         const path = this.pathOfUid(uid);
         let model = this.state.modelName;
@@ -818,7 +968,11 @@ export class ReportStudioApp extends Component {
         return model;
     }
 
-    // Is the block inside a section with a source (so it can opt out)?
+    /*
+     * Summary: Is the block inside a section with a source (so it can opt out)?
+     * Parameters: uid - _uid of the block
+     * Return: Boolean
+     */
     inSourcedSection(uid) {
         const path = this.pathOfUid(uid);
         if (!path) return false;
@@ -834,10 +988,22 @@ export class ReportStudioApp extends Component {
         return sourced;
     }
 
+    /*
+     * Summary: Whether a field is a many2one (filter of the source selectors)
+     * Parameters: field - field description
+     * Return: Boolean
+     */
     isMany2one(field) {
         return field.type === "many2one";
     }
 
+    /*
+     * Summary: Source of a section changed: load the fields of the new model, and
+     *          those of the blocks inside
+     * Parameters: block - block of the definition
+     *             value - path of the source
+     * Return: Promise
+     */
     async onSectionSource(block, value) {
         block.source = value;
         this.markDirty();
@@ -846,11 +1012,23 @@ export class ReportStudioApp extends Component {
         await this.loadTableFields(this.state.definition.children);
     }
 
+    /*
+     * Summary: Fields of the document instead of those of the section source
+     * Parameters: block - block of the definition
+     *             ev    - change event of the input
+     */
     onUseDocument(block, ev) {
         block.use_document = ev.target.checked;
         this.markDirty();
     }
 
+    /*
+     * Summary: Section width: mode (full, percent, mm) and value, with a default when
+     *          a width mode has none
+     * Parameters: block - block of the definition
+     *             key   - "mode" or "value"
+     *             ev    - change event of the input
+     */
     onSectionWidth(block, key, ev) {
         block.width[key] = key === "value" ? Number(ev.target.value) || null : ev.target.value;
         if (key === "mode" && block.width.mode !== "full" && !block.width.value) {
@@ -859,6 +1037,12 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Positive section size up to 400, null when empty
+     * Parameters: block - block of the definition
+     *             key   - key of the size
+     *             ev    - change event of the input
+     */
     onSectionNumber(block, key, ev) {
         const value = Number(ev.target.value);
         block[key] = value > 0 ? Math.min(value, 400) : null;
@@ -866,12 +1050,21 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Reusable blocks usable in this report (none on error)
+     * Return: Promise
+     */
     async loadCustomBlocks() {
         this.state.customBlocks = await this.orm
             .call("rs.report", "get_blocks_for_model", [this.state.modelName, this.state.reportId || false])
             .catch(() => []);
     }
 
+    /*
+     * Summary: Up to 50 records of the report model, for the visual view and the
+     *          preview (none without the read access)
+     * Return: Promise
+     */
     async loadRecords() {
         try {
             this.state.records = await this.orm.searchRead(
@@ -885,6 +1078,12 @@ export class ReportStudioApp extends Component {
         }
     }
 
+    /*
+     * Summary: Load a report in the editor: settings, fields, the draft or the active
+     *          version, reusable blocks, templates, records, then the visual view
+     * Parameters: reportId - id of the rs.report
+     * Return: Promise
+     */
     async selectReport(reportId) {
         const [report] = await this.orm.read(
             "rs.report",
@@ -936,10 +1135,18 @@ export class ReportStudioApp extends Component {
         this.refreshCanvas();
     }
 
+    /*
+     * Summary: Back to the list (button of the editor)
+     * Return: Promise
+     */
     backToList() {
         return this.showList();
     }
 
+    /*
+     * Summary: Definition being edited, as sent to the server
+     * Return: JSON string
+     */
     currentDefinitionJson() {
         if (this.state.mode === "qweb") {
             return JSON.stringify({ mode: "qweb", arch: this.state.qwebText });
@@ -947,15 +1154,22 @@ export class ReportStudioApp extends Component {
         return JSON.stringify(cleanDefinition(this.state.definition));
     }
 
-    // ----- vista visuale -----
+    // ----- visual view -----
 
-    // Redraw the page after a pause in the changes (typing does not call the
-    // server for every key).
+    /*
+     * Summary: Redraw the page after a pause in the changes (typing does not call the
+     *          server for every key)
+     */
     scheduleCanvas() {
         clearTimeout(this.canvasTimer);
         this.canvasTimer = setTimeout(() => this.refreshCanvas(), CANVAS_DELAY);
     }
 
+    /*
+     * Summary: Ask the server for the HTML of the visual view on the chosen record, in
+     *          the language being edited; not for free QWeb reports
+     * Return: Promise
+     */
     async refreshCanvas() {
         clearTimeout(this.canvasTimer);
         if (this.state.mode === "qweb" || !this.state.reportId) return;
@@ -981,6 +1195,12 @@ export class ReportStudioApp extends Component {
         }
     }
 
+    /*
+     * Summary: Set up the iframe after loading: style, selection by click, drag and
+     *          drop and toolbar, then the scroll it had
+     * Parameters: frame  - iframe of the visual view
+     *             scroll - scroll position to restore
+     */
     setupCanvas(frame, scroll) {
         const doc = frame.contentDocument;
         if (!doc) return;
@@ -999,6 +1219,9 @@ export class ReportStudioApp extends Component {
         this.highlightSelection();
     }
 
+    /*
+     * Summary: Highlight the selected block in the iframe and move the toolbar to it
+     */
     highlightSelection() {
         const doc = this.canvasRef.el?.contentDocument;
         if (!doc) return;
@@ -1011,7 +1234,11 @@ export class ReportStudioApp extends Component {
 
     // ----- canvas: toolbar of the selected block, hover name, drag & drop -----
 
-    // "Field · Order no.": block name and its label or main setting.
+    /*
+     * Summary: "Field · Order no.": block name and its label or main setting
+     * Parameters: block - block of the definition
+     * Return: String
+     */
     blockCaption(block) {
         const name = this.blockLabels?.[block.type] || block.type;
         let detail = "";
@@ -1031,7 +1258,10 @@ export class ReportStudioApp extends Component {
         return detail ? `${name} · ${detail}` : name;
     }
 
-    // Toolbar, hover name and drop indicator live in the iframe document.
+    /*
+     * Summary: Toolbar, hover name and drop indicator live in the iframe document
+     * Parameters: doc - iframe document
+     */
     setupCanvasTools(doc) {
         const make = (tag, className, title, icon) => {
             const el = doc.createElement(tag);
@@ -1091,7 +1321,13 @@ export class ReportStudioApp extends Component {
         doc.addEventListener("dragend", () => this.endDrag());
     }
 
-    // Absolute position just above an element (inside it when at the top of the page).
+    /*
+     * Summary: Absolute position just above an element (inside it when at the top of
+     *          the page)
+     * Parameters: doc - iframe document
+     *             box - element to place
+     *             el  - reference element
+     */
     placeAbove(doc, box, el) {
         const rect = el.getBoundingClientRect();
         const win = doc.defaultView;
@@ -1101,6 +1337,11 @@ export class ReportStudioApp extends Component {
         box.style.left = `${Math.max(rect.left + win.scrollX, 0)}px`;
     }
 
+    /*
+     * Summary: Place the toolbar on the selected block, or hide it
+     * Parameters: doc - iframe document
+     *             el  - element of the selected block
+     */
     placeToolbar(doc, el) {
         const tools = this.canvasTools;
         if (!tools || tools.bar.ownerDocument !== doc) return;
@@ -1120,8 +1361,13 @@ export class ReportStudioApp extends Component {
         this.placeAbove(doc, tools.bar, el);
     }
 
-    // Where a dragged block would land: before/after a block, inside a container
-    // (Section, Column, Condition: middle of it), or at the end of the page.
+    /*
+     * Summary: Where a dragged block would land: before/after a block, inside a
+     *          container (Section, Column, Condition: middle of it), or at the end of
+     *          the page
+     * Parameters: ev - drag event
+     * Return: Object {list, index, el, inside}, or null
+     */
     dropTarget(ev) {
         const root = this.state.definition.children;
         const el = ev.target.closest?.("[data-rs-path]");
@@ -1141,6 +1387,12 @@ export class ReportStudioApp extends Component {
         return { list: found.list, index: found.index + (after ? 1 : 0), el, mode: after ? "after" : "before" };
     }
 
+    /*
+     * Summary: Drag over the page: show the drop indicator where the block would land,
+     *          unless the move is not allowed
+     * Parameters: ev  - drag event
+     *             doc - iframe document
+     */
     onCanvasDragOver(ev, doc) {
         const payload = this.dragPayload;
         if (!payload) return;
@@ -1176,6 +1428,12 @@ export class ReportStudioApp extends Component {
         }
     }
 
+    /*
+     * Summary: Drop: a new block, a reusable block or the moved block goes where the
+     *          indicator was
+     * Parameters: ev - drop event
+     * Return: Promise
+     */
     async onCanvasDrop(ev) {
         ev.preventDefault();
         const payload = this.dragPayload;
@@ -1203,13 +1461,20 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: End of a drag: clear its state and hide the indicator
+     */
     endDrag() {
         this.dragPayload = null;
         this.dropInfo = null;
         if (this.canvasTools) this.canvasTools.drop.style.display = "none";
     }
 
-    // Drag a new block (or a reusable one) from the toolbox into the page.
+    /*
+     * Summary: Drag a new block (or a reusable one) from the toolbox into the page
+     * Parameters: ev   - drag event
+     *             item - toolbox entry
+     */
     onToolDragStart(ev, item) {
         this.dragPayload =
             item.type === "custom"
@@ -1219,7 +1484,11 @@ export class ReportStudioApp extends Component {
         ev.dataTransfer.effectAllowed = "copy";
     }
 
-    // Position in the tree ("0.2.1") <-> _uid of the block in the editor.
+    /*
+     * Summary: Position in the tree ("0.2.1") <-> _uid of the block in the editor
+     * Parameters: path - position in the tree
+     * Return: _uid, or null
+     */
     uidAtPath(path) {
         let list = this.state.definition.children;
         let node = null;
@@ -1231,6 +1500,13 @@ export class ReportStudioApp extends Component {
         return node._uid;
     }
 
+    /*
+     * Summary: Position in the tree of a block
+     * Parameters: uid      - _uid of the block
+     *             children - blocks to search
+     *             prefix   - position of their parent
+     * Return: String, or null
+     */
     pathOfUid(uid, children = this.state.definition.children, prefix = "") {
         if (!uid) return null;
         for (let index = 0; index < children.length; index++) {
@@ -1247,20 +1523,33 @@ export class ReportStudioApp extends Component {
 
     // ----- blocks and properties -----
 
+    /*
+     * Summary: Selected block
+     * Return: Block, or null
+     */
     get selected() {
         if (!this.state.selectedUid) return null;
         const found = findNode(this.state.definition.children, this.state.selectedUid);
         return found ? found.node : null;
     }
 
+    /*
+     * Summary: _uid of the block containing the selection
+     * Return: _uid, or null at the page level
+     */
     get selectedParentUid() {
         const path = this.pathOfUid(this.state.selectedUid);
         if (!path || !path.includes(".")) return null;
         return this.uidAtPath(path.split(".").slice(0, -1).join("."));
     }
 
-    // Model reached by a dotted path from the report model, from the cached
-    // fields ("" when unknown or not loaded yet).
+    /*
+     * Summary: Model reached by a dotted path from the report model, from the cached
+     *          fields ("" when unknown or not loaded yet)
+     * Parameters: path - dotted field path
+     *             base - model the path starts from
+     * Return: String
+     */
     relationOf(path, base = this.state.modelName) {
         let model = base;
         for (const part of (path || "").split(".").filter(Boolean)) {
@@ -1271,7 +1560,13 @@ export class ReportStudioApp extends Component {
         return path ? model : "";
     }
 
-    // Load the fields of every model along a path (for the column suggestions).
+    /*
+     * Summary: Load the fields of every model along a path (for the column
+     *          suggestions)
+     * Parameters: path - dotted field path
+     *             base - model the path starts from
+     * Return: Promise
+     */
     async loadPath(path, base = this.state.modelName) {
         let model = base;
         for (const part of (path || "").split(".").filter(Boolean)) {
@@ -1282,23 +1577,37 @@ export class ReportStudioApp extends Component {
         }
     }
 
-    // Path chosen in a field selector.
+    /*
+     * Summary: Path chosen in a field selector
+     * Parameters: target - object to change
+     *             key    - key of the path
+     *             value  - chosen path
+     */
     setPath(target, key, value) {
         target[key] = value;
         this.markDirty();
     }
 
+    /*
+     * Summary: Select the block containing the selection
+     */
     selectParent() {
         this.state.selectedUid = this.selectedParentUid;
     }
 
+    /*
+     * Summary: Mark the report as changed and redraw the page
+     */
     markDirty() {
         this.state.dirty = true;
         this.scheduleCanvas();
     }
 
-    // Insert a block inside the selected Section/Condition/Column, or after the
-    // selected block, or at the end of the page.
+    /*
+     * Summary: Insert a block inside the selected Section/Condition/Column, or after
+     *          the selected block, or at the end of the page
+     * Parameters: block - new block
+     */
     insertAtSelection(block) {
         let target = this.state.definition.children;
         let index = null;
@@ -1326,16 +1635,27 @@ export class ReportStudioApp extends Component {
 
     // ----- document layouts, shapes -----
 
+    /*
+     * Summary: Whether the edited record is a document layout
+     * Return: Boolean
+     */
     get isLayout() {
         return this.state.reportKind === "layout";
     }
 
-    // Fields of the "Document Layout" group of the field selector.
+    /*
+     * Summary: Fields of the "Document Layout" group of the field selector
+     * Return: Array of fields
+     */
     get featuredFields() {
         return this.isLayout ? this.state.layoutFields : [];
     }
 
-    // Type of the field of a Field block (for the image and address options).
+    /*
+     * Summary: Type of the field of a Field block (for the image and address options)
+     * Parameters: block - Field block
+     * Return: Field description, or undefined
+     */
     fieldInfo(block) {
         const parts = (block.path || "").split(".");
         const name = parts.pop();
@@ -1343,12 +1663,24 @@ export class ReportStudioApp extends Component {
         return (this.state.fieldCache[model] || []).find((f) => f.name === name) || null;
     }
 
+    /*
+     * Summary: Set an option of a block, or remove it when empty
+     * Parameters: block - block of the definition
+     *             key   - option
+     *             value - new value
+     */
     setBlockValue(block, key, value) {
         if (value === "" || value === null || value === undefined) delete block[key];
         else block[key] = value;
         this.markDirty();
     }
 
+    /*
+     * Summary: SVG image chosen for a block: up to 300 KB, stored as text
+     * Parameters: block - block of the definition
+     *             ev    - change event of the input
+     * Return: Promise
+     */
     async onSvgFile(block, ev) {
         const file = ev.target.files[0];
         ev.target.value = "";
@@ -1362,6 +1694,11 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Toolbox entry clicked: insert a new block, or a copy of a reusable one
+     * Parameters: ev - click event
+     * Return: Promise
+     */
     async onAddBlock(ev) {
         const { type, customId } = ev.currentTarget.dataset;
         if (type === "custom") {
@@ -1381,6 +1718,10 @@ export class ReportStudioApp extends Component {
 
     // ----- templates (page level, referenced, never copied) -----
 
+    /*
+     * Summary: Templates usable in this report (reports only, none on error)
+     * Return: Promise
+     */
     async loadTemplates() {
         this.state.templates =
             this.state.reportKind === "report"
@@ -1388,10 +1729,19 @@ export class ReportStudioApp extends Component {
                 : [];
     }
 
+    /*
+     * Summary: Name of a template
+     * Parameters: templateId - id of the template
+     * Return: String, "#id" when unknown
+     */
     templateName(templateId) {
         return this.state.templates?.find((t) => t.id === templateId)?.name || `#${templateId}`;
     }
 
+    /*
+     * Summary: Template button: choose a template to insert
+     * Return: Promise
+     */
     async openTemplatePick() {
         await this.loadTemplates();
         this.dialog.add(TemplatePickDialog, {
@@ -1400,8 +1750,12 @@ export class ReportStudioApp extends Component {
         });
     }
 
-    // Reference to the template, on the page: after the page level block that
-    // contains the selection, otherwise at the end.
+    /*
+     * Summary: Reference to the template, on the page: after the page level block that
+     *          contains the selection, otherwise at the end
+     * Parameters: template - chosen template
+     * Return: Promise
+     */
     async insertTemplate(template) {
         let link = "";
         if (!template.same_model) {
@@ -1427,6 +1781,9 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: "Save as Template": the blocks of the page become a new template
+     */
     openSaveTemplate() {
         this.dialog.add(SaveTemplateDialog, {
             onSave: async (name) => {
@@ -1449,7 +1806,10 @@ export class ReportStudioApp extends Component {
         });
     }
 
-    // Template page (form) in a new breadcrumb step.
+    /*
+     * Summary: Template page (form) in a new breadcrumb step
+     * Parameters: templateId - id of the template
+     */
     openTemplate(templateId) {
         const open = () =>
             this.action.doAction({
@@ -1469,8 +1829,12 @@ export class ReportStudioApp extends Component {
         });
     }
 
-    // Copy of a reusable block for this report: its paths get the prefix of
-    // the linking field (asked when the document has more than one).
+    /*
+     * Summary: Copy of a reusable block for this report: its paths get the prefix of
+     *          the linking field (asked when the document has more than one)
+     * Parameters: customId - id of the reusable block
+     * Return: Promise of the block, or null
+     */
     async customBlockCopy(customId) {
         const custom = this.state.customBlocks.find((b) => b.id === customId);
         if (!custom) return null;
@@ -1502,8 +1866,10 @@ export class ReportStudioApp extends Component {
         return block;
     }
 
-    // "Save as Block": the selected block becomes a reusable block, on the
-    // document model or on the model linked by a common many2one prefix.
+    /*
+     * Summary: "Save as Block": the selected block becomes a reusable block, on the
+     *          document model or on the model linked by a common many2one prefix
+     */
     openSaveBlock() {
         const sel = this.selected;
         if (!sel || FIXED_TYPES.includes(sel.type)) return;
@@ -1550,13 +1916,21 @@ export class ReportStudioApp extends Component {
         });
     }
 
+    /*
+     * Summary: Source of a table changed: load the fields of its lines
+     * Parameters: block - Table block
+     *             value - path of the source
+     * Return: Promise
+     */
     async onTableSource(block, value) {
         block.source = value;
         this.markDirty();
         await this.loadPath(value, this.contextModel(block._uid));
     }
 
-    // Popup with backgrounds, borders and row heights of the table.
+    /*
+     * Summary: Popup with backgrounds, borders and row heights of the table
+     */
     openTableStyle() {
         const block = this.selected;
         if (block?.type !== "table") return;
@@ -1578,6 +1952,9 @@ export class ReportStudioApp extends Component {
         });
     }
 
+    /*
+     * Summary: New column in the selected table
+     */
     onAddColumn() {
         const sel = this.selected;
         if (!sel || sel.type !== "table") return;
@@ -1585,6 +1962,10 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Remove a column of the selected table
+     * Parameters: ev - click event
+     */
     onRemoveColumn(ev) {
         const sel = this.selected;
         if (!sel || sel.type !== "table") return;
@@ -1594,7 +1975,11 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
-    // Width in %: the other free columns are recomputed in proportion.
+    /*
+     * Summary: Width in %: the other free columns are recomputed in proportion
+     * Parameters: uid - _uid of the column
+     *             ev  - change event of the input
+     */
     onColumnWidth(uid, ev) {
         const sel = this.selected;
         const column = sel?.columns?.find((c) => c._uid === uid);
@@ -1604,8 +1989,12 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
-    // Move a column left (-1) or right (+1): it keeps field, label,
-    // translations, width, alignment, background and borders.
+    /*
+     * Summary: Move a column left (-1) or right (+1): it keeps field, label,
+     *          translations, width, alignment, background and borders
+     * Parameters: uid       - _uid of the column
+     *             direction - -1 or +1
+     */
     moveColumn(uid, direction) {
         const columns = this.selected?.columns;
         const index = columns?.findIndex((c) => c._uid === uid) ?? -1;
@@ -1615,6 +2004,11 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Lock the width of a column
+     * Parameters: uid - _uid of the column
+     *             ev  - change event of the input
+     */
     onColumnLock(uid, ev) {
         const column = this.selected?.columns?.find((c) => c._uid === uid);
         if (!column) return;
@@ -1624,17 +2018,31 @@ export class ReportStudioApp extends Component {
 
     // ----- font controls -----
 
+    /*
+     * Summary: Font size, null when empty
+     * Parameters: font - font settings
+     *             ev   - change event of the input
+     */
     onFontSize(font, ev) {
         font.size = ev.target.value ? Number(ev.target.value) : null;
         this.markDirty();
     }
 
+    /*
+     * Summary: Switch a font style on or off
+     * Parameters: font - font settings
+     *             key  - bold, italic or underline
+     */
     toggleFont(font, key) {
         font[key] = !font[key];
         this.markDirty();
     }
 
-    // Number of columns: the blocks of removed columns move to the last one left.
+    /*
+     * Summary: Number of columns: the blocks of removed columns move to the last one
+     *          left
+     * Parameters: ev - change event of the input
+     */
     onColumnsCount(ev) {
         const sel = this.selected;
         if (!sel || sel.type !== "columns") return;
@@ -1647,7 +2055,11 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
-    // Second click on the active button: back to "as the container".
+    /*
+     * Summary: Second click on the active button: back to "as the container"
+     * Parameters: target - block or column
+     *             value  - alignment
+     */
     setAlign(target, value) {
         target.align = target.align === value ? "" : value;
         this.markDirty();
@@ -1655,23 +2067,45 @@ export class ReportStudioApp extends Component {
 
     // ----- languages -----
 
+    /*
+     * Summary: Language of the base texts
+     * Return: String, language code
+     */
     get baseLang() {
         return this.state.definition.base_lang || this.state.mainLang;
     }
 
+    /*
+     * Summary: Whether a language other than the base one is being edited
+     * Return: Boolean
+     */
     get isTranslating() {
         return this.state.editLang && this.state.editLang !== this.baseLang;
     }
 
+    /*
+     * Summary: Name of a language
+     * Parameters: code - language code
+     * Return: String
+     */
     langName(code) {
         return this.state.langs.find((l) => l.code === code)?.name || code;
     }
 
+    /*
+     * Summary: Short name of a language ("IT")
+     * Parameters: code - language code
+     * Return: String
+     */
     langShort(code) {
         return (code || "").split("_")[0].toUpperCase();
     }
 
-    // Language menu entries: active Odoo languages, main and translated marked.
+    /*
+     * Summary: Language menu entries: active Odoo languages, main and translated
+     *          marked
+     * Return: Array of options
+     */
     get langOptions() {
         const translated = translatedLangs(this.state.definition.children);
         return this.state.langs.map((l) => ({
@@ -1686,21 +2120,44 @@ export class ReportStudioApp extends Component {
         }));
     }
 
+    /*
+     * Summary: Language to edit chosen: redraw the page in it
+     * Parameters: ev - change event of the input
+     */
     onEditLang(ev) {
         this.state.editLang = ev.target.value;
         this.refreshCanvas();
     }
 
-    // Translatable text (content / label) in the language being edited.
+    /*
+     * Summary: Translatable text (content / label) in the language being edited
+     * Parameters: obj - block or column
+     *             key - content or label
+     * Return: String
+     */
     trValue(obj, key) {
         if (!this.isTranslating) return obj[key] || "";
         return obj[TRANSLATION_KEY[key]]?.[this.state.editLang] || "";
     }
 
+    /*
+     * Summary: Placeholder of a translatable input: the base text while translating
+     * Parameters: obj      - block or column
+     *             key      - content or label
+     *             fallback - placeholder otherwise
+     * Return: String
+     */
     trPlaceholder(obj, key, fallback = "") {
         return this.isTranslating ? obj[key] || fallback : fallback;
     }
 
+    /*
+     * Summary: Translatable text typed: the base text, or its translation in the
+     *          language being edited
+     * Parameters: obj - block or column
+     *             key - content or label
+     *             ev  - change event of the input
+     */
     setTr(obj, key, ev) {
         if (!this.isTranslating) {
             obj[key] = ev.target.value;
@@ -1711,21 +2168,37 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
-    // Contact fields (many2one to res.partner) for the customer language.
+    /*
+     * Summary: Contact fields (many2one to res.partner) for the customer language
+     * Return: Array of fields
+     */
     get partnerFields() {
         return this.state.fields.filter((f) => f.type === "many2one" && f.relation === "res.partner");
     }
 
+    /*
+     * Summary: Print in the customer language on or off
+     * Parameters: ev - change event of the input
+     */
     onPrintLang(ev) {
         this.state.definition.print_lang.enabled = ev.target.checked;
         this.markDirty();
     }
 
+    /*
+     * Summary: Contact field giving the customer language
+     * Parameters: ev - change event of the input
+     */
     onPrintLangField(ev) {
         this.state.definition.print_lang.field = ev.target.value;
         this.markDirty();
     }
 
+    /*
+     * Summary: Alignment of a table column
+     * Parameters: uid   - _uid of the column
+     *             value - alignment
+     */
     setColumnAlign(uid, value) {
         const column = this.selected?.columns?.find((c) => c._uid === uid);
         if (!column) return;
@@ -1733,8 +2206,12 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
-    // Actual alignment inherited by a block: the one of the closest container
-    // having one, otherwise the document (left).
+    /*
+     * Summary: Actual alignment inherited by a block: the one of the closest container
+     *          having one, otherwise the document (left)
+     * Parameters: uid - _uid of the block
+     * Return: String
+     */
     inheritedAlign(uid) {
         const path = this.pathOfUid(uid);
         if (!path) return "left";
@@ -1749,27 +2226,47 @@ export class ReportStudioApp extends Component {
         return align;
     }
 
-    // Actual alignment of the selected table (for the "as the table" columns).
+    /*
+     * Summary: Actual alignment of the selected table (for the "as the table" columns)
+     * Return: String
+     */
     get tableAlign() {
         const sel = this.selected;
         return sel ? sel.align || this.inheritedAlign(sel._uid) : "left";
     }
 
+    /*
+     * Summary: Icon of an alignment
+     * Parameters: value - alignment
+     * Return: String
+     */
     alignIcon(value) {
         return (this.alignments.find((a) => a[0] === value) || this.alignments[0])[2];
     }
 
+    /*
+     * Summary: Label of an alignment
+     * Parameters: value - alignment
+     * Return: String
+     */
     alignLabel(value) {
         return (this.alignments.find((a) => a[0] === value) || this.alignments[0])[1];
     }
 
-    // Title of the alignment button of a table column.
+    /*
+     * Summary: Title of the alignment button of a table column
+     * Parameters: column - table column
+     * Return: String
+     */
     columnAlignTitle(column) {
         if (column.align) return this.alignLabel(column.align);
         return _t("As the table (%s)", this.alignLabel(this.tableAlign).toLowerCase());
     }
 
-    // Notice shown while translating.
+    /*
+     * Summary: Notice shown while translating
+     * Return: String
+     */
     get translatingNotice() {
         return _t(
             "Translation in %(lang)s: texts, labels and headers are written in this language. When left empty, the text in %(base)s is printed (in grey).",
@@ -1777,50 +2274,94 @@ export class ReportStudioApp extends Component {
         );
     }
 
-    // Placeholders of the translatable inputs.
+    /*
+     * Summary: Placeholders of the translatable inputs
+     * Return: String
+     */
     get labelPlaceholder() {
         return _t("e.g. Delivery no.:");
     }
 
+    /*
+     * Summary: Placeholder of the section label
+     * Return: String
+     */
     get sectionLabelPlaceholder() {
         return _t("e.g. Customer data");
     }
 
+    /*
+     * Summary: Title of the Active switch
+     * Return: String
+     */
     get activeToggleTitle() {
         return _t("Off = inactive report: not printable, still listed");
     }
 
+    /*
+     * Summary: Title of the Active switch of an archived report
+     * Return: String
+     */
     get archivedToggleTitle() {
         return _t("Archived report: restore it from the list (Actions > Unarchive) to activate it");
     }
 
+    /*
+     * Summary: Placeholder of the fields that need a source first
+     * Return: String
+     */
     get sourceFirstPlaceholder() {
         return _t("choose the source first");
     }
 
+    /*
+     * Summary: Hint of the "Fields of the document" option
+     * Parameters: block - block of the definition
+     * Return: String
+     */
     useDocumentHint(block) {
         const model = this.contextModel(block._uid);
         return _t("Off: the fields of the source of the section (%s).", model);
     }
 
+    /*
+     * Summary: Hint of the section source: the model the blocks inside use
+     * Parameters: block - block of the definition
+     * Return: String
+     */
     sectionSourceHint(block) {
         const model = this.relationOf(block.source, this.contextModel(block._uid)) || block.source;
         return _t("The blocks inside use the fields of %s.", model);
     }
 
+    /*
+     * Summary: Placeholder of the section source
+     * Return: String
+     */
     get sectionSourcePlaceholder() {
         return _t("none: fields of the document");
     }
 
+    /*
+     * Summary: Placeholder of the field of a table column
+     * Return: String
+     */
     get columnFieldPlaceholder() {
         return _t("field");
     }
 
+    /*
+     * Summary: Placeholder of the label of a table column
+     * Return: String
+     */
     get columnLabelPlaceholder() {
         return _t("label");
     }
 
-    // Titles of the font control groups.
+    /*
+     * Summary: Titles of the font control groups
+     * Return: Object {key: title}
+     */
     get fontTitles() {
         return {
             font: _t("Font"),
@@ -1832,15 +2373,23 @@ export class ReportStudioApp extends Component {
         };
     }
 
-    // Toolbar buttons not available yet.
+    /*
+     * Summary: Toolbar buttons not available yet
+     * Return: Object
+     */
     get soonButtons() {
         return this.labels.soon;
     }
 
     // ----- vertical alignment -----
 
-    // vpos (own position of a block): second click = as the container;
-    // valign (content of a container): top by default.
+    /*
+     * Summary: vpos (own position of a block): second click = as the container; valign
+     *          (content of a container): top by default
+     * Parameters: target - block
+     *             key    - vpos or valign
+     *             value  - position
+     */
     setVAlign(target, key, value) {
         if (key === "vpos") {
             target.vpos = target.vpos === value ? "" : value;
@@ -1850,6 +2399,10 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Titles of the vertical position controls
+     * Return: Object
+     */
     get vTitles() {
         return {
             position: _t("Vertical position in the container"),
@@ -1857,7 +2410,12 @@ export class ReportStudioApp extends Component {
         };
     }
 
-    // The container a block can take a vertical position in: a grid cell or a section.
+    /*
+     * Summary: The container a block can take a vertical position in: a grid cell or a
+     *          section
+     * Parameters: uid - _uid of the block
+     * Return: Block, or null
+     */
     vposContainer(uid) {
         const path = this.pathOfUid(uid);
         if (!path || !path.includes(".")) return null;
@@ -1868,7 +2426,11 @@ export class ReportStudioApp extends Component {
         return parent && ["cell", "section"].includes(parent.type) ? parent : null;
     }
 
-    // The position needs the height of the container: tell when it is missing.
+    /*
+     * Summary: The position needs the height of the container: tell when it is missing
+     * Parameters: uid - _uid of the block
+     * Return: String, "" when nothing is missing
+     */
     vposHint(uid) {
         const parent = this.vposContainer(uid);
         if (!parent) return "";
@@ -1884,7 +2446,11 @@ export class ReportStudioApp extends Component {
 
     // ----- grid -----
 
-    // The Grid block containing a cell.
+    /*
+     * Summary: The Grid block containing a cell
+     * Parameters: cell - grid cell
+     * Return: Block, or null
+     */
     gridOf(cell) {
         const found = findNode(this.state.definition.children, cell._uid);
         if (!found) return null;
@@ -1893,6 +2459,12 @@ export class ReportStudioApp extends Component {
         return findNode(this.state.definition.children, parentUid)?.node || null;
     }
 
+    /*
+     * Summary: Rows (1-50) or columns (1-12) of a grid
+     * Parameters: grid - Grid block
+     *             key  - rows or cols
+     *             ev   - change event of the input
+     */
     onGridSize(grid, key, ev) {
         const value = Math.min(Math.max(parseInt(ev.target.value) || 1, 1), key === "rows" ? 50 : 12);
         ev.target.value = value;
@@ -1902,6 +2474,12 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Height of a grid row, null when empty, up to 100
+     * Parameters: grid  - Grid block
+     *             index - row index
+     *             ev    - change event of the input
+     */
     onGridRowHeight(grid, index, ev) {
         const value = Number(ev.target.value);
         grid.rows[index].height = value > 0 ? Math.min(value, 100) : null;
@@ -1909,6 +2487,12 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Merge or split a cell; the reason is notified when not possible
+     * Parameters: cell - grid cell
+     *             key  - rowspan or colspan
+     *             ev   - change event of the input
+     */
     onCellSpan(cell, key, ev) {
         const grid = this.gridOf(cell);
         if (!grid) return;
@@ -1929,27 +2513,51 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
-    // Own borders of a cell: on = its 4 sides instead of the grid scheme.
+    /*
+     * Summary: Own borders of a cell: on = its 4 sides instead of the grid scheme
+     * Parameters: cell - grid cell
+     *             ev   - change event of the input
+     */
     onCellOwnBorders(cell, ev) {
         cell.borders = ev.target.checked ? { top: false, right: false, bottom: false, left: false } : null;
         this.markDirty();
     }
 
+    /*
+     * Summary: Switch a side of the own borders of a cell
+     * Parameters: cell - grid cell
+     *             side - top, right, bottom or left
+     */
     toggleCellBorder(cell, side) {
         cell.borders[side] = !cell.borders[side];
         this.markDirty();
     }
 
+    /*
+     * Summary: Border of a grid: width, style or color
+     * Parameters: grid - Grid block
+     *             key  - option
+     *             ev   - change event of the input
+     */
     onGridBorder(grid, key, ev) {
         grid.border[key] = key === "width" ? Number(ev.target.value) : ev.target.value;
         this.markDirty();
     }
 
+    /*
+     * Summary: Border scheme of a grid
+     * Parameters: grid   - Grid block
+     *             preset - scheme
+     */
     setGridPreset(grid, preset) {
         grid.border.preset = preset;
         this.markDirty();
     }
 
+    /*
+     * Summary: Border schemes of a grid with their labels
+     * Return: Array of [key, label]
+     */
     get gridPresets() {
         return ["all", "none", "outer", "horizontal", "vertical", "header"].map((key) => [
             key,
@@ -1959,28 +2567,53 @@ export class ReportStudioApp extends Component {
 
     // ----- section: label, borders, CSS classes -----
 
-    // Color of the label (background / text); "" = none.
+    /*
+     * Summary: Color of the label (background / text); "" = none
+     * Parameters: target - label settings
+     *             key    - background or color
+     *             value  - color
+     */
     setColor(target, key, value) {
         target[key] = value || "";
         this.markDirty();
     }
 
+    /*
+     * Summary: Color of a section title typed
+     * Parameters: title - title settings
+     *             key   - background or color
+     *             ev    - change event of the input
+     */
     onTitleColor(title, key, ev) {
         title[key] = ev.target.value;
         this.markDirty();
     }
 
+    /*
+     * Summary: Remove a color of a section title
+     * Parameters: title - title settings
+     *             key   - background or color
+     */
     clearTitleColor(title, key) {
         title[key] = "";
         this.markDirty();
     }
 
-    // Borders like in a spreadsheet: all, none, or side by side.
+    /*
+     * Summary: Borders like in a spreadsheet: all, none, or side by side
+     * Parameters: border - border settings
+     *             sides  - sides to draw
+     */
     setBorderSides(border, sides) {
         border.sides = [...sides];
         this.markDirty();
     }
 
+    /*
+     * Summary: Switch a side of a border
+     * Parameters: border - border settings
+     *             side   - top, right, bottom or left
+     */
     toggleBorderSide(border, side) {
         border.sides = border.sides.includes(side)
             ? border.sides.filter((s) => s !== side)
@@ -1988,26 +2621,50 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Border option: width, style or color
+     * Parameters: border - border settings
+     *             key    - option
+     *             ev     - change event of the input
+     */
     onBorder(border, key, ev) {
         border[key] = key === "width" ? Number(ev.target.value) : ev.target.value;
         this.markDirty();
     }
 
-    // Classes written in the CSS Class field, as a list.
+    /*
+     * Summary: Classes written in the CSS Class field, as a list
+     * Parameters: block - block of the definition
+     * Return: Array of strings
+     */
     sectionClasses(block) {
         return (block.class || "").split(/\s+/).filter(Boolean);
     }
 
+    /*
+     * Summary: Label of a CSS preset
+     * Parameters: cls - CSS class
+     * Return: String, the class when not a preset
+     */
     cssPresetLabel(cls) {
         return this.cssPresets.find((p) => p[0] === cls)?.[1] || cls;
     }
 
-    // Presets not used yet, for the "Add" menu.
+    /*
+     * Summary: Presets not used yet, for the "Add" menu
+     * Parameters: block - block of the definition
+     * Return: Array of [class, label]
+     */
     availableCssPresets(block) {
         const used = this.sectionClasses(block);
         return this.cssPresets.filter((p) => !used.includes(p[0]));
     }
 
+    /*
+     * Summary: Add a CSS preset to a section
+     * Parameters: block - block of the definition
+     *             ev    - change event of the input
+     */
     addCssClass(block, ev) {
         const cls = ev.target.value;
         ev.target.value = "";
@@ -2016,6 +2673,11 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Remove a CSS class from a section
+     * Parameters: block - block of the definition
+     *             cls   - CSS class
+     */
     removeCssClass(block, cls) {
         block.class = this.sectionClasses(block)
             .filter((c) => c !== cls)
@@ -2023,6 +2685,12 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Margin of a side, 0-100
+     * Parameters: margins - margin settings
+     *             side    - top, right, bottom or left
+     *             ev      - change event of the input
+     */
     onMargin(margins, side, ev) {
         const value = Math.min(Math.max(Number(ev.target.value) || 0, 0), 100);
         margins[side] = value;
@@ -2030,7 +2698,10 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
-    // Move the selected block up (-1) or down (+1) among its siblings.
+    /*
+     * Summary: Move the selected block up (-1) or down (+1) among its siblings
+     * Parameters: direction - -1 or +1
+     */
     moveSelected(direction) {
         if (FIXED_TYPES.includes(this.selected?.type)) return;
         const found = findNode(this.state.definition.children, this.state.selectedUid);
@@ -2041,6 +2712,9 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Delete the selected block (not the fixed ones)
+     */
     onDelete() {
         if (FIXED_TYPES.includes(this.selected?.type)) return;
         const found = findNode(this.state.definition.children, this.state.selectedUid);
@@ -2050,6 +2724,10 @@ export class ReportStudioApp extends Component {
         this.markDirty();
     }
 
+    /*
+     * Summary: Another record chosen: redraw the page on it
+     * Parameters: ev - change event of the input
+     */
     onRecordChange(ev) {
         this.state.recordId = parseInt(ev.target.value);
         this.refreshCanvas();
@@ -2057,7 +2735,11 @@ export class ReportStudioApp extends Component {
 
     // ----- top bar -----
 
-    // Active / inactive (not the archive: Actions > Archive in the list).
+    /*
+     * Summary: Active / inactive (not the archive: Actions > Archive in the list)
+     * Parameters: ev - change event of the input
+     * Return: Promise
+     */
     async onToggleActive(ev) {
         const enabled = ev.target.checked;
         try {
@@ -2072,7 +2754,9 @@ export class ReportStudioApp extends Component {
         }
     }
 
-    // Save popup: new version or work in progress (draft), with the comment.
+    /*
+     * Summary: Save popup: new version or work in progress (draft), with the comment
+     */
     saveVersion() {
         this.dialog.add(SaveDialog, {
             comment: this.state.draftComment,
@@ -2104,6 +2788,9 @@ export class ReportStudioApp extends Component {
         });
     }
 
+    /*
+     * Summary: Versions popup of the report
+     */
     openVersions() {
         this.dialog.add(VersionsDialog, {
             reportId: this.state.reportId,
@@ -2115,6 +2802,9 @@ export class ReportStudioApp extends Component {
         });
     }
 
+    /*
+     * Summary: Preview popup with the definition being edited
+     */
     preview() {
         this.dialog.add(PreviewDialog, {
             reportId: this.state.reportId,
