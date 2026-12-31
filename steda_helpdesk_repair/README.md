@@ -9,9 +9,14 @@ Collega i ticket di `helpdesk_mgmt` (OCA) alle riparazioni di Odoo 18 Community.
 - **Dalla riparazione:** campo "Ticket", pulsante per aprirlo e "Crea ticket" se manca.
 - **Nome:** il numero del ticket si aggiunge al nome della riparazione
   (`RMA/2026/00002` → `RMA/2026/00002/HT00002`). Un nome che contiene già un numero HT e le
-  riparazioni chiuse non vengono toccati.
+  riparazioni chiuse non vengono toccati. Cambiando ticket a una riparazione che ha già un
+  numero nel nome, il nome resta quello di prima.
+- **Azienda:** ticket e riparazioni creati dai pulsanti nascono nell'azienda del documento di
+  partenza, se l'utente vi ha accesso.
 - **Storico:** all'installazione le riparazioni con un numero HT nel nome vengono collegate al
-  ticket, se l'azienda coincide. Le altre si trovano con il filtro "Ticket da controllare".
+  ticket, se l'azienda del cliente coincide. Con più ticket con lo stesso numero si preferisce
+  quello dello stesso cliente, poi quello della stessa azienda. Le altre si trovano con il
+  filtro "Ticket da controllare".
 
 ## Dipendenze
 
@@ -20,6 +25,18 @@ Collega i ticket di `helpdesk_mgmt` (OCA) alle riparazioni di Odoo 18 Community.
 - [`base_repair`](../base_repair/) di questo repository
 
 Il modulo ha `auto_install`: si installa da solo quando le dipendenze sono presenti.
+
+## Struttura
+
+- `models/repair_order.py`, `models/helpdesk_ticket.py`: campi, pulsanti, valori predefiniti
+  dal documento di partenza (chiavi di contesto `helpdesk_repair_from_*`, non `default_*`, che
+  passerebbero anche ai ricambi).
+- `models/tools.py`: azione che apre un form, azienda del documento di partenza.
+- `hooks.py`: collegamento dello storico all'installazione (SQL).
+- Test: `odoo-bin -u steda_helpdesk_repair --test-tags /steda_helpdesk_repair`.
+
+Il nome tecnico del modulo resta quello storico: cambiarlo su un database installato richiede
+una migrazione dei riferimenti (moduli, XML ID, viste).
 
 ## Da fare
 

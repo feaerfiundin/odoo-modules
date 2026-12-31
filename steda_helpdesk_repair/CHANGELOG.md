@@ -1,0 +1,29 @@
+# Changelog
+
+Modifiche rilevanti di `steda_helpdesk_repair`.
+Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); le versioni seguono il
+manifest (`18.0.x.y.z`). Fra parentesi i commit.
+
+## [Non rilasciato]
+
+### Aggiunto
+- Test: riparazione dal ticket e viceversa, copie, nome, hook di collegamento.
+
+### Corretto
+- Con un prefisso dei ticket diverso da HT il numero non viene più aggiunto al nome a ogni
+  modifica; l'hook, con più ticket con lo stesso numero, prende quello dello stesso cliente
+  (dd54f24) e poi quello della stessa azienda (1f1b8e7).
+- Ticket e riparazioni creati dai pulsanti nascono nell'azienda del documento di partenza
+  (1f1b8e7).
+- Nome aziendale tolto da manifest, log, tabella temporanea e chiavi di contesto.
+
+### Modificato
+- Refactoring senza cambi di comportamento: azioni form, ticket di partenza e azienda di
+  partenza da helper comuni.
+- Commenti del codice (Summary / Parameters / Return, paragrafi).
+
+## [18.0.1.0.0]
+
+### Aggiunto
+- Riparazioni dai ticket e ticket dalle riparazioni, numero del ticket nel nome, collegamento
+  dello storico all'installazione.
