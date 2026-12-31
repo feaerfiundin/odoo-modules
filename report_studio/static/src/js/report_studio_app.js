@@ -605,6 +605,8 @@ export class ReportStudioApp extends Component {
             ]);
             // Editors and administrators; an archived report is read only.
             this.userCanWrite = editor || system;
+            // free QWeb runs code on the server: system administrators only
+            this.userCanEditQweb = system;
             this.state.canWrite = this.userCanWrite;
             const [languages, labels] = await Promise.all([
                 this.orm.call("rs.report", "get_languages", []),

@@ -890,7 +890,8 @@ class RsReport(models.Model):
         only: they are not offered to the other roles.
         """
         items = []
-        if self._can_edit_qweb():
+        can_edit_qweb = self._can_edit_qweb()
+        if can_edit_qweb:
             actions = self.env["ir.actions.report"].search(
                 [("report_type", "=", "qweb-pdf")], order="name"
             )
@@ -907,6 +908,9 @@ class RsReport(models.Model):
                     }
                 )
         for report in self.search([("report_kind", "=", "report")]):
+            # a copy of a free QWeb report is free QWeb too
+            if report.report_mode == "qweb" and not can_edit_qweb:
+                continue
             items.append(
                 {
                     "key": "report:%s" % report.id,
@@ -937,7 +941,7 @@ class RsReport(models.Model):
         """("report" or "action", id) of a starting document key such as
         "report:12"; raise UserError when the id is not a number."""
         kind, _sep, raw_id = (source_key or "").partition(":")
-        if not raw_id.isdigit():
+        if not (raw_id.isascii() and raw_id.isdigit()):
             raise UserError(self.env._("Invalid starting document."))
         return kind, int(raw_id)
 

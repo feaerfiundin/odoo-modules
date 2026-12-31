@@ -128,7 +128,7 @@
                                 name="source_action_id"
                                 invisible="id or source_report_id or report_kind != 'report'"
                                 options="{'no_create': True, 'no_open': True}"
-                                groups="report_studio.group_rs_manager,base.group_system"
+                                groups="base.group_system"
                             />
                             <field name="model_name" string="Model" invisible="not id" />
                             <field

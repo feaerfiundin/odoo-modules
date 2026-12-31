@@ -288,7 +288,7 @@
                     <t t-if="state.mode === 'qweb'">
                         <div class="flex-grow-1 p-2 d-flex flex-column min-w-0">
                             <div class="small text-muted mb-1">QWeb template. Layout and style come from Odoo.</div>
-                            <textarea class="form-control font-monospace flex-grow-1" t-model="state.qwebText" t-on-input="markDirty"/>
+                            <textarea class="form-control font-monospace flex-grow-1" t-model="state.qwebText" t-on-input="markDirty" t-att-readonly="!state.canWrite or !userCanEditQweb"/>
                         </div>
                     </t>
                     <div t-else="" class="o_rs_canvas flex-grow-1 min-w-0 position-relative">
