@@ -59,6 +59,13 @@ class TestBaseRepair(TransactionCase):
         repair = self._repair(product_id=self.machine.id, lot_id=s2.id)
         self.assertEqual(repair.product_location_src_id, other)
 
+        # Serial changed in the form to one in the warehouse: back to the default
+        default_src = self._repair().product_location_src_id
+        s3 = Lot.create({"name": "BR-S3", "product_id": self.machine.id})
+        repair.lot_id = s3
+        repair._onchange_lot_id_customer_location()
+        self.assertEqual(repair.product_location_src_id, default_src)
+
     def test_name_editable_and_defaults(self):
         repair = self._repair()
         self.assertTrue(repair.date_repair)

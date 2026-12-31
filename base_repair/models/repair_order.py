@@ -35,10 +35,12 @@ class RepairOrder(models.Model):
     # lot_id non può stare nelle dipendenze: nel core è calcolato senza precompute e
     # renderebbe vuote le ubicazioni alla creazione. Il seriale indicato alla creazione
     # vale già nel calcolo; il cambio di seriale nel form passa da qui.
+    # Si rifà il calcolo completo (default del tipo operazione, poi ubicazione cliente):
+    # un seriale senza ubicazione cliente non deve ereditare quella del seriale precedente.
     @api.onchange("lot_id")
     def _onchange_lot_id_customer_location(self):
-        self._set_customer_product_location("product_location_src_id")
-        self._set_customer_product_location("product_location_dest_id")
+        self._compute_product_location_src_id()
+        self._compute_product_location_dest_id()
 
     def _set_customer_product_location(self, field_name):
         for repair in self:
