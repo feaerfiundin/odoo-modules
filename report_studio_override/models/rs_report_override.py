@@ -264,17 +264,29 @@ class RsReportOverride(models.Model):
         overrides = self.sudo().search([("original_report_name", "=", report.report_name)])
         if not overrides:
             return self.env["ir.actions.report"]
-        company = self.env.company
-        Model = self.env.get(report.model)
-        if res_ids and Model is not None and "company_id" in Model._fields:
-            companies = Model.sudo().browse(res_ids).exists().company_id
-            if len(companies) == 1:
-                company = companies
+        company = self._records_company(report.model, res_ids)
         override = overrides.filtered(lambda o: o.company_id == company)[:1]
         rs_report = override.rs_report_id
         if rs_report.active and rs_report.enabled and rs_report.action_id:
             return rs_report.action_id.sudo()
         return self.env["ir.actions.report"]
+
+    @api.model
+    def _records_company(self, model, res_ids):
+        """Company of the records ``res_ids`` of ``model`` when they all share
+        it, the current company otherwise."""
+        Model = self.env.get(model)
+        if res_ids and Model is not None and "company_id" in Model._fields:
+            companies = Model.sudo().browse(res_ids).exists().company_id
+            if len(companies) == 1:
+                return companies
+        return self.env.company
+
+    @api.model
+    def _unlink_where(self, domain):
+        """Delete the substitutions matching ``domain``, archived ones included,
+        through the ORM so that their "(Odoo)" Print menu entries go too."""
+        self.sudo().with_context(active_test=False).search(domain).unlink()
 
     def action_open_rs_report(self):
         self.ensure_one()

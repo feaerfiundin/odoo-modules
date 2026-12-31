@@ -52,9 +52,7 @@ class IrActionsReport(models.Model):
 
     def unlink(self):
         # Substitutions of the deleted reports, through the ORM (see rs.report).
-        self.env["rs.report.override"].sudo().with_context(active_test=False).search(
-            [("original_report_id", "in", self.ids)]
-        ).unlink()
+        self.env["rs.report.override"]._unlink_where([("original_report_id", "in", self.ids)])
         return super().unlink()
 
     def read(self, fields=None, load="_classic_read"):
