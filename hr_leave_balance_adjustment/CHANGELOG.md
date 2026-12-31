@@ -39,9 +39,25 @@ First version, not yet released to production (manifest `18.0.1.0.0`).
   constants, balance table in `models/balance_summary.py`, reduction and coverage of the
   negative balance, checks and preview split into functions, tests by scenario (283158b,
   1b94715, 0de79ec, 023a44c, 98e5fb9, 7ffa798, 17c1dfb, a5a8795, d2d66f2, e5e5cc7, 5b74ce3,
-  b624f05).
+  b624f05); `_qty_zero` and `_apply_to_allocations`.
+- Code comments (Summary / Parameters / Return, paragraphs).
 
 ### Fixed
 - Entering hours on a balance in days rounded the quantity to 2 decimals (e.g. 1 hour = 0.13
   days instead of 0.125) (f44eda4).
 - An allocation reduced to zero was detected with 4 decimals instead of 6 (7872d23).
+- The Time Off Balances tab failed for employees with an expiring allocation: Odoo returns the
+  expiration date already formatted (fd7bd9f).
+- Reductions now leave pending time off requests covered and never take more than an
+  allocation holds (future accrual included in the remaining) (fd7bd9f).
+- Additions and negative bookings use only allocations already in effect at the entry date
+  (fd7bd9f).
+- Allocations managed by adjustments no longer consume the overtime bank on types marked
+  overtime-deductible, so a transfer from the bank no longer takes the hours twice (fd7bd9f).
+
+### Security
+- The time off type must require an allocation and belong to the employee's company; time off
+  officers change only the balances of the employees of their companies.
+- Time off officers see only the entries of the employees of their companies (record rule);
+  only time off administrators can change their own balances, as Odoo does for allocations
+  (fd7bd9f).
