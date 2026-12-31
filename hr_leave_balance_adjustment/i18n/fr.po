@@ -646,6 +646,12 @@ msgstr "Tout le solde source"
 
 #. module: hr_leave_balance_adjustment
 #. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "The time off type %s cannot be adjusted for this employee."
+msgstr "Le type de congé %s ne peut pas être ajusté pour cet employé."
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
 #: code:addons/hr_leave_balance_adjustment/models/hr_employee.py:0
 #: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
 msgid "You cannot change the balances of %s."
