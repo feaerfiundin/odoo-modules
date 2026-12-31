@@ -20,6 +20,10 @@ class RepairOrder(models.Model):
 
     @api.depends("user_id", "location_id")
     def _compute_van_location_id(self):
+        """
+        Summary: Furgone proposto dal tecnico responsabile, finché la riparazione è in
+                 bozza o confermata (o non ha ancora un furgone)
+        """
         for repair in self:
             if repair.state in ("draft", "confirmed") or not repair.van_location_id:
                 # Furgone del tecnico solo se sta dentro l'origine componenti:
@@ -32,6 +36,10 @@ class RepairOrder(models.Model):
 
     @api.constrains("van_location_id", "location_id")
     def _check_van_location_id(self):
+        """
+        Summary: Il furgone deve essere un'ubicazione segnata come furgone e stare dentro
+                 l'origine componenti; altrimenti ValidationError
+        """
         for repair in self.filtered("van_location_id"):
             if not repair.van_location_id.is_van:
                 raise ValidationError(
@@ -47,11 +55,19 @@ class RepairOrder(models.Model):
                 )
 
     def write(self, vals):
+        """
+        Summary: Scrittura della riparazione. Se cambia il furgone (direttamente, o col
+                 tecnico o l'origine componenti) su una riparazione confermata, la riserva
+                 dei componenti non ancora prelevati viene rifatta
+        Parameters: vals - valori da scrivere
+        Return: Il risultato del write del core
+        """
         # Il furgone cambia anche via compute (tecnico o origine componenti).
         if not {"van_location_id", "user_id", "location_id"} & set(vals):
             return super().write(vals)
         old = {r.id: r.van_location_id for r in self}
         res = super().write(vals)
+
         # Cambia solo l'origine componenti: il compute riproporrebbe il
         # furgone del tecnico. Il furgone scelto resta se è ancora dentro.
         if "location_id" in vals and not {"user_id", "van_location_id"} & set(vals):
@@ -60,6 +76,7 @@ class RepairOrder(models.Model):
                 if (van and repair.van_location_id != van
                         and repair.location_id and van._child_of(repair.location_id)):
                     super(RepairOrder, repair).write({"van_location_id": van.id})
+
         # Furgone cambiato su una riparazione confermata: rifà la riserva.
         for repair in self.filtered(lambda r: r.state == "confirmed"):
             if old[repair.id] != repair.van_location_id:
