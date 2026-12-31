@@ -10,6 +10,9 @@ INDEX = "openmes_connector/static/description/index.html"
 @tagged("post_install", "-at_install")
 class TestModuleDescription(TransactionCase):
     def test_icon_is_128_png(self):
+        """
+        Summary: Check: icon is 128 png
+        """
         with open(file_path(ICON), "rb") as icon:
             data = icon.read()
         self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
@@ -17,10 +20,16 @@ class TestModuleDescription(TransactionCase):
         self.assertEqual(struct.unpack(">II", data[16:24]), (128, 128))
 
     def test_module_record_uses_icon(self):
+        """
+        Summary: Check: module record uses icon
+        """
         module = self.env["ir.module.module"].search([("name", "=", "openmes_connector")])
         self.assertEqual(module.icon, "/openmes_connector/static/description/icon.png")
 
     def test_description_page_is_static(self):
+        """
+        Summary: Check: description page is static
+        """
         with file_open(INDEX) as page:
             html = page.read().lower()
         for forbidden in ("<script", "<iframe", 'src="http', "<link", "<style"):

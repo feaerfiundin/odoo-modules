@@ -14,6 +14,11 @@ ROUTINGS = "/process-templates/import"
 
 
 def path_of(call):
+    """
+    Summary: Path of a call after /api/v1/erp
+    Parameters: call - call recorded by mock_openmes
+    Return: String
+    """
     return call["url"].rsplit("/api/v1/erp", 1)[1]
 
 
@@ -21,6 +26,10 @@ def path_of(call):
 class TestWorkstations(OpenmesCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: An oven with a workstation code, a mixing table without, and BoM
+                 operations on them
+        """
         super().setUpClass()
         Workcenter = cls.env["mrp.workcenter"]
         cls.oven = Workcenter.create({"name": "Oven", "openmes_workstation_code": "WS-OVEN", "default_capacity": 2})
@@ -33,10 +42,23 @@ class TestWorkstations(OpenmesCase):
         ]})
 
     def _sync(self, *routing_answers):
-        """Run the master data sync; answer the routing call(s) with ``routing_answers``."""
+        """
+        Summary: Run the master data sync; answer the routing call(s) with
+                 ``routing_answers``.
+        Parameters: routing_answers - answers of the routing calls
+        Return: Tuple (openmes.sync.log, routing payloads)
+        """
         answers = list(routing_answers) or [import_report(imported=1)]
 
         def answer(method, url, **kwargs):
+            """
+            Summary: Answer the routing calls with the queued answers, any other import
+                     with success
+            Parameters: method - HTTP method
+                        url    - URL
+                        kwargs - other arguments
+            Return: FakeResponse
+            """
             if url.endswith(ROUTINGS):
                 response = answers.pop(0)
                 return response(method, url, **kwargs) if callable(response) else response
@@ -50,12 +72,21 @@ class TestWorkstations(OpenmesCase):
         return logs, routings
 
     def _steps(self, routings, product_code):
+        """
+        Summary: Steps of the routing of a product in the routing payloads
+        Parameters: routings     - payloads of the routing calls
+                    product_code - product type code
+        Return: List of dicts
+        """
         template = next(t for body in routings for t in body["templates"] if t["product_type_code"] == product_code)
         return template["steps"]
 
     # ── Payload ──────────────────────────────────────────────────────────────
 
     def test_step_gets_workstation_and_line_only_when_coded(self):
+        """
+        Summary: Check: step gets workstation and line only when coded
+        """
         logs, routings = self._sync()
         mixing, baking = self._steps(routings, "BREAD-01")
         self.assertNotIn("workstation_code", mixing)
@@ -69,6 +100,9 @@ class TestWorkstations(OpenmesCase):
         self.assertEqual(logs.filtered(lambda l: l.operation == "routings").state, "success")
 
     def test_product_line_is_sent(self):
+        """
+        Summary: Check: product line is sent
+        """
         self.env["mrp.bom"].create({
             "product_tmpl_id": self.cake.product_tmpl_id.id,
             "bom_line_ids": [(0, 0, {"product_id": self.flour.id, "product_qty": 1})],
@@ -81,6 +115,9 @@ class TestWorkstations(OpenmesCase):
         self.assertEqual(self._steps(routings, "BREAD-01")[1]["line_code"], "L1")
 
     def test_no_line_sends_workstation_alone(self):
+        """
+        Summary: Check: no line sends workstation alone
+        """
         self.env.company.openmes_default_line_id = False
         _logs, routings = self._sync()
         baking = self._steps(routings, "BREAD-01")[1]
@@ -88,6 +125,9 @@ class TestWorkstations(OpenmesCase):
         self.assertNotIn("line_code", baking)
 
     def test_too_long_line_code_is_left_out(self):
+        """
+        Summary: Check: too long line code is left out
+        """
         long_line = self.env["openmes.line"].create({"code": "L" * 51, "name": "Long"})
         self.env.company.openmes_default_line_id = long_line
         _logs, routings = self._sync()
@@ -96,6 +136,9 @@ class TestWorkstations(OpenmesCase):
         self.assertNotIn("line_code", baking)
 
     def test_no_coded_work_center_sends_no_workstation_keys(self):
+        """
+        Summary: Check: no coded work center sends no workstation keys
+        """
         self.oven.openmes_workstation_code = False
         _logs, routings = self._sync()
         for step in self._steps(routings, "BREAD-01"):
@@ -103,6 +146,9 @@ class TestWorkstations(OpenmesCase):
             self.assertNotIn("line_code", step)
 
     def test_changed_code_is_sent_at_next_sync(self):
+        """
+        Summary: Check: changed code is sent at next sync
+        """
         _logs, first = self._sync(import_report(imported=1, rows=[{"row": 1, "code": "BREAD-01", "version": 2}]))
         self.oven.openmes_workstation_code = "WS-OVEN2"
         _logs, second = self._sync(import_report(imported=1, rows=[{"row": 1, "code": "BREAD-01", "version": 3}]))
@@ -117,6 +163,9 @@ class TestWorkstations(OpenmesCase):
     # ── Validation ───────────────────────────────────────────────────────────
 
     def test_code_validation(self):
+        """
+        Summary: Check: code validation
+        """
         Workcenter = self.env["mrp.workcenter"]
         for bad in ("W" * 51, " WS-1", "WS-1 "):
             with self.subTest(code=bad), self.assertRaises(ValidationError):
@@ -137,6 +186,9 @@ class TestWorkstations(OpenmesCase):
             Workcenter.create({"name": "Second oven", "openmes_workstation_code": "WS-OVEN"})
 
     def test_shared_work_center_clashes_with_every_company(self):
+        """
+        Summary: Check: shared work center clashes with every company
+        """
         Workcenter = self.env["mrp.workcenter"]
         Workcenter.create({"name": "Shared", "openmes_workstation_code": "WS-SHARED", "company_id": False,
                           "resource_calendar_id": False})
@@ -149,10 +201,18 @@ class TestWorkstations(OpenmesCase):
     # ── Error reports ────────────────────────────────────────────────────────
 
     def _routing_log(self, error):
+        """
+        Summary: Routing log of a sync whose routing import reports an error
+        Parameters: error - row error
+        Return: openmes.sync.log
+        """
         logs, _routings = self._sync(import_report(errors=[error]))
         return logs.filtered(lambda l: l.operation == "routings")
 
     def test_unknown_workstation_names_the_work_center(self):
+        """
+        Summary: Check: unknown workstation names the work center
+        """
         log = self._routing_log({"row": 1, "field": "steps.1.workstation_code",
                                  "message": "Workstation 'WS-OVEN' not found"})
         self.assertEqual((log.state, log.error_count), ("partial", 1))
@@ -160,16 +220,25 @@ class TestWorkstations(OpenmesCase):
         self.assertIn("(Odoo work center: Oven)", log.message)
 
     def test_line_error_names_the_work_center_by_step(self):
+        """
+        Summary: Check: line error names the work center by step
+        """
         log = self._routing_log({"row": 1, "field": "steps.1.line_code", "message": "Line 'L1' not found"})
         self.assertEqual(log.state, "partial")
         self.assertIn("Line 'L1' not found", log.message)
         self.assertIn("(Odoo work center: Oven)", log.message)
 
     def test_other_error_is_logged_as_before(self):
+        """
+        Summary: Check: other error is logged as before
+        """
         log = self._routing_log({"row": 1, "field": "product_type_code", "message": "Unknown product type"})
         self.assertEqual(log.message, "BREAD-01: product_type_code: Unknown product type")
 
     def test_api_failures_are_logged_not_raised(self):
+        """
+        Summary: Check: api failures are logged not raised
+        """
         cases = {
             "500": FakeResponse(500, None),
             "403": FakeResponse(403, {"message": "Forbidden"}),
@@ -181,6 +250,14 @@ class TestWorkstations(OpenmesCase):
                 answers = [response]
 
                 def answer(method, url, **kwargs):
+                    """
+                    Summary: Answer the routing calls with the queued answers, any other import
+                             with success
+                    Parameters: method - HTTP method
+                                url    - URL
+                                kwargs - other arguments
+                    Return: FakeResponse
+                    """
                     calls.append(url)
                     if url.endswith(ROUTINGS):
                         reply = answers.pop(0)
@@ -199,6 +276,9 @@ class TestWorkstations(OpenmesCase):
     # ── Access ───────────────────────────────────────────────────────────────
 
     def test_access(self):
+        """
+        Summary: Check: access
+        """
         salesman = new_test_user(self.env, "om_ws_salesman", groups="sales_team.group_sale_salesman")
         with self.assertRaises(AccessError):
             self.oven.with_user(salesman).write({"openmes_workstation_code": "WS-X"})

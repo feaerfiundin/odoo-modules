@@ -26,7 +26,12 @@ CRON_BATCH = 100
 
 
 def _number(value):
-    """A finite float from an OpenMES number; ``None`` counts as 0."""
+    """
+    Summary: A finite float from an OpenMES number; raise TypeError or ValueError for
+             booleans, text that is not a number or infinite values
+    Parameters: value - number from OpenMES, None counts as 0
+    Return: Float
+    """
     if value is None:
         return 0.0
     if isinstance(value, bool):
@@ -38,6 +43,12 @@ def _number(value):
 
 
 def _text(value, limit):
+    """
+    Summary: Text from an OpenMES value, cut to a length
+    Parameters: value - value from OpenMES
+                limit - maximum length
+    Return: String, False when empty or not a scalar
+    """
     if value is None or isinstance(value, (dict, list)):
         return False
     return str(value).strip()[:limit] or False
@@ -141,6 +152,13 @@ class OpenmesWorkOrder(models.Model):
     # ── Hook into the pull and the webhook ───────────────────────────────────
 
     def _openmes_apply_status(self, row):
+        """
+        Summary: Apply a status; a newly finished order waits for its settlement, fetched
+                 by the cron (no HTTP here: the webhook answers at once and a failed fetch
+                 never rolls back the status)
+        Parameters: row - status row from OpenMES
+        Return: The result of the core method
+        """
         before = self.mes_status
         # super() first: closing the MO and the quantity activity run before.
         result = super()._openmes_apply_status(row)
@@ -155,6 +173,9 @@ class OpenmesWorkOrder(models.Model):
 
     @api.model
     def _cron_openmes_fetch_settlements(self):
+        """
+        Summary: Cron: fetch the waiting settlements of every enabled company
+        """
         self.env["res.company"]._openmes_cron_each(
             "settlement fetch",
             lambda company: self.sudo().with_company(company)._openmes_cron_fetch_settlements(company),
@@ -162,6 +183,11 @@ class OpenmesWorkOrder(models.Model):
 
     @api.model
     def _openmes_cron_fetch_settlements(self, company):
+        """
+        Summary: Fetch a batch of waiting or failed settlements of a company, up to
+                 MAX_AUTO_ATTEMPTS attempts each
+        Parameters: company - res.company
+        """
         records = self.search(
             [
                 ("company_id", "=", company.id),
@@ -175,8 +201,12 @@ class OpenmesWorkOrder(models.Model):
         records._openmes_fetch_settlement()
 
     def action_openmes_fetch_settlement(self):
-        """Fetch the settlement now (after failed retries, or for orders
-        finished before the module could fetch settlements)."""
+        """
+        Summary: Fetch the settlement now (after failed retries, or for orders finished
+                 before the module could fetch settlements). Raise UserError when no order
+                 is done in OpenMES and not settled
+        Return: Dict of the notification
+        """
         self.check_access("write")
         todo = self.filtered(lambda r: r.mes_status == "DONE" and r.settlement_state != "done")
         if not todo:
@@ -193,6 +223,10 @@ class OpenmesWorkOrder(models.Model):
         return self._notify(_("Settlement fetched from OpenMES."), "success")
 
     def _openmes_settlement_failed(self, message):
+        """
+        Summary: Record a failed fetch and count the attempt
+        Parameters: message - text of the error
+        """
         self.ensure_one()
         self.write(
             {
@@ -203,7 +237,10 @@ class OpenmesWorkOrder(models.Model):
         )
 
     def _openmes_fetch_settlement(self):
-        """Fetch and store the settlement of each order. Never raises."""
+        """
+        Summary: Fetch and store the settlement of each order. Never raises: failures are
+                 stored on the order
+        """
         for record in self:
             client = self.env["openmes.client"].sudo().with_company(record.company_id or self.env.company)
             try:
@@ -240,10 +277,11 @@ class OpenmesWorkOrder(models.Model):
             record._post_on_source(record._openmes_settlement_summary())
 
     def _openmes_parse_settlement(self, data):
-        """Values for the work order and its consumption lines.
-
-        Raises ValueError / TypeError on malformed numbers, so that nothing
-        partial is stored.
+        """
+        Summary: Values for the work order and its consumption lines. Raise ValueError /
+                 TypeError on malformed numbers, so that nothing partial is stored
+        Parameters: data - work order data from OpenMES
+        Return: Tuple (work order values, consumption line values)
         """
         self.ensure_one()
         scrap = data.get("scrap") or {}
@@ -310,8 +348,12 @@ class OpenmesWorkOrder(models.Model):
         return vals, lines
 
     def _openmes_settlement_products(self, codes):
-        """``{material code: product id}`` for the codes that name exactly one
-        product of this company (or a shared one); one search for all lines."""
+        """
+        Summary: Products of the material codes that name exactly one product of this
+                 company (or a shared one); one search for all lines
+        Parameters: codes - material codes
+        Return: Dict material code -> product id
+        """
         codes = [code for code in codes if code]
         if not codes:
             return {}
@@ -329,6 +371,10 @@ class OpenmesWorkOrder(models.Model):
         return {code: ids[0] for code, ids in found.items() if len(ids) == 1}
 
     def _openmes_settlement_summary(self):
+        """
+        Summary: Chatter text of a settlement: scrap, total cost and its parts
+        Return: String
+        """
         self.ensure_one()
         currency = self.settlement_currency_code or ""
         text = _(

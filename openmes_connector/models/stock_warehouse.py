@@ -15,6 +15,10 @@ class StockWarehouse(models.Model):
 
     @api.constrains("openmes_code", "company_id")
     def _check_openmes_code(self):
+        """
+        Summary: The OpenMES code of a warehouse has at most 100 characters and no
+                 surrounding spaces; raise ValidationError otherwise
+        """
         for warehouse in self:
             code = warehouse.openmes_code
             if code and (len(code) > 100 or code != code.strip()):

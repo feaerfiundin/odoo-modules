@@ -6,7 +6,10 @@ from .common import OpenmesCase
 @tagged("post_install", "-at_install")
 class TestMessageLanguage(OpenmesCase):
     def test_automatic_message_translates_states_and_units(self):
-        """Crons and webhooks have no language in context: the labels follow the text."""
+        """
+        Summary: Crons and webhooks have no language in context: the labels follow the
+                 text.
+        """
         self.env["res.lang"]._activate_lang("it_IT")
         self.env["ir.module.module"]._load_module_terms(["uom", "openmes_connector"], ["it_IT"])
         self.env.user.lang = "it_IT"

@@ -13,6 +13,10 @@ from .common import FakeResponse, OpenmesCase, import_report
 
 
 def no_documents():
+    """
+    Summary: Empty stock document backlog
+    Return: FakeResponse
+    """
     return FakeResponse(200, {"data": [], "meta": {"next_cursor": None}})
 
 
@@ -20,6 +24,9 @@ def no_documents():
 class TestMaterialLots(OpenmesCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Two warehouses with OpenMES codes and lot-tracked flour
+        """
         super().setUpClass()
         cls.wh1 = cls.env["stock.warehouse"].search([("company_id", "=", cls.env.company.id)], limit=1)
         cls.wh1.openmes_code = "0100"
@@ -31,42 +38,89 @@ class TestMaterialLots(OpenmesCase):
     # ── Helpers ──────────────────────────────────────────────────────────────
 
     def _lot(self, product, name, ref=False):
+        """
+        Summary: Lot of a product
+        Parameters: product - product.product
+                    name    - lot number
+                    ref     - internal reference
+        Return: stock.lot
+        """
         return self.env["stock.lot"].create({
             "name": name, "product_id": product.id, "company_id": self.env.company.id, "ref": ref,
         })
 
     def _put(self, product, location, qty, lot):
+        """
+        Summary: Put a quantity in stock
+        Parameters: product  - product.product
+                    location - stock.location
+                    qty      - quantity
+                    lot      - stock.lot
+        """
         self.Quant._update_available_quantity(product, location, qty, lot_id=lot)
 
     def _sync(self, *responses):
+        """
+        Summary: Run the stock sync with an empty backlog and these answers
+        Parameters: responses - answers of the imports
+        Return: Tuple (calls, openmes.sync.log)
+        """
         with self.mock_openmes(no_documents(), *responses) as calls:
             logs = self.env["openmes.sync"]._sync_all_stock()
         return calls, logs
 
     @staticmethod
     def _raise_timeout(*_args, **_kwargs):
+        """
+        Summary: Fail like a slow OpenMES; raise Timeout
+        Parameters: _args   - ignored
+                    _kwargs - ignored
+        """
         raise requests.Timeout("slow")
 
     @staticmethod
     def _path(call):
+        """
+        Summary: Path of a call after /api/v1/erp
+        Parameters: call - call recorded by mock_openmes
+        Return: String
+        """
         return call["url"].split("/api/v1/erp", 1)[1]
 
     @staticmethod
     def _lots(call):
+        """
+        Summary: Lot rows of a call
+        Parameters: call - call of the lot import
+        Return: Dict (material code, lot number) -> row
+        """
         return {(r["material_code"], r["lot_number"]): r for r in call["json"]["lots"]}
 
     def _lot_log(self, logs):
+        """
+        Summary: The only lot log of a run
+        Parameters: logs - openmes.sync.log
+        Return: openmes.sync.log
+        """
         log = logs.filtered(lambda l: l.operation == "material_lots")
         self.assertEqual(len(log), 1)
         return log
 
     def _sent_keys(self, warehouse=None):
+        """
+        Summary: Lots remembered as sent
+        Parameters: warehouse - stock.warehouse, None for all
+        Return: Set of tuples (material code, lot number)
+        """
         domain = [("warehouse_id", "=", warehouse.id)] if warehouse else []
         return set(self.Sent.search(domain).mapped(lambda s: (s.material_code, s.lot_number)))
 
     # ── Happy path ───────────────────────────────────────────────────────────
 
     def test_two_materials_two_warehouses(self):
+        """
+        Summary: Check: two materials two warehouses
+        """
         shelf = self.env["stock.location"].create({"name": "Shelf", "location_id": self.wh1.lot_stock_id.id})
         f1 = self._lot(self.flour, "F-1", ref="SUP-99")
         y1 = self._lot(self.yeast, "Y-1")
@@ -107,6 +161,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(self._sent_keys(self.wh2), {("FLOUR-01", "F-2"), ("YEAST-01", "Y-1")})
 
     def test_untracked_material_sends_no_lots(self):
+        """
+        Summary: Check: untracked material sends no lots
+        """
         self.flour.tracking = "none"
         self.Quant._update_available_quantity(self.flour, self.wh1.lot_stock_id, 50)
         calls, logs = self._sync(import_report(updated=4), import_report(updated=4))
@@ -114,6 +171,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertFalse(logs.filtered(lambda l: l.operation == "material_lots"))
 
     def test_untracked_material_is_left_out_of_the_lots(self):
+        """
+        Summary: Check: untracked material is left out of the lots
+        """
         self.flour.tracking = "none"
         self.Quant._update_available_quantity(self.flour, self.wh1.lot_stock_id, 50)
         self._put(self.yeast, self.wh1.lot_stock_id, 3, self._lot(self.yeast, "Y-1"))
@@ -121,6 +181,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(set(self._lots(calls[1])), {("YEAST-01", "Y-1")})
 
     def test_negative_lot_is_not_sent(self):
+        """
+        Summary: Check: negative lot is not sent
+        """
         self._put(self.yeast, self.wh1.lot_stock_id, -2, self._lot(self.yeast, "Y-1"))
         calls, _logs = self._sync(import_report(updated=4), import_report(updated=4))
         self.assertNotIn("/material-lots/import", [self._path(c) for c in calls])
@@ -129,6 +192,9 @@ class TestMaterialLots(OpenmesCase):
     # ── Expiry date ──────────────────────────────────────────────────────────
 
     def test_expiry_date_from_product_expiry(self):
+        """
+        Summary: Check: expiry date from product expiry
+        """
         lot = self._lot(self.yeast, "Y-1")
         if "expiration_date" not in lot._fields:
             self.skipTest("product_expiry is not installed")
@@ -138,6 +204,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(self._lots(calls[1])["YEAST-01", "Y-1"]["expiry_date"], "2026-12-31")
 
     def test_lot_expiry_in_the_warehouse_time_zone(self):
+        """
+        Summary: Check: lot expiry in the warehouse time zone
+        """
         sync = self.env["openmes.sync"]
         fake = SimpleNamespace(_fields={"expiration_date": None}, expiration_date=datetime(2026, 12, 30, 23, 30))
         self.wh1.partner_id.tz = "Europe/Warsaw"
@@ -150,6 +219,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertIsNone(sync._lot_expiry(fake, tz), "a lot without a date")
 
     def test_lot_time_zone_falls_back_to_the_company_then_utc(self):
+        """
+        Summary: Check: lot time zone falls back to the company then utc
+        """
         sync = self.env["openmes.sync"]
         self.wh2.partner_id = False
         self.env.company.partner_id.tz = "Asia/Tokyo"
@@ -158,10 +230,16 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(sync._lot_time_zone(self.wh2).zone, "UTC")
 
     def test_lot_expiry_without_product_expiry(self):
+        """
+        Summary: Check: lot expiry without product expiry
+        """
         fake = SimpleNamespace(_fields={})
         self.assertIsNone(self.env["openmes.sync"]._lot_expiry(fake), "no field, no date, no error")
 
     def test_expiry_date_is_sent_when_known(self):
+        """
+        Summary: Check: expiry date is sent when known
+        """
         self._put(self.yeast, self.wh1.lot_stock_id, 3, self._lot(self.yeast, "Y-1"))
         with patch.object(type(self.env["openmes.sync"]), "_lot_expiry", lambda self, lot, tz=None: "2027-01-15"):
             calls, _logs = self._sync(import_report(updated=1), import_report(updated=4), import_report(updated=4))
@@ -170,6 +248,9 @@ class TestMaterialLots(OpenmesCase):
     # ── A lot used up is sent once with 0 ────────────────────────────────────
 
     def test_lot_used_up_is_sent_with_zero_once(self):
+        """
+        Summary: Check: lot used up is sent with zero once
+        """
         lot = self._lot(self.flour, "L1")
         self._put(self.flour, self.wh1.lot_stock_id, 10, lot)
         calls, _logs = self._sync(import_report(imported=1), import_report(updated=4), import_report(updated=4))
@@ -191,6 +272,9 @@ class TestMaterialLots(OpenmesCase):
     def test_zero_is_sent_after_the_material_left_the_lot_sync(self):
         # Documented: the lots of a material no longer sent are set to 0 in
         # OpenMES, as nothing would keep them current any more.
+        """
+        Summary: Check: zero is sent after the material left the lot sync
+        """
         lot = self._lot(self.flour, "L1")
         self._put(self.flour, self.wh1.lot_stock_id, 10, lot)
         self._sync(import_report(imported=1), import_report(updated=4), import_report(updated=4))
@@ -199,6 +283,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(calls[1]["json"]["lots"][0]["quantity_available"], 0)
 
     def test_rejected_zero_is_kept_for_the_next_sync(self):
+        """
+        Summary: Check: rejected zero is kept for the next sync
+        """
         lot = self._lot(self.flour, "L1")
         self._put(self.flour, self.wh1.lot_stock_id, 10, lot)
         self._sync(import_report(imported=1), import_report(updated=4), import_report(updated=4))
@@ -211,6 +298,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(self._sent_keys(self.wh1), {("FLOUR-01", "L1")})
 
     def test_permanently_refused_zero_is_given_up(self):
+        """
+        Summary: Check: permanently refused zero is given up
+        """
         lot = self._lot(self.flour, "L1")
         self._put(self.flour, self.wh1.lot_stock_id, 10, lot)
         self.wh2.openmes_code = False
@@ -218,6 +308,10 @@ class TestMaterialLots(OpenmesCase):
         self._put(self.flour, self.wh1.lot_stock_id, -10, lot)
 
         def refused():
+            """
+            Summary: Lot import that refuses the first row
+            Return: FakeResponse
+            """
             return import_report(errors=[{"row": 1, "field": "lot_number", "message": "Lot is locked"}])
 
         for run in (1, 2):
@@ -233,6 +327,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertNotIn("/material-lots/import", [self._path(c) for c in calls], "no more noise")
 
     def test_lot_back_in_stock_resets_the_refusals(self):
+        """
+        Summary: Check: lot back in stock resets the refusals
+        """
         lot = self._lot(self.flour, "L1")
         self._put(self.flour, self.wh1.lot_stock_id, 10, lot)
         self.wh2.openmes_code = False
@@ -246,6 +343,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(self.Sent.search([]).zero_refusals, 0)
 
     def test_error_without_row_keeps_every_lot(self):
+        """
+        Summary: Check: error without row keeps every lot
+        """
         old = self._lot(self.flour, "L1")
         self._put(self.flour, self.wh1.lot_stock_id, 10, old)
         self.wh2.openmes_code = False
@@ -260,6 +360,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(self.Sent.search([("lot_number", "=", "L1")]).zero_refusals, 0)
 
     def test_unit_mismatch_is_readable_and_not_remembered(self):
+        """
+        Summary: Check: unit mismatch is readable and not remembered
+        """
         self._put(self.flour, self.wh1.lot_stock_id, 10, self._lot(self.flour, "L1"))
         self._put(self.yeast, self.wh1.lot_stock_id, 1, self._lot(self.yeast, "Y-1"))
         refused = import_report(updated=1, errors=[{
@@ -277,6 +380,9 @@ class TestMaterialLots(OpenmesCase):
     # ── Blocking ─────────────────────────────────────────────────────────────
 
     def test_unbooked_document_blocks_lots_of_its_warehouse(self):
+        """
+        Summary: Check: unbooked document blocks lots of its warehouse
+        """
         self._put(self.flour, self.wh1.lot_stock_id, 10, self._lot(self.flour, "L1"))
         self._put(self.flour, self.wh2.lot_stock_id, 4, self._lot(self.flour, "L2"))
         # A document OpenMES posted for an unknown material cannot be booked.
@@ -300,6 +406,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(self._lot_log(logs).sent_count, 1)
 
     def test_unreadable_documents_send_no_lots(self):
+        """
+        Summary: Check: unreadable documents send no lots
+        """
         self._put(self.flour, self.wh1.lot_stock_id, 10, self._lot(self.flour, "L1"))
         with self.mock_openmes(FakeResponse(403, {"message": "scope"})) as calls:
             logs = self.env["openmes.sync"]._sync_all_stock()
@@ -310,6 +419,12 @@ class TestMaterialLots(OpenmesCase):
     # ── OpenMES errors ───────────────────────────────────────────────────────
 
     def _http_error_case(self, answer):
+        """
+        Summary: Run the stock sync with one lot in stock and the lot import answered by
+                 an error
+        Parameters: answer - answer of the lot import
+        Return: Tuple (calls, openmes.sync.log)
+        """
         self._put(self.flour, self.wh1.lot_stock_id, 10, self._lot(self.flour, "L1"))
         self.wh2.openmes_code = False
         with mute_logger("odoo.addons.openmes_connector.models.openmes_client"):
@@ -324,18 +439,30 @@ class TestMaterialLots(OpenmesCase):
         return log
 
     def test_server_error(self):
+        """
+        Summary: Check: server error
+        """
         self._http_error_case(FakeResponse(500, {"message": "boom"}))
         self.assertEqual(self._sent_keys(), {("FLOUR-01", "L1")}, "OpenMES may have written it")
 
     def test_timeout(self):
+        """
+        Summary: Check: timeout
+        """
         self._http_error_case(self._raise_timeout)
         self.assertEqual(self._sent_keys(), {("FLOUR-01", "L1")}, "remembered before it was sent")
 
     def test_missing_scope(self):
+        """
+        Summary: Check: missing scope
+        """
         log = self._http_error_case(FakeResponse(403, {"message": "Forbidden"}))
         self.assertIn("scope", log.message)
 
     def test_timeout_keeps_the_zero(self):
+        """
+        Summary: Check: timeout keeps the zero
+        """
         lot = self._lot(self.flour, "L1")
         self._put(self.flour, self.wh1.lot_stock_id, 10, lot)
         self.wh2.openmes_code = False
@@ -348,6 +475,9 @@ class TestMaterialLots(OpenmesCase):
     # ── Access rights ────────────────────────────────────────────────────────
 
     def test_sync_stock_button(self):
+        """
+        Summary: Check: sync stock button
+        """
         self._put(self.flour, self.wh1.lot_stock_id, 10, self._lot(self.flour, "L1"))
         self.wh2.openmes_code = False
         with self.mock_openmes(no_documents(), import_report(imported=1), import_report(updated=4)) as calls:
@@ -357,6 +487,9 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(self._sent_keys(), {("FLOUR-01", "L1")})
 
     def test_users_cannot_read_remembered_lots(self):
+        """
+        Summary: Check: users cannot read remembered lots
+        """
         self._put(self.flour, self.wh1.lot_stock_id, 10, self._lot(self.flour, "L1"))
         self.wh2.openmes_code = False
         self._sync(import_report(imported=1), import_report(updated=4))

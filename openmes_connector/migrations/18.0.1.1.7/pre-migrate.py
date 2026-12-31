@@ -9,6 +9,11 @@ from odoo.tools.sql import column_exists
 
 
 def _main_company(cr):
+    """
+    Summary: Id of the main company (base.main_company)
+    Parameters: cr - database cursor
+    Return: Integer, or None
+    """
     cr.execute(
         "SELECT res_id FROM ir_model_data WHERE module = 'base' AND name = 'main_company' AND model = 'res.company'"
     )
@@ -20,6 +25,11 @@ def _main_company(cr):
 
 
 def migrate(cr, version):
+    """
+    Summary: See the module docstring; nothing to do on a new install
+    Parameters: cr      - database cursor
+                version - installed version of the module, None on a new install
+    """
     if not version:
         return
     main = _main_company(cr)

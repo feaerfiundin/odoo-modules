@@ -6,6 +6,11 @@ from odoo import SUPERUSER_ID, api
 
 
 def migrate(cr, version):
+    """
+    Summary: See the module docstring; nothing to do on a new install
+    Parameters: cr      - database cursor
+                version - installed version of the module, None on a new install
+    """
     if not version:
         return
     env = api.Environment(cr, SUPERUSER_ID, {})

@@ -31,16 +31,27 @@ class OpenmesAlert(models.AbstractModel):
 
     @api.model
     def _alert_channel(self):
+        """
+        Summary: Discuss channel of the OpenMES alerts
+        Return: discuss.channel, or None when it was deleted
+        """
         return self.env.ref("openmes_connector.channel_openmes_alerts", raise_if_not_found=False)
 
     @api.model
     def _alert_lang(self):
+        """
+        Summary: Language of the alerts: the administrator's, then the current one
+        Return: String, language code
+        """
         admin = self.env.ref("base.user_admin", raise_if_not_found=False)
         return (admin and admin.lang) or self.env.lang or "en_US"
 
     @api.model
     def _open_problems(self):
-        """One line per open problem, in a stable order."""
+        """
+        Summary: One line per open problem, in a stable order
+        Return: List of strings
+        """
         problems = []
         sudo = self.sudo()
 
@@ -97,6 +108,10 @@ class OpenmesAlert(models.AbstractModel):
 
     @api.model
     def _ensure_admins_are_members(self, channel):
+        """
+        Summary: Add the active internal administrators who are not members to the channel
+        Parameters: channel - discuss.channel
+        """
         admins = self.env.ref("base.group_system").sudo().users.filtered(lambda u: u.active and not u.share)
         missing = admins.partner_id - channel.channel_member_ids.partner_id
         if missing:
@@ -104,7 +119,9 @@ class OpenmesAlert(models.AbstractModel):
 
     @api.model
     def _cron_report_problems(self):
-        """Post the open problems to the OpenMES channel when they changed."""
+        """
+        Summary: Post the open problems to the OpenMES channel when they changed
+        """
         channel = self._alert_channel()
         if not channel:
             return

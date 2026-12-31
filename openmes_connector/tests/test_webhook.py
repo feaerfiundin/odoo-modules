@@ -21,6 +21,10 @@ CONTROLLER_LOGGER = "odoo.addons.openmes_connector.controllers.webhook"
 class TestWebhook(OpenmesCase, HttpCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Webhook registered with the test secret, and a confirmed sale order whose
+                 work order is sent and pending
+        """
         super().setUpClass()
         cls._configure(webhook_id=12, webhook_secret=SECRET)
         order = cls.env["sale.order"].create({
@@ -35,6 +39,11 @@ class TestWebhook(OpenmesCase, HttpCase):
     # ── Helpers ──────────────────────────────────────────────────────────────
 
     def _row(self, **vals):
+        """
+        Summary: Work order row of a webhook payload
+        Parameters: vals - keys to change
+        Return: Dict
+        """
         return dict({
             "id": 42, "order_no": self.work_order.name, "status": "IN_PROGRESS", "planned_qty": 24.0,
             "produced_qty": 5.0, "completed_at": None, "updated_at": "2026-11-06T09:15:01+00:00",
@@ -43,9 +52,25 @@ class TestWebhook(OpenmesCase, HttpCase):
 
     @staticmethod
     def _sign(raw, ts, secret=SECRET):
+        """
+        Summary: Signature of a delivery
+        Parameters: raw    - body
+                    ts     - timestamp
+                    secret - webhook secret
+        Return: String
+        """
         return "sha256=" + hmac.new(secret.encode(), f"{ts}.".encode() + raw, hashlib.sha256).hexdigest()
 
     def _headers(self, event, raw, delivery=None, ts=None, secret=SECRET):
+        """
+        Summary: Headers of a signed delivery
+        Parameters: event    - event name
+                    raw      - body
+                    delivery - delivery id
+                    ts       - timestamp, now by default
+                    secret   - webhook secret
+        Return: Dict
+        """
         ts = str(int(time.time())) if ts is None else str(ts)
         return {
             "Content-Type": "application/json",
@@ -57,9 +82,25 @@ class TestWebhook(OpenmesCase, HttpCase):
 
     @staticmethod
     def _body(event, data):
+        """
+        Summary: Body of a delivery
+        Parameters: event - event name
+                    data  - payload data
+        Return: Bytes
+        """
         return json.dumps({"event": event, "data": data, "timestamp": "2026-11-06T09:15:02+00:00"}).encode()
 
     def _post(self, event, data, raw=None, drop=(), override=None, **header_kw):
+        """
+        Summary: POST a delivery to the webhook URL
+        Parameters: event     - event name
+                    data      - payload data
+                    raw       - body, built from event and data by default
+                    drop      - headers to leave out
+                    override  - headers to change
+                    header_kw - arguments of _headers
+        Return: requests response
+        """
         raw = raw if raw is not None else self._body(event, data)
         headers = self._headers(event, raw, **header_kw)
         for name in drop:
@@ -68,16 +109,28 @@ class TestWebhook(OpenmesCase, HttpCase):
         return self.url_open(WEBHOOK_URL, data=raw, headers=headers)
 
     def _snapshot(self):
+        """
+        Summary: What a delivery may change: the work order, the messages and the events
+        Return: Tuple
+        """
         self.env.invalidate_all()
         wo = self.work_order
         return (wo.mes_status, wo.produced_qty, wo.mes_id, wo.mes_updated_at, len(wo.message_ids),
                 len(self.order.message_ids), self.env["openmes.webhook.event"].search_count([]))
 
     def _process(self):
+        """
+        Summary: Process the queued webhook events
+        """
         self.env["openmes.webhook.event"]._cron_openmes_process_events()
         self.env.invalidate_all()
 
     def assertRejected(self, response, before):
+        """
+        Summary: Check that the delivery got an empty 401 and changed nothing
+        Parameters: response - requests response
+                    before   - _snapshot before the delivery
+        """
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.content, b"")
         self.assertEqual(self._snapshot(), before)
@@ -85,6 +138,9 @@ class TestWebhook(OpenmesCase, HttpCase):
     # ── Accepted deliveries ──────────────────────────────────────────────────
 
     def test_status_changed_updates_the_work_order(self):
+        """
+        Summary: Check: status changed updates the work order
+        """
         with self.mock_openmes():  # no call to OpenMES
             response = self._post("work_order.status_changed", self._row(), delivery="d-1")
             self.assertEqual(response.status_code, 200)
@@ -103,6 +159,9 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertFalse(self.env.company.openmes_status_since)
 
     def test_progress_and_created_events(self):
+        """
+        Summary: Check: progress and created events
+        """
         response = self._post("work_order.created", self._row(status="PENDING", produced_qty=0,
                                                               updated_at="2026-11-06T09:00:00+00:00"))
         self.assertEqual(response.status_code, 200)
@@ -115,6 +174,9 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertEqual((self.work_order.mes_status, self.work_order.produced_qty), ("PENDING", 7.5))
 
     def test_unknown_order_number_is_ignored(self):
+        """
+        Summary: Check: unknown order number is ignored
+        """
         before = self._snapshot()
         response = self._post("work_order.status_changed", self._row(order_no="FOREIGN-1"), delivery="d-f")
         self.assertEqual(response.status_code, 200)
@@ -125,6 +187,9 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertEqual((event.state, event.result, event.order_no), ("done", "ignored", "FOREIGN-1"))
 
     def test_unknown_and_test_events_are_ignored(self):
+        """
+        Summary: Check: unknown and test events are ignored
+        """
         for event in ("batch.completed", "webhook.test", "something.new"):
             with self.subTest(event=event), self.mock_openmes():
                 response = self._post(event, {"id": 1, "order_no": self.work_order.name, "status": "DONE"})
@@ -136,6 +201,9 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertFalse(self.env["openmes.webhook.event"].search_count([]))
 
     def test_stock_document_posted_triggers_the_booking_cron(self):
+        """
+        Summary: Check: stock document posted triggers the booking cron
+        """
         cron = self.env.ref("openmes_connector.ir_cron_openmes_stock_documents")
         Trigger = self.env["ir.cron.trigger"].sudo()
         before = Trigger.search_count([("cron_id", "=", cron.id)])
@@ -151,6 +219,9 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertFalse(self.env["openmes.stock.document"].sudo().search_count([]))
 
     def test_quality_issue_posts_an_escaped_note(self):
+        """
+        Summary: Check: quality issue posts an escaped note
+        """
         data = {"id": 17, "title": "<b>Seal</b> not closed", "severity": "HIGH", "issue_type": "Seal defect",
                 "non_conforming_qty": 3.0, "work_order_no": self.work_order.name}
         response = self._post("quality_issue.created", data)
@@ -168,6 +239,9 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertEqual((event.state, event.result, event.order_no), ("done", "ignored", "FOREIGN-1"))
 
     def test_disabled_integration_ignores_the_event(self):
+        """
+        Summary: Check: disabled integration ignores the event
+        """
         self._configure(enabled=False)
         before = self._snapshot()
         response = self._post("work_order.status_changed", self._row())
@@ -177,6 +251,9 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertEqual(self._snapshot(), before)
 
     def test_older_state_never_overwrites_a_newer_one(self):
+        """
+        Summary: Check: older state never overwrites a newer one
+        """
         self._post("work_order.status_changed",
                    self._row(status="DONE", produced_qty=24, completed_at="2026-11-06T10:00:00+00:00",
                              updated_at="2026-11-06T10:00:00+00:00"))
@@ -189,6 +266,9 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertEqual((self.work_order.mes_status, self.work_order.produced_qty), ("DONE", 24))
 
     def test_pull_does_not_roll_back_a_newer_webhook_state(self):
+        """
+        Summary: Check: pull does not roll back a newer webhook state
+        """
         self._post("work_order.status_changed", self._row(status="IN_PROGRESS", produced_qty=12,
                                                           updated_at="2026-11-06T10:00:00+00:00"))
         self._process()
@@ -202,6 +282,9 @@ class TestWebhook(OpenmesCase, HttpCase):
     # ── Rejected deliveries ──────────────────────────────────────────────────
 
     def test_wrong_signature_is_rejected(self):
+        """
+        Summary: Check: wrong signature is rejected
+        """
         before = self._snapshot()
         raw = self._body("work_order.status_changed", self._row())
         legacy = "sha256=" + hmac.new(SECRET.encode(), raw, hashlib.sha256).hexdigest()
@@ -221,12 +304,18 @@ class TestWebhook(OpenmesCase, HttpCase):
                 self.assertRejected(response, before)
 
     def test_missing_headers_are_rejected(self):
+        """
+        Summary: Check: missing headers are rejected
+        """
         before = self._snapshot()
         for header in ("X-OpenMES-Event", "X-OpenMES-Delivery", "X-OpenMES-Timestamp", "X-OpenMES-Signature"):
             with self.subTest(header=header):
                 self.assertRejected(self._post("work_order.status_changed", self._row(), drop=(header,)), before)
 
     def test_stale_or_malformed_timestamp_is_rejected(self):
+        """
+        Summary: Check: stale or malformed timestamp is rejected
+        """
         before = self._snapshot()
         now = int(time.time())
         for ts in (now - 400, now + 400, "abc", "-5"):
@@ -234,6 +323,9 @@ class TestWebhook(OpenmesCase, HttpCase):
                 self.assertRejected(self._post("work_order.status_changed", self._row(), ts=ts), before)
 
     def test_repeated_delivery_is_acknowledged_without_changes(self):
+        """
+        Summary: Check: repeated delivery is acknowledged without changes
+        """
         response = self._post("work_order.status_changed", self._row(), delivery="d-42")
         self.assertEqual(response.status_code, 200)
         self._process()
@@ -249,6 +341,9 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertEqual(self._snapshot(), before)
 
     def test_repeated_delivery_id_with_a_bad_signature_is_rejected(self):
+        """
+        Summary: Check: repeated delivery id with a bad signature is rejected
+        """
         self.assertEqual(self._post("work_order.status_changed", self._row(), delivery="d-43").status_code, 200)
         before = self._snapshot()
         response = self._post("work_order.status_changed", self._row(status="DONE"), delivery="d-43",
@@ -256,8 +351,10 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertRejected(response, before)
 
     def test_concurrent_copy_is_acknowledged_once(self):
-        """Two copies at the same moment: both pass the "seen" check, the
-        unique constraint stops the second one, which is answered 200."""
+        """
+        Summary: Two copies at the same moment: both pass the "seen" check, the unique
+                 constraint stops the second one, which is answered 200.
+        """
         Webhook = self.env["openmes.webhook"]
         raw = self._body("work_order.status_changed", self._row(status="IN_PROGRESS", produced_qty=5))
         headers = self._headers("work_order.status_changed", raw, delivery="d-44")
@@ -275,21 +372,33 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertEqual(self.env["openmes.webhook.event"].search_count([("delivery_id", "=", "d-44")]), 1)
 
     def test_no_registered_secret_rejects_everything(self):
+        """
+        Summary: Check: no registered secret rejects everything
+        """
         self._configure(webhook_secret=False)
         before = self._snapshot()
         self.assertRejected(self._post("work_order.status_changed", self._row()), before)
 
     def test_event_header_must_match_the_signed_body(self):
+        """
+        Summary: Check: event header must match the signed body
+        """
         before = self._snapshot()
         raw = self._body("work_order.status_changed", self._row())
         response = self._post("webhook.test", None, raw=raw)
         self.assertRejected(response, before)
 
     def test_malformed_delivery_id_is_rejected(self):
+        """
+        Summary: Check: malformed delivery id is rejected
+        """
         before = self._snapshot()
         self.assertRejected(self._post("work_order.status_changed", self._row(), delivery="a b/../c"), before)
 
     def test_oversized_body_and_get_are_refused(self):
+        """
+        Summary: Check: oversized body and get are refused
+        """
         before = self._snapshot()
         data = self._row(padding="x" * (1024 * 1024))
         response = self._post("work_order.status_changed", data)
@@ -299,6 +408,9 @@ class TestWebhook(OpenmesCase, HttpCase):
         self.assertNotEqual(response.status_code, 200)
 
     def test_malformed_signed_payload_is_a_bad_request(self):
+        """
+        Summary: Check: malformed signed payload is a bad request
+        """
         before = self._snapshot()
         event = "work_order.status_changed"
         for name, raw in {
@@ -312,6 +424,9 @@ class TestWebhook(OpenmesCase, HttpCase):
                 self.assertEqual(self._snapshot(), before)
 
     def test_rejections_never_log_the_secret_or_signature(self):
+        """
+        Summary: Check: rejections never log the secret or signature
+        """
         raw = self._body("work_order.status_changed", self._row())
         headers = self._headers("work_order.status_changed", raw, secret="another-secret-of-40-characters-xxxxxxxx")
         with self.assertLogs(CONTROLLER_LOGGER, level="WARNING") as logs:
@@ -325,10 +440,20 @@ class TestWebhook(OpenmesCase, HttpCase):
     # ── Housekeeping ─────────────────────────────────────────────────────────
 
     def test_autovacuum_forgets_processed_events_after_a_week(self):
+        """
+        Summary: Check: autovacuum forgets processed events after a week
+        """
         Event = self.env["openmes.webhook.event"].sudo()
         now = fields.Datetime.now()
 
         def event(name, state, age):
+            """
+            Summary: Stored webhook event
+            Parameters: name  - delivery id
+                        state - state
+                        age   - timedelta since it was received
+            Return: openmes.webhook.event
+            """
             return Event.create({"delivery_id": name, "event": "work_order.progress", "state": state,
                                  "company_id": self.env.company.id, "received_at": now - age})
 
@@ -347,6 +472,10 @@ class TestWebhook(OpenmesCase, HttpCase):
 class TestWebhookManufacturingOrder(OpenmesCase, HttpCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Manufacturing orders as the source, webhook registered, and a bun
+                 manufactured in OpenMES
+        """
         super().setUpClass()
         cls._configure(order_source="manufacturing_orders", webhook_id=12, webhook_secret=SECRET)
         cls.bun = cls.env["product.product"].create({
@@ -359,6 +488,9 @@ class TestWebhookManufacturingOrder(OpenmesCase, HttpCase):
         })
 
     def test_done_event_closes_the_manufacturing_order(self):
+        """
+        Summary: Check: done event closes the manufacturing order
+        """
         production = self.env["mrp.production"].create({
             "product_id": self.bun.id, "product_qty": 10, "product_uom_id": self.bun.uom_id.id,
         })

@@ -83,12 +83,23 @@ class OpenmesApiError(Exception):
     """A request to OpenMES failed as a whole (transport, auth, 4xx/5xx)."""
 
     def __init__(self, message, status_code=None):
+        """
+        Summary: Error of an OpenMES request
+        Parameters: message     - text shown to the user
+                    status_code - HTTP status, None when OpenMES was not reached
+        """
         super().__init__(message)
         self.status_code = status_code
 
 
 def validate_api_url(env, url):
-    """Return an error message when ``url`` is not a usable OpenMES base URL."""
+    """
+    Summary: Check that a URL is a usable OpenMES base URL (http/https with a host, no
+             credentials, query or fragment)
+    Parameters: env - Odoo environment, for the translations
+                url - URL to check
+    Return: String, the error message, or None when it is usable
+    """
     parsed = urlparse(url or "")
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         return env._("The OpenMES URL must start with http:// or https:// and name a host.")
@@ -98,7 +109,11 @@ def validate_api_url(env, url):
 
 
 def parse_iso_datetime(value):
-    """Parse an ISO 8601 timestamp from OpenMES into a naive UTC datetime."""
+    """
+    Summary: Parse an ISO 8601 timestamp from OpenMES
+    Parameters: value - text from OpenMES
+    Return: Naive UTC datetime, False when empty or not valid
+    """
     if not value:
         return False
     try:
@@ -120,20 +135,38 @@ class OpenmesClient(models.AbstractModel):
 
     @api.model
     def _company(self):
+        """
+        Summary: Current company, as superuser (its OpenMES fields are admin-only)
+        Return: res.company
+        """
         return self.env.company.sudo()
 
     @api.model
     def _is_enabled(self):
+        """
+        Summary: Whether the integration is enabled for the current company
+        Return: Boolean
+        """
         return bool(self._company().openmes_enabled)
 
     @api.model
     def _order_source(self):
-        """``sale_lines`` (default) or ``manufacturing_orders``."""
+        """
+        Summary: Where work orders come from for the current company
+        Return: String, "sale_lines" (default) or "manufacturing_orders"
+        """
         source = self._company().openmes_order_source
         return source if source in ORDER_SOURCES else SOURCE_SALE_LINES
 
     @api.model
     def _get_connection(self, api_url=None, api_key=None):
+        """
+        Summary: URL and key to use: the given ones, otherwise those of the company.
+                 Raise OpenmesApiError when they are missing or the URL is not valid
+        Parameters: api_url - URL to test, None for the company one
+                    api_key - key to test, None for the company one
+        Return: Tuple (base URL, key)
+        """
         company = self._company()
         api_url = (api_url if api_url is not None else company.openmes_api_url) or ""
         api_key = (api_key if api_key is not None else company.openmes_api_key) or ""
@@ -151,6 +184,17 @@ class OpenmesClient(models.AbstractModel):
 
     @api.model
     def _request(self, method, path, payload=None, params=None, api_url=None, api_key=None, allow_empty=False):
+        """
+        Summary: Call the ERP API of OpenMES; errors are raised as OpenmesApiError
+        Parameters: method      - HTTP method
+                    path        - path after /api/v1/erp
+                    payload     - JSON body
+                    params      - query parameters
+                    api_url     - URL, None for the company one
+                    api_key     - key, None for the company one
+                    allow_empty - accept a 2xx answer without a JSON body
+        Return: Dict, the JSON answer
+        """
         base_url, key = self._get_connection(api_url, api_key)
         url = f"{base_url}/api/v1/erp{path}"
         headers = {
@@ -177,10 +221,18 @@ class OpenmesClient(models.AbstractModel):
 
     @api.model
     def _handle_response(self, method, path, response, allow_empty=False):
-        """``allow_empty``: a 2xx answer without a JSON body counts as success.
-        Only for writes whose answer carries nothing we need (acknowledgements);
-        reads and imports must stay strict, or an HTML page answering 200
-        (proxy, maintenance page, wrong URL) would look like an empty result."""
+        """
+        Summary: JSON body of an answer, or OpenmesApiError with a message for the user.
+                 allow_empty: a 2xx answer without a JSON body counts as success. Only
+                 for writes whose answer carries nothing we need (acknowledgements);
+                 reads and imports must stay strict, or an HTML page answering 200
+                 (proxy, maintenance page, wrong URL) would look like an empty result
+        Parameters: method      - HTTP method, for the log
+                    path        - path, for the log
+                    response    - requests response
+                    allow_empty - see above
+        Return: Dict
+        """
         status = response.status_code
         try:
             body = response.json()
@@ -225,7 +277,12 @@ class OpenmesClient(models.AbstractModel):
 
     @api.model
     def _post_import(self, path, body):
-        """POST an import payload and return its normalised per-row report."""
+        """
+        Summary: POST an import payload
+        Parameters: path - import endpoint
+                    body - payload
+        Return: Dict, the normalised per-row report (imported, updated, errors...)
+        """
         response = self._request("POST", path, payload=body)
         data = response.get("data") or {}
         return {
@@ -242,12 +299,13 @@ class OpenmesClient(models.AbstractModel):
 
     @api.model
     def _cancel_work_order(self, order_no, reason=None):
-        """Ask OpenMES to cancel ``order_no``.
-
-        Returns the response ``data``: ``result`` is ``cancelled`` (applied at
-        once) or ``change_requested`` (the order is in production, so a manager
-        decides). Raises OpenmesApiError with status 409 when the order is
-        already finished.
+        """
+        Summary: Ask OpenMES to cancel a work order. Raise OpenmesApiError with status 409
+                 when the order is already finished
+        Parameters: order_no - number of the work order
+                    reason   - reason, cut to 1000 characters
+        Return: Dict, the data of the answer: result is "cancelled" (applied at once)
+                or "change_requested" (the order is in production, so a manager decides)
         """
         body = {"reason": reason[:1000]} if reason else {}
         response = self._request(
@@ -260,8 +318,11 @@ class OpenmesClient(models.AbstractModel):
 
     @api.model
     def _get_work_order_settlement(self, order_no):
-        """``data`` of ``GET /work-orders/{order_no}`` with the settlement
-        sections (consumption, scrap, costs)."""
+        """
+        Summary: Work order with the settlement sections (consumption, scrap, costs)
+        Parameters: order_no - number of the work order
+        Return: Dict, the data of GET /work-orders/{order_no}
+        """
         response = self._request(
             "GET",
             f"/work-orders/{quote(order_no, safe='')}",
@@ -272,14 +333,25 @@ class OpenmesClient(models.AbstractModel):
 
     @api.model
     def _ack_stock_document(self, mes_id, erp_reference=None):
-        """Mark OpenMES stock document ``mes_id`` as booked in the ERP."""
+        """
+        Summary: Mark an OpenMES stock document as booked in the ERP
+        Parameters: mes_id        - id of the document in OpenMES
+                    erp_reference - reference of the booking in Odoo
+        Return: Dict, the answer (may be empty)
+        """
         body = {"erp_reference": erp_reference[:255]} if erp_reference else {}
         return self._request("POST", f"/stock-documents/{int(mes_id)}/ack", payload=body, allow_empty=True)
 
     @api.model
     def _register_webhook(self, name, url, events):
-        """Register a webhook owned by this API key. OpenMES generates the
-        secret and returns it only in this answer: ``{"data": {...}, "secret": …}``."""
+        """
+        Summary: Register a webhook owned by this API key. OpenMES generates the secret and
+                 returns it only in this answer
+        Parameters: name   - name of the webhook
+                    url    - URL OpenMES calls
+                    events - events to send
+        Return: Dict {"data": {...}, "secret": ...}
+        """
         return self._request(
             "POST",
             "/webhooks",
@@ -288,12 +360,21 @@ class OpenmesClient(models.AbstractModel):
 
     @api.model
     def _delete_webhook(self, webhook_id):
-        """Delete (soft-delete) webhook ``webhook_id``; OpenMES answers 204."""
+        """
+        Summary: Delete (soft-delete) a webhook; OpenMES answers 204
+        Parameters: webhook_id - id of the webhook
+        Return: Dict, empty
+        """
         return self._request("DELETE", f"/webhooks/{int(webhook_id)}", allow_empty=True)
 
     @api.model
     def _iter_export(self, path, params=None):
-        """Yield every row of a cursor-paginated export endpoint."""
+        """
+        Summary: Every row of a cursor-paginated export endpoint
+        Parameters: path   - export endpoint
+                    params - query parameters
+        Return: Generator of dicts
+        """
         params = dict(params or {}, limit=EXPORT_PAGE_SIZE)
         while True:
             response = self._request("GET", path, params=dict(params))
@@ -305,8 +386,13 @@ class OpenmesClient(models.AbstractModel):
 
     @api.model
     def _get_key_info(self, api_url, api_key):
-        """``data`` of ``GET /me`` (what the key may do), or None when this
-        OpenMES version has no such endpoint (404). Other errors are raised."""
+        """
+        Summary: What the key may do. Errors other than 404 are raised
+        Parameters: api_url - URL to test
+                    api_key - key to test
+        Return: Dict, the data of GET /me, or None when this OpenMES version has no such
+                endpoint
+        """
         try:
             response = self._request("GET", "/me", api_url=api_url, api_key=api_key)
         except OpenmesApiError as exc:
@@ -317,7 +403,11 @@ class OpenmesClient(models.AbstractModel):
 
     @api.model
     def _test_connection(self, api_url, api_key):
-        """Raise OpenmesApiError unless the URL and key reach the ERP API."""
+        """
+        Summary: Raise OpenmesApiError unless the URL and key reach the ERP API
+        Parameters: api_url - URL to test
+                    api_key - key to test
+        """
         self._request(
             "GET",
             "/production/completions",

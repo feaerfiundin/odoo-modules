@@ -106,6 +106,9 @@ class OpenmesWebhookEvent(models.Model):
 
     @api.depends("payload")
     def _compute_payload_text(self):
+        """
+        Summary: Payload of the event as indented JSON, for the form
+        """
         for record in self:
             record.payload_text = (
                 json.dumps(record.payload, indent=2, ensure_ascii=False, sort_keys=True)
@@ -115,8 +118,10 @@ class OpenmesWebhookEvent(models.Model):
 
     @api.autovacuum
     def _gc_openmes_events(self):
-        """Processed events are deleted after EVENT_DONE_TTL; pending and
-        failed ones stay until they are dealt with."""
+        """
+        Summary: Processed events are deleted after EVENT_DONE_TTL; pending and failed
+                 ones stay until they are dealt with
+        """
         self.sudo().search(
             [("state", "=", "done"), ("received_at", "<", fields.Datetime.now() - EVENT_DONE_TTL)]
         ).unlink()
@@ -124,8 +129,11 @@ class OpenmesWebhookEvent(models.Model):
     # ── Actions ──────────────────────────────────────────────────────────────
 
     def action_retry(self):
-        """Queue failed events again (administrators). Never processed inline,
-        so there is only ever one processor: the cron."""
+        """
+        Summary: Queue failed events again (administrators; raise AccessError otherwise).
+                 Never processed inline, so there is only ever one processor: the cron
+        Return: True
+        """
         if not self.env.user.has_group("base.group_system"):
             raise AccessError(_("Only an administrator can retry OpenMES webhook events."))
         self.check_access("write")
@@ -138,10 +146,18 @@ class OpenmesWebhookEvent(models.Model):
 
     @api.model
     def _openmes_cron(self):
+        """
+        Summary: Cron processing the events, as superuser
+        Return: ir.cron
+        """
         return self.env.ref("openmes_connector.ir_cron_openmes_webhook_events").sudo()
 
     @api.model
     def _openmes_due_domain(self):
+        """
+        Summary: Pending events whose next attempt is due
+        Return: Domain
+        """
         return [
             ("state", "=", "pending"),
             "|",
@@ -151,8 +167,10 @@ class OpenmesWebhookEvent(models.Model):
 
     @api.model
     def _cron_openmes_process_events(self):
-        """Apply the pending events in arrival order, each one committed on its
-        own: a slow or failing event never rolls back the ones before it."""
+        """
+        Summary: Apply the pending events in arrival order, each one committed on its own:
+                 a slow or failing event never rolls back the ones before it
+        """
         Document = self.env["openmes.stock.document"]
         events = self.sudo().search(self._openmes_due_domain(), order="id", limit=EVENT_BATCH)
         done = 0
@@ -174,8 +192,12 @@ class OpenmesWebhookEvent(models.Model):
         self.env["ir.cron"]._notify_progress(done=done, remaining=remaining)
 
     def _openmes_process(self):
-        """Apply this event. Returns "transient" when it has to wait for
-        another transaction (it stays pending, no attempt counted), else "ok"."""
+        """
+        Summary: Apply this event. Events of a disabled company are ignored; failures are
+                 retried up to a limit
+        Return: String, "transient" when it has to wait for another transaction (it
+                stays pending, no attempt counted), else "ok"
+        """
         self.ensure_one()
         event = self.sudo()
         company = event.company_id
@@ -244,12 +266,14 @@ class OpenmesWebhook(models.AbstractModel):
 
     @api.model
     def _openmes_verify(self, headers, raw_body):
-        """Raise WebhookRejected unless the delivery is authentic.
-        Returns ``(event, delivery id, company)``: the company is the one whose
-        webhook secret signed the delivery (one URL serves every company).
-
-        ``headers`` is any case-insensitive mapping (werkzeug headers). The
-        reason in the exception is for the server log only, never for the sender.
+        """
+        Summary: Raise WebhookRejected unless the delivery is authentic: headers present,
+                 timestamp within the tolerance, signature of one company's secret. The
+                 reason in the exception is for the server log only, never for the sender
+        Parameters: headers  - case-insensitive mapping (werkzeug headers)
+                    raw_body - bytes of the body
+        Return: Tuple (event, delivery id, company): the company whose webhook secret
+                signed the delivery (one URL serves every company)
         """
         event = headers.get(HEADER_EVENT) or ""
         delivery = headers.get(HEADER_DELIVERY) or ""
@@ -281,8 +305,13 @@ class OpenmesWebhook(models.AbstractModel):
 
     @api.model
     def _openmes_seen(self, delivery, company):
-        """Whether ``company`` received this delivery id already. Asked only
-        after the signature: without the secret nobody can probe which ids exist."""
+        """
+        Summary: Whether a company received this delivery id already. Asked only after the
+                 signature: without the secret nobody can probe which ids exist
+        Parameters: delivery - delivery id
+                    company  - res.company
+        Return: Boolean
+        """
         return bool(self.env["openmes.webhook.event"].sudo().search_count(
             [("delivery_id", "=", delivery), ("company_id", "=", company.id)], limit=1
         ))
@@ -291,11 +320,14 @@ class OpenmesWebhook(models.AbstractModel):
 
     @api.model
     def _openmes_receive(self, headers, raw_body):
-        """Verify and queue one delivery. Returns ``(http status, json body)``;
-        raises WebhookRejected for a 401.
-
-        Nothing is applied here: the event is stored and the processing cron
-        triggered, so the answer never waits for a large MO to close."""
+        """
+        Summary: Verify and queue one delivery; raise WebhookRejected for a 401. Nothing
+                 is applied here: the event is stored and the processing cron triggered, so
+                 the answer never waits for a large MO to close
+        Parameters: headers  - case-insensitive mapping of the headers
+                    raw_body - bytes of the body
+        Return: Tuple (http status, json body)
+        """
         event_header, delivery, company = self._openmes_verify(headers, raw_body)
         if self._openmes_seen(delivery, company):
             # Authentic, received before: OpenMES retries when it did not get
@@ -337,8 +369,13 @@ class OpenmesWebhook(models.AbstractModel):
 
     @api.model
     def _openmes_dispatch(self, event, data, company=None):
-        """Apply one event of ``company`` (default: the current one). Returns
-        False when there was nothing to do."""
+        """
+        Summary: Apply one event of a company
+        Parameters: event   - event name
+                    data    - payload data
+                    company - res.company, the current one by default
+        Return: Boolean, False when there was nothing to do
+        """
         company = company or self.env.company
         if event in WORK_ORDER_EVENTS:
             work_order = self._openmes_find_work_order(data.get("order_no"), company)
@@ -362,7 +399,13 @@ class OpenmesWebhook(models.AbstractModel):
 
     @api.model
     def _openmes_find_work_order(self, order_no, company):
-        """Only orders of ``company``: another company's instance cannot touch them."""
+        """
+        Summary: Work order of a number, among the orders of a company only: another
+                 company's instance cannot touch them
+        Parameters: order_no - number from OpenMES
+                    company  - res.company
+        Return: openmes.work.order, empty when not found or not valid
+        """
         if not isinstance(order_no, str) or not order_no or len(order_no) > 255:
             return self.env["openmes.work.order"]
         return self.env["openmes.work.order"].sudo().search(
@@ -371,7 +414,13 @@ class OpenmesWebhook(models.AbstractModel):
 
     @api.model
     def _openmes_note_quality_issue(self, data, company):
-        """Post a plain-text note (escaped by message_post) on the work order."""
+        """
+        Summary: Post a plain-text note (escaped by message_post) on the work order of a
+                 quality issue
+        Parameters: data    - payload data
+                    company - res.company
+        Return: Boolean, False when the work order is not found
+        """
         work_order = self._openmes_find_work_order(data.get("work_order_no"), company)
         if not work_order:
             return False
@@ -379,6 +428,12 @@ class OpenmesWebhook(models.AbstractModel):
         qty = float_round(float(qty), precision_digits=4) if qty is not None else None
 
         def text(key, limit=200):
+            """
+            Summary: A value of the payload as text, cut to a length
+            Parameters: key   - key of the payload
+                        limit - maximum length
+            Return: String, "-" when empty
+            """
             value = data.get(key)
             return str(value)[:limit] if value not in (None, "") else "-"
 

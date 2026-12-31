@@ -6,9 +6,17 @@ from .common import FakeResponse, OpenmesCase, import_report
 @tagged("post_install", "-at_install")
 class TestMasterData(OpenmesCase):
     def _bodies(self, calls):
+        """
+        Summary: Payload of each call, by path after /api/v1/erp
+        Parameters: calls - calls recorded by mock_openmes
+        Return: Dict path -> payload
+        """
         return {call["url"].rsplit("/api/v1/erp", 1)[1]: call["json"] for call in calls}
 
     def test_sync_master_data_sends_products_materials_and_recipes(self):
+        """
+        Summary: Check: sync master data sends products materials and recipes
+        """
         with self.mock_openmes(
             import_report(imported=2),
             import_report(imported=2),
@@ -42,6 +50,9 @@ class TestMasterData(OpenmesCase):
         self.assertEqual(logs.mapped("state"), ["success"] * 3)
 
     def test_bom_operations_are_sent_as_a_routing(self):
+        """
+        Summary: Check: bom operations are sent as a routing
+        """
         workcenter = self.env["mrp.workcenter"].create({"name": "Oven", "default_capacity": 2})
         bom = self.env["mrp.bom"].search([("product_tmpl_id", "=", self.bread.product_tmpl_id.id)])
         bom.write({"operation_ids": [
@@ -80,6 +91,9 @@ class TestMasterData(OpenmesCase):
         self.assertEqual((product_logs.sent_count, product_logs.imported_count, product_logs.updated_count), (2, 1, 1))
 
     def test_row_errors_and_missing_codes_are_logged(self):
+        """
+        Summary: Check: row errors and missing codes are logged
+        """
         self.cake.default_code = False
         with self.mock_openmes(
             import_report(errors=[{"row": 1, "field": "code", "message": "boom"}]),
@@ -97,6 +111,9 @@ class TestMasterData(OpenmesCase):
         self.assertIn("BREAD-01: product_type_code: No process template", bom_log.message)
 
     def test_api_failure_is_logged_not_raised(self):
+        """
+        Summary: Check: api failure is logged not raised
+        """
         with self.mock_openmes(
             FakeResponse(403, {"message": "Forbidden"}),
             import_report(imported=2),
@@ -108,6 +125,9 @@ class TestMasterData(OpenmesCase):
         self.assertIn("scope", product_log.message)
 
     def test_recipe_with_uncoded_component_is_not_sent(self):
+        """
+        Summary: Check: recipe with uncoded component is not sent
+        """
         self.yeast.default_code = False
         with self.mock_openmes(import_report(imported=2), import_report(imported=1)) as calls:
             logs = self.env["openmes.sync"]._sync_master_data()
@@ -117,6 +137,9 @@ class TestMasterData(OpenmesCase):
         self.assertIn("Yeast", bom_log.message)
 
     def test_stock_snapshot_per_warehouse(self):
+        """
+        Summary: Check: stock snapshot per warehouse
+        """
         warehouse = self.env["stock.warehouse"].search([("company_id", "=", self.env.company.id)], limit=1)
         warehouse.openmes_code = "0100"
         self.env["stock.quant"]._update_available_quantity(self.flour, warehouse.lot_stock_id, 340.25)
@@ -143,6 +166,9 @@ class TestMasterData(OpenmesCase):
         # The hourly jobs run without a language (English); a user pressing the
         # button has theirs. Both must send the same unit and name, or OpenMES
         # refuses the quantity ("Units" is not "Unità").
+        """
+        Summary: Check: units and names follow the company language not the runner
+        """
         self.env["res.lang"]._activate_lang("it_IT")
         self.env.company.partner_id.lang = "it_IT"
         self.uom_kg.with_context(lang="it_IT").name = "Chilogrammo di prova"
@@ -165,10 +191,16 @@ class TestMasterData(OpenmesCase):
         self.assertEqual(rows["FLOUR-01"], "Chilogrammo di prova")
 
     def test_units_in_english_when_the_company_has_no_language(self):
+        """
+        Summary: Check: units in english when the company has no language
+        """
         self.env.company.partner_id.lang = False
         self.assertEqual(self.env["openmes.sync"].with_context(lang="it_IT")._unit_name(self.flour), self.uom_kg.with_context(lang="en_US").name)
 
     def test_stock_skips_warehouses_without_code(self):
+        """
+        Summary: Check: stock skips warehouses without code
+        """
         self.env["stock.warehouse"].search([]).write({"openmes_code": False})
         with self.mock_openmes(FakeResponse(200, {"data": [], "meta": {"next_cursor": None}})):
             logs = self.env["openmes.sync"]._sync_all_stock()

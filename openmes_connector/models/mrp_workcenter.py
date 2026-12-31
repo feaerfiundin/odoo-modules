@@ -19,6 +19,10 @@ class MrpWorkcenter(models.Model):
 
     @api.constrains("openmes_workstation_code", "company_id")
     def _check_openmes_workstation_code(self):
+        """
+        Summary: The OpenMES workstation code of a work center has at most 50 characters
+                 and no surrounding spaces; raise ValidationError otherwise
+        """
         for workcenter in self:
             code = workcenter.openmes_workstation_code
             if not code:

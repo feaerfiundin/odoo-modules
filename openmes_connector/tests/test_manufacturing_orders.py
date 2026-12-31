@@ -14,6 +14,10 @@ from .common import REQUEST_PATH, FakeMes, FakeResponse, OpenmesCase, import_rep
 class TestManufacturingOrders(OpenmesCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Manufacturing orders as the source; buns, rolls, loaves, a cake and a
+                 seeded loaf with their BoMs
+        """
         super().setUpClass()
         cls._configure(order_source="manufacturing_orders")
         # Flour only: an MO of buns closes without lots.
@@ -63,9 +67,22 @@ class TestManufacturingOrders(OpenmesCase):
     # ── Helpers ──────────────────────────────────────────────────────────────
 
     def _set_source(self, mode):
+        """
+        Summary: Set the source of the work orders
+        Parameters: mode - sale_lines or manufacturing_orders
+        """
         self._configure(order_source=mode)
 
     def _create_mo(self, product, qty, uom=None, confirm=True, **vals):
+        """
+        Summary: Manufacturing order
+        Parameters: product - product.product
+                    qty     - quantity
+                    uom     - uom.uom, the product's by default
+                    confirm - confirm it
+                    vals    - other values
+        Return: mrp.production
+        """
         production = self.env["mrp.production"].create({
             "product_id": product.id,
             "product_qty": qty,
@@ -77,24 +94,52 @@ class TestManufacturingOrders(OpenmesCase):
         return production
 
     def _sent(self, work_order, **vals):
+        """
+        Summary: Mark a work order as sent and in progress in OpenMES
+        Parameters: work_order - openmes.work.order
+                    vals       - other values
+        """
         work_order.write(dict({"state": "sent", "mes_id": 77, "mes_status": "IN_PROGRESS",
                                "sent_date": "2026-11-01 08:00:00"}, **vals))
 
     @staticmethod
     def _page(rows):
+        """
+        Summary: Last page of an export
+        Parameters: rows - rows
+        Return: FakeResponse
+        """
         return FakeResponse(200, {"data": rows, "meta": {"next_cursor": None}})
 
     def _pull(self, *rows):
+        """
+        Summary: Pull the statuses, OpenMES answering these rows
+        Parameters: rows - status rows
+        """
         with self.mock_openmes(self._page(list(rows))):
             self.env["openmes.work.order"]._cron_openmes_pull_status()
 
     @staticmethod
     def _done_row(work_order, produced, **extra):
+        """
+        Summary: Status row of a finished work order
+        Parameters: work_order - openmes.work.order
+                    produced   - quantity produced
+                    extra      - other keys
+        Return: Dict
+        """
         return dict({"order_no": work_order.name, "id": work_order.mes_id, "status": "DONE",
                      "produced_qty": produced, "planned_qty": work_order.planned_qty,
                      "completed_at": "2026-11-02T11:30:00+00:00", "updated_at": "2026-11-02T11:30:00+00:00"}, **extra)
 
     def _mto_order(self, product, qty, **order_vals):
+        """
+        Summary: Confirmed sale order of a product made to order, with its MO
+        Parameters: product    - product.product
+                    qty        - quantity
+                    order_vals - other values of the sale order
+        Return: Tuple (sale.order, mrp.production)
+        """
         mto = self.env.ref("stock.route_warehouse0_mto")
         mto.active = True
         product.route_ids = [(6, 0, [mto.id, self.env.ref("mrp.route_warehouse0_manufacture").id])]
@@ -106,11 +151,19 @@ class TestManufacturingOrders(OpenmesCase):
         return order, production
 
     def _messages(self, record):
+        """
+        Summary: Bodies of the messages of a record, joined
+        Parameters: record - record with a chatter
+        Return: String
+        """
         return " ".join(m.body or "" for m in record.message_ids)
 
     # ── Settings ─────────────────────────────────────────────────────────────
 
     def test_unknown_source_falls_back_to_sale_lines(self):
+        """
+        Summary: Check: unknown source falls back to sale lines
+        """
         client = self.env["openmes.client"]
         self.assertEqual(client._order_source(), "manufacturing_orders")
         with self.assertRaises(ValueError):
@@ -121,6 +174,9 @@ class TestManufacturingOrders(OpenmesCase):
     # ── Which source creates work orders ─────────────────────────────────────
 
     def test_chosen_lines_reach_the_payload(self):
+        """
+        Summary: Check: chosen lines reach the payload
+        """
         self.bun.product_tmpl_id.openmes_line_id = self.line_l2
         work_order = self._create_mo(self.bun, 1).openmes_work_order_ids
         self.assertEqual(work_order.line_code, "L2")
@@ -136,6 +192,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(calls[0]["json"]["orders"][0]["line_code"], "L2", "the default line from Settings")
 
     def test_confirm_mo_creates_one_work_order(self):
+        """
+        Summary: Check: confirm mo creates one work order
+        """
         production = self._create_mo(self.bun, 2, uom=self.uom_dozen)
         work_order = production.openmes_work_order_ids
         self.assertEqual(len(work_order), 1)
@@ -155,12 +214,18 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(action["domain"], [("production_id", "=", production.id)])
 
     def test_sale_lines_not_used_in_mo_mode(self):
+        """
+        Summary: Check: sale lines not used in mo mode
+        """
         order = self._create_order([(self.bread, 5, {}), (self.cake, 1, {})])
         order.action_confirm()
         self.assertFalse(order.openmes_work_order_ids)
         self.assertFalse(self.env["openmes.work.order"].search([("sale_order_id", "=", order.id)]))
 
     def test_mo_not_used_in_sale_lines_mode(self):
+        """
+        Summary: Check: mo not used in sale lines mode
+        """
         self._set_source("sale_lines")
         production = self._create_mo(self.bun, 10)
         self.assertFalse(production.openmes_work_order_ids)
@@ -169,6 +234,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(len(order.openmes_work_order_ids), 1, "sale-line mode works as before")
 
     def test_mto_sale_order_gives_one_work_order_linked_to_the_mo(self):
+        """
+        Summary: Check: mto sale order gives one work order linked to the mo
+        """
         order, production = self._mto_order(self.bun, 7, client_order_ref="PO-9")
         work_orders = self.env["openmes.work.order"].search(
             ["|", ("sale_order_id", "=", order.id), ("origin_sale_order_id", "=", order.id)]
@@ -189,6 +257,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(order.openmes_work_order_ids, "sale-side hooks only follow sale-line work orders")
 
     def test_nothing_created_for_unflagged_disabled_or_draft(self):
+        """
+        Summary: Check: nothing created for unflagged disabled or draft
+        """
         self.assertFalse(self._create_mo(self.plain, 3).openmes_work_order_ids)
         draft = self._create_mo(self.bun, 3, confirm=False)
         draft._openmes_create_work_orders()
@@ -197,12 +268,18 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(self._create_mo(self.bun, 3).openmes_work_order_ids)
 
     def test_creation_is_idempotent(self):
+        """
+        Summary: Check: creation is idempotent
+        """
         production = self._create_mo(self.bun, 3)
         production._openmes_create_work_orders()
         production._openmes_create_work_orders()
         self.assertEqual(len(production.openmes_work_order_ids), 1)
 
     def test_long_and_colliding_names(self):
+        """
+        Summary: Check: long and colliding names
+        """
         long_mo = self._create_mo(self.bun, 1, name="WH/" + "X" * 120)
         self.assertEqual(len(long_mo.openmes_work_order_ids.name), 100)
         first = self._create_mo(self.bun, 1, name="A/1")
@@ -211,6 +288,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(second.openmes_work_order_ids.name, f"ODOO-A-1-{second.id}")
 
     def test_mode_switch_keeps_existing_sale_line_work_orders(self):
+        """
+        Summary: Check: mode switch keeps existing sale line work orders
+        """
         self._set_source("sale_lines")
         order, production = self._mto_order(self.bun, 5)
         line_wo = order.openmes_work_order_ids
@@ -230,6 +310,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(line_wo.state, "cancelled")
 
     def test_source_constraint(self):
+        """
+        Summary: Check: source constraint
+        """
         production = self._create_mo(self.bun, 1)
         WorkOrder = self.env["openmes.work.order"]
         order = self._create_order([(self.bread, 1, {})])
@@ -244,6 +327,9 @@ class TestManufacturingOrders(OpenmesCase):
     # ── Payload and OpenMES errors ───────────────────────────────────────────
 
     def test_send_payload_without_sale_order(self):
+        """
+        Summary: Check: send payload without sale order
+        """
         production = self._create_mo(self.bun, 10, date_deadline="2026-12-24 10:00:00")
         work_order = production.openmes_work_order_ids
         result = [{"row": 1, "order_no": work_order.name, "id": 601, "action": "created"}]
@@ -262,11 +348,17 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual((work_order.state, work_order.mes_id), ("sent", 601))
 
     def test_due_date_falls_back_to_planned_end(self):
+        """
+        Summary: Check: due date falls back to planned end
+        """
         production = self._create_mo(self.bun, 10)
         production.date_deadline = False
         self.assertEqual(production._openmes_due_date(), production.date_finished.date())
 
     def test_send_errors(self):
+        """
+        Summary: Check: send errors
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         cases = [
@@ -280,6 +372,11 @@ class TestManufacturingOrders(OpenmesCase):
             self.assertEqual(work_order.state, "error")
 
         def boom(*args, **kwargs):
+            """
+            Summary: Fail like an unreachable OpenMES; raise ConnectionError
+            Parameters: args   - ignored
+                        kwargs - ignored
+            """
             raise requests.ConnectionError("down")
 
         work_order.write({"state": "to_send", "attempt_count": 0})
@@ -291,6 +388,9 @@ class TestManufacturingOrders(OpenmesCase):
     # ── Changes ──────────────────────────────────────────────────────────────
 
     def test_quantity_change_is_resent(self):
+        """
+        Summary: Check: quantity change is resent
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order, mes_status="PENDING")
@@ -303,6 +403,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual((work_order.state, work_order.mes_planned_qty), ("sent", 15))
 
     def test_change_in_production_becomes_change_request_on_the_mo(self):
+        """
+        Summary: Check: change in production becomes change request on the mo
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order, mes_planned_qty=10)
@@ -316,6 +419,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertIn("change request", self._messages(production))
 
     def test_deadline_change_is_resent_but_noop_write_is_not(self):
+        """
+        Summary: Check: deadline change is resent but noop write is not
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order, mes_status="PENDING")
@@ -326,6 +432,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(work_order.state, "to_send")
 
     def test_change_on_finished_work_order_is_not_sent(self):
+        """
+        Summary: Check: change on finished work order is not sent
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order, mes_status="DONE")
@@ -335,12 +444,18 @@ class TestManufacturingOrders(OpenmesCase):
     # ── Cancellation ─────────────────────────────────────────────────────────
 
     def test_cancel_unsent_is_local(self):
+        """
+        Summary: Check: cancel unsent is local
+        """
         production = self._create_mo(self.bun, 10)
         with self.mock_openmes(FakeResponse(404, {"message": "Not found"})):
             production.action_cancel()
         self.assertEqual(production.openmes_work_order_ids.state, "cancelled")
 
     def test_cancel_sent_is_sent_to_openmes(self):
+        """
+        Summary: Check: cancel sent is sent to openmes
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order, mes_status="PENDING")
@@ -358,6 +473,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(work_order.pending_cancel)
 
     def test_cancel_in_production_becomes_change_request(self):
+        """
+        Summary: Check: cancel in production becomes change request
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -370,6 +488,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(work_order.pending_cancel)
 
     def test_cancel_errors(self):
+        """
+        Summary: Check: cancel errors
+        """
         productions = [self._create_mo(self.bun, 10) for _i in range(3)]
         work_orders = [p.openmes_work_order_ids for p in productions]
         for work_order in work_orders:
@@ -378,6 +499,11 @@ class TestManufacturingOrders(OpenmesCase):
             work_order._openmes_queue_cancellation()
 
         def boom(*args, **kwargs):
+            """
+            Summary: Fail like an unreachable OpenMES; raise ConnectionError
+            Parameters: args   - ignored
+                        kwargs - ignored
+            """
             raise requests.ConnectionError("down")
 
         conflict, missing, down = work_orders
@@ -396,6 +522,9 @@ class TestManufacturingOrders(OpenmesCase):
     # ── DONE in OpenMES closes the MO ────────────────────────────────────────
 
     def test_done_full_quantity_marks_mo_done(self):
+        """
+        Summary: Check: done full quantity marks mo done
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -408,6 +537,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertIn("Marked as done", self._messages(production))
 
     def test_done_under_produced_creates_backorder_with_its_own_work_order(self):
+        """
+        Summary: Check: done under produced creates backorder with its own work order
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -428,11 +560,18 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(work_order.qty_discrepancy)
 
     def _document_cron_triggers(self):
+        """
+        Summary: Number of triggers of the stock document cron
+        Return: Integer
+        """
         cron = self.env.ref("openmes_connector.ir_cron_openmes_stock_documents")
         return self.env["ir.cron.trigger"].sudo().search_count([("cron_id", "=", cron.id)])
 
     def test_close_triggers_the_stock_document_cron(self):
         # Documents waiting for this MO stop holding back the stock snapshot.
+        """
+        Summary: Check: close triggers the stock document cron
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -442,6 +581,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(self._document_cron_triggers(), before + 1)
 
     def test_failed_close_does_not_trigger_the_stock_document_cron(self):
+        """
+        Summary: Check: failed close does not trigger the stock document cron
+        """
         production = self._create_mo(self.bread, 10)  # lot-tracked yeast, no lot given
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -451,6 +593,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(self._document_cron_triggers(), before)
 
     def test_close_error_is_logged_and_does_not_break_the_cron(self):
+        """
+        Summary: Check: close error is logged and does not break the cron
+        """
         failing = self._create_mo(self.bread, 10)  # lot-tracked yeast, no lot given
         fine = self._create_mo(self.bun, 10)
         bread_wo, bun_wo = failing.openmes_work_order_ids, fine.openmes_work_order_ids
@@ -465,6 +610,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(fine.state, "done", "the next row of the feed is still applied")
 
     def test_nothing_produced_leaves_mo_open(self):
+        """
+        Summary: Check: nothing produced leaves mo open
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -474,6 +622,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertTrue(work_order.last_error)
 
     def test_retry_close_after_fixing_the_cause(self):
+        """
+        Summary: Check: retry close after fixing the cause
+        """
         production = self._create_mo(self.bread, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -494,6 +645,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(work_order.last_error)
 
     def test_done_for_mo_already_closed_in_odoo_does_nothing(self):
+        """
+        Summary: Check: done for mo already closed in odoo does nothing
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -506,6 +660,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(work_order.last_error)
 
     def test_mo_work_orders_still_close_after_switching_back(self):
+        """
+        Summary: Check: mo work orders still close after switching back
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -514,6 +671,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(production.state, "done")
 
     def test_done_over_produced_closes_without_backorder(self):
+        """
+        Summary: Check: done over produced closes without backorder
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -524,6 +684,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(work_order.last_error)
 
     def test_unexpected_close_exception_does_not_stop_the_pull(self):
+        """
+        Summary: Check: unexpected close exception does not stop the pull
+        """
         failing = self._create_mo(self.bun, 10)
         fine = self._create_mo(self.bun, 10)
         failing_wo, fine_wo = failing.openmes_work_order_ids, fine.openmes_work_order_ids
@@ -532,6 +695,11 @@ class TestManufacturingOrders(OpenmesCase):
         original = type(failing).button_mark_done
 
         def button_mark_done(productions):
+            """
+            Summary: Make the close of one MO fail with an internal error
+            Parameters: productions - mrp.production
+            Return: The result of the original method
+            """
             if failing in productions:
                 raise ValueError("internal detail")
             return original(productions)
@@ -547,13 +715,26 @@ class TestManufacturingOrders(OpenmesCase):
     # ── Lot and serial numbers of the finished product ───────────────────────
 
     def _lots(self, product):
+        """
+        Summary: Lots of a product
+        Parameters: product - product.product
+        Return: stock.lot
+        """
         return self.env["stock.lot"].search([("product_id", "=", product.id)])
 
     def _todos(self, production):
+        """
+        Summary: To-dos of a manufacturing order
+        Parameters: production - mrp.production
+        Return: mail.activity
+        """
         todo = self.env.ref("mail.mail_activity_data_todo")
         return production.activity_ids.filtered(lambda a: a.activity_type_id == todo)
 
     def test_done_lot_tracked_product_gets_new_lot(self):
+        """
+        Summary: Check: done lot tracked product gets new lot
+        """
         production = self._create_mo(self.loaf, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -574,6 +755,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertIn(lot.name, self._messages(work_order))
 
     def test_done_lot_tracked_uses_lot_set_by_hand(self):
+        """
+        Summary: Check: done lot tracked uses lot set by hand
+        """
         production = self._create_mo(self.loaf, 10)
         work_order = production.openmes_work_order_ids
         manual = self.env["stock.lot"].create({"name": "L-MANUAL", "product_id": self.loaf.id})
@@ -589,6 +773,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertIn("Finished product lot: L-MANUAL.", self._messages(work_order))
 
     def test_done_under_produced_lot_creates_backorder(self):
+        """
+        Summary: Check: done under produced lot creates backorder
+        """
         production = self._create_mo(self.loaf, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -615,6 +802,11 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(len(self._lots(self.loaf)), 2)
 
     def _serial_mo(self, user=None):
+        """
+        Summary: Confirmed MO of a serial-tracked cake with its work order sent
+        Parameters: user - responsible, None to keep the default
+        Return: Tuple (mrp.production, openmes.work.order)
+        """
         production = self._create_mo(self.cake, 1)
         if user:
             production.user_id = user
@@ -623,6 +815,9 @@ class TestManufacturingOrders(OpenmesCase):
         return production, work_order
 
     def test_done_serial_tracked_is_not_closed(self):
+        """
+        Summary: Check: done serial tracked is not closed
+        """
         mrp_user = new_test_user(self.env, "om_mrp_user_serial", groups="mrp.group_mrp_user")
         production, work_order = self._serial_mo(mrp_user)
         qty_producing = production.qty_producing
@@ -643,6 +838,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(self._document_cron_triggers(), before)
 
     def test_serial_retry_does_not_duplicate_activity(self):
+        """
+        Summary: Check: serial retry does not duplicate activity
+        """
         mrp_user = new_test_user(self.env, "om_mrp_user_serial2", groups="mrp.group_mrp_user")
         production, work_order = self._serial_mo(mrp_user)
         self._pull(self._done_row(work_order, 1))
@@ -658,6 +856,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertTrue(work_order.last_error)
 
     def test_serial_closed_by_hand_clears_the_error(self):
+        """
+        Summary: Check: serial closed by hand clears the error
+        """
         mrp_user = new_test_user(self.env, "om_mrp_user_serial3", groups="mrp.group_mrp_user")
         production, work_order = self._serial_mo(mrp_user)
         other = self._create_mo(self.bun, 10)
@@ -676,6 +877,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(other_wo.last_error, "Cannot reach OpenMES", "other work orders keep theirs")
 
     def test_serial_without_responsible_logs_only(self):
+        """
+        Summary: Check: serial without responsible logs only
+        """
         production, work_order = self._serial_mo()
         production.user_id = False
         self._pull(self._done_row(work_order, 1))
@@ -684,6 +888,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(self._todos(production))
 
     def test_done_untracked_product_unchanged(self):
+        """
+        Summary: Check: done untracked product unchanged
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -695,6 +902,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(work_order.serial_activity_scheduled)
 
     def test_lot_kept_after_failed_close_and_reused_on_retry(self):
+        """
+        Summary: Check: lot kept after failed close and reused on retry
+        """
         production = self._create_mo(self.seeded_loaf, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -715,6 +925,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(self._lots(self.seeded_loaf), lot)
 
     def test_lot_generation_error_is_reported(self):
+        """
+        Summary: Check: lot generation error is reported
+        """
         failing = self._create_mo(self.loaf, 10)
         fine = self._create_mo(self.bun, 10)
         failing_wo, fine_wo = failing.openmes_work_order_ids, fine.openmes_work_order_ids
@@ -722,6 +935,10 @@ class TestManufacturingOrders(OpenmesCase):
         self._sent(fine_wo, mes_id=78)
 
         def action_generate_serial(production):
+            """
+            Summary: Fail like a missing lot sequence; raise UserError
+            Parameters: production - mrp.production
+            """
             raise UserError("No lot sequence")
 
         with patch.object(type(failing), "action_generate_serial", action_generate_serial):
@@ -733,6 +950,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(fine.state, "done", "the next row of the feed is still applied")
 
     def test_lot_generation_without_a_lot_is_reported(self):
+        """
+        Summary: Check: lot generation without a lot is reported
+        """
         production = self._create_mo(self.loaf, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -742,6 +962,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertIn("could not create a lot", work_order.last_error)
 
     def test_mrp_user_cannot_close_lot_tracked_mo(self):
+        """
+        Summary: Check: mrp user cannot close lot tracked mo
+        """
         production = self._create_mo(self.loaf, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order, mes_status="DONE", produced_qty=10)
@@ -752,6 +975,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertNotEqual(production.state, "done")
 
     def test_salesman_reads_finished_lot_of_mto_work_order(self):
+        """
+        Summary: Check: salesman reads finished lot of mto work order
+        """
         salesman = new_test_user(self.env, "om_salesman_lot", groups="sales_team.group_sale_salesman_all_leads")
         order, production = self._mto_order(self.loaf, 3)
         work_order = production.openmes_work_order_ids
@@ -762,11 +988,19 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(values["production_lot_name"], production.lot_producing_id.name)
 
     def test_status_pull_errors_leave_lot_tracked_mo_untouched(self):
+        """
+        Summary: Check: status pull errors leave lot tracked mo untouched
+        """
         production = self._create_mo(self.loaf, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
 
         def timeout(*args, **kwargs):
+            """
+            Summary: Fail like a slow OpenMES; raise Timeout
+            Parameters: args   - ignored
+                        kwargs - ignored
+            """
             raise requests.Timeout("timed out")
 
         for answer in (FakeResponse(500, None), timeout):
@@ -780,12 +1014,21 @@ class TestManufacturingOrders(OpenmesCase):
     # ── Splits and closes done in Odoo ───────────────────────────────────────
 
     def _close_partly_in_odoo(self, production, qty):
+        """
+        Summary: Close part of an MO by hand, with a backorder
+        Parameters: production - mrp.production
+                    qty        - quantity produced
+        Return: mrp.production, the backorders
+        """
         production.qty_producing = qty
         production._set_qty_producing()
         production.with_context(skip_backorder=True, mo_ids_to_backorder=production.ids).button_mark_done()
         return production.procurement_group_id.mrp_production_ids - production
 
     def test_backorder_of_mo_outside_openmes_is_not_sent(self):
+        """
+        Summary: Check: backorder of mo outside openmes is not sent
+        """
         self._set_source("sale_lines")
         production = self._create_mo(self.bun, 10)
         self._set_source("manufacturing_orders")
@@ -794,6 +1037,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse((production | backorder).openmes_work_order_ids)
 
     def test_split_of_mo_outside_openmes_is_not_sent(self):
+        """
+        Summary: Check: split of mo outside openmes is not sent
+        """
         self._set_source("sale_lines")
         production = self._create_mo(self.bun, 10)
         self._set_source("manufacturing_orders")
@@ -802,6 +1048,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(productions.openmes_work_order_ids)
 
     def test_split_of_mo_in_openmes_sends_the_new_part(self):
+        """
+        Summary: Check: split of mo in openmes sends the new part
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order, mes_status="PENDING")
@@ -813,6 +1062,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(new.openmes_work_order_ids.planned_qty, 7)
 
     def test_mo_with_open_work_order_cannot_be_deleted(self):
+        """
+        Summary: Check: mo with open work order cannot be deleted
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order, mes_status="PENDING")
@@ -824,6 +1076,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(work_order.exists())
 
     def test_mo_with_unsent_work_order_can_be_deleted(self):
+        """
+        Summary: Check: mo with unsent work order can be deleted
+        """
         production = self._create_mo(self.bun, 10)
         with self.mock_openmes(FakeResponse(404, {"message": "Not found"})):
             production.action_cancel()
@@ -833,6 +1088,9 @@ class TestManufacturingOrders(OpenmesCase):
     # ── Review round 2 ───────────────────────────────────────────────────────
 
     def test_commitment_date_of_mto_sale_order_resends_mo_work_order(self):
+        """
+        Summary: Check: commitment date of mto sale order resends mo work order
+        """
         order, production = self._mto_order(self.bun, 5)
         work_order = production.openmes_work_order_ids
         self._sent(work_order, mes_status="PENDING")
@@ -844,6 +1102,9 @@ class TestManufacturingOrders(OpenmesCase):
                          "the customer is searchable")
 
     def test_produced_quantity_is_not_rounded_up(self):
+        """
+        Summary: Check: produced quantity is not rounded up
+        """
         production = self._create_mo(self.bun, 1, uom=self.uom_dozen)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -854,6 +1115,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertTrue(production.procurement_group_id.mrp_production_ids - production, "backorder for the rest")
 
     def test_update_queued_when_openmes_finishes_is_not_sent(self):
+        """
+        Summary: Check: update queued when openmes finishes is not sent
+        """
         production = self._create_mo(self.bun, 10)
         work_order = production.openmes_work_order_ids
         self._sent(work_order)
@@ -866,6 +1130,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertFalse(work_order.last_error)
 
     def test_split_of_mo_with_cancelled_work_order_is_not_sent(self):
+        """
+        Summary: Check: split of mo with cancelled work order is not sent
+        """
         production = self._create_mo(self.bun, 10)
         production.openmes_work_order_ids.action_cancel()
         self.assertEqual(production.openmes_work_order_ids.state, "cancelled")
@@ -875,6 +1142,9 @@ class TestManufacturingOrders(OpenmesCase):
     # ── Access ───────────────────────────────────────────────────────────────
 
     def test_mrp_user_confirms_and_reads_but_cannot_send(self):
+        """
+        Summary: Check: mrp user confirms and reads but cannot send
+        """
         mrp_user = new_test_user(self.env, "om_mrp_user", groups="mrp.group_mrp_user")
         production = self._create_mo(self.bun, 5, confirm=False).with_user(mrp_user)
         production.action_confirm()
@@ -895,6 +1165,9 @@ class TestManufacturingOrders(OpenmesCase):
         self.assertEqual(work_order.state, "sent")
 
     def test_salesman_reads_mo_work_order_of_the_order(self):
+        """
+        Summary: Check: salesman reads mo work order of the order
+        """
         salesman = new_test_user(self.env, "om_salesman_mo", groups="sales_team.group_sale_salesman_all_leads")
         order, production = self._mto_order(self.bun, 3)
         work_order = production.openmes_work_order_ids.with_user(salesman)

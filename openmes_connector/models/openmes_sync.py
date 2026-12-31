@@ -51,6 +51,10 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _manufactured_products(self):
+        """
+        Summary: Products manufactured in OpenMES, of the current company or shared
+        Return: product.product
+        """
         return self.env["product.product"].search([
             ("product_tmpl_id.openmes_manufacture", "=", True),
             ("company_id", "in", [False, self.env.company.id]),
@@ -58,12 +62,22 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _boms_by_product(self, products):
+        """
+        Summary: Normal bill of materials of each product, for the current company
+        Parameters: products - product.product
+        Return: Dict product -> mrp.bom, products without BoM left out
+        """
         boms = self.env["mrp.bom"]._bom_find(products, company_id=self.env.company.id, bom_type="normal")
         return {product: bom for product, bom in boms.items() if bom}
 
     @api.model
     def _bom_components(self, product, bom):
-        """Return {component product: quantity per ONE unit of ``product``}."""
+        """
+        Summary: Return {component product: quantity per ONE unit of ``product``}.
+        Parameters: product - product.product
+                    bom     - mrp.bom
+        Return: OrderedDict product -> quantity
+        """
         bom_qty = bom.product_uom_id._compute_quantity(bom.product_qty, product.uom_id, round=False)
         components = OrderedDict()
         if not bom_qty:
@@ -78,6 +92,11 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _materials(self, boms_by_product):
+        """
+        Summary: Components of the bills of materials
+        Parameters: boms_by_product - dict product -> mrp.bom
+        Return: product.product
+        """
         materials = self.env["product.product"]
         for product, bom in boms_by_product.items():
             for component in self._bom_components(product, bom):
@@ -88,26 +107,42 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _item_name(self, product):
+        """
+        Summary: Name sent to OpenMES, without the reference, in the export language
+        Parameters: product - product.product
+        Return: String, at most 255 characters
+        """
         return product.with_context(display_default_code=False, lang=self._export_lang()).display_name[:255]
 
     @api.model
     def _export_lang(self):
-        """Language of the texts sent to OpenMES: the company's.
-
-        The hourly jobs run as the scheduler, without a language (so in
-        English), while a button is pressed by a user in theirs. Names and
-        units that follow whoever runs the sync would flip between "Units"
-        and "Unità" from one run to the next, and OpenMES refuses a quantity
-        whose unit differs from the one it holds.
+        """
+        Summary: Language of the texts sent to OpenMES: the company's. The hourly jobs
+                 run as the scheduler, without a language (so in English), while a
+                 button is pressed by a user in theirs. Names and units that follow
+                 whoever runs the sync would flip between "Units" and "Unità" from one
+                 run to the next, and OpenMES refuses a quantity whose unit differs from
+                 the one it holds.
+        Return: String, language code
         """
         return self.env.company.partner_id.lang or "en_US"
 
     @api.model
     def _unit_name(self, product):
+        """
+        Summary: Unit name of a product in the export language
+        Parameters: product - product.product
+        Return: String, at most 20 characters
+        """
         return product.uom_id.with_context(lang=self._export_lang()).name[:20]
 
     @api.model
     def _product_row(self, product):
+        """
+        Summary: Row of a product for the OpenMES product import
+        Parameters: product - product.product
+        Return: Dict
+        """
         product = product.with_context(lang=self._export_lang())
         return {
             "code": product.default_code,
@@ -123,6 +158,12 @@ class OpenmesSync(models.AbstractModel):
     @api.model
     def _material_row(self, product):
         # The cost is per company.
+        """
+        Summary: Row of a component for the OpenMES material import, with its cost as
+                 the price
+        Parameters: product - product.product
+        Return: Dict
+        """
         product = product.with_company(self.env.company).with_context(lang=self._export_lang())
         row = {
             "code": product.default_code,
@@ -141,7 +182,12 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _split_coded(self, products, label):
-        """Split ``products`` into (rows with a code, local error messages)."""
+        """
+        Summary: Split ``products`` into (rows with a code, local error messages).
+        Parameters: products - product.product
+                    label    - kind of item, for the messages
+        Return: Tuple (product.product with a code, list of error messages)
+        """
         coded = products.filtered("default_code")
         errors = [
             _("%(kind)s %(product)s skipped: no Internal Reference.", kind=label, product=p.display_name)
@@ -166,16 +212,29 @@ class OpenmesSync(models.AbstractModel):
         on_report=None,
         error_prefix="",
     ):
-        """Send ``rows`` in chunks and record the outcome in openmes.sync.log.
-
-        ``explain_error(source_row, error)`` may return text appended to the
-        logged line of a row error (e.g. the Odoo record behind a code).
-        ``row_label(source_row)`` names a row in the log (default: its code).
-        ``on_report(part, failed_rows)`` is called for every chunk OpenMES
-        answered, with the indexes (0-based, in ``part``) of the failed rows,
-        or None when an error names no usable row (it is unknown which rows
-        failed); it may return extra lines for the log.
-        ``error_prefix`` starts every line logged by this call."""
+        """
+        Summary: Send ``rows`` in chunks and record the outcome in openmes.sync.log.
+                 ``explain_error(source_row, error)`` may return text appended to the
+                 logged line of a row error (e.g. the Odoo record behind a code).
+                 ``row_label(source_row)`` names a row in the log (default: its code).
+                 ``on_report(part, failed_rows)`` is called for every chunk OpenMES
+                 answered, with the indexes (0-based, in ``part``) of the failed rows,
+                 or None when an error names no usable row (it is unknown which rows
+                 failed); it may return extra lines for the log. ``error_prefix`` starts
+                 every line logged by this call.
+        Parameters: operation     - value of openmes.sync.log operation
+                    path          - import endpoint
+                    list_key      - key of the rows in the payload
+                    rows          - rows to send
+                    chunk_size    - rows per request
+                    envelope      - other keys of the payload
+                    local_errors  - errors found before sending
+                    explain_error - see above
+                    row_label     - see above
+                    on_report     - see above
+                    error_prefix  - text before each row error
+        Return: openmes.sync.log
+        """
         client = self.env["openmes.client"].sudo().with_company(self.env.company)
         totals = {"imported": 0, "updated": 0, "skipped": 0}
         errors = list(local_errors or [])
@@ -240,9 +299,14 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _sync_products(self, products, create_default_template=False):
-        """Push products. With ``create_default_template`` OpenMES gives a
-        product type that has no process template a one-step one, so orders
-        for it are accepted before anyone models its routing."""
+        """
+        Summary: Push products. With ``create_default_template`` OpenMES gives a product
+                 type that has no process template a one-step one, so orders for it are
+                 accepted before anyone models its routing.
+        Parameters: products                - product.product
+                    create_default_template - ask OpenMES for a default template
+        Return: openmes.sync.log
+        """
         coded, local_errors = self._split_coded(products, _("Product"))
         rows = [self._product_row(p) for p in coded]
         envelope = {"strategy": "update_or_create", "external_system": EXTERNAL_SYSTEM}
@@ -260,16 +324,25 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _routing_operations(self, product, bom):
+        """
+        Summary: Operations of a BoM that apply to the product, in order
+        Parameters: product - product.product
+                    bom     - mrp.bom
+        Return: mrp.routing.workcenter
+        """
         return bom.operation_ids.filtered(lambda op: not op._skip_operation_line(product)).sorted(
             lambda op: (op.sequence, op.id)
         )
 
     @api.model
     def _openmes_workstation_code(self, workcenter):
-        """Workstation code of ``workcenter`` for this company's OpenMES.
-
-        A shared BoM can use another company's work center; its code names a
-        workstation in that company's OpenMES, so it is not sent here."""
+        """
+        Summary: Workstation code of ``workcenter`` for this company's OpenMES. A shared
+                 BoM can use another company's work center; its code names a workstation
+                 in that company's OpenMES, so it is not sent here.
+        Parameters: workcenter - mrp.workcenter
+        Return: String, or False
+        """
         workcenter = workcenter.sudo()
         if workcenter.company_id and workcenter.company_id != self.env.company:
             return False
@@ -277,6 +350,13 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _routing_row(self, product, bom):
+        """
+        Summary: Routing of a product for OpenMES: its line and up to MAX_ROUTING_STEPS
+                 steps with their workstations
+        Parameters: product - product.product
+                    bom     - mrp.bom
+        Return: Dict
+        """
         line_code = product.product_tmpl_id._openmes_line_code_for(self.env.company)
         if line_code and len(line_code) > MAX_STEP_CODE:
             line_code = False
@@ -312,6 +392,12 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _sync_routings(self, boms_by_product):
+        """
+        Summary: Push the routings; errors on a workstation or line name the Odoo work
+                 center
+        Parameters: boms_by_product - dict product -> mrp.bom
+        Return: openmes.sync.log
+        """
         rows = []
         names_by_code = {}
         for product, bom in boms_by_product.items():
@@ -325,7 +411,12 @@ class OpenmesSync(models.AbstractModel):
                     names_by_code.setdefault(code, set()).add(workcenter.display_name)
 
         def explain_error(source, error):
-            """Name the Odoo work center behind a workstation/line error."""
+            """
+            Summary: Name the Odoo work center behind a workstation/line error
+            Parameters: source - source row
+                        error  - row error of OpenMES
+            Return: String, or None
+            """
             match = STEP_FIELD_RE.match(error.get("field") or "")
             if not match:
                 return None
@@ -361,6 +452,11 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _sync_materials(self, materials):
+        """
+        Summary: Push the components as materials
+        Parameters: materials - product.product
+        Return: openmes.sync.log
+        """
         coded, local_errors = self._split_coded(materials, _("Component"))
         rows = [self._material_row(p) for p in coded]
         return self._run_import(
@@ -375,6 +471,12 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _sync_boms(self, boms_by_product):
+        """
+        Summary: Push the bills of materials (quantities per one unit of the product);
+                 products without a reference were reported by the product sync
+        Parameters: boms_by_product - dict product -> mrp.bom
+        Return: openmes.sync.log
+        """
         rows, local_errors = [], []
         for product, bom in boms_by_product.items():
             if not product.default_code:
@@ -419,6 +521,14 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _stock_rows(self, warehouse, products, materials):
+        """
+        Summary: Stock on hand of the products and components in the warehouse, one row
+                 per item with a reference
+        Parameters: warehouse - stock.warehouse
+                    products  - product.product
+                    materials - product.product
+        Return: List of dicts
+        """
         items = (products | materials).filtered("default_code")
         groups = self.env["stock.quant"]._read_group(
             [("location_id", "child_of", warehouse.lot_stock_id.id), ("product_id", "in", items.ids)],
@@ -444,9 +554,13 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _lot_time_zone(self, warehouse):
-        """Time zone of the expiry dates of ``warehouse``: its address's, else
-        the company's, else UTC — never the user's, so the cron and the
-        button send the same date."""
+        """
+        Summary: Time zone of the expiry dates of ``warehouse``: its address's, else the
+                 company's, else UTC — never the user's, so the cron and the button send
+                 the same date.
+        Parameters: warehouse - stock.warehouse
+        Return: pytz timezone
+        """
         name = warehouse.sudo().partner_id.tz or self.env.company.partner_id.tz or "UTC"
         try:
             return pytz.timezone(name)
@@ -455,21 +569,27 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _lot_expiry(self, lot, tz=pytz.utc):
-        """Expiry date of ``lot`` in ``tz`` as an ISO date, or None.
-
-        ``expiration_date`` comes with the optional ``product_expiry`` module,
-        which this module does not depend on."""
+        """
+        Summary: Expiry date of ``lot`` in ``tz`` as an ISO date, or None.
+                 ``expiration_date`` comes with the optional ``product_expiry`` module,
+                 which this module does not depend on.
+        Parameters: lot - stock.lot
+                    tz  - pytz timezone
+        Return: String, or None
+        """
         if "expiration_date" not in lot._fields or not lot.expiration_date:
             return None
         return pytz.utc.localize(lot.expiration_date).astimezone(tz).date().isoformat()
 
     @api.model
     def _lot_rows(self, warehouse, materials):
-        """Lots of the lot-tracked ``materials`` on hand in ``warehouse``,
-        plus a 0 for every lot sent before that is no longer on hand.
-
-        Returns (rows, {(material_code, lot_number): stock.lot}) for the rows
-        with a quantity."""
+        """
+        Summary: Lots of the lot-tracked ``materials`` on hand in ``warehouse``, plus a
+                 0 for every lot sent before that is no longer on hand. Returns (rows,
+                 {(material_code, lot_number): stock.lot}) for the rows with a quantity.
+        Parameters: warehouse - stock.warehouse
+                    materials - product.product
+        """
         tracked = materials.filtered(lambda p: p.tracking == "lot" and p.default_code)
         rows, lots_by_key = [], {}
         tz = self._lot_time_zone(warehouse)
@@ -514,18 +634,27 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _lots_sent(self, warehouse):
+        """
+        Summary: Lots sent to OpenMES for a warehouse of the current company
+        Parameters: warehouse - stock.warehouse
+        Return: openmes.material.lot.sent
+        """
         return self.env["openmes.material.lot.sent"].sudo().search(
             [("warehouse_id", "=", warehouse.id), ("company_id", "=", self.env.company.id)]
         )
 
     @api.model
     def _sync_material_lots(self, warehouse, materials):
-        """Push the lot balances of ``warehouse``; None when there is nothing to send.
-
-        A lot with a quantity is remembered BEFORE it is sent (a timeout may
-        still have written it in OpenMES); a 0 is forgotten once OpenMES
-        accepted it. A refused 0 is sent again by the next syncs and given up
-        after MAX_ZERO_REFUSALS refusals, with a line in the log."""
+        """
+        Summary: Push the lot balances of ``warehouse``; None when there is nothing to
+                 send. A lot with a quantity is remembered BEFORE it is sent (a timeout
+                 may still have written it in OpenMES); a 0 is forgotten once OpenMES
+                 accepted it. A refused 0 is sent again by the next syncs and given up
+                 after MAX_ZERO_REFUSALS refusals, with a line in the log.
+        Parameters: warehouse - stock.warehouse
+                    materials - product.product
+        Return: openmes.sync.log, or None
+        """
         rows, lots_by_key = self._lot_rows(warehouse, materials)
         if not rows:
             return None
@@ -558,6 +687,14 @@ class OpenmesSync(models.AbstractModel):
                 new_keys.add(key)
 
         def on_report(part, failed_rows):
+            """
+            Summary: Update the remembered lots from the report of a chunk: a refused new
+                     lot is forgotten, an accepted 0 is forgotten, a refused 0 counts a
+                     refusal and is given up after MAX_ZERO_REFUSALS
+            Parameters: part        - rows of the chunk
+                        failed_rows - indexes of the failed rows, None when unknown
+            Return: List of log lines
+            """
             if failed_rows is None:
                 # Which rows failed is unknown: keep every remembered lot, so
                 # none of them misses its 0 later.
@@ -603,11 +740,25 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _stock_blocked_log(self, warehouse, message):
+        """
+        Summary: Log a stock snapshot not sent for a warehouse
+        Parameters: warehouse - stock.warehouse
+                    message   - reason
+        Return: openmes.sync.log
+        """
         _logger.info("OpenMES stock snapshot of warehouse %s not sent: %s", warehouse.openmes_code, message)
         return self.env["openmes.sync.log"]._failed("stock", message)
 
     @api.model
     def _sync_stock(self, products, materials):
+        """
+        Summary: Push the lot balances and the stock snapshot of each warehouse with an
+                 OpenMES code. A warehouse with OpenMES documents not booked yet is skipped:
+                 its snapshot would erase that consumption
+        Parameters: products  - product.product
+                    materials - product.product
+        Return: openmes.sync.log, the lot logs folded into one
+        """
         logs = lot_logs = self.env["openmes.sync.log"]
         warehouses = self._openmes_warehouses()
         Document = self.env["openmes.stock.document"]
@@ -652,7 +803,10 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _sync_master_data(self):
-        """Products → routings → materials → recipes, in dependency order."""
+        """
+        Summary: Products → routings → materials → recipes, in dependency order.
+        Return: openmes.sync.log
+        """
         products = self._manufactured_products()
         boms = self._boms_by_product(products)
         materials = self._materials(boms)
@@ -678,7 +832,11 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _merge_logs(self, logs):
-        """Fold several logs of one operation into a single entry."""
+        """
+        Summary: Fold several logs of one operation into a single entry.
+        Parameters: logs - openmes.sync.log
+        Return: openmes.sync.log
+        """
         if len(logs) < 2:
             return logs
         states = set(logs.mapped("state"))
@@ -699,14 +857,21 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _openmes_warehouses(self):
+        """
+        Summary: Warehouses of the current company with an OpenMES code
+        Return: stock.warehouse
+        """
         return self.env["stock.warehouse"].sudo().search(
             [("openmes_code", "!=", False), ("company_id", "=", self.env.company.id)]
         )
 
     @api.model
     def _sync_all_stock(self):
-        """Book the OpenMES stock documents first, then push the snapshot of
-        every warehouse that has nothing left to book."""
+        """
+        Summary: Book the OpenMES stock documents first, then push the snapshot of every
+                 warehouse that has nothing left to book.
+        Return: openmes.sync.log
+        """
         document_log, backlog_read = self.env["openmes.stock.document"]._openmes_sync_documents()
         if not backlog_read:
             # Unknown backlog: any snapshot could overwrite unbooked consumption.
@@ -728,6 +893,9 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _cron_sync_master_data(self):
+        """
+        Summary: Cron: push the master data of every enabled company
+        """
         self.env["res.company"]._openmes_cron_each(
             "master data sync", lambda company: self.sudo().with_company(company)._sync_master_data()
         )
@@ -735,6 +903,10 @@ class OpenmesSync(models.AbstractModel):
     @api.model
     def _cron_sync_stock(self):
         # Commits: the stock documents are booked (and committed) first.
+        """
+        Summary: Cron: book the documents and push the stock of every enabled company,
+                 each one committed on its own
+        """
         self.env["res.company"]._openmes_cron_each(
             "stock sync", lambda company: self.sudo().with_company(company)._sync_all_stock(), commit=True
         )

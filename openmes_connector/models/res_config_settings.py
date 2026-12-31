@@ -95,6 +95,10 @@ class ResConfigSettings(models.TransientModel):
         "company_id.openmes_webhook_url",
     )
     def _compute_openmes_webhook(self):
+        """
+        Summary: Webhook state shown in Settings: registered, incomplete, its URL (the one
+                 registered, otherwise the one to register)
+        """
         target = self._openmes_webhook_target_url()
         for settings in self:
             company = settings.company_id.sudo()
@@ -108,21 +112,32 @@ class ResConfigSettings(models.TransientModel):
             settings.openmes_webhook_insecure = urlparse(url).scheme != "https"
 
     def _compute_openmes_mo_extra_cost_available(self):
+        """
+        Summary: Whether the extra cost of manufacturing orders is available in this
+                 Odoo
+        """
         available = self.env["mrp.production"]._openmes_has_extra_cost()
         for settings in self:
             settings.openmes_mo_extra_cost_available = available
 
     def _openmes_webhook_target_url(self):
+        """
+        Summary: URL OpenMES must call: web.base.url and the webhook path
+        Return: String
+        """
         base = (self.env["ir.config_parameter"].sudo().get_param("web.base.url") or "").strip().rstrip("/")
         return base + WEBHOOK_PATH
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Write the OpenMES values of the form in ONE ``company.write``.
-
-        Each related field would otherwise be written on its own, and the
-        company constraint (enabled needs a URL and a key) would see the
-        switch before the URL and key of the same save."""
+        """
+        Summary: Write the OpenMES values of the form in ONE company.write. Each related
+                 field would otherwise be written on its own, and the company constraint
+                 (enabled needs a URL and a key) would see the switch before the URL and
+                 key of the same save
+        Parameters: vals_list - list of values
+        Return: The res.config.settings created
+        """
         clean, pending = [], []
         for vals in vals_list:
             vals = dict(vals)
@@ -145,20 +160,37 @@ class ResConfigSettings(models.TransientModel):
         return records
 
     def _openmes_company(self):
-        """The company of the form, as superuser (the buttons are admin-only)."""
+        """
+        Summary: The company of the form, as superuser (the buttons are admin-only)
+        Return: res.company
+        """
         self.ensure_one()
         return self.company_id.sudo()
 
     def _openmes_client(self):
+        """
+        Summary: OpenMES client of the company of the form
+        Return: openmes.client
+        """
         return self.env["openmes.client"].sudo().with_company(self._openmes_company())
 
     # ── Buttons ──────────────────────────────────────────────────────────────
 
     def _openmes_check_admin(self):
+        """
+        Summary: Raise AccessError unless the user is a system administrator
+        """
         if not self.env.user.has_group("base.group_system"):
             raise AccessError(_("Only administrators can run OpenMES synchronisation."))
 
     def _openmes_notify(self, title, message, kind):
+        """
+        Summary: Notification action
+        Parameters: title   - title
+                    message - text
+                    kind    - success, info, warning or danger (sticky unless success)
+        Return: Dict of the client action
+        """
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
@@ -166,6 +198,11 @@ class ResConfigSettings(models.TransientModel):
         }
 
     def _openmes_log_summary(self, log):
+        """
+        Summary: One line describing a synchronisation log, in the user's language
+        Parameters: log - openmes.sync.log
+        Return: String
+        """
         operation = dict(log._fields["operation"]._description_selection(in_user_lang(log).env))[log.operation]
         if log.state == "failed" and log.message and not log.sent_count:
             return f"{operation}: {log.message}"
@@ -199,6 +236,13 @@ class ResConfigSettings(models.TransientModel):
         )
 
     def _openmes_notify_logs(self, title, logs):
+        """
+        Summary: Notification summing up some logs: success when all succeeded, otherwise
+                 a warning
+        Parameters: title - title
+                    logs  - openmes.sync.log
+        Return: Dict of the client action
+        """
         if not logs:
             return self._openmes_notify(title, _("Nothing to synchronise."), "info")
         summary = "\n".join(self._openmes_log_summary(log) for log in logs)
@@ -206,6 +250,10 @@ class ResConfigSettings(models.TransientModel):
         return self._openmes_notify(title, summary, kind)
 
     def _openmes_scope_features(self):
+        """
+        Summary: What each API scope of OpenMES is needed for
+        Return: Dict scope -> translated text
+        """
         return {
             "erp:orders:import": _("sending and cancelling work orders"),
             "erp:production:read": _("status pull, change requests and settlement"),
@@ -218,7 +266,11 @@ class ResConfigSettings(models.TransientModel):
 
     @api.model
     def _openmes_missing_scopes(self, info):
-        """Required scopes the key lacks, or None when OpenMES did not say."""
+        """
+        Summary: Required scopes the key lacks
+        Parameters: info - answer of GET /me
+        Return: List of scopes, None when OpenMES did not say
+        """
         scopes = info.get("scopes")
         if isinstance(scopes, list):
             granted = {scope for scope in scopes if isinstance(scope, str)}
@@ -230,7 +282,11 @@ class ResConfigSettings(models.TransientModel):
         return None
 
     def _openmes_key_report(self, info):
-        """``(message, ok)`` describing what the key of ``GET /me`` may do."""
+        """
+        Summary: What the key of GET /me may do: name, tenant, version and missing scopes
+        Parameters: info - answer of GET /me
+        Return: Tuple (message, ok)
+        """
         ok = True
         name = info.get("name") if isinstance(info.get("name"), str) else "?"
         tenant = info.get("tenant") if isinstance(info.get("tenant"), dict) else {}
@@ -273,6 +329,11 @@ class ResConfigSettings(models.TransientModel):
         return "\n".join(lines), ok
 
     def action_openmes_test_connection(self):
+        """
+        Summary: Button "Test connection": read the key information from OpenMES with the
+                 URL and key of the form
+        Return: Dict of the notification
+        """
         self._openmes_check_admin()
         self.ensure_one()
         client = self._openmes_client()
@@ -297,16 +358,29 @@ class ResConfigSettings(models.TransientModel):
         return self._openmes_notify(_("OpenMES"), message, "success" if ok else "warning")
 
     def action_openmes_refresh_lines(self):
+        """
+        Summary: Button: refresh the production lines from OpenMES
+        Return: Dict of the notification
+        """
         self._openmes_check_admin()
         log = self.env["openmes.line"].sudo().with_company(self._openmes_company())._openmes_refresh()
         return self._openmes_notify_logs(_("OpenMES lines"), log)
 
     def action_openmes_sync_master_data(self):
+        """
+        Summary: Button: send the master data to OpenMES
+        Return: Dict of the notification
+        """
         self._openmes_check_admin()
         logs = self.env["openmes.sync"].with_company(self._openmes_company())._sync_master_data()
         return self._openmes_notify_logs(_("OpenMES master data"), logs)
 
     def action_openmes_sync_stock(self):
+        """
+        Summary: Button: send the stock to OpenMES; says so when no warehouse has an
+                 OpenMES code
+        Return: Dict of the notification
+        """
         self._openmes_check_admin()
         logs = self.env["openmes.sync"].with_company(self._openmes_company())._sync_all_stock()
         if not logs.filtered(lambda log: log.operation == "stock"):
@@ -316,6 +390,10 @@ class ResConfigSettings(models.TransientModel):
         return self._openmes_notify_logs(_("OpenMES stock"), logs)
 
     def action_openmes_sync_stock_documents(self):
+        """
+        Summary: Button: fetch and book the OpenMES stock documents
+        Return: Dict of the notification
+        """
         self._openmes_check_admin()
         log, _read = self.env["openmes.stock.document"].with_company(
             self._openmes_company()
@@ -325,18 +403,32 @@ class ResConfigSettings(models.TransientModel):
     # ── Webhooks ─────────────────────────────────────────────────────────────
 
     def _openmes_notify_reload(self, title, message, kind):
-        """A notification that reloads the settings form, so the webhook status
-        shown matches what was stored (or not) by the button."""
+        """
+        Summary: A notification that reloads the settings form, so the webhook status shown
+                 matches what was stored (or not) by the button
+        Parameters: title   - title
+                    message - text
+                    kind    - notification type
+        Return: Dict of the client action
+        """
         action = self._openmes_notify(title, message, kind)
         action["params"]["next"] = {"type": "ir.actions.client", "tag": "soft_reload"}
         return action
 
     def _openmes_clear_webhook(self):
+        """
+        Summary: Forget the webhook of the company (id, secret, URL)
+        """
         self._openmes_company().write(
             {"openmes_webhook_id": 0, "openmes_webhook_secret": False, "openmes_webhook_url": False}
         )
 
     def action_openmes_register_webhook(self):
+        """
+        Summary: Button: register the webhook of the company in OpenMES and store its id
+                 and secret
+        Return: Dict of the notification, reloading the form
+        """
         self._openmes_check_admin()
         self.ensure_one()
         title = _("OpenMES webhook")
@@ -398,6 +490,10 @@ class ResConfigSettings(models.TransientModel):
         )
 
     def action_openmes_unregister_webhook(self):
+        """
+        Summary: Button: delete the webhook of the company in OpenMES and forget it
+        Return: Dict of the notification, reloading the form
+        """
         self._openmes_check_admin()
         self.ensure_one()
         title = _("OpenMES webhook")

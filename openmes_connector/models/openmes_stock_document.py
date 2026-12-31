@@ -69,19 +69,26 @@ UNIT_ALIASES = [
 
 
 def normalize_unit(name):
-    """Normalise a unit name the way OpenMES does (trim, lower case, single
-    spaces, no trailing dot)."""
+    """
+    Summary: Normalise a unit name the way OpenMES does (trim, lower case, single
+             spaces, no trailing dot).
+    Parameters: name - unit name
+    Return: String
+    """
     unit = re.sub(r"\s+", " ", (name or "").strip().lower())
     return unit[:-1] if unit.endswith(".") else unit
 
 
 def uom_names(uom):
-    """The unit's name in every installed language, and in English.
-
-    OpenMES stores the unit name it was sent, in whatever language the sender
-    used, while bookings run as different users (the scheduler in English, an
-    administrator in Italian): matching only the current language refused a
-    document one run would have accepted."""
+    """
+    Summary: The unit's name in every installed language, and in English. OpenMES stores
+             the unit name it was sent, in whatever language the sender used, while
+             bookings run as different users (the scheduler in English, an administrator
+             in Italian): matching only the current language refused a document one run
+             would have accepted.
+    Parameters: uom - uom.uom
+    Return: Set of names
+    """
     names = {uom.name, uom.with_context(lang="en_US").name}
     for code, _name in uom.env["res.lang"].get_installed():
         names.add(uom.with_context(lang=code).name)
@@ -89,6 +96,13 @@ def uom_names(uom):
 
 
 def units_match(document_unit, candidates):
+    """
+    Summary: Whether a document unit is one of the candidate names, directly or through
+             the unit aliases
+    Parameters: document_unit - unit name of the OpenMES line
+                candidates    - names of the Odoo unit (see uom_names)
+    Return: Boolean
+    """
     unit = normalize_unit(document_unit)
     names = {normalize_unit(n) for n in candidates if n}
     if unit in names:
@@ -171,9 +185,11 @@ class OpenmesStockDocument(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_booked(self):
-        """A booked document still on the OpenMES backlog would be imported
-        and booked again by the next run; an acknowledged one too, if OpenMES
-        ever returns it. Its record is what keeps it from being booked twice."""
+        """
+        Summary: A booked document still on the OpenMES backlog would be imported and
+                 booked again by the next run; an acknowledged one too, if OpenMES ever
+                 returns it. Its record is what keeps it from being booked twice.
+        """
         booked = self.filtered(lambda r: r.state in ("booked", "acked"))
         if booked:
             raise UserError(
@@ -187,9 +203,12 @@ class OpenmesStockDocument(models.Model):
     # ── Actions ──────────────────────────────────────────────────────────────
 
     def _openmes_check_manager(self):
-        """The model is read-only for everyone but admins (its fields drive
-        the snapshot block); the two actions below check the manager groups
-        here and then work as superuser."""
+        """
+        Summary: The model is read-only for everyone but admins (its fields drive the
+                 snapshot block); the two actions below check the manager groups here and
+                 then work as superuser. Raise AccessError for other users, UserError when
+                 another run is booking
+        """
         self.check_access("read")
         if not any(self.env.user.has_group(group) for group in MANAGER_GROUPS):
             raise AccessError(_("Only inventory or manufacturing managers can book or acknowledge OpenMES stock documents."))
@@ -197,11 +216,13 @@ class OpenmesStockDocument(models.Model):
             raise UserError(_("Another run is booking the OpenMES stock documents right now; try again in a minute."))
 
     def action_retry(self):
-        """Book again (after fixing the product, unit, lot…) and resend the ack.
-
-        An unbooked document is booked only if it is still on the OpenMES
-        backlog: the backlog of its company is read again first, so a document
-        acknowledged in OpenMES in the meantime is never booked here."""
+        """
+        Summary: Book again (after fixing the product, unit, lot…) and resend the ack.
+                 An unbooked document is booked only if it is still on the OpenMES
+                 backlog: the backlog of its company is read again first, so a document
+                 acknowledged in OpenMES in the meantime is never booked here.
+        Return: Dict of the notification
+        """
         self._openmes_check_manager()
         records = self.sudo().filtered(lambda r: r.state != "acked")
         records.write({"attempt_count": 0})
@@ -226,14 +247,15 @@ class OpenmesStockDocument(models.Model):
         return self._notify(_("Stock documents booked and acknowledged."), "success")
 
     def _openmes_refresh(self):
-        """Read the OpenMES backlog of ``self.env.company`` again for the
-        unbooked documents in ``self`` (all of that company).
-
-        Returns ``(documents that may be booked, error messages)``: the ones
-        still on the backlog, with their current lines. The ones gone from it
-        are marked as acknowledged elsewhere. When the backlog cannot be read
-        (or one of its rows cannot), nothing missing from it may be booked and
-        it is left as it is."""
+        """
+        Summary: Read the OpenMES backlog of ``self.env.company`` again for the unbooked
+                 documents in ``self`` (all of that company). Returns ``(documents that
+                 may be booked, error messages)``: the ones still on the backlog, with
+                 their current lines. The ones gone from it are marked as acknowledged
+                 elsewhere. When the backlog cannot be read (or one of its rows cannot),
+                 nothing missing from it may be booked and it is left as it is.
+        Return: Tuple (openmes.stock.document, list of error messages)
+        """
         company = self.env.company
         try:
             fetched, fetch_errors = self.with_company(company)._openmes_fetch()
@@ -248,6 +270,10 @@ class OpenmesStockDocument(models.Model):
         return listed.filtered(lambda r: r.state in UNBOOKED_STATES), list(fetch_errors)
 
     def _openmes_mark_external(self):
+        """
+        Summary: Mark the documents as acknowledged in OpenMES before Odoo booked them;
+                 nothing was booked in Odoo
+        """
         self.write({
             "state": "acked",
             "handling": "external",
@@ -255,12 +281,14 @@ class OpenmesStockDocument(models.Model):
         })
 
     def action_acknowledge_without_booking(self):
-        """Take a document off the OpenMES backlog without booking it in Odoo
-        (for example after booking it by hand); releases the stock snapshot.
-
-        The decision is stored (and committed) before the acknowledgement is
-        sent: the document becomes booked with “Not booked” handling, so a
-        failed acknowledgement is only re-sent later, never booked."""
+        """
+        Summary: Take a document off the OpenMES backlog without booking it in Odoo (for
+                 example after booking it by hand); releases the stock snapshot. The
+                 decision is stored (and committed) before the acknowledgement is sent:
+                 the document becomes booked with “Not booked” handling, so a failed
+                 acknowledgement is only re-sent later, never booked.
+        Return: Dict of the notification
+        """
         self._openmes_check_manager()
         records = self.sudo().filtered(lambda r: r.state in UNBOOKED_STATES)
         records.write({
@@ -282,6 +310,12 @@ class OpenmesStockDocument(models.Model):
         return self._notify(_("Stock documents acknowledged without booking."), "success")
 
     def _notify(self, message, kind):
+        """
+        Summary: Notification action
+        Parameters: message - text
+                    kind    - success, info, warning or danger (sticky unless success)
+        Return: Dict of the client action
+        """
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
@@ -297,7 +331,13 @@ class OpenmesStockDocument(models.Model):
 
     @api.model
     def _openmes_find_warehouse(self, codes, company=None):
-        """Warehouses of ``company`` (default: the current one) with one of ``codes``."""
+        """
+        Summary: Warehouses of ``company`` (default: the current one) with one of
+                 ``codes``.
+        Parameters: codes   - OpenMES warehouse codes
+                    company - res.company, the current one by default
+        Return: stock.warehouse
+        """
         codes = [c for c in codes if c]
         if not codes:
             return self.env["stock.warehouse"]
@@ -308,7 +348,11 @@ class OpenmesStockDocument(models.Model):
 
     @staticmethod
     def _openmes_float(value):
-        """``value`` as a float, ``None`` when it is not a number."""
+        """
+        Summary: ``value`` as a float, ``None`` when it is not a number.
+        Parameters: value - value from OpenMES
+        Return: Float, or None
+        """
         if value is None or isinstance(value, bool):
             return None
         try:
@@ -318,6 +362,12 @@ class OpenmesStockDocument(models.Model):
 
     @api.model
     def _openmes_header_vals(self, row):
+        """
+        Summary: Values of a document and its lines from a backlog row: type, warehouse
+                 and work order of the current company, lines with quantities and lots
+        Parameters: row - document row from OpenMES
+        Return: Dict
+        """
         mes_type = row.get("type") or False
         warehouses = self._openmes_find_warehouse([row.get("warehouse_code"), row.get("warehouse_erp_code")])
         work_order = self.env["openmes.work.order"]
@@ -358,8 +408,11 @@ class OpenmesStockDocument(models.Model):
 
     @api.model
     def _openmes_fetch(self):
-        """Store the OpenMES backlog. Returns ``(documents on the backlog,
-        error messages)``; raises OpenmesApiError when it cannot be read."""
+        """
+        Summary: Store the OpenMES backlog. Returns ``(documents on the backlog, error
+                 messages)``; raises OpenmesApiError when it cannot be read.
+        Return: Tuple (openmes.stock.document, list of error messages)
+        """
         client = self.env["openmes.client"].sudo().with_company(self.env.company)
         # Every page first: acknowledging while paging would shift the
         # unsynced_only cursor and skip documents.
@@ -389,6 +442,14 @@ class OpenmesStockDocument(models.Model):
 
     @api.model
     def _openmes_store_row(self, mes_id, row):
+        """
+        Summary: Store a backlog row: a booked document waits for its acknowledgement only,
+                 an acknowledged one whose ack OpenMES lost is sent again (never booked
+                 again), any other is updated and pending, a new one is created
+        Parameters: mes_id - id of the document in OpenMES
+                    row    - document row
+        Return: openmes.stock.document
+        """
         Document = self.sudo()
         company = self.env.company
         document = Document.search([("mes_id", "=", mes_id), ("company_id", "=", company.id)])
@@ -408,8 +469,10 @@ class OpenmesStockDocument(models.Model):
     # ── Booking ──────────────────────────────────────────────────────────────
 
     def _openmes_book(self):
-        """Book every pending document of ``self``. Never raises: a problem is
-        stored on the document and the others carry on."""
+        """
+        Summary: Book every pending document of ``self``. Never raises: a problem is
+                 stored on the document and the others carry on.
+        """
         for record in self.filtered(lambda r: r.state in UNBOOKED_STATES):
             error = None
             try:
@@ -425,6 +488,13 @@ class OpenmesStockDocument(models.Model):
                 record.write({"state": "error", "error_message": error})
 
     def _openmes_book_one(self):
+        """
+        Summary: Book one document. A document of a manufacturing order is booked by the
+                 MO itself when it is done (waiting until then). Any other becomes done
+                 stock moves between the warehouse stock and the production location.
+                 Raise UserError for an unknown type or warehouse, no lines, or moves that
+                 cannot be completed
+        """
         self.ensure_one()
         work_order = self.work_order_id
         if not work_order and self.work_order_no:
@@ -524,6 +594,13 @@ class OpenmesStockDocument(models.Model):
 
     @api.model
     def _openmes_production_location(self, product, company):
+        """
+        Summary: Production location of a product in a company: its own, otherwise one
+                 of the company; raise UserError when there is none
+        Parameters: product - product.product
+                    company - res.company
+        Return: stock.location
+        """
         location = product.with_company(company).property_stock_production
         if location and location.company_id in (company, self.env["res.company"]):
             return location
@@ -537,8 +614,10 @@ class OpenmesStockDocument(models.Model):
     # ── Acknowledging ────────────────────────────────────────────────────────
 
     def _openmes_acknowledge(self):
-        """Send the acknowledgement; on failure keep the document booked so the
-        next run only re-sends it."""
+        """
+        Summary: Send the acknowledgement; on failure keep the document booked so the
+                 next run only re-sends it.
+        """
         for record in self:
             client = self.env["openmes.client"].sudo().with_company(record.company_id)
             try:
@@ -563,45 +642,57 @@ class OpenmesStockDocument(models.Model):
 
     @api.model
     def _openmes_commit(self):
-        """Commit the bookings before any acknowledgement is sent.
-
-        An acknowledgement takes the document off the OpenMES backlog for
-        good, so it must never be sent for a booking that could still be
-        rolled back (a serialization failure replays the request, and the
-        replay would no longer see the document). Every run commits here —
-        crons and buttons alike; after a commit, a replay only re-sends the
-        acknowledgements of documents that are already booked. Tests run in
-        one transaction, so there it is a no-op.
+        """
+        Summary: Commit the bookings before any acknowledgement is sent. An
+                 acknowledgement takes the document off the OpenMES backlog for good, so
+                 it must never be sent for a booking that could still be rolled back (a
+                 serialization failure replays the request, and the replay would no
+                 longer see the document). Every run commits here — crons and buttons
+                 alike; after a commit, a replay only re-sends the acknowledgements of
+                 documents that are already booked. Tests run in one transaction, so
+                 there it is a no-op.
         """
         if not getattr(threading.current_thread(), "testing", False):
             self.env.cr.commit()
 
     @api.model
     def _openmes_rollback(self):
-        """Counterpart of ``_openmes_commit`` after a failed run (no-op in tests)."""
+        """
+        Summary: Counterpart of ``_openmes_commit`` after a failed run (no-op in tests).
+        """
         if not getattr(threading.current_thread(), "testing", False):
             self.env.cr.rollback()
 
     @api.model
     def _openmes_try_lock(self):
-        """Transaction-level advisory lock: one run books at a time.
-
-        Released by the commit that precedes the acknowledgements, so two
-        runs may acknowledge at the same time; that is harmless (an ack is
-        idempotent in OpenMES and the document row write serialises them)."""
+        """
+        Summary: Transaction-level advisory lock: one run books at a time. Released by
+                 the commit that precedes the acknowledgements, so two runs may
+                 acknowledge at the same time; that is harmless (an ack is idempotent in
+                 OpenMES and the document row write serialises them).
+        Return: Boolean, True when the lock was taken
+        """
         self.env.cr.execute("SELECT pg_try_advisory_xact_lock(%s)", (BOOKING_LOCK_KEY,))
         return self.env.cr.fetchone()[0]
 
     @api.model
     def _openmes_failed_log(self, message):
+        """
+        Summary: Log a failed run
+        Parameters: message - text of the error
+        Return: openmes.sync.log
+        """
         return self.env["openmes.sync.log"]._failed("stock_documents", message)
 
     @api.model
     def _openmes_sync_documents(self):
-        """Fetch, book and acknowledge the documents of ``self.env.company``.
-        Returns ``(sync log, backlog_read)``; ``backlog_read`` is False when the
-        backlog could not be read or booked (OpenMES unreachable, or another
-        run is booking right now)."""
+        """
+        Summary: Fetch, book and acknowledge the documents of ``self.env.company``.
+                 Returns ``(sync log, backlog_read)``; ``backlog_read`` is False when
+                 the backlog could not be read or booked (OpenMES unreachable, or
+                 another run is booking right now).
+        Return: Tuple (openmes.sync.log, Boolean)
+        """
         company = self.env.company
         Document = self.sudo().with_company(company)
         if not self._openmes_try_lock():
@@ -654,7 +745,11 @@ class OpenmesStockDocument(models.Model):
 
     @api.model
     def _openmes_blocking(self, warehouse):
-        """Documents of ``warehouse`` that are not in Odoo's stock yet."""
+        """
+        Summary: Documents of ``warehouse`` that are not in Odoo's stock yet.
+        Parameters: warehouse - stock.warehouse
+        Return: openmes.stock.document
+        """
         code = warehouse.openmes_code
         domain = [("warehouse_id", "=", warehouse.id)]
         if code:
@@ -667,6 +762,10 @@ class OpenmesStockDocument(models.Model):
     def _cron_openmes_stock_documents(self):
         # The booking lock is released by the commit of each run, so every
         # company takes it again.
+        """
+        Summary: Cron: fetch, book and acknowledge the documents of every enabled company,
+                 each one committed on its own
+        """
         self.env["res.company"]._openmes_cron_each(
             "stock document run",
             lambda company: self.sudo().with_company(company)._openmes_sync_documents(),
@@ -692,7 +791,12 @@ class OpenmesStockDocumentLine(models.Model):
     notes = fields.Char(readonly=True)
 
     def _openmes_resolve(self, company):
-        """Return ``(product, lot, quantity in the product's unit)`` or raise UserError."""
+        """
+        Summary: Return ``(product, lot, quantity in the product's unit)`` or raise
+                 UserError.
+        Parameters: company - res.company of the warehouse
+        Return: Tuple (product.product, stock.lot, Float)
+        """
         self.ensure_one()
         code = self.material_code or self.product_type_code
         if not code:

@@ -111,6 +111,11 @@ class ResCompany(models.Model):
 
     @api.model
     def _openmes_normalize(self, vals):
+        """
+        Summary: URL without spaces and final slash, API key without spaces
+        Parameters: vals - values, changed in place
+        Return: The values
+        """
         if vals.get("openmes_api_url"):
             vals["openmes_api_url"] = vals["openmes_api_url"].strip().rstrip("/")
         if vals.get("openmes_api_key"):
@@ -119,12 +124,26 @@ class ResCompany(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """
+        Summary: Create companies with normalized OpenMES settings; the status pull
+                 interval follows the webhook settings
+        Parameters: vals_list - list of values
+        Return: The res.company created
+        """
         companies = super().create([self._openmes_normalize(dict(vals)) for vals in vals_list])
         if any(PULL_INTERVAL_FIELDS & set(vals) for vals in vals_list):
             self._openmes_update_pull_interval()
         return companies
 
     def write(self, vals):
+        """
+        Summary: Write normalized OpenMES settings. Another URL or key resets the markers
+                 and the webhook of the old instance; the status pull interval follows the
+                 change, wherever it comes from (Settings, the company form, RPC, the
+                 migration)
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         vals = self._openmes_normalize(dict(vals))
         before = {}
         if CONNECTION_FIELDS & set(vals):
@@ -141,10 +160,15 @@ class ResCompany(models.Model):
         return res
 
     def _openmes_reset_after_reconnect(self, before, vals):
-        """Another URL or API key is another OpenMES instance (or a key whose
-        webhooks OpenMES deactivated): its ``since`` markers and its webhook do
-        not apply any more. Values written in the same call (the import of the
-        global settings) are kept. Returns True when a company was reset."""
+        """
+        Summary: Another URL or API key is another OpenMES instance (or a key whose
+                 webhooks OpenMES deactivated): its since markers and its webhook do not
+                 apply any more. Values written in the same call (the import of the global
+                 settings) are kept
+        Parameters: before - dict company id -> (old URL, old key)
+                    vals   - values just written
+        Return: Boolean, True when a company was reset
+        """
         reset = False
         for company in self.sudo().browse(list(before)):
             old_url, old_key = before[company.id]
@@ -168,6 +192,12 @@ class ResCompany(models.Model):
 
     @api.constrains("openmes_enabled", "openmes_api_url", "openmes_api_key", "openmes_order_prefix")
     def _check_openmes_settings(self):
+        """
+        Summary: Check the OpenMES settings: URL and key before enabling, a valid URL, a
+                 key with the OpenMES prefix, a valid order prefix and no other enabled
+                 company on the same URL and key (both would book the same documents).
+                 Raise ValidationError otherwise
+        """
         for company in self.sudo():
             url = (company.openmes_api_url or "").strip()
             key = (company.openmes_api_key or "").strip()
@@ -203,18 +233,25 @@ class ResCompany(models.Model):
 
     @api.model
     def _openmes_enabled_companies(self):
-        """Companies the crons work for, as superuser."""
+        """
+        Summary: Companies the crons work for, as superuser
+        Return: res.company
+        """
         return self.sudo().search([("openmes_enabled", "=", True)], order="id")
 
     @api.model
     def _openmes_cron_each(self, label, callback, commit=False):
-        """Run ``callback(company)`` for every enabled company, each one isolated:
-        whatever one company's run raises (bad data, a bug) is logged and rolled
-        back, and the other companies carry on.
-
-        ``commit``: the run commits by itself (stock documents), so a savepoint
-        cannot surround it; each company's work is committed instead, and a
-        failure rolls back only the failing company's uncommitted work."""
+        """
+        Summary: Run callback(company) for every enabled company, each one isolated:
+                 whatever one company's run raises (bad data, a bug) is logged and rolled
+                 back, and the other companies carry on
+        Parameters: label    - name of the run, for the log
+                    callback - function called with each company
+                    commit   - True when the run commits by itself (stock documents), so
+                               a savepoint cannot surround it: each company's work is
+                               committed instead, and a failure rolls back only the
+                               failing company's uncommitted work
+        """
         Document = self.env["openmes.stock.document"]
         for company in self._openmes_enabled_companies():
             try:
@@ -232,8 +269,10 @@ class ResCompany(models.Model):
 
     @api.model
     def _openmes_update_pull_interval(self):
-        """The status pull runs less often only when every enabled company is
-        pushed to by a webhook; one company without a webhook keeps 15 minutes."""
+        """
+        Summary: The status pull runs less often only when every enabled company is
+                 pushed to by a webhook; one company without a webhook keeps 15 minutes
+        """
         cron = self.env.ref("openmes_connector.ir_cron_openmes_pull_status", raise_if_not_found=False)
         if not cron:
             return
@@ -247,14 +286,21 @@ class ResCompany(models.Model):
 
     @api.model
     def _openmes_main_company(self):
+        """
+        Summary: Main company (base.main_company, otherwise the first one), as superuser
+        Return: res.company
+        """
         company = self.env.ref("base.main_company", raise_if_not_found=False)
         return (company or self.sudo().search([], order="id", limit=1)).sudo()
 
     @api.model
     def _openmes_adopt_legacy_params(self):
-        """Move the global settings (up to 18.0.1.1.6) to the main company and
-        delete the parameters. Idempotent; never overwrites a company that is
-        configured already and never raises on bad legacy values."""
+        """
+        Summary: Move the global settings (up to 18.0.1.1.6) to the main company and delete
+                 the parameters. Idempotent; never overwrites a company that is configured
+                 already and never raises on bad legacy values
+        Return: Boolean, True when there were legacy parameters
+        """
         icp = self.env["ir.config_parameter"].sudo()
         legacy = {key: icp.get_param(key) for key in LEGACY_PARAMS}
         if not any(legacy.values()):
@@ -277,6 +323,12 @@ class ResCompany(models.Model):
 
     @api.model
     def _openmes_import_legacy(self, company, legacy):
+        """
+        Summary: Write the legacy settings on a company. Values that do not pass the checks
+                 are kept disabled and visible (never logged: one is the API key)
+        Parameters: company - res.company
+                    legacy  - dict parameter -> value
+        """
         vals = {}
         if legacy[PARAM_API_URL]:
             vals["openmes_api_url"] = legacy[PARAM_API_URL]
@@ -322,8 +374,12 @@ class ResCompany(models.Model):
 
     @api.model
     def _openmes_write_unchecked(self, company, legacy):
-        """Keep an invalid URL / key / prefix visible in Settings (disabled) so
-        the administrator can correct it, without passing the constraint."""
+        """
+        Summary: Keep an invalid URL / key / prefix visible in Settings (disabled) so the
+                 administrator can correct it, without passing the constraint
+        Parameters: company - res.company
+                    legacy  - dict parameter -> value
+        """
         columns = {
             "openmes_api_url": (legacy[PARAM_API_URL] or "").strip().rstrip("/") or None,
             "openmes_api_key": (legacy[PARAM_API_KEY] or "").strip() or None,

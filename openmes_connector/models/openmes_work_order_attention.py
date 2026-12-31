@@ -24,7 +24,12 @@ TODO_ACTIVITY = "mail.mail_activity_data_todo"
 
 
 def _qty_str(qty, rounding):
-    """A quantity rounded to its unit, without trailing zeros (10.002, 60)."""
+    """
+    Summary: A quantity rounded to its unit, without trailing zeros (10.002, 60)
+    Parameters: qty      - quantity
+                rounding - rounding of the unit
+    Return: String
+    """
     text = "%f" % float_round(qty or 0.0, precision_rounding=rounding or 0.01)
     return text.rstrip("0").rstrip(".") if "." in text else text
 
@@ -72,6 +77,12 @@ class OpenmesWorkOrder(models.Model):
         "product_id.uom_id.rounding",
     )
     def _compute_qty_discrepancy(self):
+        """
+        Summary: Kind of quantity difference with OpenMES: "production" when a finished
+                 order produced another quantity, "plan" when OpenMES plans another
+                 quantity (no open change request), False otherwise or for cancelled
+                 orders
+        """
         for record in self:
             rounding = record.product_id.uom_id.rounding or 0.01
             kind = False
@@ -96,10 +107,12 @@ class OpenmesWorkOrder(models.Model):
     # ── Accepting the OpenMES quantity ───────────────────────────────────────
 
     def action_openmes_accept_quantity(self):
-        """Take the OpenMES quantity as the planned quantity in Odoo.
-
-        Only the work order changes: nothing is sent to OpenMES, and the sale
-        order or manufacturing order is left as it is for a person to adjust.
+        """
+        Summary: Take the OpenMES quantity as the planned quantity in Odoo. Only the
+                 work order changes: nothing is sent to OpenMES, and the sale order or
+                 manufacturing order is left as it is for a person to adjust. Raise
+                 UserError when no order has a difference
+        Return: Dict of the notification
         """
         self.check_access("write")
         todo = self.filtered("qty_discrepancy")
@@ -126,7 +139,12 @@ class OpenmesWorkOrder(models.Model):
     # ── Activities ───────────────────────────────────────────────────────────
 
     def _openmes_attention_user(self):
-        """Who acts on a difference: the salesperson, or the MO's responsible."""
+        """
+        Summary: Who acts on a difference: the salesperson, or the MO's responsible (then
+                 the salesperson of its sale order); an active internal user who can read
+                 the source document
+        Return: res.users, empty when nobody
+        """
         self.ensure_one()
         if self.source_type == "production":
             candidates = [self.production_id.user_id, self.origin_sale_order_id.user_id]
@@ -145,10 +163,11 @@ class OpenmesWorkOrder(models.Model):
         return self.env["res.users"]
 
     def _openmes_schedule_attention(self, build):
-        """Create a To-Do on the source document for the responsible user.
-
-        ``build(record)`` returns ``(summary, text)``; it is called with the
-        assignee's language. Runs from the cron, so it never raises.
+        """
+        Summary: Create a To-Do on the source document for the responsible user. Runs from
+                 the cron, so it never raises
+        Parameters: build - function (record) -> (summary, text), called with the
+                            assignee's language
         """
         self.ensure_one()
         user = self._openmes_attention_user()
@@ -175,6 +194,12 @@ class OpenmesWorkOrder(models.Model):
         return True
 
     def _openmes_rejection_texts(self, row):
+        """
+        Summary: Summary and text of a change request OpenMES rejected (cancellation or
+                 change of quantity)
+        Parameters: row - change request from OpenMES
+        Return: Tuple (summary, text)
+        """
         self.ensure_one()
         rounding = self.product_id.uom_id.rounding
         uom = in_user_lang(self.product_uom_id).name
@@ -211,6 +236,10 @@ class OpenmesWorkOrder(models.Model):
         return summary, text
 
     def _openmes_production_texts(self):
+        """
+        Summary: Summary and text of an over- or under-production
+        Return: Tuple (summary, text)
+        """
         self.ensure_one()
         rounding = self.product_id.uom_id.rounding
         diff = self.produced_qty - self.planned_qty
@@ -230,6 +259,10 @@ class OpenmesWorkOrder(models.Model):
         return summary, text
 
     def _openmes_serial_close_texts(self):
+        """
+        Summary: Summary and text asking to close a serial-tracked MO by hand
+        Return: Tuple (summary, text)
+        """
         self.ensure_one()
         production = self.production_id
         summary = self.env._("OpenMES: close the manufacturing order manually")
@@ -246,7 +279,10 @@ class OpenmesWorkOrder(models.Model):
         return summary, text
 
     def _openmes_serial_left_open(self):
-        """A serial-tracked MO is never closed from OpenMES: tell who closes it."""
+        """
+        Summary: A serial-tracked MO is never closed from OpenMES: tell who closes it
+                 (note and To-Do)
+        """
         self.ensure_one()
         message = _(
             "The manufacturing order was not closed: serial-tracked products must be closed manually "
@@ -267,6 +303,12 @@ class OpenmesWorkOrder(models.Model):
     # ── Hooks into the pull ──────────────────────────────────────────────────
 
     def _openmes_apply_change_request(self, row):
+        """
+        Summary: Apply a change request; a newly rejected one gets a To-Do, once per
+                 change request (the field marks it, an activity done is deleted)
+        Parameters: row - change request from OpenMES
+        Return: The result of the core method
+        """
         before = self.change_request_status
         result = super()._openmes_apply_change_request(row)
         if (
@@ -282,6 +324,12 @@ class OpenmesWorkOrder(models.Model):
         return result
 
     def _openmes_apply_status(self, row):
+        """
+        Summary: Apply a status; a newly finished order with another produced quantity
+                 gets a To-Do, once
+        Parameters: row - status row from OpenMES
+        Return: The result of the core method
+        """
         before = self.mes_status
         # super() first: in MO mode it also closes the manufacturing order.
         result = super()._openmes_apply_status(row)

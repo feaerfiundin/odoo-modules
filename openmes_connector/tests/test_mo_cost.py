@@ -16,6 +16,10 @@ LABOUR, ADDITIONAL, MATERIALS = 870.0, 40.0, 483.0
 class TestMoCost(OpenmesCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Manufacturing orders as the source with the extra cost enabled; a bun
+                 with its BoM, another currency and users of manufacturing and sales
+        """
         super().setUpClass()
         cls._configure(order_source="manufacturing_orders", mo_extra_cost=True)
         cls.currency = cls.env.company.currency_id
@@ -36,6 +40,13 @@ class TestMoCost(OpenmesCase):
     # ── Helpers ──────────────────────────────────────────────────────────────
 
     def _mo(self, qty=10, product=None, uom=None):
+        """
+        Summary: Confirmed MO with its work order sent and in progress
+        Parameters: qty     - quantity
+                    product - product.product, the bun by default
+                    uom     - uom.uom, the product's by default
+        Return: Tuple (mrp.production, openmes.work.order)
+        """
         product = product or self.bun
         production = self.env["mrp.production"].create({
             "product_id": product.id, "product_qty": qty, "product_uom_id": (uom or product.uom_id).id,
@@ -48,11 +59,25 @@ class TestMoCost(OpenmesCase):
 
     @staticmethod
     def _done_row(work_order, produced):
+        """
+        Summary: Status row of a finished work order
+        Parameters: work_order - openmes.work.order
+                    produced   - quantity produced
+        Return: Dict
+        """
         return {"order_no": work_order.name, "id": work_order.mes_id, "status": "DONE",
                 "produced_qty": produced, "planned_qty": work_order.planned_qty,
                 "completed_at": "2026-11-02T11:30:00+00:00", "updated_at": "2026-11-02T11:30:00+00:00"}
 
     def _costs(self, labor=LABOUR, additional=ADDITIONAL, currency=None, mixed=False):
+        """
+        Summary: Cost section of a settlement
+        Parameters: labor      - labour cost
+                    additional - additional cost
+                    currency   - currency code, the company's by default
+                    mixed      - mixed_currency flag
+        Return: Dict
+        """
         return {
             "currency": currency or self.currency.name,
             "mixed_currency": mixed,
@@ -64,30 +89,72 @@ class TestMoCost(OpenmesCase):
         }
 
     def _body(self, work_order, produced=10, **costs):
+        """
+        Summary: Settlement answer of a work order
+        Parameters: work_order - openmes.work.order
+                    produced   - quantity produced
+                    costs      - arguments of _costs
+        Return: FakeResponse
+        """
         return FakeResponse(200, {"data": _settlement_data(
             order_no=work_order.name, produced_qty=produced, costs=self._costs(**costs))})
 
     def _done(self, work_order, produced=10, *responses):
+        """
+        Summary: Apply the DONE status of a work order with these answers
+        Parameters: work_order - openmes.work.order
+                    produced   - quantity produced
+                    responses  - answers
+        Return: List of calls
+        """
         with self.mock_openmes(*responses) as calls:
             work_order._openmes_apply_status(self._done_row(work_order, produced))
         return calls
 
     def _cron(self, *responses):
+        """
+        Summary: Run the settlement cron with these answers
+        Parameters: responses - answers
+        Return: List of calls
+        """
         with self.mock_openmes(*responses) as calls:
             self.env["openmes.work.order"]._cron_openmes_fetch_settlements()
         return calls
 
     @staticmethod
     def _notes(production, text):
+        """
+        Summary: Messages of an MO containing a text
+        Parameters: production - mrp.production
+                    text       - text searched
+        Return: mail.message
+        """
         return production.message_ids.filtered(lambda m: text in (m.body or ""))
 
     def _added(self, production):
+        """
+        Summary: Notes saying the costs were added
+        Parameters: production - mrp.production
+        Return: mail.message
+        """
         return self._notes(production, "were added to the manufacturing order cost")
 
     def _not_added(self, production):
+        """
+        Summary: Notes saying the costs were not added
+        Parameters: production - mrp.production
+        Return: mail.message
+        """
         return self._notes(production, "were not added to the manufacturing order cost")
 
     def _close_by_hand(self, production, qty=10, user=None):
+        """
+        Summary: Close an MO by hand
+        Parameters: production - mrp.production
+                    qty        - quantity produced
+                    user       - res.users closing it, None for the current one
+        Return: The result of button_mark_done
+        """
         manual = production.with_user(user) if user else production
         manual.qty_producing = qty
         manual._set_qty_producing()
@@ -96,6 +163,9 @@ class TestMoCost(OpenmesCase):
     # ── Option off ───────────────────────────────────────────────────────────
 
     def test_option_off_changes_nothing(self):
+        """
+        Summary: Check: option off changes nothing
+        """
         self._configure(mo_extra_cost=False)
         production, work_order = self._mo()
         self.assertFalse(self._done(work_order, 10), "no HTTP in the close")
@@ -105,12 +175,18 @@ class TestMoCost(OpenmesCase):
         self.assertFalse(self._added(production) or self._not_added(production))
 
     def test_option_default_is_off(self):
+        """
+        Summary: Check: option default is off
+        """
         company = self.env["res.company"].create({"name": "Fresh company"})
         self.assertFalse(company.openmes_mo_extra_cost)
 
     # ── Option on ────────────────────────────────────────────────────────────
 
     def test_cost_is_set_before_closing(self):
+        """
+        Summary: Check: cost is set before closing
+        """
         production, work_order = self._mo()
         calls = self._done(work_order, 10, self._body(work_order))
         self.assertEqual(len(calls), 1)
@@ -128,6 +204,9 @@ class TestMoCost(OpenmesCase):
         self.assertFalse(self._cron(), "the cron has nothing left to fetch")
 
     def test_settlement_cost_sections_are_stored(self):
+        """
+        Summary: Check: settlement cost sections are stored
+        """
         production, work_order = self._mo()
         self._done(work_order, 10, self._body(work_order))
         self.assertAlmostEqual(work_order.settlement_labor_cost, LABOUR)
@@ -135,6 +214,9 @@ class TestMoCost(OpenmesCase):
         self.assertAlmostEqual(work_order.settlement_material_cost, MATERIALS)
 
     def test_valuation_includes_the_cost(self):
+        """
+        Summary: Check: valuation includes the cost
+        """
         fifo = self.env["product.category"].create({"name": "FIFO buns", "property_cost_method": "fifo"})
         self.bun.categ_id = fifo
         production, work_order = self._mo()
@@ -146,6 +228,9 @@ class TestMoCost(OpenmesCase):
         self.assertAlmostEqual(value, -components + LABOUR + ADDITIONAL, places=2)
 
     def test_under_produced_divides_by_the_closed_quantity(self):
+        """
+        Summary: Check: under produced divides by the closed quantity
+        """
         production, work_order = self._mo()
         self._done(work_order, 8, self._body(work_order, produced=8))
         self.assertEqual(production.state, "done")
@@ -155,12 +240,18 @@ class TestMoCost(OpenmesCase):
         self.assertEqual(backorder.extra_cost, 0)
 
     def test_cost_is_per_product_unit(self):
+        """
+        Summary: Check: cost is per product unit
+        """
         production, work_order = self._mo(qty=1, uom=self.uom_dozen)
         self._done(work_order, 12, self._body(work_order, produced=12))
         self.assertEqual(production.state, "done")
         self.assertAlmostEqual(production.extra_cost, (LABOUR + ADDITIONAL) / 12)
 
     def test_existing_cost_is_replaced(self):
+        """
+        Summary: Check: existing cost is replaced
+        """
         production, work_order = self._mo()
         production.extra_cost = 5
         self._done(work_order, 10, self._body(work_order))
@@ -168,6 +259,9 @@ class TestMoCost(OpenmesCase):
         self.assertIn("It replaces the previous Extra Unit Cost of 5.0000", self._added(production).body)
 
     def test_zero_cost(self):
+        """
+        Summary: Check: zero cost
+        """
         production, work_order = self._mo()
         self._done(work_order, 10, self._body(work_order, labor=0, additional=0))
         self.assertEqual(production.state, "done")
@@ -177,6 +271,9 @@ class TestMoCost(OpenmesCase):
     # ── Currency ─────────────────────────────────────────────────────────────
 
     def test_other_currency_is_not_added(self):
+        """
+        Summary: Check: other currency is not added
+        """
         production, work_order = self._mo()
         self._done(work_order, 10, self._body(work_order, currency=self.other_currency.name))
         self.assertEqual(production.state, "done")
@@ -187,6 +284,9 @@ class TestMoCost(OpenmesCase):
         self.assertIn(self.currency.name, note.body)
 
     def test_mixed_currency_is_not_added(self):
+        """
+        Summary: Check: mixed currency is not added
+        """
         production, work_order = self._mo()
         self._done(work_order, 10, self._body(work_order, mixed=True))
         self.assertEqual(production.state, "done")
@@ -194,6 +294,9 @@ class TestMoCost(OpenmesCase):
         self.assertIn("several currencies", self._not_added(production).body)
 
     def test_unknown_currency_is_not_added(self):
+        """
+        Summary: Check: unknown currency is not added
+        """
         production, work_order = self._mo()
         self._done(work_order, 10, self._body(work_order, currency="XYZ"))
         self.assertEqual(production.state, "done")
@@ -203,7 +306,15 @@ class TestMoCost(OpenmesCase):
     # ── OpenMES errors ───────────────────────────────────────────────────────
 
     def test_fetch_errors_close_without_the_cost(self):
+        """
+        Summary: Check: fetch errors close without the cost
+        """
         def timeout(*args, **kwargs):
+            """
+            Summary: Fail like a slow OpenMES; raise Timeout
+            Parameters: args   - ignored
+                        kwargs - ignored
+            """
             raise requests.Timeout("read timed out")
 
         for answer in (FakeResponse(500, {"message": "Server Error"}), timeout, FakeResponse(404, None)):
@@ -223,6 +334,9 @@ class TestMoCost(OpenmesCase):
                 self.assertEqual(production.extra_cost, 0)
 
     def test_invalid_settlement_closes_without_the_cost(self):
+        """
+        Summary: Check: invalid settlement closes without the cost
+        """
         bad_total = dict(self._costs(), total_cost="abc")
         bad_labor = dict(self._costs(), labor=[870])
         for costs in (bad_total, bad_labor):
@@ -237,6 +351,9 @@ class TestMoCost(OpenmesCase):
                 self.assertIn("invalid settlement data", self._not_added(production).body)
 
     def test_old_openmes_without_sections(self):
+        """
+        Summary: Check: old openmes without sections
+        """
         production, work_order = self._mo()
         data = {key: value for key, value in _settlement_data(order_no=work_order.name).items()
                 if key not in ("consumption", "scrap", "costs")}
@@ -248,6 +365,9 @@ class TestMoCost(OpenmesCase):
     # ── Edge cases ───────────────────────────────────────────────────────────
 
     def test_without_extra_cost_field(self):
+        """
+        Summary: Check: without extra cost field
+        """
         production, work_order = self._mo()
         with patch.object(type(self.env["mrp.production"]), "_openmes_has_extra_cost", return_value=False):
             self.assertFalse(self._done(work_order, 10))
@@ -260,6 +380,9 @@ class TestMoCost(OpenmesCase):
             self.assertFalse(self.env["res.config.settings"].create({}).openmes_mo_extra_cost_available)
 
     def test_sale_lines_mode_unchanged(self):
+        """
+        Summary: Check: sale lines mode unchanged
+        """
         self._configure(order_source="sale_lines")
         order = self._create_order([(self.bread, 10, {})])
         order.action_confirm()
@@ -269,6 +392,9 @@ class TestMoCost(OpenmesCase):
         self.assertEqual(work_order.settlement_state, "pending")
 
     def test_mo_outside_openmes_closed_by_hand(self):
+        """
+        Summary: Check: mo outside openmes closed by hand
+        """
         self._configure(order_source="sale_lines")
         production = self.env["mrp.production"].create({"product_id": self.bun.id, "product_qty": 10})
         production.action_confirm()
@@ -280,11 +406,19 @@ class TestMoCost(OpenmesCase):
         self.assertEqual(production.extra_cost, 3)
 
     def test_failed_close_then_retry_uses_the_stored_settlement(self):
+        """
+        Summary: Check: failed close then retry uses the stored settlement
+        """
         production, work_order = self._mo()
         original = type(production).button_mark_done
         fail = [True]
 
         def button_mark_done(productions):
+            """
+            Summary: Close, then fail once with an error
+            Parameters: productions - mrp.production
+            Return: The result of the original method
+            """
             result = original(productions)
             if fail[0]:
                 raise ValueError("boom")
@@ -308,6 +442,9 @@ class TestMoCost(OpenmesCase):
         self.assertEqual(len(self._added(production)), 1)
 
     def test_manual_close_by_mrp_user_with_stored_settlement(self):
+        """
+        Summary: Check: manual close by mrp user with stored settlement
+        """
         production, work_order = self._mo()
         work_order.write({"mes_status": "DONE", "produced_qty": 10})
         self._cron()  # not pending: nothing to fetch
@@ -321,6 +458,9 @@ class TestMoCost(OpenmesCase):
         self.assertAlmostEqual(production.extra_cost, 91)
 
     def test_manual_close_before_openmes_finished(self):
+        """
+        Summary: Check: manual close before openmes finished
+        """
         production, work_order = self._mo()
         with self.mock_openmes() as calls:
             self._close_by_hand(production, user=self.mrp_user)
@@ -330,6 +470,9 @@ class TestMoCost(OpenmesCase):
         self.assertIn("is not finished yet", self._not_added(production).body)
 
     def test_consumption_wizard_round_trip_fetches_once(self):
+        """
+        Summary: Check: consumption wizard round trip fetches once
+        """
         production, work_order = self._mo()
         work_order.write({"mes_status": "DONE", "produced_qty": 10})
         production.qty_producing = 10
@@ -351,11 +494,17 @@ class TestMoCost(OpenmesCase):
     # ── Access and companies ─────────────────────────────────────────────────
 
     def test_option_is_admin_only(self):
+        """
+        Summary: Check: option is admin only
+        """
         for user in (self.salesman, self.mrp_manager, self.mrp_user):
             with self.subTest(user=user.login), self.assertRaises(AccessError):
                 self.env.company.with_user(user).read(["openmes_mo_extra_cost"])
 
     def test_settings_write_the_current_company_only(self):
+        """
+        Summary: Check: settings write the current company only
+        """
         other = self.env["res.company"].create({"name": "Other plant"})
         self._configure(mo_extra_cost=False)
         self.env["res.config.settings"].create({"openmes_mo_extra_cost": True}).execute()
@@ -363,6 +512,9 @@ class TestMoCost(OpenmesCase):
         self.assertFalse(other.openmes_mo_extra_cost)
 
     def test_other_company_without_the_option(self):
+        """
+        Summary: Check: other company without the option
+        """
         company_b = self.env["res.company"].create({"name": "Plant B"})
         self.env.user.company_ids |= company_b
         line_b = self.env["openmes.line"].create({"code": "L1", "name": "B one", "company_id": company_b.id})

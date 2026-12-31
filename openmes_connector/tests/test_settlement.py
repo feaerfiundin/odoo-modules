@@ -10,6 +10,11 @@ from .common import FakeResponse, OpenmesCase
 
 
 def _settlement_data(**overrides):
+    """
+    Summary: Data of a settled work order: consumption, scrap and costs
+    Parameters: overrides - keys to change
+    Return: Dict
+    """
     data = {
         "order_no": "WO",
         "status": "DONE",
@@ -43,6 +48,11 @@ def _settlement_data(**overrides):
 
 
 def _settlement_body(**overrides):
+    """
+    Summary: Settlement answer
+    Parameters: overrides - keys to change
+    Return: FakeResponse
+    """
     return FakeResponse(200, {"data": _settlement_data(**overrides)})
 
 
@@ -50,6 +60,10 @@ def _settlement_body(**overrides):
 class TestSettlement(OpenmesCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Users of sales and manufacturing, two currencies and the settlement
+                 cron
+        """
         super().setUpClass()
         cls.salesman = new_test_user(cls.env, "om_settle_salesman", groups="sales_team.group_sale_salesman")
         cls.sale_manager = new_test_user(cls.env, "om_settle_sale_manager", groups="sales_team.group_sale_manager")
@@ -63,6 +77,11 @@ class TestSettlement(OpenmesCase):
     # ── Helpers ──────────────────────────────────────────────────────────────
 
     def _work_order(self, qty=60):
+        """
+        Summary: Work order of a confirmed sale order, sent and in progress
+        Parameters: qty - quantity
+        Return: openmes.work.order
+        """
         order = self._create_order([(self.bread, qty, {})])
         order.user_id = self.salesman
         order.action_confirm()
@@ -74,28 +93,55 @@ class TestSettlement(OpenmesCase):
         return work_order
 
     def _done_row(self, work_order, updated="2026-11-02T11:30:00+00:00"):
+        """
+        Summary: Status row of a finished work order
+        Parameters: work_order - openmes.work.order
+                    updated    - updated_at
+        Return: Dict
+        """
         return {"order_no": work_order.name, "id": work_order.mes_id, "status": "DONE",
                 "produced_qty": work_order.planned_qty, "planned_qty": work_order.planned_qty,
                 "completed_at": "2026-11-02T11:30:00+00:00", "updated_at": updated}
 
     def _done(self, work_order):
+        """
+        Summary: Apply the DONE status of a work order, without any OpenMES call
+        Parameters: work_order - openmes.work.order
+        """
         with self.mock_openmes():
             work_order._openmes_apply_status(self._done_row(work_order))
 
     def _cron(self, *responses):
+        """
+        Summary: Run the settlement cron with these answers
+        Parameters: responses - answers
+        Return: List of calls
+        """
         with self.mock_openmes(*responses) as calls:
             self.env["openmes.work.order"]._cron_openmes_fetch_settlements()
         return calls
 
     def _settlement_messages(self, record):
+        """
+        Summary: Settlement notes of a record
+        Parameters: record - record with a chatter
+        Return: mail.message
+        """
         return record.message_ids.filtered(lambda m: "Settlement of OpenMES work order" in (m.body or ""))
 
     def _triggers(self):
+        """
+        Summary: Number of triggers of the settlement cron
+        Return: Integer
+        """
         return self.env["ir.cron.trigger"].search_count([("cron_id", "=", self.cron.id)])
 
     # ── Marking pending ──────────────────────────────────────────────────────
 
     def test_done_from_pull_marks_pending_without_http(self):
+        """
+        Summary: Check: done from pull marks pending without http
+        """
         work_order = self._work_order()
         triggers = self._triggers()
         self._done(work_order)
@@ -105,6 +151,9 @@ class TestSettlement(OpenmesCase):
         self.assertGreater(self._triggers(), triggers, "the settlement cron is triggered")
 
     def test_done_from_webhook_marks_pending_without_http(self):
+        """
+        Summary: Check: done from webhook marks pending without http
+        """
         work_order = self._work_order()
         with self.mock_openmes():
             handled = self.env["openmes.webhook"]._openmes_dispatch(
@@ -114,6 +163,9 @@ class TestSettlement(OpenmesCase):
         self.assertEqual(work_order.settlement_state, "pending")
 
     def test_other_status_does_not_mark_pending(self):
+        """
+        Summary: Check: other status does not mark pending
+        """
         work_order = self._work_order()
         with self.mock_openmes():
             work_order._openmes_apply_status(dict(self._done_row(work_order), status="PAUSED"))
@@ -122,6 +174,9 @@ class TestSettlement(OpenmesCase):
     # ── Fetching ─────────────────────────────────────────────────────────────
 
     def test_cron_fetches_and_stores_settlement(self):
+        """
+        Summary: Check: cron fetches and stores settlement
+        """
         work_order = self._work_order()
         self._done(work_order)
         calls = self._cron(_settlement_body())
@@ -156,6 +211,9 @@ class TestSettlement(OpenmesCase):
         self.assertIn("1 material(s)", messages.body)
 
     def test_order_number_is_url_encoded(self):
+        """
+        Summary: Check: order number is url encoded
+        """
         work_order = self._work_order()
         work_order.name = "ODOO/S00042/1"
         self._done(work_order)
@@ -164,6 +222,9 @@ class TestSettlement(OpenmesCase):
         self.assertEqual(work_order.settlement_state, "done")
 
     def test_unknown_material_has_no_product(self):
+        """
+        Summary: Check: unknown material has no product
+        """
         work_order = self._work_order()
         self._done(work_order)
         consumption = [{"material_code": "SALT", "material_name": "Salt", "unit_of_measure": "g",
@@ -176,6 +237,9 @@ class TestSettlement(OpenmesCase):
 
     def test_materials_are_matched_in_one_search(self):
         # One code names one product, one code two products, one code none.
+        """
+        Summary: Check: materials are matched in one search
+        """
         for name in ("Salt A", "Salt B"):
             self.env["product.product"].create({"name": name, "default_code": "SALT-01"})
         work_order = self._work_order()
@@ -187,6 +251,14 @@ class TestSettlement(OpenmesCase):
         searches = []
 
         def spy(records, domain, *args, **kwargs):
+            """
+            Summary: Record the searches on default_code
+            Parameters: records - model
+                        domain  - domain
+                        args    - other arguments
+                        kwargs  - other arguments
+            Return: The result of the original search
+            """
             if any(isinstance(term, (list, tuple)) and term[0] == "default_code" for term in domain):
                 searches.append(domain)
             return search(records, domain, *args, **kwargs)
@@ -199,6 +271,9 @@ class TestSettlement(OpenmesCase):
                                  "NOPE": self.env["product.product"]})
 
     def test_summary_is_posted_on_the_manufacturing_order(self):
+        """
+        Summary: Check: summary is posted on the manufacturing order
+        """
         self._configure(order_source="manufacturing_orders")
         bun = self.env["product.product"].create({
             "name": "Bun", "default_code": "BUN-01", "is_storable": True, "openmes_manufacture": True,
@@ -221,6 +296,9 @@ class TestSettlement(OpenmesCase):
         self.assertEqual(len(self._settlement_messages(production)), 1)
 
     def test_no_duplicates(self):
+        """
+        Summary: Check: no duplicates
+        """
         work_order = self._work_order()
         self._done(work_order)
         self._cron(_settlement_body())
@@ -243,6 +321,9 @@ class TestSettlement(OpenmesCase):
     # ── Errors and retries ───────────────────────────────────────────────────
 
     def test_http_error_then_retry(self):
+        """
+        Summary: Check: http error then retry
+        """
         work_order = self._work_order()
         self._done(work_order)
         self._cron(FakeResponse(500, {"message": "Server Error"}))
@@ -260,10 +341,18 @@ class TestSettlement(OpenmesCase):
         self.assertEqual(len(self._settlement_messages(work_order.sale_order_id)), 1)
 
     def test_timeout_and_client_errors(self):
+        """
+        Summary: Check: timeout and client errors
+        """
         work_order = self._work_order()
         self._done(work_order)
 
         def timeout(*args, **kwargs):
+            """
+            Summary: Fail like a slow OpenMES; raise Timeout
+            Parameters: args   - ignored
+                        kwargs - ignored
+            """
             raise requests.Timeout("read timed out")
 
         self._cron(timeout)
@@ -277,6 +366,9 @@ class TestSettlement(OpenmesCase):
         self.assertNotIn("omk_", work_order.settlement_error)
 
     def test_retries_stop_after_five_failures_but_the_button_works(self):
+        """
+        Summary: Check: retries stop after five failures but the button works
+        """
         work_order = self._work_order()
         self._done(work_order)
         for _attempt in range(5):
@@ -290,6 +382,9 @@ class TestSettlement(OpenmesCase):
         self.assertEqual(work_order.settlement_state, "done")
 
     def test_button_reports_failure(self):
+        """
+        Summary: Check: button reports failure
+        """
         work_order = self._work_order()
         self._done(work_order)
         with self.mock_openmes(FakeResponse(500, None)):
@@ -298,6 +393,9 @@ class TestSettlement(OpenmesCase):
         self.assertEqual(work_order.settlement_state, "error")
 
     def test_button_on_order_finished_before_upgrade(self):
+        """
+        Summary: Check: button on order finished before upgrade
+        """
         work_order = self._work_order()
         work_order.mes_status = "DONE"  # finished before settlements existed
         self.assertFalse(work_order.settlement_state)
@@ -306,6 +404,9 @@ class TestSettlement(OpenmesCase):
         self.assertEqual(work_order.settlement_state, "done")
 
     def test_order_without_consumption_or_scrap(self):
+        """
+        Summary: Check: order without consumption or scrap
+        """
         work_order = self._work_order()
         self._done(work_order)
         self._cron(_settlement_body(
@@ -321,6 +422,9 @@ class TestSettlement(OpenmesCase):
         self.assertIn("0 material(s)", self._settlement_messages(work_order.sale_order_id).body)
 
     def test_old_openmes_without_sections(self):
+        """
+        Summary: Check: old openmes without sections
+        """
         work_order = self._work_order()
         self._done(work_order)
         data = {key: value for key, value in _settlement_data().items()
@@ -330,6 +434,9 @@ class TestSettlement(OpenmesCase):
         self.assertIn("did not return settlement data", work_order.settlement_error)
 
     def test_status_no_longer_done(self):
+        """
+        Summary: Check: status no longer done
+        """
         work_order = self._work_order()
         self._done(work_order)
         self._cron(_settlement_body(status="IN_PROGRESS"))
@@ -338,6 +445,9 @@ class TestSettlement(OpenmesCase):
         self.assertFalse(work_order.consumption_ids)
 
     def test_malformed_values_write_nothing(self):
+        """
+        Summary: Check: malformed values write nothing
+        """
         work_order = self._work_order()
         self._done(work_order)
         costs = dict(_settlement_data()["costs"], total_cost="abc")
@@ -358,6 +468,9 @@ class TestSettlement(OpenmesCase):
     # ── Currency ─────────────────────────────────────────────────────────────
 
     def test_mixed_currency(self):
+        """
+        Summary: Check: mixed currency
+        """
         work_order = self._work_order()
         self._done(work_order)
         costs = dict(_settlement_data()["costs"], currency="EUR", mixed_currency=True)
@@ -370,6 +483,9 @@ class TestSettlement(OpenmesCase):
         self.assertIn("summed without conversion", body)
 
     def test_unknown_currency(self):
+        """
+        Summary: Check: unknown currency
+        """
         work_order = self._work_order()
         self._done(work_order)
         costs = dict(_settlement_data()["costs"], currency="XYZ")
@@ -381,6 +497,9 @@ class TestSettlement(OpenmesCase):
     # ── Access ───────────────────────────────────────────────────────────────
 
     def test_access_rights(self):
+        """
+        Summary: Check: access rights
+        """
         work_order = self._work_order()
         self._done(work_order)
         self._cron(_settlement_body())
@@ -394,11 +513,17 @@ class TestSettlement(OpenmesCase):
                 lines.with_user(user).write({"consumed_qty": 1})
 
     def test_button_on_unfinished_order(self):
+        """
+        Summary: Check: button on unfinished order
+        """
         work_order = self._work_order()
         with self.assertRaises(UserError):
             work_order.with_user(self.sale_manager).action_openmes_fetch_settlement()
 
     def test_multi_company(self):
+        """
+        Summary: Check: multi company
+        """
         work_order = self._work_order()
         self._done(work_order)
         self._cron(_settlement_body())
@@ -410,6 +535,9 @@ class TestSettlement(OpenmesCase):
         self.assertTrue(self.env["openmes.work.order.consumption"].search([("work_order_id", "=", work_order.id)]))
 
     def test_disabled_integration_does_nothing(self):
+        """
+        Summary: Check: disabled integration does nothing
+        """
         work_order = self._work_order()
         self._done(work_order)
         self._configure(enabled=False)

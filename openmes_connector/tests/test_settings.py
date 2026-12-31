@@ -22,6 +22,11 @@ ALL_SCOPES = (
 @tagged("post_install", "-at_install")
 class TestSettings(OpenmesCase):
     def _settings(self, **vals):
+        """
+        Summary: Settings with OpenMES enabled and configured
+        Parameters: vals - other values
+        Return: res.config.settings
+        """
         base = {
             "openmes_enabled": True,
             "openmes_api_url": API_URL,
@@ -33,11 +38,17 @@ class TestSettings(OpenmesCase):
         return self.env["res.config.settings"].create(base)
 
     def test_valid_settings_are_saved_normalised(self):
+        """
+        Summary: Check: valid settings are saved normalised
+        """
         self._settings(openmes_api_url=API_URL + "/", openmes_api_key=f" {API_KEY} ").execute()
         self.assertEqual(self.env.company.openmes_api_url, API_URL)
         self.assertEqual(self.env.company.openmes_api_key, API_KEY)
 
     def test_order_source_setting(self):
+        """
+        Summary: Check: order source setting
+        """
         self.assertEqual(self._settings().openmes_order_source, "sale_lines")
         self.assertEqual(self.env["openmes.client"]._order_source(), "sale_lines")
         self._settings(openmes_order_source="manufacturing_orders").execute()
@@ -45,6 +56,9 @@ class TestSettings(OpenmesCase):
         self.assertEqual(self.env["openmes.client"]._order_source(), "manufacturing_orders")
 
     def test_invalid_values_are_rejected(self):
+        """
+        Summary: Check: invalid values are rejected
+        """
         invalid = [
             {"openmes_api_url": "ftp://mes.example.test"},
             {"openmes_api_url": "mes.example.test"},
@@ -63,6 +77,9 @@ class TestSettings(OpenmesCase):
     # ── Default line ─────────────────────────────────────────────────────────
 
     def test_default_line_setting(self):
+        """
+        Summary: Check: default line setting
+        """
         self.assertEqual(self.env["res.config.settings"].create({}).openmes_default_line_id, self.line_l1)
         self.env.company.openmes_default_line_id = self.line_l2
         settings = self.env["res.config.settings"].create({})
@@ -75,6 +92,9 @@ class TestSettings(OpenmesCase):
         self.assertFalse(self.env.company.openmes_default_line_id)
 
     def test_default_line_cannot_be_deleted(self):
+        """
+        Summary: Check: default line cannot be deleted
+        """
         with self.assertRaises(UserError):
             self.line_l1.unlink()
         spare = self.env["openmes.line"].create({"code": "L9", "name": "Spare"})
@@ -84,6 +104,11 @@ class TestSettings(OpenmesCase):
 
     @staticmethod
     def _me(**data):
+        """
+        Summary: Answer of GET /me: a key with every scope
+        Parameters: data - keys to change
+        Return: FakeResponse
+        """
         info = {
             "name": "Odoo",
             "scopes": list(ALL_SCOPES),
@@ -97,12 +122,20 @@ class TestSettings(OpenmesCase):
         return FakeResponse(200, {"data": info})
 
     def _test_connection(self, *responses):
+        """
+        Summary: Press Test connection with these OpenMES answers
+        Parameters: responses - answers
+        Return: Tuple (params of the notification, calls)
+        """
         settings = self._settings()
         with self.mock_openmes(*responses) as calls:
             result = settings.action_openmes_test_connection()
         return result["params"], calls
 
     def test_test_connection_all_scopes(self):
+        """
+        Summary: Check: test connection all scopes
+        """
         params, calls = self._test_connection(self._me(expires_at="2027-01-31T23:59:00+00:00"))
         self.assertEqual(params["type"], "success")
         self.assertIn("Odoo", params["message"])
@@ -115,6 +148,9 @@ class TestSettings(OpenmesCase):
         self.assertEqual(calls[0]["url"], f"{API_URL}/api/v1/erp/me")
 
     def test_test_connection_missing_scopes(self):
+        """
+        Summary: Check: test connection missing scopes
+        """
         granted = [s for s in ALL_SCOPES if s not in ("erp:stock:read", "erp:webhooks:manage")]
         params, _calls = self._test_connection(self._me(scopes=granted + ["erp:quality:read"]))
         self.assertEqual(params["type"], "warning")
@@ -137,6 +173,9 @@ class TestSettings(OpenmesCase):
         self.assertIn("did not report the key's scopes", params["message"])
 
     def test_test_connection_warehouses_module(self):
+        """
+        Summary: Check: test connection warehouses module
+        """
         params, _calls = self._test_connection(self._me(modules={"erp": True, "warehouse": False}))
         self.assertEqual(params["type"], "success", "stock sync is not used: information only")
         self.assertIn("Warehouses module is disabled", params["message"])
@@ -146,6 +185,9 @@ class TestSettings(OpenmesCase):
         self.assertEqual(params["type"], "warning")
 
     def test_test_connection_old_openmes(self):
+        """
+        Summary: Check: test connection old openmes
+        """
         params, calls = self._test_connection(
             FakeResponse(404, {"message": "Not Found"}),
             FakeResponse(200, {"data": [], "meta": {"next_cursor": None}}),
@@ -163,6 +205,9 @@ class TestSettings(OpenmesCase):
         self.assertIn("ERP integration module", params["message"])
 
     def test_test_connection_errors(self):
+        """
+        Summary: Check: test connection errors
+        """
         cases = [
             (FakeResponse(401, {"message": "Unauthenticated"}), "rejected the API key"),
             (FakeResponse(500, None), "HTTP 500"),
@@ -180,6 +225,9 @@ class TestSettings(OpenmesCase):
         self.assertIn("did not describe", params["message"])
 
     def test_redirect_is_not_followed(self):
+        """
+        Summary: Check: redirect is not followed
+        """
         settings = self._settings()
         with self.mock_openmes(FakeResponse(301, None)):
             result = settings.action_openmes_test_connection()
@@ -187,6 +235,9 @@ class TestSettings(OpenmesCase):
         self.assertIn("redirect", result["params"]["message"])
 
     def test_sync_buttons_require_admin(self):
+        """
+        Summary: Check: sync buttons require admin
+        """
         settings = self._settings()
         manager = new_test_user(self.env, "om_sale_manager", groups="sales_team.group_sale_manager")
         for method in ("action_openmes_test_connection", "action_openmes_refresh_lines",
@@ -197,6 +248,9 @@ class TestSettings(OpenmesCase):
                 getattr(settings.with_user(manager), method)()
 
     def test_api_key_never_logged(self):
+        """
+        Summary: Check: api key never logged
+        """
         settings = self._settings()
         with self.assertLogs("odoo.addons.openmes_connector.models.openmes_client", level="WARNING") as logs, \
                 self.mock_openmes(FakeResponse(500, None)):

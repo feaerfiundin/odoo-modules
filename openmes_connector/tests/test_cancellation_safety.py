@@ -14,11 +14,21 @@ class TestCancellationSafety(CancellationCase):
     """Who may cancel, and what survives when only part of a cancellation works."""
 
     def _user(self, group):
+        """
+        Summary: Internal user with only one group
+        Parameters: group - XML id of the group, also its login
+        Return: res.users
+        """
         return self.env["res.users"].with_context(no_reset_password=True).create({
             "name": group, "login": group, "email": f"{group}@example.com", "groups_id": [Command.set([self.env.ref(group).id])]})
 
     def _sale_lines(self, status="PENDING"):
-        """Two confirmed sale orders with one work order each, known to a fake OpenMES."""
+        """
+        Summary: Two confirmed sale orders with one work order each, known to a fake
+                 OpenMES.
+        Parameters: status - OpenMES status of the work orders
+        Return: Tuple (sale.order recordset, FakeMes)
+        """
         self._configure(order_source="sale_lines")
         orders = self.env["sale.order"]
         for quantity in (3, 4):
@@ -34,6 +44,11 @@ class TestCancellationSafety(CancellationCase):
         return orders, mes
 
     def _two_desks(self):
+        """
+        Summary: Two confirmed desk MOs whose work orders are sent, known to a fake
+                 OpenMES
+        Return: Tuple (mrp.production, FakeMes)
+        """
         desks = self.env["mrp.production"]
         for _number in range(2):
             desk = self.env["mrp.production"].create({"product_id": self.desk.id, "product_qty": 1})
@@ -50,6 +65,9 @@ class TestCancellationSafety(CancellationCase):
     # ── Who may cancel ───────────────────────────────────────────────────────
 
     def test_read_only_users_cannot_cancel(self):
+        """
+        Summary: Check: read only users cannot cancel
+        """
         desk, frame, tube, mes = self._orders()
         user = self._user("stock.group_stock_user")
         self.assertTrue(desk.with_user(user).has_access("read"))
@@ -60,6 +78,9 @@ class TestCancellationSafety(CancellationCase):
         self.assertNotEqual(desk.state, "cancel")
 
     def test_portal_customer_cannot_cancel_their_order(self):
+        """
+        Summary: Check: portal customer cannot cancel their order
+        """
         orders, mes = self._sale_lines()
         order = orders[0]
         portal = self._user("base.group_portal")
@@ -72,6 +93,9 @@ class TestCancellationSafety(CancellationCase):
         self.assertEqual(order.state, "sale")
 
     def test_the_confirmed_flag_is_not_accepted_from_a_user(self):
+        """
+        Summary: Check: the confirmed flag is not accepted from a user
+        """
         orders, mes = self._sale_lines()
         salesman = self._user("sales_team.group_sale_manager")
         record = orders[0].with_user(salesman).with_context(openmes_cancel_confirmed=True)
@@ -81,6 +105,9 @@ class TestCancellationSafety(CancellationCase):
     # ── Nothing irreversible before every check ──────────────────────────────
 
     def test_a_merge_odoo_refuses_does_not_touch_openmes(self):
+        """
+        Summary: Check: a merge odoo refuses does not touch openmes
+        """
         desk, frame, tube, mes = self._orders()
         for records in (desk, desk | frame):
             with self.assertRaises(UserError):
@@ -88,6 +115,9 @@ class TestCancellationSafety(CancellationCase):
         self.assertFalse(mes.calls)
 
     def test_a_merge_failing_half_way_keeps_what_openmes_cancelled(self):
+        """
+        Summary: Check: a merge failing half way keeps what openmes cancelled
+        """
         desks, mes = self._two_desks()
         first, second = desks.openmes_work_order_ids.sorted("id")
         mes.down = {("cancel", second.name)}
@@ -98,6 +128,9 @@ class TestCancellationSafety(CancellationCase):
         self.assertFalse(mes.orders[second.name]["held"])
 
     def test_several_sale_orders_are_all_held_before_any_is_cancelled(self):
+        """
+        Summary: Check: several sale orders are all held before any is cancelled
+        """
         orders, mes = self._sale_lines()
         last = orders[1].openmes_work_order_ids.name
         mes.down = {("hold", last)}
@@ -107,6 +140,9 @@ class TestCancellationSafety(CancellationCase):
         self.assertFalse(any(o["held"] for o in mes.orders.values()))
 
     def test_several_work_orders_are_all_held_before_any_is_cancelled(self):
+        """
+        Summary: Check: several work orders are all held before any is cancelled
+        """
         orders, mes = self._sale_lines("IN_PROGRESS")
         work_orders = orders.openmes_work_order_ids
         mes.orders[work_orders[1].name]["status"] = "DONE"
@@ -116,11 +152,19 @@ class TestCancellationSafety(CancellationCase):
         self.assertFalse(any(o["held"] for o in mes.orders.values()))
 
     def test_odoo_failing_after_openmes_confirmed_is_retried_and_reported(self):
+        """
+        Summary: Check: odoo failing after openmes confirmed is retried and reported
+        """
         desk, frame, tube, mes = self._orders()
         target = type(self.env["mrp.production"])
         original = target._action_cancel
 
         def failing(records):
+            """
+            Summary: Make the cancellation of the given desk fail
+            Parameters: records - records being cancelled
+            Return: The result of the original method
+            """
             if records == desk:
                 raise UserError("Blocked by something else")
             return original(records)
@@ -135,6 +179,9 @@ class TestCancellationSafety(CancellationCase):
         self.assertNotIn("Blocked by something else", "".join(self.env["openmes.alert"]._open_problems()))
 
     def test_refusal_of_one_order_keeps_the_ones_already_cancelled(self):
+        """
+        Summary: Check: refusal of one order keeps the ones already cancelled
+        """
         desks, mes = self._two_desks()
         first, second = desks.sorted("id")
         mes.set(second, status="IN_PROGRESS")
@@ -147,6 +194,9 @@ class TestCancellationSafety(CancellationCase):
     # ── Telling and cleaning up ──────────────────────────────────────────────
 
     def test_a_cancellation_that_keeps_failing_raises_an_alert(self):
+        """
+        Summary: Check: a cancellation that keeps failing raises an alert
+        """
         desk, frame, tube, mes = self._orders()
         mes.down = {"cancel"}
         self._run(mes, desk.action_cancel)
@@ -156,6 +206,9 @@ class TestCancellationSafety(CancellationCase):
         self.assertNotIn(desk.name, "".join(self.env["openmes.alert"]._open_problems()))
 
     def test_old_sync_logs_are_deleted_but_the_latest_of_each_stays(self):
+        """
+        Summary: Check: old sync logs are deleted but the latest of each stays
+        """
         Log = self.env["openmes.sync.log"]
         Log.search([]).unlink()
         old, latest_stock, recent = (

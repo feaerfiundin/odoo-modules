@@ -33,6 +33,10 @@ class ProductTemplate(models.Model):
 
     @api.constrains("openmes_line_id", "company_id")
     def _check_openmes_line_company(self):
+        """
+        Summary: The OpenMES line of a product belongs to the product's company; raise
+                 ValidationError otherwise
+        """
         for template in self.sudo():
             line = template.openmes_line_id
             if line and template.company_id and line.company_id != template.company_id:
@@ -48,13 +52,20 @@ class ProductTemplate(models.Model):
 
     @api.depends("openmes_line_id.code")
     def _compute_openmes_line_code(self):
+        """
+        Summary: Code of the OpenMES line of the product
+        """
         for template in self:
             template.openmes_line_code = template.openmes_line_id.code or False
 
     def _openmes_line_code_for(self, company):
-        """Line code of a work order of ``company``: the product's line when it
-        belongs to that company, otherwise the company's default line (a
-        shared product can only name one company's line)."""
+        """
+        Summary: Line code of a work order of a company: the product's line when it
+                 belongs to that company, otherwise the company's default line (a shared
+                 product can only name one company's line)
+        Parameters: company - res.company
+        Return: String, or False
+        """
         self.ensure_one()
         line = self.sudo().openmes_line_id
         if line and line.company_id == company:
@@ -62,6 +73,10 @@ class ProductTemplate(models.Model):
         return company.sudo().openmes_default_line_id.code or False
 
     def _inverse_openmes_line_code(self):
+        """
+        Summary: Line typed as a code: the line of that code in the product's company (or
+                 the current one); raise ValidationError for an unknown code
+        """
         Line = self.env["openmes.line"].sudo().with_context(active_test=False)
         for template in self:
             code = template.openmes_line_code
@@ -77,4 +92,10 @@ class ProductTemplate(models.Model):
             template.openmes_line_id = line
 
     def _search_openmes_line_code(self, operator, value):
+        """
+        Summary: Search on the line code
+        Parameters: operator - search operator
+                    value    - code
+        Return: Domain
+        """
         return [("openmes_line_id.code", operator, value)]

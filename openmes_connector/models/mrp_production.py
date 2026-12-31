@@ -17,10 +17,17 @@ class MrpProduction(models.Model):
 
     @api.depends("openmes_work_order_ids")
     def _compute_openmes_work_order_count(self):
+        """
+        Summary: Number of OpenMES work orders of each manufacturing order
+        """
         for production in self:
             production.openmes_work_order_count = len(production.openmes_work_order_ids)
 
     def action_view_openmes_work_orders(self):
+        """
+        Summary: Smart button: the OpenMES work orders of the manufacturing order
+        Return: Dict of the window action
+        """
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id("openmes_connector.action_openmes_work_order")
         action["domain"] = [("production_id", "=", self.id)]
@@ -31,6 +38,10 @@ class MrpProduction(models.Model):
 
     def action_confirm(self):
         # Also the entry point of MOs created by procurement (MTO, reordering rules).
+        """
+        Summary: Confirm, then create the OpenMES work orders
+        Return: The result of the core method
+        """
         res = super().action_confirm()
         self._openmes_create_work_orders()
         return res
@@ -38,6 +49,15 @@ class MrpProduction(models.Model):
     def _split_productions(self, amounts=False, cancel_remaining_qty=False, set_consumed_qty=False):
         # Backorders (also the one after OpenMES produced less) and manual
         # splits are created without action_confirm.
+        """
+        Summary: Split, then give a work order to the new MOs (backorders and manual
+                 splits are created without action_confirm) of an original that is
+                 itself in OpenMES
+        Parameters: amounts              - passed to the core method
+                    cancel_remaining_qty - passed to the core method
+                    set_consumed_qty     - passed to the core method
+        Return: The mrp.production of the core method
+        """
         productions = super()._split_productions(
             amounts=amounts, cancel_remaining_qty=cancel_remaining_qty, set_consumed_qty=set_consumed_qty
         )
@@ -61,6 +81,11 @@ class MrpProduction(models.Model):
     def _unlink_except_openmes_work_order(self):
         # Deleting would cascade to the work orders and lose a cancellation
         # that has not reached OpenMES yet, while OpenMES keeps producing.
+        """
+        Summary: MOs whose work orders are still open in OpenMES (or wait for their
+                 cancellation) cannot be deleted: deleting would cascade to the work orders
+                 and lose a cancellation not sent yet. Raise UserError
+        """
         live = self.sudo().openmes_work_order_ids.filtered(
             lambda w: w.pending_cancel
             or (w.state != "cancelled" and w.mes_id and w.mes_status not in MES_TERMINAL_STATUSES)
@@ -75,6 +100,11 @@ class MrpProduction(models.Model):
             )
 
     def button_mark_done(self):
+        """
+        Summary: Mark done; a "could not close" error of the finished work orders of the
+                 closed MOs is cleared
+        Return: The result of the core method
+        """
         res = super().button_mark_done()
         # Closed (by OpenMES or by hand, e.g. a serial-tracked product): a
         # "could not close" error of its finished work orders is obsolete.
@@ -86,11 +116,20 @@ class MrpProduction(models.Model):
         return res
 
     def _action_cancel(self):
+        """
+        Summary: Cancel, and queue the cancellation of the work orders in OpenMES
+        Return: The result of the core method
+        """
         res = super()._action_cancel()
         self.sudo().openmes_work_order_ids._openmes_queue_cancellation()
         return res
 
     def write(self, vals):
+        """
+        Summary: Write; MOs whose quantity or due date changed are sent again
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         before = self._openmes_snapshots() if TRACKED_FIELDS & set(vals) else {}
         res = super().write(vals)
         self._openmes_resend_changed(before)
@@ -99,23 +138,42 @@ class MrpProduction(models.Model):
     # ── Helpers ──────────────────────────────────────────────────────────────
 
     def _openmes_planned_qty(self):
+        """
+        Summary: Quantity of the MO in the product's unit of measure
+        Return: Float
+        """
         self.ensure_one()
         return self.product_uom_id._compute_quantity(self.product_qty, self.product_id.uom_id, round=False)
 
     def _openmes_due_date(self):
+        """
+        Summary: Due date sent to OpenMES: deadline, otherwise the planned end
+        Return: Date, or False
+        """
         self.ensure_one()
         due = self.date_deadline or self.date_finished
         return due.date() if due else False
 
     def _openmes_snapshot(self):
+        """
+        Summary: What OpenMES receives of the MO
+        Return: Tuple (planned qty, due date)
+        """
         return self._openmes_planned_qty(), self._openmes_due_date()
 
     def _openmes_snapshots(self):
-        """{id: (planned qty, due date)} of the MOs that have work orders."""
+        """
+        Summary: Snapshots of the MOs that have work orders
+        Return: Dict id -> (planned qty, due date)
+        """
         return {p.id: p._openmes_snapshot() for p in self.sudo().filtered("openmes_work_order_ids")}
 
     def _openmes_resend_changed(self, before):
-        """Queue a resend for the MOs whose quantity or due date changed since ``before``."""
+        """
+        Summary: Queue a resend for the MOs whose quantity or due date changed since
+                 before (not for done or cancelled MOs)
+        Parameters: before - dict id -> (planned qty, due date)
+        """
         for production in self.sudo().browse(list(before)):
             if production.state in ("done", "cancel"):
                 continue
@@ -126,7 +184,10 @@ class MrpProduction(models.Model):
                 production.openmes_work_order_ids._openmes_request_update({"planned_qty": new_qty})
 
     def _openmes_origin_sale_line(self):
-        """The sale order line this MO was made for (MTO), if any."""
+        """
+        Summary: The sale order line this MO was made for (MTO), if any
+        Return: sale.order.line
+        """
         self.ensure_one()
         production = self.sudo()
         line = production.move_dest_ids.sale_line_id[:1]
@@ -135,7 +196,10 @@ class MrpProduction(models.Model):
         return line
 
     def _openmes_origin_sale_order(self):
-        """The sale order this MO was made for, if any."""
+        """
+        Summary: The sale order this MO was made for, if any
+        Return: sale.order
+        """
         self.ensure_one()
         production = self.sudo()
         order = production._openmes_origin_sale_line().order_id or production.procurement_group_id.sale_id
@@ -148,6 +212,10 @@ class MrpProduction(models.Model):
         return order[:1]
 
     def _openmes_create_work_orders(self):
+        """
+        Summary: Create the OpenMES work orders of these MOs, each company with its own
+                 settings; they are sent after the transaction commits (cron triggered)
+        """
         vals_list = []
         names = set()
         for company in self.company_id:
@@ -159,6 +227,15 @@ class MrpProduction(models.Model):
             self.env.ref("openmes_connector.ir_cron_openmes_send").sudo()._trigger()
 
     def _openmes_work_order_vals(self, company, names):
+        """
+        Summary: Values of the work orders to create for the MOs of a company: confirmed
+                 or running MOs of products manufactured in OpenMES, with a positive
+                 quantity and no work order yet. None when the company does not use
+                 manufacturing orders as the source
+        Parameters: company - res.company (sudo)
+                    names   - names already used in this batch, filled in place
+        Return: List of dicts
+        """
         if not company.openmes_enabled or company.openmes_order_source != SOURCE_MANUFACTURING:
             return []
         prefix = company.openmes_order_prefix or DEFAULT_ORDER_PREFIX

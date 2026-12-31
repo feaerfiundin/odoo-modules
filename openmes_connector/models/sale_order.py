@@ -11,10 +11,19 @@ class SaleOrder(models.Model):
 
     def _openmes_work_order_domain(self):
         # Work orders from the order's lines and from MOs made for the order.
+        """
+        Summary: Work orders of these sale orders: made from their lines or from
+                 manufacturing orders that come from them
+        Return: Domain
+        """
         return ["|", ("sale_order_id", "in", self.ids), ("origin_sale_order_id", "in", self.ids)]
 
     @api.depends("openmes_work_order_ids")
     def _compute_openmes_work_order_count(self):
+        """
+        Summary: Number of OpenMES work orders of each sale order (sudo: salespeople only
+                 read them)
+        """
         if not self.ids:
             self.openmes_work_order_count = 0
             return
@@ -25,11 +34,21 @@ class SaleOrder(models.Model):
             )
 
     def action_confirm(self):
+        """
+        Summary: Confirm, then create the OpenMES work orders of the lines
+        Return: The result of the core method
+        """
         res = super().action_confirm()
         self._openmes_create_work_orders()
         return res
 
     def write(self, vals):
+        """
+        Summary: Write; a new commitment date updates the work orders of confirmed orders
+                 in OpenMES
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         res = super().write(vals)
         if "commitment_date" in vals:
             self.sudo().openmes_work_order_ids.filtered(
@@ -38,6 +57,10 @@ class SaleOrder(models.Model):
         return res
 
     def _openmes_create_work_orders(self):
+        """
+        Summary: Create the OpenMES work orders of these sale orders, each company with its
+                 own settings (enabled, source, prefix, line)
+        """
         vals_list = []
         for company in self.company_id:
             # Each company decides for itself (enabled, source, prefix, line).
@@ -49,6 +72,13 @@ class SaleOrder(models.Model):
             self.env.ref("openmes_connector.ir_cron_openmes_send").sudo()._trigger()
 
     def _openmes_work_order_vals(self, company):
+        """
+        Summary: Values of the work orders to create for the lines of a company: lines of
+                 products manufactured in OpenMES, with a positive quantity and no work
+                 order yet. None when the company does not use sale lines as the source
+        Parameters: company - res.company (sudo)
+        Return: List of dicts
+        """
         if not company.openmes_enabled or company.openmes_order_source != SOURCE_SALE_LINES:
             return []
         prefix = company.openmes_order_prefix or DEFAULT_ORDER_PREFIX
@@ -81,6 +111,10 @@ class SaleOrder(models.Model):
         return vals_list
 
     def action_view_openmes_work_orders(self):
+        """
+        Summary: Smart button: the OpenMES work orders of the sale order
+        Return: Dict of the window action
+        """
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id("openmes_connector.action_openmes_work_order")
         action["domain"] = self._openmes_work_order_domain()
@@ -92,6 +126,12 @@ class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
     def write(self, vals):
+        """
+        Summary: Write; a new quantity, unit or description of a confirmed line updates
+                 its work orders in OpenMES
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         res = super().write(vals)
         if {"product_uom_qty", "product_uom", "name"} & set(vals):
             confirmed = self.filtered(lambda line: line.order_id.state == "sale")

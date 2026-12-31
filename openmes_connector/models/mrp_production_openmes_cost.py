@@ -23,15 +23,26 @@ class MrpProduction(models.Model):
     _inherit = "mrp.production"
 
     def _openmes_has_extra_cost(self):
-        """``mrp_account`` (Extra Unit Cost) is installed. No hard dependency."""
+        """
+        Summary: Whether mrp_account (Extra Unit Cost) is installed. No hard dependency
+        Return: Boolean
+        """
         return "extra_cost" in self._fields
 
     def _post_inventory(self, *args, **kwargs):
+        """
+        Summary: Set the extra cost from OpenMES, then post the inventory
+        Parameters: args   - passed to the core method
+                    kwargs - passed to the core method
+        Return: The result of the core method
+        """
         self._openmes_apply_extra_cost()
         return super()._post_inventory(*args, **kwargs)
 
     def _openmes_apply_extra_cost(self):
-        """Set ``extra_cost`` from the OpenMES settlement on MOs being closed."""
+        """
+        Summary: Set extra_cost from the OpenMES settlement on MOs being closed
+        """
         if not self._openmes_has_extra_cost():
             return
         for production in self:
@@ -49,6 +60,10 @@ class MrpProduction(models.Model):
             production._openmes_apply_extra_cost_from(work_orders)
 
     def _openmes_extra_cost_not_added(self, reason):
+        """
+        Summary: Note on the MO why the OpenMES costs were not added
+        Parameters: reason - text
+        """
         self.ensure_one()
         self.sudo().message_post(
             body=_(
@@ -58,6 +73,14 @@ class MrpProduction(models.Model):
         )
 
     def _openmes_apply_extra_cost_from(self, work_orders):
+        """
+        Summary: Extra unit cost of the MO from its finished work order: (labour +
+                 additional) / quantity being produced. Materials are not added (Odoo
+                 values the components). Nothing is added, with a note, when no or several
+                 work orders are finished, the settlement is missing or in another
+                 currency
+        Parameters: work_orders - openmes.work.order of the MO
+        """
         self.ensure_one()
         done = work_orders.filtered(lambda w: w.mes_status == MES_DONE)
         if not done:

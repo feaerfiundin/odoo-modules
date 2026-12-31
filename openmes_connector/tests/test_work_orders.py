@@ -10,6 +10,10 @@ from .common import API_KEY, API_URL, FakeResponse, OpenmesCase, import_report
 @tagged("post_install", "-at_install")
 class TestWorkOrders(OpenmesCase):
     def _confirmed_order(self):
+        """
+        Summary: Confirmed sale order of bread, cake and a service
+        Return: sale.order
+        """
         order = self._create_order([
             (self.bread, 24, {"price_unit": 4.0}),
             (self.cake, 2, {}),
@@ -21,6 +25,9 @@ class TestWorkOrders(OpenmesCase):
     # ── Creation on confirmation ─────────────────────────────────────────────
 
     def test_confirm_creates_work_orders_for_flagged_products_only(self):
+        """
+        Summary: Check: confirm creates work orders for flagged products only
+        """
         order = self._confirmed_order()
         work_orders = order.openmes_work_order_ids
         self.assertEqual(len(work_orders), 2)
@@ -33,16 +40,25 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(order.openmes_work_order_count, 2)
 
     def test_confirm_converts_quantity_to_product_uom(self):
+        """
+        Summary: Check: confirm converts quantity to product uom
+        """
         order = self._create_order([(self.bread, 2, {"product_uom": self.uom_dozen.id, "price_unit": 48.0})])
         order.action_confirm()
         self.assertAlmostEqual(order.openmes_work_order_ids.planned_qty, 24.0)
 
     def test_disabled_integration_creates_nothing(self):
+        """
+        Summary: Check: disabled integration creates nothing
+        """
         self._configure(enabled=False)
         order = self._confirmed_order()
         self.assertFalse(order.openmes_work_order_ids)
 
     def test_salesman_can_confirm_but_not_send(self):
+        """
+        Summary: Check: salesman can confirm but not send
+        """
         salesman = new_test_user(self.env, "om_salesman", groups="sales_team.group_sale_salesman")
         order = self._create_order([(self.bread, 1, {})])
         order.user_id = salesman
@@ -56,6 +72,9 @@ class TestWorkOrders(OpenmesCase):
     # ── Sending ──────────────────────────────────────────────────────────────
 
     def test_send_success_payload_and_headers(self):
+        """
+        Summary: Check: send success payload and headers
+        """
         order = self._confirmed_order()
         order.commitment_date = "2026-12-01 10:00:00"
         order.client_order_ref = "PO-77"
@@ -92,6 +111,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(bread["extra_data"], {"sale_order": order.name})
 
     def test_unit_price_is_rounded_like_openmes_stores_it(self):
+        """
+        Summary: Check: unit price is rounded like openmes stores it
+        """
         order = self._create_order([(self.bread, 3, {"price_unit": 10.0 / 3})])
         order.action_confirm()
         with self.mock_openmes(import_report(imported=1)) as calls:
@@ -99,6 +121,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(calls[0]["json"]["orders"][0]["unit_price"], 3.33)
 
     def test_change_on_order_in_production_becomes_change_request(self):
+        """
+        Summary: Check: change on order in production becomes change request
+        """
         order = self._create_order([(self.bread, 10, {})])
         order.action_confirm()
         work_order = order.openmes_work_order_ids
@@ -120,6 +145,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertTrue(any("change request" in (m.body or "") for m in order.message_ids))
 
     def test_change_on_finished_order_is_not_sent(self):
+        """
+        Summary: Check: change on finished order is not sent
+        """
         order = self._create_order([(self.bread, 10, {})])
         order.action_confirm()
         work_order = order.openmes_work_order_ids
@@ -128,12 +156,18 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(work_order.state, "sent")
 
     def test_send_action_reloads_the_view(self):
+        """
+        Summary: Check: send action reloads the view
+        """
         work_orders = self._confirmed_order().openmes_work_order_ids
         with self.mock_openmes(import_report(imported=2)):
             action = work_orders.action_send()
         self.assertEqual(action["params"]["next"]["tag"], "soft_reload")
 
     def test_send_maps_row_errors_to_records(self):
+        """
+        Summary: Check: send maps row errors to records
+        """
         work_orders = self._confirmed_order().openmes_work_order_ids.sorted("id")
         response = import_report(
             imported=1,
@@ -147,12 +181,18 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(work_orders[1].attempt_count, 1)
 
     def test_skipped_existing_order_counts_as_sent(self):
+        """
+        Summary: Check: skipped existing order counts as sent
+        """
         work_orders = self._confirmed_order().openmes_work_order_ids
         with self.mock_openmes(import_report(skipped=2)):
             work_orders._openmes_send()
         self.assertEqual(set(work_orders.mapped("state")), {"sent"})
 
     def test_auth_failure_marks_whole_batch_in_error(self):
+        """
+        Summary: Check: auth failure marks whole batch in error
+        """
         work_orders = self._confirmed_order().openmes_work_order_ids
         with self.mock_openmes(FakeResponse(401, {"message": "Invalid or expired API key."})):
             work_orders._openmes_send()
@@ -160,9 +200,17 @@ class TestWorkOrders(OpenmesCase):
         self.assertIn("API key", work_orders[0].last_error)
 
     def test_network_error_marks_batch_in_error(self):
+        """
+        Summary: Check: network error marks batch in error
+        """
         work_orders = self._confirmed_order().openmes_work_order_ids
 
         def boom(*args, **kwargs):
+            """
+            Summary: Fail like an unreachable OpenMES; raise ConnectionError
+            Parameters: args   - ignored
+                        kwargs - ignored
+            """
             raise requests.ConnectionError("connection refused")
 
         with self.mock_openmes(boom):
@@ -171,6 +219,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertIn("Cannot reach OpenMES", work_orders[0].last_error)
 
     def test_local_validation_skips_http(self):
+        """
+        Summary: Check: local validation skips http
+        """
         self.cake.default_code = False
         work_orders = self._confirmed_order().openmes_work_order_ids
         cake_wo = work_orders.filtered(lambda w: w.product_id == self.cake)
@@ -181,6 +232,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertIn("Internal Reference", cake_wo.last_error)
 
     def test_chosen_lines_reach_the_payload(self):
+        """
+        Summary: Check: chosen lines reach the payload
+        """
         order = self._create_order([(self.cake, 1, {})])
         order.action_confirm()
         with self.mock_openmes(import_report(imported=1)) as calls:
@@ -203,6 +257,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(order.openmes_work_order_ids.line_code, "L1")
 
     def test_missing_line_code_is_reported(self):
+        """
+        Summary: Check: missing line code is reported
+        """
         self.env.company.openmes_default_line_id = False
         order = self._create_order([(self.bread, 1, {})])
         order.action_confirm()
@@ -212,6 +269,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertIn("line code", order.openmes_work_order_ids.last_error)
 
     def test_cron_stops_retrying_after_max_attempts(self):
+        """
+        Summary: Check: cron stops retrying after max attempts
+        """
         work_orders = self._confirmed_order().openmes_work_order_ids
         work_orders.write({"state": "error", "attempt_count": 5})
         with self.mock_openmes():
@@ -221,9 +281,17 @@ class TestWorkOrders(OpenmesCase):
     # ── Cancellation ─────────────────────────────────────────────────────────
 
     def _sent(self, work_order, **vals):
+        """
+        Summary: Mark a work order as sent and in progress in OpenMES
+        Parameters: work_order - openmes.work.order
+                    vals       - other values
+        """
         work_order.write(dict({"state": "sent", "mes_id": 77, "mes_status": "IN_PROGRESS"}, **vals))
 
     def test_cancel_order_drops_unsent_and_queues_cancellation_of_sent(self):
+        """
+        Summary: Check: cancel order drops unsent and queues cancellation of sent
+        """
         order = self._confirmed_order()
         sent, unsent = order.openmes_work_order_ids.sorted("id")
         self._sent(sent)
@@ -233,6 +301,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(sent.state, "sent")
 
     def test_cancellation_applied_at_once(self):
+        """
+        Summary: Check: cancellation applied at once
+        """
         order = self._create_order([(self.bread, 5, {})])
         order.action_confirm()
         work_order = order.openmes_work_order_ids
@@ -251,6 +322,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertFalse(work_order.pending_cancel)
 
     def test_cancellation_of_order_in_production_becomes_change_request(self):
+        """
+        Summary: Check: cancellation of order in production becomes change request
+        """
         order = self._create_order([(self.bread, 5, {})])
         order.action_confirm()
         work_order = order.openmes_work_order_ids
@@ -270,6 +344,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(work_order.change_request_status, "SUBMITTED")
 
     def test_cancellation_of_finished_order_is_reported(self):
+        """
+        Summary: Check: cancellation of finished order is reported
+        """
         order = self._create_order([(self.bread, 5, {})])
         order.action_confirm()
         work_order = order.openmes_work_order_ids
@@ -282,6 +359,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertTrue(any("did not cancel" in (m.body or "") for m in order.message_ids))
 
     def test_cancellation_network_error_is_retried(self):
+        """
+        Summary: Check: cancellation network error is retried
+        """
         order = self._create_order([(self.bread, 5, {})])
         order.action_confirm()
         work_order = order.openmes_work_order_ids
@@ -289,6 +369,11 @@ class TestWorkOrders(OpenmesCase):
         order.openmes_work_order_ids._openmes_queue_cancellation()
 
         def boom(*args, **kwargs):
+            """
+            Summary: Fail like an unreachable OpenMES; raise ConnectionError
+            Parameters: args   - ignored
+                        kwargs - ignored
+            """
             raise requests.ConnectionError("down")
 
         with self.mock_openmes(boom):
@@ -300,14 +385,31 @@ class TestWorkOrders(OpenmesCase):
 
     @staticmethod
     def _page(rows, next_cursor=None):
+        """
+        Summary: One page of an export
+        Parameters: rows        - rows
+                    next_cursor - cursor of the next page
+        Return: FakeResponse
+        """
         return FakeResponse(200, {"data": rows, "meta": {"next_cursor": next_cursor, "has_more": bool(next_cursor)}})
 
     def test_pull_status_reads_all_statuses_in_one_feed(self):
+        """
+        Summary: Check: pull status reads all statuses in one feed
+        """
         work_orders = self._confirmed_order().openmes_work_order_ids.sorted("id")
         work_orders.write({"state": "sent", "mes_status": "PENDING", "sent_date": "2026-11-01 08:00:00"})
         bread, cake = work_orders
 
         def feed(method, url, params=None, **kwargs):
+            """
+            Summary: Completion export with every status in one request, on two pages
+            Parameters: method - HTTP method
+                        url    - URL
+                        params - query parameters
+                        kwargs - other arguments
+            Return: FakeResponse
+            """
             self.assertEqual(params["status"], "all")
             if "cursor" not in params:
                 return self._page([
@@ -330,11 +432,23 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(str(self.env.company.openmes_status_since), "2026-11-02 11:30:00")
 
     def test_pull_status_falls_back_to_one_status_per_request(self):
+        """
+        Summary: Check: pull status falls back to one status per request
+        """
         work_order = self._confirmed_order().openmes_work_order_ids[0]
         work_order.write({"state": "sent", "mes_status": "PENDING", "sent_date": "2026-11-01 08:00:00"})
         seen = []
 
         def old_server(method, url, params=None, **kwargs):
+            """
+            Summary: OpenMES before the multi-status export: 422 for status=all, else the
+                     rows of one status
+            Parameters: method - HTTP method
+                        url    - URL
+                        params - query parameters
+                        kwargs - other arguments
+            Return: FakeResponse
+            """
             seen.append(params["status"])
             if params["status"] == "all":
                 return FakeResponse(422, {"message": "invalid", "errors": {"status": ["invalid"]}})
@@ -348,6 +462,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(work_order.mes_status, "DONE")
 
     def test_pull_change_requests_follows_the_managers_decision(self):
+        """
+        Summary: Check: pull change requests follows the managers decision
+        """
         order = self._create_order([(self.bread, 10, {}), (self.cake, 2, {})])
         order.action_confirm()
         change, cancel = order.openmes_work_order_ids.sorted("id")
@@ -356,6 +473,14 @@ class TestWorkOrders(OpenmesCase):
                           "change_request_type": kind, "change_request_status": "SUBMITTED"})
 
         def feed(method, url, params=None, **kwargs):
+            """
+            Summary: Change request export
+            Parameters: method - HTTP method
+                        url    - URL
+                        params - query parameters
+                        kwargs - other arguments
+            Return: FakeResponse
+            """
             self.assertTrue(url.endswith("/api/v1/erp/change-requests"))
             return self._page([
                 {"id": 9, "type": "CHANGE", "status": "APPLIED", "updated_at": "2026-11-02T12:00:00+00:00"},
@@ -373,5 +498,8 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(str(self.env.company.openmes_cr_since), "2026-11-02 12:05:00")
 
     def test_pull_status_noop_without_tracked_orders(self):
+        """
+        Summary: Check: pull status noop without tracked orders
+        """
         with self.mock_openmes():
             self.env["openmes.work.order"]._cron_openmes_pull_status()

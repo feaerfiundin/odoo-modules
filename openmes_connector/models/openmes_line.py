@@ -21,7 +21,12 @@ MAX_NAME_LENGTH = 255
 
 
 def clean_line_code(value):
-    """The code of a line row, or None when it is not a usable code."""
+    """
+    Summary: The code of a line row: a string of at most 100 characters without
+             surrounding spaces
+    Parameters: value - code from OpenMES
+    Return: String, None when it is not a usable code
+    """
     if not isinstance(value, str):
         return None
     code = value.strip()
@@ -59,6 +64,10 @@ class OpenmesLine(models.Model):
 
     @api.constrains("code")
     def _check_code(self):
+        """
+        Summary: The code must be usable (see clean_line_code); raise ValidationError
+                 otherwise
+        """
         for line in self:
             if clean_line_code(line.code) is None:
                 raise ValidationError(
@@ -67,6 +76,9 @@ class OpenmesLine(models.Model):
 
     @api.depends("code", "name")
     def _compute_display_name(self):
+        """
+        Summary: "[code] name" when the name differs from the code, otherwise the code
+        """
         for line in self:
             if line.name and line.name != line.code:
                 line.display_name = f"[{line.code}] {line.name}"
@@ -75,6 +87,10 @@ class OpenmesLine(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_default(self):
+        """
+        Summary: A line that is the default line of a company cannot be deleted; raise
+                 UserError
+        """
         companies = self.env["res.company"].sudo().search([("openmes_default_line_id", "in", self.ids)], limit=1)
         if companies:
             raise UserError(
@@ -88,7 +104,11 @@ class OpenmesLine(models.Model):
 
     @api.model
     def _openmes_parse_rows(self, rows):
-        """Return ``({code: values}, errors)`` from the rows of ``/erp/lines``."""
+        """
+        Summary: Lines from the rows of /erp/lines
+        Parameters: rows - rows of the export
+        Return: Tuple ({code: values}, errors)
+        """
         parsed, errors = {}, []
         for row in rows:
             code = clean_line_code(row.get("code")) if isinstance(row, dict) else None
@@ -110,13 +130,22 @@ class OpenmesLine(models.Model):
 
     @api.model
     def _openmes_failed_log(self, message):
+        """
+        Summary: Log a failed refresh
+        Parameters: message - text of the error
+        Return: openmes.sync.log
+        """
         _logger.warning("OpenMES line refresh failed: %s", message)
         return self.env["openmes.sync.log"]._failed("lines", message)
 
     @api.model
     def _openmes_refresh(self):
-        """Mirror the OpenMES line list of ``self.env.company``. Nothing changes
-        unless every page was read; lines of other companies are never touched."""
+        """
+        Summary: Mirror the OpenMES line list of the current company: create, update and
+                 deactivate. Nothing changes unless every page was read; lines of other
+                 companies are never touched
+        Return: openmes.sync.log
+        """
         company = self.env.company
         Line = self.sudo().with_company(company).with_context(active_test=False)
         try:
@@ -164,6 +193,9 @@ class OpenmesLine(models.Model):
 
     @api.model
     def _cron_openmes_refresh_lines(self):
+        """
+        Summary: Cron: refresh the lines of every enabled company
+        """
         self.env["res.company"]._openmes_cron_each(
             "line refresh", lambda company: self.sudo().with_company(company)._openmes_refresh()
         )
@@ -172,13 +204,17 @@ class OpenmesLine(models.Model):
 
     @api.model
     def _openmes_adopt_legacy_codes(self, codes_by_template, default_code=None, company=None):
-        """Turn typed line codes into line records (upgrade from 18.0.1.1.4).
-
-        ``codes_by_template``: ``{product.template id: code}``. Idempotent. The
-        records get the code as name and belong to ``company`` (default: the
-        current one); the next refresh corrects the name or deactivates a line
-        OpenMES does not know. A product of another company keeps no line: it
-        uses the default line of its company."""
+        """
+        Summary: Turn typed line codes into line records (upgrade from 18.0.1.1.4).
+                 Idempotent. The records get the code as name and belong to the company;
+                 the next refresh corrects the name or deactivates a line OpenMES does not
+                 know. A product of another company keeps no line: it uses the default line
+                 of its company
+        Parameters: codes_by_template - dict product.template id -> code
+                    default_code      - default line code
+                    company           - res.company, the current one by default
+        Return: openmes.line of the codes
+        """
         company = company or self.env.company
         Line = self.sudo().with_context(active_test=False)
         templates_by_code = {}

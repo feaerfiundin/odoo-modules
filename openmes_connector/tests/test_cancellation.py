@@ -13,6 +13,10 @@ class CancellationCase(OpenmesCase):
 
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Manufacturing orders as the source, and a desk made of a frame made of
+                 a tube, each through make-to-order
+        """
         super().setUpClass()
         cls._configure(order_source="manufacturing_orders")
         warehouse = cls.env["stock.warehouse"].search([("company_id", "=", cls.env.company.id)], limit=1)
@@ -21,6 +25,14 @@ class CancellationCase(OpenmesCase):
         routes = mto | warehouse.manufacture_pull_id.route_id
 
         def product(name, code, component, **vals):
+            """
+            Summary: Product manufactured in OpenMES, with a BoM of one component
+            Parameters: name      - name
+                        code      - internal reference
+                        component - product.product of the BoM, None for none
+                        vals      - other product values
+            Return: product.product
+            """
             record = cls.env["product.product"].create(
                 {"name": name, "default_code": code, "is_storable": True, "openmes_manufacture": True, **vals}
             )
@@ -37,12 +49,20 @@ class CancellationCase(OpenmesCase):
         cls.desk = product("Desk", "DESK", cls.frame, route_ids=[(6, 0, routes.ids)])
 
     def _orders(self):
-        """(desk MO, frame MO, tube MO) known to a fake OpenMES."""
+        """
+        Summary: (desk MO, frame MO, tube MO) known to a fake OpenMES.
+        Return: Tuple (desk, frame, tube mrp.production, FakeMes)
+        """
         desk = self.env["mrp.production"].create({"product_id": self.desk.id, "product_qty": 2})
         desk.action_confirm()
         return self._family(desk)
 
     def _family(self, desk):
+        """
+        Summary: The desk MO with its frame and tube MOs, their work orders sent
+        Parameters: desk - mrp.production of the desk
+        Return: Tuple (desk, frame, tube mrp.production, FakeMes)
+        """
         frame = desk._openmes_component_productions()
         tube = frame._openmes_component_productions()
         records = desk | frame | tube
@@ -51,16 +71,29 @@ class CancellationCase(OpenmesCase):
         return desk, frame, tube, FakeMes(records.openmes_work_order_ids)
 
     def _run(self, mes, method):
+        """
+        Summary: Run a method with the fake OpenMES answering
+        Parameters: mes    - FakeMes
+                    method - callable
+        Return: Its result
+        """
         with patch(REQUEST_PATH, side_effect=mes):
             return method()
 
     def _advance(self, mes):
+        """
+        Summary: Advance the cancellations with the fake OpenMES
+        Parameters: mes - FakeMes
+        """
         self._run(mes, self.env["openmes.cancellation"]._cron_advance)
 
 
 @tagged("post_install", "-at_install")
 class TestCancellation(CancellationCase):
     def test_idle_orders_are_cancelled_once_openmes_confirms(self):
+        """
+        Summary: Check: idle orders are cancelled once openmes confirms
+        """
         desk, frame, tube, mes = self._orders()
         self._run(mes, desk.action_cancel)
         self.assertEqual((desk | frame | tube).mapped("state"), ["cancel"] * 3)
@@ -70,6 +103,9 @@ class TestCancellation(CancellationCase):
         self.assertFalse((frame | tube).activity_ids, "nothing left to do on the cancelled orders")
 
     def test_running_order_waits_and_idle_components_are_held(self):
+        """
+        Summary: Check: running order waits and idle components are held
+        """
         desk, frame, tube, mes = self._orders()
         mes.set(desk, status="IN_PROGRESS", steps=["IN_PROGRESS"])
         self._run(mes, desk.action_cancel)
@@ -89,6 +125,9 @@ class TestCancellation(CancellationCase):
         self.assertEqual({o["status"] for o in mes.orders.values()}, {"CANCELLED"})
 
     def test_rejection_releases_everything(self):
+        """
+        Summary: Check: rejection releases everything
+        """
         desk, frame, tube, mes = self._orders()
         mes.set(desk, status="IN_PROGRESS")
         self._run(mes, desk.action_cancel)
@@ -100,6 +139,9 @@ class TestCancellation(CancellationCase):
         self.assertIn("Nothing was cancelled", str(desk.activity_ids.mapped("note")))
 
     def test_started_component_and_what_it_needs_stay_open(self):
+        """
+        Summary: Check: started component and what it needs stay open
+        """
         desk, frame, tube, mes = self._orders()
         mes.set(frame, status="ACCEPTED", steps=["DONE", "PENDING"])
         self._run(mes, desk.action_cancel)
@@ -112,12 +154,18 @@ class TestCancellation(CancellationCase):
         self.assertIn(f"also needed by {frame.name}", todo)
 
     def test_unreachable_openmes_cancels_nothing(self):
+        """
+        Summary: Check: unreachable openmes cancels nothing
+        """
         desk, frame, tube, mes = self._orders()
         mes.down = {"hold"}
         with self.assertRaises(UserError):
             self._run(mes, desk.action_cancel)
 
     def test_failure_on_a_component_releases_the_holds(self):
+        """
+        Summary: Check: failure on a component releases the holds
+        """
         desk, frame, tube, mes = self._orders()
         mes.down = {"show"}
         with self.assertRaises(UserError):
@@ -125,6 +173,9 @@ class TestCancellation(CancellationCase):
         self.assertFalse(any(o["held"] for o in mes.orders.values()))
 
     def test_lost_confirmation_is_asked_again(self):
+        """
+        Summary: Check: lost confirmation is asked again
+        """
         desk, frame, tube, mes = self._orders()
         mes.down = {"cancel"}
         self._run(mes, desk.action_cancel)
@@ -135,6 +186,9 @@ class TestCancellation(CancellationCase):
         self.assertEqual((desk | frame | tube).mapped("state"), ["cancel"] * 3)
 
     def test_other_paths_cannot_cancel_open_orders(self):
+        """
+        Summary: Check: other paths cannot cancel open orders
+        """
         desk = self._orders()[0]
         with self.assertRaises(UserError):
             desk._action_cancel()
@@ -142,6 +196,10 @@ class TestCancellation(CancellationCase):
             desk.unlink()
 
     def _sale(self):
+        """
+        Summary: Confirmed sale order of a desk made to order, with its MOs
+        Return: Tuple (sale.order, desk, frame, tube mrp.production, FakeMes)
+        """
         order = self._create_order([(self.desk, 1, {})])
         order.order_line.product_id.route_ids |= self.env.ref("stock.route_warehouse0_mto")
         order.action_confirm()
@@ -149,12 +207,18 @@ class TestCancellation(CancellationCase):
         return (order, *self._family(desk))
 
     def test_sale_cancellation_cancels_idle_production(self):
+        """
+        Summary: Check: sale cancellation cancels idle production
+        """
         order, desk, frame, tube, mes = self._sale()
         self._run(mes, order._action_cancel)
         self.assertEqual(order.state, "cancel")
         self.assertEqual((desk | frame | tube).mapped("state"), ["cancel"] * 3)
 
     def test_sale_cancellation_reaches_production_not_in_openmes(self):
+        """
+        Summary: Check: sale cancellation reaches production not in openmes
+        """
         self.env["openmes.work.order"].search([]).unlink()
         self.desk.openmes_manufacture = False
         order = self._create_order([(self.desk, 1, {})])
@@ -167,6 +231,9 @@ class TestCancellation(CancellationCase):
         self.assertEqual(desk.state, "cancel")
 
     def test_sale_cancellation_reports_started_production(self):
+        """
+        Summary: Check: sale cancellation reports started production
+        """
         order, desk, frame, tube, mes = self._sale()
         mes.set(desk, status="IN_PROGRESS")
         self._run(mes, order._action_cancel)
@@ -185,6 +252,9 @@ class TestCancellation(CancellationCase):
         self.assertIn("Closed automatically", str(desk.message_ids.mapped("body")))
 
     def test_sale_waits_for_a_confirmation_that_did_not_arrive(self):
+        """
+        Summary: Check: sale waits for a confirmation that did not arrive
+        """
         order, desk, frame, tube, mes = self._sale()
         mes.down = {"cancel"}
         self._run(mes, order._action_cancel)
@@ -196,6 +266,9 @@ class TestCancellation(CancellationCase):
         self.assertEqual((desk | frame | tube).mapped("state"), ["cancel"] * 3)
 
     def test_sale_line_order_in_production_is_notified_then_requested(self):
+        """
+        Summary: Check: sale line order in production is notified then requested
+        """
         self._configure(order_source="sale_lines")
         order = self._create_order([(self.bread, 3, {})])
         order.action_confirm()
@@ -221,6 +294,9 @@ class TestCancellation(CancellationCase):
         self.assertFalse(order.activity_ids.filtered("openmes_until_cancelled"))
 
     def test_sale_todo_waits_for_every_work_order(self):
+        """
+        Summary: Check: sale todo waits for every work order
+        """
         self._configure(order_source="sale_lines")
         order = self._create_order([(self.bread, 3, {}), (self.bread, 4, {})])
         order.action_confirm()
@@ -237,6 +313,9 @@ class TestCancellation(CancellationCase):
         self.assertFalse(order.activity_ids.filtered("openmes_until_cancelled"))
 
     def test_event_arriving_before_the_check_clears_being_cancelled(self):
+        """
+        Summary: Check: event arriving before the check clears being cancelled
+        """
         self._configure(order_source="sale_lines")
         order = self._create_order([(self.bread, 3, {})])
         order.action_confirm()
@@ -253,6 +332,9 @@ class TestCancellation(CancellationCase):
         self.assertEqual(work_order.change_request_status, "APPLIED")
 
     def test_completion_is_not_undone_by_an_event_of_the_same_second(self):
+        """
+        Summary: Check: completion is not undone by an event of the same second
+        """
         work_order = self._orders()[2].openmes_work_order_ids
         stamp = "2026-12-01T10:00:00+00:00"
         work_order.write({"mes_status": "IN_PROGRESS"})

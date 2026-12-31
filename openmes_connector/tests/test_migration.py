@@ -15,6 +15,12 @@ from .common import OpenmesCase
 
 
 def _load(version, name):
+    """
+    Summary: Import a migration script of the module
+    Parameters: version - folder of the migration
+                name    - pre-migrate or post-migrate
+    Return: The module
+    """
     path = os.path.join(get_module_path("openmes_connector"), "migrations", version, f"{name}.py")
     spec = importlib.util.spec_from_file_location(f"openmes_migration_{version.replace('.', '_')}_{name}", path)
     module = importlib.util.module_from_spec(spec)
@@ -26,6 +32,9 @@ def _load(version, name):
 class TestMigrationFrom110(OpenmesCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Main company, a second company and the system parameters
+        """
         super().setUpClass()
         cls.main = cls.env.ref("base.main_company")
         cls.other = cls.env["res.company"].create({"name": "OdooBot's company"})
@@ -38,8 +47,10 @@ class TestMigrationFrom110(OpenmesCase):
         }).product_tmpl_id
 
     def _legacy_database(self):
-        """The 18.0.1.1.0 state: typed codes in a column, the default line a
-        parameter, and the superuser working in another company."""
+        """
+        Summary: The 18.0.1.1.0 state: typed codes in a column, the default line a
+                 parameter, and the superuser working in another company.
+        """
         cr = self.env.cr
         # DDL is transactional: rolled back with the test.
         cr.execute("ALTER TABLE product_template ADD COLUMN openmes_line_code varchar")
@@ -52,6 +63,9 @@ class TestMigrationFrom110(OpenmesCase):
         self.env.invalidate_all()
 
     def test_lines_and_default_line_go_to_the_main_company(self):
+        """
+        Summary: Check: lines and default line go to the main company
+        """
         self._legacy_database()
         _load("18.0.1.1.5", "post-migrate").migrate(self.env.cr, "18.0.1.1.0")
         _load("18.0.1.1.7", "pre-migrate").migrate(self.env.cr, "18.0.1.1.0")
@@ -70,6 +84,9 @@ class TestMigrationFrom110(OpenmesCase):
         self.assertFalse(self.icp.get_param("openmes_connector.default_line_code"))
 
     def test_fresh_install_does_nothing(self):
+        """
+        Summary: Check: fresh install does nothing
+        """
         self._legacy_database()
         before = self.env["openmes.line"].with_context(active_test=False).search_count([])
         for version, name in (("18.0.1.1.5", "post-migrate"), ("18.0.1.1.7", "pre-migrate"),

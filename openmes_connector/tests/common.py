@@ -13,16 +13,37 @@ API_KEY = "omk_" + "a" * 40
 
 class FakeResponse:
     def __init__(self, status_code=200, body=None):
+        """
+        Summary: Fake HTTP answer
+        Parameters: status_code - HTTP status
+                    body        - JSON body, None for an answer without JSON
+        """
         self.status_code = status_code
         self._body = body
 
     def json(self):
+        """
+        Summary: Copy of the body, as requests would parse it; raise ValueError without
+                 a body
+        Return: Dict or list
+        """
         if self._body is None:
             raise ValueError("no body")
         return json.loads(json.dumps(self._body))
 
 
 def import_report(imported=0, updated=0, skipped=0, errors=None, status=None, results=None, rows=None):
+    """
+    Summary: Answer of an OpenMES import (207 when there are errors)
+    Parameters: imported - rows created
+                updated  - rows updated
+                skipped  - rows skipped
+                errors   - row errors
+                status   - HTTP status, computed by default
+                results  - per-row results
+                rows     - per-row report
+    Return: FakeResponse
+    """
     errors = errors or []
     data = {"imported": imported, "updated": updated, "skipped": skipped, "errors": errors}
     if results is not None:
@@ -33,6 +54,12 @@ def import_report(imported=0, updated=0, skipped=0, errors=None, status=None, re
 
 
 def lines_page(rows, next_cursor=None):
+    """
+    Summary: One page of a cursor-paginated export
+    Parameters: rows        - rows of the page
+                next_cursor - cursor of the next page, None on the last one
+    Return: FakeResponse
+    """
     return FakeResponse(200, {"data": rows, "meta": {"next_cursor": next_cursor}})
 
 
@@ -40,6 +67,10 @@ class FakeMes:
     """The work orders OpenMES knows, answering hold / release / cancel / show."""
 
     def __init__(self, work_orders):
+        """
+        Summary: Fake OpenMES knowing these work orders, all pending and not held
+        Parameters: work_orders - openmes.work.order
+        """
         self.orders = {
             w.name: {"status": "PENDING", "steps": ["PENDING"], "held": False, "requests": []}
             for w in work_orders
@@ -48,13 +79,31 @@ class FakeMes:
         self.down = set()
 
     def set(self, record, **vals):
+        """
+        Summary: Change what OpenMES holds for the work order of a record
+        Parameters: record - openmes.work.order, or a document with one work order
+                    vals   - status, steps, held, requests
+        """
         self.orders[record.openmes_work_order_ids.name if record._name != "openmes.work.order"
                     else record.name].update(vals)
 
     def get(self, record):
+        """
+        Summary: What OpenMES holds for the work order of a document
+        Parameters: record - document with one work order
+        Return: Dict
+        """
         return self.orders[record.openmes_work_order_ids.name]
 
     def __call__(self, method, url, **kwargs):
+        """
+        Summary: Answer a request (show, hold, release or cancel) like OpenMES; the
+                 actions in down fail with a connection error
+        Parameters: method - HTTP method
+                    url    - URL of the request
+                    kwargs - other arguments of requests.request
+        Return: FakeResponse
+        """
         path = url.split("/work-orders/")[1].split("/")
         name, action = path[0], path[1] if len(path) > 1 else "show"
         self.calls.append((action, name))
@@ -90,6 +139,10 @@ class FakeMes:
 class OpenmesCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: OpenMES enabled on the company, two lines, a customer, two components
+                 (one lot-tracked), bread with a BoM, cake on line L2, a service
+        """
         super().setUpClass()
         cls.uom_unit = cls.env.ref("uom.product_uom_unit")
         cls.uom_dozen = cls.env.ref("uom.product_uom_dozen")
@@ -136,11 +189,21 @@ class OpenmesCase(TransactionCase):
 
     @classmethod
     def _configure(cls, company=None, **vals):
-        """Write OpenMES settings (``enabled=False``, ``order_source=…``) on a company."""
+        """
+        Summary: Write OpenMES settings (``enabled=False``, ``order_source=…``) on a
+                 company.
+        Parameters: company - res.company, the current one by default
+                    vals    - settings without the openmes_ prefix
+        """
         company = company or cls.env.company
         company.sudo().write({f"openmes_{key}": value for key, value in vals.items()})
 
     def _create_order(self, lines):
+        """
+        Summary: Sale order of the test customer
+        Parameters: lines - list of tuples (product, quantity, other line values)
+        Return: sale.order
+        """
         return self.env["sale.order"].create({
             "partner_id": self.partner.id,
             "order_line": [
@@ -151,11 +214,25 @@ class OpenmesCase(TransactionCase):
 
     @contextmanager
     def mock_openmes(self, *responses):
-        """Patch HTTP; each call pops the next response (or calls it with the request)."""
+        """
+        Summary: Patch HTTP; each call pops the next response (or calls it with the
+                 request).
+        Parameters: responses - FakeResponse or callables (method, url, **kwargs)
+        Return: Context manager yielding the list of calls; checks that every response
+                was used
+        """
         queue = list(responses)
         calls = []
 
         def fake_request(method, url, **kwargs):
+            """
+            Summary: Record the call and answer with the next queued response; raise
+                     AssertionError when none is left
+            Parameters: method - HTTP method
+                        url    - URL
+                        kwargs - other arguments
+            Return: FakeResponse
+            """
             calls.append({"method": method, "url": url, **kwargs})
             if not queue:
                 raise AssertionError(f"Unexpected OpenMES call {method} {url}")

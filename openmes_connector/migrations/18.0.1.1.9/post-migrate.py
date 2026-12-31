@@ -10,6 +10,11 @@ from odoo.tools.sql import table_exists
 
 
 def migrate(cr, version):
+    """
+    Summary: See the module docstring; nothing to do on a new install
+    Parameters: cr      - database cursor
+                version - installed version of the module, None on a new install
+    """
     if not version or not table_exists(cr, "openmes_webhook_delivery"):
         return
     cr.execute(

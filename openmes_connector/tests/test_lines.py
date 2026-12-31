@@ -12,6 +12,14 @@ CLIENT_LOGGER = "odoo.addons.openmes_connector.models.openmes_client"
 
 
 def row(code, name=None, active=True, **extra):
+    """
+    Summary: Row of the OpenMES line export
+    Parameters: code   - code
+                name   - name, the code by default
+                active - is_active
+                extra  - other keys
+    Return: Dict
+    """
     return dict({"code": code, "name": name or code, "description": None, "is_active": active,
                  "updated_at": "2026-11-02T08:15:00+00:00"}, **extra)
 
@@ -20,12 +28,26 @@ def row(code, name=None, active=True, **extra):
 class TestLines(OpenmesCase):
     @property
     def Line(self):
+        """
+        Summary: Line model with archived lines included
+        Return: openmes.line
+        """
         return self.env["openmes.line"].with_context(active_test=False)
 
     def _line(self, code):
+        """
+        Summary: Line of a code
+        Parameters: code - code
+        Return: openmes.line
+        """
         return self.Line.search([("code", "=", code)])
 
     def _refresh(self, *responses):
+        """
+        Summary: Refresh the lines with these OpenMES answers
+        Parameters: responses - answers of the pages
+        Return: Tuple (openmes.sync.log, calls)
+        """
         with self.mock_openmes(*responses) as calls:
             log = self.env["openmes.line"]._openmes_refresh()
         return log, calls
@@ -33,6 +55,9 @@ class TestLines(OpenmesCase):
     # ── Refresh ──────────────────────────────────────────────────────────────
 
     def test_refresh_creates_updates_and_deactivates(self):
+        """
+        Summary: Check: refresh creates updates and deactivates
+        """
         log, calls = self._refresh(
             lines_page([row("L1", "Oven line"), row("L3", active=False)], next_cursor="c2"),
             lines_page([row("L4", "Packing", description="Hall B")]),
@@ -60,6 +85,9 @@ class TestLines(OpenmesCase):
         )
 
     def test_refresh_reactivates_a_line(self):
+        """
+        Summary: Check: refresh reactivates a line
+        """
         page = [row("L1", "Line one"), row("L2", "Line two")]
         self._refresh(lines_page(page))
         self.line_l2.active = False
@@ -69,6 +97,9 @@ class TestLines(OpenmesCase):
         self.assertEqual(log.imported_count, 0)
 
     def test_refresh_is_idempotent(self):
+        """
+        Summary: Check: refresh is idempotent
+        """
         page = [row("L1", "Line one"), row("L2", "Line two"), row("L5")]
         self._refresh(lines_page(page))
         log, _calls = self._refresh(lines_page(page))
@@ -76,6 +107,9 @@ class TestLines(OpenmesCase):
         self.assertEqual(len(self._line("L5")), 1)
 
     def test_refresh_errors_change_nothing(self):
+        """
+        Summary: Check: refresh errors change nothing
+        """
         cases = {
             "403": [FakeResponse(403, {"message": "Forbidden"})],
             "500": [FakeResponse(500, None)],
@@ -93,6 +127,9 @@ class TestLines(OpenmesCase):
                 self.assertFalse(self._line("L9"))
 
     def test_refresh_skips_bad_rows(self):
+        """
+        Summary: Check: refresh skips bad rows
+        """
         log, _calls = self._refresh(lines_page([
             {"name": "no code"},
             row(" L7"),
@@ -111,6 +148,9 @@ class TestLines(OpenmesCase):
         self.assertTrue(self.line_l1.active and self.line_l2.active)
 
     def test_deactivated_line_is_still_sent(self):
+        """
+        Summary: Check: deactivated line is still sent
+        """
         with self.mock_openmes(lines_page([row("L1", "Line one")])):
             self.env["openmes.line"]._openmes_refresh()
         self.assertFalse(self.line_l2.active)
@@ -122,6 +162,9 @@ class TestLines(OpenmesCase):
         self.assertEqual(calls[0]["json"]["orders"][0]["line_code"], "L2")
 
     def test_cron(self):
+        """
+        Summary: Check: cron
+        """
         self._configure(enabled=False)
         with self.mock_openmes():
             self.env["openmes.line"]._cron_openmes_refresh_lines()
@@ -135,17 +178,26 @@ class TestLines(OpenmesCase):
     # ── Constraints ──────────────────────────────────────────────────────────
 
     def test_line_code_constraint(self):
+        """
+        Summary: Check: line code constraint
+        """
         for code in (" L1x", "L1x ", "L" * 101):
             with self.subTest(code=code), self.assertRaises(ValidationError):
                 self.env["openmes.line"].create({"code": code, "name": "x"})
 
     def test_display_name(self):
+        """
+        Summary: Check: display name
+        """
         self.assertEqual(self.line_l1.display_name, "[L1] Line one")
         self.assertEqual(self.env["openmes.line"].create({"code": "L5", "name": "L5"}).display_name, "L5")
         found = self.env["openmes.line"].name_search("Line two")
         self.assertEqual([r[0] for r in found], [self.line_l2.id])
 
     def test_unlink_protection(self):
+        """
+        Summary: Check: unlink protection
+        """
         with self.assertRaises(UserError):
             self.line_l1.unlink()
         with self.assertRaises(Exception), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
@@ -157,6 +209,9 @@ class TestLines(OpenmesCase):
     # ── Access ───────────────────────────────────────────────────────────────
 
     def test_access_rights(self):
+        """
+        Summary: Check: access rights
+        """
         salesman = new_test_user(self.env, "om_line_salesman", groups="sales_team.group_sale_salesman")
         lines = self.env["openmes.line"].with_user(salesman)
         self.assertEqual(lines.browse(self.line_l1.id).name, "Line one")
@@ -178,6 +233,9 @@ class TestLines(OpenmesCase):
         self.assertIn("2 fetched", result["params"]["message"])
 
     def test_multi_company(self):
+        """
+        Summary: Check: multi company
+        """
         company_a = self.env.company
         company_b = self.env["res.company"].create({"name": "Plant B"})
         line_b = self.env["openmes.line"].create({"code": "LB", "name": "Plant B line", "company_id": company_b.id})
@@ -199,6 +257,9 @@ class TestLines(OpenmesCase):
     # ── Migration ────────────────────────────────────────────────────────────
 
     def test_adopt_legacy_codes(self):
+        """
+        Summary: Check: adopt legacy codes
+        """
         bread, flour, yeast = (p.product_tmpl_id for p in (self.bread, self.flour, self.yeast))
         service = self.service.product_tmpl_id
         count = self.Line.search_count([])
@@ -224,6 +285,9 @@ class TestLines(OpenmesCase):
     # ── Product line code (compatibility) ────────────────────────────────────
 
     def test_product_line_code_compatibility(self):
+        """
+        Summary: Check: product line code compatibility
+        """
         tmpl = self.bread.product_tmpl_id
         tmpl.openmes_line_code = "L1"
         self.assertEqual(tmpl.openmes_line_id, self.line_l1)
