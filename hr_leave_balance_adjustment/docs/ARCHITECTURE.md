@@ -90,18 +90,23 @@ Read-only entry for users: it is only created from code (`sudo`) after the check
 6. Creates the entry and reads the balance again for `balance_after`.
 
 ### Addition (`_add_to_allocations`)
-1. Without expiration: `_cover_negative` brings the "Negative balance" allocations back towards
-   zero; an allocation that reaches zero is refused.
-2. The rest goes to the positive managed allocation with the same expiration (or to a new one,
-   `_create_managed_allocation`, approved immediately).
+1. Without expiration: `_cover_negative` brings the "Negative balance" allocations already in
+   effect at the date back towards zero; an allocation that reaches zero is refused.
+2. The rest goes to the positive managed allocation with the same expiration already in effect
+   at the date (or to a new one, `_create_managed_allocation`, approved immediately).
+3. Managed allocations skip `hr_holidays_attendance`'s overtime deduction on types marked
+   overtime-deductible: the overtime side of a transfer has its own entry.
 
 ### Reduction (`_take_from_allocations`)
 1. Order (`_reduction_order`): managed allocations with expiration (those expiring first come
    first), managed allocations without expiration, most recent accrual allocations. Regular
    allocations created by hand in Odoo are not touched.
 2. From each one at most the **remaining amount not taken nor requested** is taken (Odoo's
-   `_get_consumed_leaves`); a regular allocation that reaches zero is refused.
-3. Any shortfall goes into the "Negative balance" (`_book_negative`).
+   `_get_consumed_leaves`, `virtual_remaining_leaves`), and never more than the allocation
+   holds (the remaining may include future accrual); a regular allocation that reaches zero is
+   refused.
+3. Any shortfall goes into the "Negative balance" already in effect at the date
+   (`_book_negative`).
 
 ### Transfer (`_apply_transfer`)
 Two `_apply_adjustment` calls in `add` mode (−source, +destination) in the same transaction;

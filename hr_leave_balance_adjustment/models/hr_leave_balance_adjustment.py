@@ -58,6 +58,9 @@ class HrLeaveBalanceAdjustment(models.Model):
         """Time off officers, administrators, the direct manager or the time off approver."""
         user = self.env.user
         emp = employee.sudo()
+        # like Odoo: only time off administrators can change their own balances
+        if emp.user_id == user and not user.has_group("hr_holidays.group_hr_holidays_manager"):
+            return False
         if user.has_group("hr_holidays.group_hr_holidays_user"):
             # officers only within the companies they can access
             return not emp.company_id or emp.company_id in user.company_ids
@@ -193,15 +196,17 @@ class HrLeaveBalanceAdjustment(models.Model):
         """Approved allocations managed by adjustments."""
         return self._validated_domain(employee, leave_type) + [("balance_managed", "=", True)]
 
-    def _negative_allocations(self, employee, leave_type):
+    def _negative_allocations(self, employee, leave_type, date):
+        """Negative allocations already in effect at the date."""
         return self._allocation_model().search(
-            self._managed_domain(employee, leave_type) + [("number_of_days", "<", 0)], order="id")
+            self._managed_domain(employee, leave_type)
+            + [("number_of_days", "<", 0), ("date_from", "<=", date)], order="id")
 
-    def _cover_negative(self, employee, leave_type, days):
+    def _cover_negative(self, employee, leave_type, days, date):
         """Bring the negative balance back towards zero with days (positive); a negative
         allocation that reaches zero is refused. Return (touched allocations, days left)."""
         touched = self._allocation_model()
-        for negative in self._negative_allocations(employee, leave_type):
+        for negative in self._negative_allocations(employee, leave_type, date):
             cover = min(days, -negative.number_of_days)
             new_days = negative.number_of_days + cover
             if _qty_zero(new_days):
@@ -222,12 +227,13 @@ class HrLeaveBalanceAdjustment(models.Model):
         touched = Allocation
         # first bring any negative balance back towards zero (only additions without expiration)
         if not date_to:
-            touched, days = self._cover_negative(employee, leave_type, days)
+            touched, days = self._cover_negative(employee, leave_type, days, date)
             if _qty_zero(days):
                 return touched
         allocation = Allocation.search(
             self._managed_domain(employee, leave_type)
-            + [("date_to", "=", date_to or False), ("number_of_days", ">=", 0)],
+            + [("date_to", "=", date_to or False), ("number_of_days", ">=", 0),
+               ("date_from", "<=", date)],
             order="id desc", limit=1)
         if allocation:
             allocation.number_of_days += days
@@ -273,7 +279,7 @@ class HrLeaveBalanceAdjustment(models.Model):
 
     def _book_negative(self, employee, leave_type, days, date):
         """Add days (negative) to the negative balance, creating it if missing."""
-        negative = self._negative_allocations(employee, leave_type)[:1]
+        negative = self._negative_allocations(employee, leave_type, date)[:1]
         if negative:
             negative.number_of_days += days
             return negative
@@ -289,9 +295,14 @@ class HrLeaveBalanceAdjustment(models.Model):
         # remaining of each allocation, net of time off taken and requested (unit of the type)
         consumed = employee.sudo()._get_consumed_leaves(leave_type, date)[0]
         by_allocation = consumed.get(employee.sudo(), {}).get(leave_type, {})
+        unit = self._balance_unit("leave", leave_type)
+        hpd = self._hours_per_day(employee, date)
         rest = qty
         for allocation in self._reduction_order(employee, leave_type, date):
-            available = by_allocation.get(allocation, {}).get("remaining_leaves", 0.0)
+            # net of time off requested too, so pending requests stay covered
+            available = by_allocation.get(allocation, {}).get("virtual_remaining_leaves", 0.0)
+            # never more than the allocation holds (the remaining may include future accrual)
+            available = min(available, self._convert(allocation.number_of_days, "day", unit, hpd))
             if float_compare(available, 0, precision_digits=PREC) <= 0:
                 continue
             take = min(available, rest)

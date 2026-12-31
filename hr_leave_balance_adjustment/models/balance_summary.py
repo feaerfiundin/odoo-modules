@@ -68,8 +68,12 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
         for row in self._summary_rows(employee):
             expire = ""
             if row["expire"]:
+                # get_allocation_data already returns the date formatted (format_date)
+                exp_date = row["expire"]
+                if not isinstance(exp_date, str):
+                    exp_date = fields.Date.to_date(exp_date).strftime("%d/%m/%Y")
                 expire = _("%(qty)s %(unit)s by %(date)s", qty=_fmt(row["expire_qty"]),
-                           unit=row["unit"], date=fields.Date.to_date(row["expire"]).strftime("%d/%m/%Y"))
+                           unit=row["unit"], date=exp_date)
             cls = "text-danger" if float_compare(row["remaining"], 0, precision_digits=PREC) < 0 else ""
             body += Markup(
                 "<tr><td>%s <span class='text-muted small'>(%s)</span></td>"

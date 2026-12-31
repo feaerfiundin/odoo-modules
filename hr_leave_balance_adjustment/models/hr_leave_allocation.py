@@ -17,3 +17,9 @@ class HrLeaveAllocation(models.Model):
          "OR allocation_type != 'regular' OR balance_managed)",
          "The duration must be greater than 0."),
     ]
+
+    def _validate_overtime_and_create_adjustment(self):
+        # Allocations managed by adjustments do not consume the overtime bank: the
+        # overtime side of a transfer is already recorded by its own adjustment.
+        return super(HrLeaveAllocation, self.filtered(
+            lambda a: not a.balance_managed))._validate_overtime_and_create_adjustment()

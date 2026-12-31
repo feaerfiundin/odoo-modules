@@ -123,7 +123,13 @@ Access rights
 * **The direct manager and the time off approver** of the employee see and
   change the balances of the employees they manage, even without HR access
   rights.
-* **Time off officers and administrators** see and change all balances.
+* **Time off officers and administrators** see and change the balances of
+  the employees of their companies.
+* Like Odoo for allocations, only **time off administrators** can change their
+  own balances; the others (also when they are their own approver) only see
+  them.
+* The time off type must require an allocation and belong to the employee's
+  company.
 
 The *Bank Overtime Hours* option can only be changed by the HR office.
 
@@ -132,7 +138,12 @@ Known limitations
 
 * The deduction factor applies to new requests and to those whose dates are
   changed: time off already recorded is not recomputed.
-* Odoo shows balances with 2 decimals; quantities are stored with 6.
+* Odoo shows balances with 2 decimals; quantities are stored with 6. "Set
+  balance to" starts from the balance at 2 decimals, so on day balances with
+  hours a difference of a few thousandths can remain.
+* Reductions do not touch the regular allocations created by hand in Odoo:
+  what they cannot take goes into the "Negative balance", which has no
+  expiration.
 * Re-enabling *Bank Overtime Hours* also brings past overtime back into the
   balance.
 * Allocations created by the module appear as changed by the system user

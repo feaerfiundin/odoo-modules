@@ -81,6 +81,35 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertEqual(red.allocation_ids, exp.allocation_ids)
         self.assertEqual(exp.allocation_ids.number_of_days, 1)
 
+    def test_summary_with_expiring_allocation(self):
+        self._reg(self.officer, "leave", 3, "previous years", leave_type=self.ferie,
+                  date_to=date(2027, 6, 30))
+        html = self.Adj._summary_html(self.emp)
+        self.assertIn("Leave T", html)
+
+    def test_own_balance_not_editable(self):
+        # a user who approves their own time off cannot change their own balances
+        self.boss_emp.leave_manager_id = self.boss
+        with self.assertRaises(AccessError):
+            self._reg(self.boss, "leave", 5, "self", leave_type=self.ferie,
+                      employee=self.boss_emp)
+        self.officer.employee_id = self.env["hr.employee"].create({
+            "name": "Officer", "user_id": self.officer.id})
+        with self.assertRaises(AccessError):
+            self._reg(self.officer, "leave", 5, "self", leave_type=self.ferie,
+                      employee=self.officer.employee_id)
+
+    def test_officer_rule_other_company(self):
+        other_company = self.env["res.company"].create({"name": "LBA Rule Company"})
+        foreign_emp = self.env["hr.employee"].create({
+            "name": "Foreign employee", "company_id": other_company.id})
+        self.Adj.sudo().create({
+            "employee_id": foreign_emp.id, "kind": "overtime", "date": self.today,
+            "quantity": 1, "balance_before": 0, "reason": "x", "unit": "hour",
+            "user_id": self.env.uid})
+        self.assertFalse(self.Adj.with_user(self.officer).search(
+            [("employee_id", "=", foreign_emp.id)]))
+
     def test_reduce_with_taken_leaves(self):
         self._reg(self.officer, "leave", 10, "balance", mode="set", leave_type=self.ferie)
         leave = self.env["hr.leave"].create({
