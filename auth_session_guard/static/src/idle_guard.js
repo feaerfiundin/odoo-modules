@@ -22,16 +22,34 @@
         "warning": "No activity: the session will close in %s seconds."
     };
 
+    /*
+     * Summary: Current time
+     * Return: Milliseconds since the epoch
+     */
     function now() { return new Date().getTime(); }
+    /*
+     * Summary: Last activity shared by all the tabs
+     * Return: Milliseconds, 0 if missing or unreadable
+     */
     function readLast() {
         try { return parseInt(window.localStorage.getItem(KEY_LAST), 10) || 0; } catch (e) { return 0; }
     }
+    /*
+     * Summary: Share the last activity with the other tabs
+     * Parameters: t - time in milliseconds
+     */
     function writeLast(t) {
         try { window.localStorage.setItem(KEY_LAST, String(t)); } catch (e) { /* private mode */ }
     }
 
     var started = false;
 
+    /*
+     * Summary: Start the idle timer once per page: on activity it updates the shared
+     *          time and pings the server, warns before the timeout and logs out after it
+     * Parameters: cfg - configuration from the server (see above), ignored if empty or
+     *                 without timeout
+     */
     function start(cfg) {
         if (started || !cfg || !cfg.timeout) {
             return;
@@ -49,8 +67,13 @@
         var continueText = texts["continue"] || DEFAULT_TEXTS["continue"];
         var warningText = texts.warning || DEFAULT_TEXTS.warning;
 
+        // Opening the page counts as activity
         writeLast(localLast);
 
+        /*
+         * Summary: Tell the server the user is active (it updates the last activity);
+         *          network errors are ignored
+         */
         function ping() {
             lastPing = now();
             try {
@@ -61,6 +84,10 @@
             } catch (e) { /* no network */ }
         }
 
+        /*
+         * Summary: User event: record the activity, share it at most every WRITE_EVERY,
+         *          ping at most every PING_EVERY and hide the warning
+         */
         function activity() {
             if (done) {
                 return;
@@ -79,11 +106,17 @@
             }
         }
 
+        /*
+         * Summary: Stop the timer and open the logout page
+         */
         function goToLogout() {
             done = true;
             window.location.href = cfg.logout_url;
         }
 
+        /*
+         * Summary: Timeout reached: tell the other tabs (storage event) and log out
+         */
         function logout() {
             if (done) {
                 return;
@@ -92,6 +125,10 @@
             goToLogout();
         }
 
+        /*
+         * Summary: Show (or update) the warning bar with the Continue button
+         * Parameters: seconds - seconds left before the logout
+         */
         function showWarning(seconds) {
             if (!box) {
                 box = document.createElement("div");
@@ -113,6 +150,9 @@
             boxText.textContent = warningText.replace("%s", String(seconds));
         }
 
+        /*
+         * Summary: Remove the warning bar
+         */
         function hideWarning() {
             if (box && box.parentNode) {
                 box.parentNode.removeChild(box);
@@ -120,6 +160,10 @@
             box = null;
         }
 
+        /*
+         * Summary: Every second: idle time from the latest activity of all the tabs, then
+         *          logout, warning or nothing
+         */
         function check() {
             if (done) {
                 return;
@@ -134,10 +178,13 @@
             }
         }
 
+        // Activity events of the page, captured before the page handles them
         var events = ["mousedown", "mousemove", "keydown", "touchstart", "wheel", "scroll"];
         for (var i = 0; i < events.length; i++) {
             window.addEventListener(events[i], activity, true);
         }
+
+        // Other tabs: logout of one closes all, their activity removes the warning
         window.addEventListener("storage", function (ev) {
             if (ev.key === KEY_OUT && !done) {
                 goToLogout();
@@ -145,9 +192,11 @@
                 check();
             }
         });
+
         window.setInterval(check, 1000);
     }
 
+    // Odoo interface: started by session_guard_service.js with the session data
     window.SessionGuard = {start: start};
 
     // Simple pages: <script src="idle_guard.js" data-config='{...}'>

@@ -8,6 +8,11 @@ from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 class _FakeSession(dict):
     def __init__(self, uid, sid):
+        """
+        Summary: HTTP session stand-in: a dict with uid and sid
+        Parameters: uid - id of the logged-in user, or None
+                    sid - session id
+        """
         super().__init__()
         self.uid = uid
         self.sid = sid
@@ -16,6 +21,10 @@ class _FakeSession(dict):
 class TestSessionGuardModel(TransactionCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Shared data: a test user and the settings the tests rely on (2 sessions
+                 per IP, 15 minutes, 60 minutes on the terminal pages under /magazzino)
+        """
         super().setUpClass()
         cls.Session = cls.env["auth.session.guard.session"]
         cls.user = new_test_user(cls.env, login="asg_user", groups="base.group_user")
@@ -26,9 +35,20 @@ class TestSessionGuardModel(TransactionCase):
         cls.ICP.set_param("auth_session_guard.terminal_paths", "/magazzino")
 
     def _open(self, token, ip="10.0.0.1", **kw):
+        """
+        Summary: Register a session of the test user
+        Parameters: token - session token
+                    ip    - address of the request
+                    kw    - other arguments of _guard_open (terminal)
+        Return: The auth.session.guard.session
+        """
         return self.Session._guard_open(self.user, token, ip, "test", **kw)
 
     def test_limit_per_ip(self):
+        """
+        Summary: Beyond 2 sessions per IP the least recently used one of that IP is revoked;
+                 other IPs have their own count
+        """
         s1 = self._open("t1")
         s2 = self._open("t2")
         s3 = self._open("t3")
@@ -45,6 +65,9 @@ class TestSessionGuardModel(TransactionCase):
         self.assertEqual(s2.state, "active")
 
     def test_limit_disabled_and_exempt(self):
+        """
+        Summary: No sessions are revoked with the limit at 0 or for an exempt user
+        """
         self.ICP.set_param("auth_session_guard.max_per_ip", 0)
         sessions = [self._open("d%s" % i) for i in range(4)]
         self.assertTrue(all(s.state == "active" for s in sessions))
@@ -54,6 +77,10 @@ class TestSessionGuardModel(TransactionCase):
         self.assertTrue(all(s.state == "active" for s in sessions))
 
     def test_evaluate_timeout(self):
+        """
+        Summary: Activity, ignored automatic requests, expiry with GRACE and the terminal
+                 timeout
+        """
         cfg = self.Session._guard_config()
         rec = self._open("e1")
         now = fields.Datetime.now()
@@ -76,6 +103,9 @@ class TestSessionGuardModel(TransactionCase):
         self.assertTrue(valid)
 
     def test_client_config(self):
+        """
+        Summary: Parameters of the browser timer, none for exempt users
+        """
         cfg = self.Session._guard_client_config(self.user)
         self.assertEqual(cfg["timeout"], 15 * 60)
         self.assertEqual(cfg["warning"], 60)
@@ -88,6 +118,13 @@ class TestSessionGuardModel(TransactionCase):
         self.assertTrue(self.Session._guard_is_terminal("/magazzino/doc/3", self.Session._guard_config()))
 
     def _fake_request(self, path="/web/login", uid=None, token=None):
+        """
+        Summary: Request stand-in with session and HTTP data
+        Parameters: path  - path of the request
+                    uid   - logged-in user id, or None
+                    token - token already stored in the session, or None
+        Return: SimpleNamespace with session and httprequest
+        """
         session = _FakeSession(uid=uid, sid="sid-test")
         if token:
             session["auth_session_guard_token"] = token
@@ -96,6 +133,10 @@ class TestSessionGuardModel(TransactionCase):
         return SimpleNamespace(session=session, httprequest=httpreq)
 
     def test_login_opens_session(self):
+        """
+        Summary: A login registers a session with a random token, IP, browser and the
+                 terminal flag for the terminal pages
+        """
         request = self._fake_request()
         self.Session._guard_login(self.user, request)
         token = request.session["auth_session_guard_token"]
@@ -113,12 +154,18 @@ class TestSessionGuardModel(TransactionCase):
         self.assertTrue(term.terminal)
 
     def test_check_request_other_user(self):
+        """
+        Summary: A token of another user's session is not valid
+        """
         self._open("u1")
         other = new_test_user(self.env, login="asg_other", groups="base.group_user")
         request = self._fake_request(path="/odoo", uid=other.id, token="u1")
         self.assertFalse(self.Session._guard_check_request(request))
 
     def test_deleted_session_closed(self):
+        """
+        Summary: A login session whose record was deleted is closed
+        """
         request = self._fake_request(uid=self.user.id)
         self.Session._guard_login(self.user, request)
         token = request.session["auth_session_guard_token"]
@@ -128,6 +175,9 @@ class TestSessionGuardModel(TransactionCase):
                          "A login session whose record was deleted is closed")
 
     def test_deleted_derived_session_closed(self):
+        """
+        Summary: A registered session with a derived token whose record was deleted is closed
+        """
         request = self._fake_request(path="/odoo", uid=self.user.id)
         token = hashlib.sha256(b"asg:sid-test").hexdigest()
         self.Session._guard_open(self.user, token, "10.0.0.7")
@@ -138,6 +188,10 @@ class TestSessionGuardModel(TransactionCase):
                          "A registered session whose record was deleted is closed")
 
     def test_mfa_pending_not_registered(self):
+        """
+        Summary: The password step of a two-factor login registers no session; the
+                 complete login does
+        """
         from unittest.mock import patch
         from odoo.addons.base.models.res_users import Users
         request = self._fake_request()
@@ -153,6 +207,9 @@ class TestSessionGuardModel(TransactionCase):
         self.assertIn("auth_session_guard_token", request.session)
 
     def test_terminal_reached_after_login(self):
+        """
+        Summary: A session that reaches the terminal pages is flagged as terminal
+        """
         rec = self._open("tm1")
         cfg = self.Session._guard_config()
         valid, vals = self.Session._guard_evaluate(rec, "/magazzino/inventario", cfg)
@@ -160,6 +217,9 @@ class TestSessionGuardModel(TransactionCase):
         self.assertTrue(vals["terminal"])
 
     def test_exempt_in_another_company(self):
+        """
+        Summary: The exemption set in another company of the user applies
+        """
         other = self.env["res.company"].create({"name": "ASG Other Company"})
         self.user.company_ids |= other
         other.session_guard_no_timeout_user_ids = self.user
@@ -167,6 +227,9 @@ class TestSessionGuardModel(TransactionCase):
         self.assertFalse(self.Session._guard_exempt(self.user, "limit"))
 
     def test_cron_and_revoke(self):
+        """
+        Summary: The job expires idle sessions and the Close button revokes the active ones
+        """
         rec = self._open("c1")
         old = self._open("c2", ip="10.0.0.9")
         old.last_activity = fields.Datetime.now() - timedelta(hours=2)
@@ -180,6 +243,9 @@ class TestSessionGuardModel(TransactionCase):
 @tagged("post_install", "-at_install")
 class TestSessionGuardHttp(HttpCase):
     def setUp(self):
+        """
+        Summary: A user with a password and the settings for the HTTP flow
+        """
         super().setUp()
         self.user = new_test_user(self.env, login="asg_web", password="asg_web_pwd",
                                   groups="base.group_user")
@@ -189,11 +255,21 @@ class TestSessionGuardHttp(HttpCase):
         self.Session = self.env["auth.session.guard.session"].sudo()
 
     def _get(self, sid, url="/odoo"):
+        """
+        Summary: GET with only the given session cookie, without following redirects
+        Parameters: sid - session id
+                    url - page to open
+        Return: The HTTP response
+        """
         self.opener.cookies.clear()
         self.opener.cookies.set("session_id", sid)
         return self.url_open(url, allow_redirects=False)
 
     def _new_session(self):
+        """
+        Summary: Log in again keeping the previous session and open the backend
+        Return: The new session id
+        """
         self.session = None  # do not delete the previous session
         self.authenticate("asg_web", "asg_web_pwd")
         sid = self.session.sid
@@ -202,6 +278,10 @@ class TestSessionGuardHttp(HttpCase):
         return sid
 
     def test_flow(self):
+        """
+        Summary: Real HTTP flow: sessions over the limit and closed ones are logged out,
+                 the others keep working
+        """
         sid1 = self._new_session()
         sid2 = self._new_session()
         self.assertEqual(self.Session.search_count([("user_id", "=", self.user.id)]), 2)

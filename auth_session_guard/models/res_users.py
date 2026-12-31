@@ -10,6 +10,14 @@ class ResUsers(models.Model):
     _inherit = "res.users"
 
     def _update_last_login(self):
+        """
+        Summary: After the core update of the last login, register the session of an
+                 interactive login. XML-RPC / JSON-RPC authentications (session not saved) are
+                 not browser sessions and must not revoke them through the limit per IP; with a
+                 second factor (TOTP) the first request after the second step registers it.
+                 A failure is logged and never blocks the login
+        Return: The result of the core method
+        """
         res = super()._update_last_login()
         # Only interactive logins: XML-RPC / JSON-RPC authentications (save_session=False)
         # are not browser sessions and must not revoke them through the limit per IP.

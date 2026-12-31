@@ -11,6 +11,13 @@ class IrHttp(models.AbstractModel):
 
     @classmethod
     def _authenticate_explicit(cls, auth):
+        """
+        Summary: Before the authentication of each request, check the guarded session; an
+                 invalid one is logged out and the request goes on as public. A failure of the
+                 check never blocks Odoo: it is logged and the session stays valid
+        Parameters: auth - auth type of the route
+        Return: The result of the core method
+        """
         if request.session.uid is not None and request.db:
             try:
                 valid = request.env["auth.session.guard.session"]._guard_check_request(request)
@@ -23,6 +30,11 @@ class IrHttp(models.AbstractModel):
         return super()._authenticate_explicit(auth)
 
     def session_info(self):
+        """
+        Summary: Add to the web client data the parameters of the idle timer (key
+                 session_guard), with the terminal timeout for a session flagged as terminal
+        Return: Dict of the session data
+        """
         info = super().session_info()
         if self.env.user and not self.env.user._is_public():
             # A session flagged as terminal is expired by the server with the terminal
