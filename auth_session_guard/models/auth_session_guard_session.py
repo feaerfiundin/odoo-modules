@@ -9,6 +9,9 @@ from odoo import SUPERUSER_ID, _, api, fields, models
 _logger = logging.getLogger(__name__)
 
 TOKEN_KEY = "auth_session_guard_token"
+# Set in the session once its record has been seen: a derived-token session whose record then
+# disappears was deleted by an administrator and must be closed, not registered again.
+SEEN_KEY = "auth_session_guard_seen"
 PARAM = "auth_session_guard."
 DEFAULTS = {
     "timeout": 15,            # idle minutes, 0 = no limit
@@ -224,12 +227,15 @@ class AuthSessionGuardSession(models.Model):
             session[TOKEN_KEY] = token
         rec = self.sudo().search([("token", "=", token)], limit=1)
         if not rec:
-            if token != derived:
-                # The login registered this session and its record has been deleted by an
-                # administrator: close it instead of registering it again.
+            if token != derived or session.get(SEEN_KEY):
+                # The session was registered (by the login or by an earlier request) and its
+                # record has been deleted by an administrator: close it instead of
+                # registering it again.
                 return False
             self._guard_open_apart(session.uid, token, *self._guard_request_info(request, cfg))
             return True
+        if not session.get(SEEN_KEY):
+            session[SEEN_KEY] = True
         if rec.user_id.id != session.uid:
             return False
         valid, vals = self._guard_evaluate(rec, httpreq.path, cfg)
@@ -243,6 +249,16 @@ class AuthSessionGuardSession(models.Model):
         token = secrets.token_urlsafe(32)
         self._guard_open(user, token, *self._guard_request_info(request, self._guard_config()))
         request.session[TOKEN_KEY] = token
+        request.session[SEEN_KEY] = True
+
+    @api.model
+    def _guard_session_terminal(self, request):
+        """Whether the session of the request is recorded as a terminal session."""
+        token = request.session.get(TOKEN_KEY) if request else None
+        if not token:
+            return False
+        rec = self.sudo().search([("token", "=", token)], limit=1)
+        return bool(rec.terminal)
 
     @api.model
     def _guard_logout(self, request):

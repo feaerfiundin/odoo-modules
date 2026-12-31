@@ -127,6 +127,31 @@ class TestSessionGuardModel(TransactionCase):
         self.assertFalse(self.Session._guard_check_request(request),
                          "A login session whose record was deleted is closed")
 
+    def test_deleted_derived_session_closed(self):
+        request = self._fake_request(path="/odoo", uid=self.user.id)
+        token = hashlib.sha256(b"asg:sid-test").hexdigest()
+        self.Session._guard_open(self.user, token, "10.0.0.7")
+        request.session["auth_session_guard_token"] = token
+        self.assertTrue(self.Session._guard_check_request(request))
+        self.Session.sudo().search([("token", "=", token)]).unlink()
+        self.assertFalse(self.Session._guard_check_request(request),
+                         "A registered session whose record was deleted is closed")
+
+    def test_mfa_pending_not_registered(self):
+        from unittest.mock import patch
+        from odoo.addons.base.models.res_users import Users
+        request = self._fake_request()
+        request.session.can_save = True
+        guard = "odoo.addons.auth_session_guard.models.res_users.request"
+        with patch(guard, request), \
+                patch.object(Users, "_mfa_url", lambda self: "/web/login/totp"):
+            self.user._update_last_login()
+        self.assertNotIn("auth_session_guard_token", request.session,
+                         "The password step of a two-factor login opens no session")
+        with patch(guard, request):
+            self.user._update_last_login()
+        self.assertIn("auth_session_guard_token", request.session)
+
     def test_terminal_reached_after_login(self):
         rec = self._open("tm1")
         cfg = self.Session._guard_config()

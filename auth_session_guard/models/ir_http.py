@@ -25,6 +25,9 @@ class IrHttp(models.AbstractModel):
     def session_info(self):
         info = super().session_info()
         if self.env.user and not self.env.user._is_public():
-            info["session_guard"] = self.env["auth.session.guard.session"]._guard_client_config(
-                self.env.user)
+            # A session flagged as terminal is expired by the server with the terminal
+            # timeout, so the browser timer of the backend must use it too.
+            Guard = self.env["auth.session.guard.session"]
+            info["session_guard"] = Guard._guard_client_config(
+                self.env.user, terminal=Guard._guard_session_terminal(request))
         return info
