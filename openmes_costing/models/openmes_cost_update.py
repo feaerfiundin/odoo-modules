@@ -88,12 +88,18 @@ class OpenmesCostUpdate(models.Model):
             update._apply_cost()
             return update
         if pending:
-            # The proposal now rests on other figures: its to-do says the new ones.
-            pending[0].write(vals)
-            pending.activity_unlink(["mail.mail_activity_data_todo"])
-            (pending - pending[0]).write({"state": "superseded"})
-            pending[0]._notify_proposal()
-            return pending[0]
+            proposal, others = pending[0], pending - pending[0]
+            shown = ("order_count", "median_cost", "old_cost", "reason")       # what its to-do says
+            before = [proposal[name] for name in shown]
+            proposal.write(vals)
+            others.write({"state": "superseded", "reason": _("Replaced by a newer proposal.")})
+            others.activity_unlink(["mail.mail_activity_data_todo"])
+
+            # The proposal now rests on other figures: its to-do says the new ones. Same figures: the to-do stays as it is.
+            if [proposal[name] for name in shown] != before:
+                proposal.activity_unlink(["mail.mail_activity_data_todo"])
+                proposal._notify_proposal()
+            return proposal
         update = self._create_update(product, company, vals, state="pending")
         update._notify_proposal()
         return update

@@ -190,6 +190,14 @@ class TestCosting(OpenmesCase):
         self.assertEqual(len(pending.activity_ids), 1)
         self.assertIn("2 order(s)", pending.activity_ids.note, "the to-do shows the new figures")
 
+    def test_the_same_figures_keep_the_to_do(self):
+        self._set_cost(10.0)
+        self._orders([20])
+        self.Update._recompute(self.product, self.company)
+        activity = self._updates("pending").activity_ids
+        self.Update._recompute(self.product, self.company)                # e.g. another product's settlement
+        self.assertEqual(self._updates("pending").activity_ids, activity, "no new to-do, no new notice to the manager")
+
     def test_an_automatic_update_replaces_a_waiting_proposal(self):
         self._set_cost(10.0)
         self._orders([20, 20])

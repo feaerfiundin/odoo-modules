@@ -974,3 +974,9 @@ msgstr ""
 #: code:addons/openmes_costing/models/openmes_costing_config.py:0
 msgid "Only administrators and manufacturing managers can recompute all costs."
 msgstr ""
+
+#. module: openmes_costing
+#. odoo-python
+#: code:addons/openmes_costing/models/openmes_cost_update.py:0
+msgid "Replaced by a newer proposal."
+msgstr ""
