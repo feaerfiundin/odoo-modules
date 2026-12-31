@@ -968,3 +968,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:openmes_costing.field_openmes_cost_analysis__work_order_id
 msgid "Work Order"
 msgstr ""
+
+#. module: openmes_costing
+#. odoo-python
+#: code:addons/openmes_costing/models/openmes_costing_config.py:0
+msgid "Only administrators and manufacturing managers can recompute all costs."
+msgstr ""

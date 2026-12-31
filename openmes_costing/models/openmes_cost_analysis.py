@@ -122,9 +122,12 @@ class OpenmesCostAnalysis(models.Model):
                    CASE WHEN sc.anomaly THEN 1 ELSE 0 END AS anomaly_count,
                    CASE WHEN sc.anomaly THEN CASE WHEN sc.z_score > 0 THEN 'high' ELSE 'low' END END AS direction,
                    CASE WHEN sc.anomaly THEN
-                        CASE WHEN sc.unit_material - sc.median_material >= sc.unit_labor - sc.median_labor
-                              AND sc.unit_material - sc.median_material >= sc.unit_additional - sc.median_additional THEN 'material'
-                             WHEN sc.unit_labor - sc.median_labor >= sc.unit_additional - sc.median_additional THEN 'labor'
+                        -- The component that moved most in the direction of the anomaly: up for a dear order, down for a cheap one.
+                        CASE WHEN sign(sc.z_score) * (sc.unit_material - sc.median_material) >= sign(sc.z_score) * (sc.unit_labor - sc.median_labor)
+                              AND sign(sc.z_score) * (sc.unit_material - sc.median_material)
+                                  >= sign(sc.z_score) * (sc.unit_additional - sc.median_additional) THEN 'material'
+                             WHEN sign(sc.z_score) * (sc.unit_labor - sc.median_labor)
+                                  >= sign(sc.z_score) * (sc.unit_additional - sc.median_additional) THEN 'labor'
                              ELSE 'additional' END
                    END AS driver,
                    CASE WHEN COALESCE(sc.in_window AND sc.n >= sc.min_orders AND sc.z_score > sc.threshold, false)

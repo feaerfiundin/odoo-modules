@@ -79,15 +79,20 @@ class OpenmesCostUpdate(models.Model):
         }
         if action == "none":
             pending.write({"state": "superseded", "reason": reason})
+            pending.activity_unlink(["mail.mail_activity_data_todo"])
             return self.browse()
         if action == "apply":
             pending.write({"state": "superseded", "reason": _("Replaced by an automatic update.")})
+            pending.activity_unlink(["mail.mail_activity_data_todo"])
             update = self._create_update(product, company, vals, state="applied", mode="auto", decided_on=fields.Datetime.now())
             update._apply_cost()
             return update
         if pending:
+            # The proposal now rests on other figures: its to-do says the new ones.
             pending[0].write(vals)
+            pending.activity_unlink(["mail.mail_activity_data_todo"])
             (pending - pending[0]).write({"state": "superseded"})
+            pending[0]._notify_proposal()
             return pending[0]
         update = self._create_update(product, company, vals, state="pending")
         update._notify_proposal()
@@ -151,9 +156,11 @@ class OpenmesCostUpdate(models.Model):
         for update in self:
             if update.state != "pending":
                 raise UserError(_("Only a change waiting for approval can be approved."))
+            current = self._product_cost(update.product_id, update.company_id)
             update.sudo().write({
                 "state": "applied", "mode": "manual", "decided_by": self.env.user.id, "decided_on": fields.Datetime.now(),
-                "old_cost": self._product_cost(update.product_id, update.company_id),
+                "old_cost": current,
+                "variation_pct": (update.new_cost - current) / current * 100 if current else 0.0,
             })
             update.sudo()._apply_cost()
             update.sudo().activity_unlink(["mail.mail_activity_data_todo"])

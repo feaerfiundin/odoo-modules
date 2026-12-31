@@ -2,7 +2,7 @@ import statistics
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class OpenmesCostingConfig(models.Model):
@@ -132,6 +132,10 @@ class OpenmesCostingConfig(models.Model):
 
     def action_recompute_all(self):
         self.ensure_one()
+        # Applies cost changes through sudo: not for every manufacturing user (read access to the settings)
+        user = self.env.user
+        if not (user.has_group("base.group_system") or user.has_group("mrp.group_mrp_manager")):
+            raise AccessError(_("Only administrators and manufacturing managers can recompute all costs."))
         products = self.env["openmes.work.order"].sudo().search(self._orders_domain()).product_id
         self.env["openmes.cost.update"]._recompute(products, self.company_id)
         return {"type": "ir.actions.client", "tag": "display_notification", "params": {

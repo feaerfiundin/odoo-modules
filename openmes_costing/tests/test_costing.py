@@ -188,6 +188,7 @@ class TestCosting(OpenmesCase):
         self.assertEqual(pending.order_count, 2)
         self.assertAlmostEqual(pending.new_cost, 25.0)
         self.assertEqual(len(pending.activity_ids), 1)
+        self.assertIn("2 order(s)", pending.activity_ids.note, "the to-do shows the new figures")
 
     def test_an_automatic_update_replaces_a_waiting_proposal(self):
         self._set_cost(10.0)
@@ -201,6 +202,7 @@ class TestCosting(OpenmesCase):
 
         self.assertFalse(self._updates("pending"))
         self.assertEqual(self._updates("superseded")[:1].state, "superseded")
+        self.assertFalse(self._updates("superseded").activity_ids, "no to-do left on a replaced proposal")
 
     def test_no_change_creates_nothing(self):
         self._set_cost(10.0)
@@ -245,6 +247,13 @@ class TestCosting(OpenmesCase):
         self.assertAlmostEqual(self._cost(), 20.0)
         self.assertEqual((proposal.state, proposal.mode, proposal.decided_by), ("applied", "manual", self.manager))
         self.assertFalse(proposal.activity_ids)
+
+    def test_the_change_follows_the_cost_at_approval(self):
+        proposal = self._proposal()
+        self._set_cost(16.0)                                          # changed by hand meanwhile
+        proposal.with_user(self.manager).action_approve()
+        self.assertAlmostEqual(proposal.old_cost, 16.0)
+        self.assertAlmostEqual(proposal.variation_pct, (proposal.new_cost - 16.0) / 16.0 * 100, places=2)
 
     def test_a_manager_rejects_and_the_cost_stays(self):
         proposal = self._proposal()
@@ -356,6 +365,13 @@ class TestCosting(OpenmesCase):
         self.assertEqual(flagged.work_order_id, cheap)
         self.assertEqual((flagged.direction, flagged.excess_cost), ("low", 0))
 
+    def test_the_driver_of_a_cheap_order_is_what_fell(self):
+        self._orders([10.0, 10.2, 9.9, 10.1, 10.0], labor=4.0, additional=2.0)
+        cheap = self._wo(6.5, labor=4.0, additional=2.0)             # material fell from about 4 to 0.5
+        flagged = self._analysis().filtered("is_anomaly")
+        self.assertEqual(flagged.work_order_id, cheap)
+        self.assertEqual((flagged.direction, flagged.driver), ("low", "material"))
+
     def test_too_few_orders_have_no_anomalies(self):
         self._orders([10.0, 10.2, 9.9])
         self._wo(80.0)
@@ -413,5 +429,7 @@ class TestCosting(OpenmesCase):
     def test_recompute_all_from_the_settings(self):
         self._set_cost(10.0)
         self._orders([30])
-        self.config.action_recompute_all()
+        with self.assertRaises(AccessError):
+            self.config.with_user(self.mrp_user).action_recompute_all()
+        self.config.with_user(self.manager).action_recompute_all()
         self.assertEqual(len(self._updates("pending")), 1)
