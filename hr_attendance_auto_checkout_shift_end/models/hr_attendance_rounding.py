@@ -25,6 +25,16 @@ def _snap_to_planned(dt, planned, early, late):
     return dt
 
 
+def _has_shift(employee, day_start, day, tz):
+    """Whether the employee has scheduled work starting on `day` (naive UTC
+    `day_start` is its local midnight)."""
+    day_start_utc = pytz.utc.localize(day_start)
+    intervals = employee._employee_attendance_intervals(
+        day_start_utc, day_start_utc + timedelta(days=1)
+    )
+    return any(start.astimezone(tz).date() == day for start, _stop, _rec in intervals)
+
+
 class HrAttendance(models.Model):
     _inherit = "hr.attendance"
 
@@ -118,10 +128,7 @@ class HrAttendance(models.Model):
                 continue
             tz = pytz.timezone(employee._get_tz())
             for day_start, day in dates:
-                day_start_utc = pytz.utc.localize(day_start)
-                day_stop_utc = day_start_utc + timedelta(days=1)
-                intervals = employee._employee_attendance_intervals(day_start_utc, day_stop_utc)
-                if any(start.astimezone(tz).date() == day for start, _stop, _rec in intervals):
+                if _has_shift(employee, day_start, day, tz):
                     continue  # working day: handled by _get_pre_post_work_time
                 attendances = self.search([
                     ("employee_id", "=", employee.id),
@@ -137,26 +144,32 @@ class HrAttendance(models.Model):
                 ])
                 if not overtime:
                     continue
-                hours = sum(
-                    max(
-                        timedelta(0),
-                        round_to_step(pytz.utc.localize(att.check_out), step, tz, up=False)
-                        - round_to_step(pytz.utc.localize(att.check_in), step, tz, up=True),
-                    ).total_seconds() / 3600
-                    for att in attendances
-                )
+                hours = attendances._rounded_hours(step, tz)
                 if hours:
                     overtime.write({"duration": hours})
                 else:
                     overtime.unlink()
                 to_recompute |= attendances
         if to_recompute:
-            # Same rule as Odoo: keep validated hours changed by hand
-            manually_validated = to_recompute.filtered(
-                lambda att: att.employee_id.company_id.attendance_overtime_validation == "no_validation"
-                and float_compare(att.overtime_hours, att.validated_overtime_hours, precision_digits=2)
-            )
-            self.env.add_to_compute(self._fields["overtime_hours"], to_recompute)
-            self.env.add_to_compute(
-                self._fields["validated_overtime_hours"], to_recompute - manually_validated
-            )
+            to_recompute._recompute_overtime_hours()
+
+    def _rounded_hours(self, step, tz):
+        return sum(
+            max(
+                timedelta(0),
+                round_to_step(pytz.utc.localize(att.check_out), step, tz, up=False)
+                - round_to_step(pytz.utc.localize(att.check_in), step, tz, up=True),
+            ).total_seconds() / 3600
+            for att in self
+        )
+
+    def _recompute_overtime_hours(self):
+        # Same rule as Odoo: keep validated hours changed by hand
+        manually_validated = self.filtered(
+            lambda att: att.employee_id.company_id.attendance_overtime_validation == "no_validation"
+            and float_compare(att.overtime_hours, att.validated_overtime_hours, precision_digits=2)
+        )
+        self.env.add_to_compute(self._fields["overtime_hours"], self)
+        self.env.add_to_compute(
+            self._fields["validated_overtime_hours"], self - manually_validated
+        )
