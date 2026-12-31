@@ -15,7 +15,7 @@ def post_init_hook(env):
     env.flush_all()
     cr = env.cr
     cr.execute(r"""
-        CREATE TEMP TABLE steda_repair_ticket ON COMMIT DROP AS
+        CREATE TEMP TABLE helpdesk_repair_ticket_tmp ON COMMIT DROP AS
         SELECT x.id, x.number, t.id AS ticket_id,
                (pr.commercial_partner_id = pt.commercial_partner_id) IS TRUE AS same_company
           FROM (SELECT id, partner_id,
@@ -30,7 +30,7 @@ def post_init_hook(env):
     """)
     cr.execute("""
         UPDATE repair_order r SET ticket_id = x.ticket_id
-          FROM steda_repair_ticket x
+          FROM helpdesk_repair_ticket_tmp x
          WHERE x.id = r.id AND x.ticket_id IS NOT NULL AND x.same_company
     """)
     linked = cr.rowcount
@@ -39,10 +39,10 @@ def post_init_hook(env):
            SET ticket_check = x.number || CASE WHEN x.ticket_id IS NULL
                                                THEN ': ticket non trovato'
                                                ELSE ': cliente diverso dal ticket' END
-          FROM steda_repair_ticket x
+          FROM helpdesk_repair_ticket_tmp x
          WHERE x.id = r.id AND NOT (x.ticket_id IS NOT NULL AND x.same_company)
     """)
     _logger.info(
-        "STEDA: %s riparazioni collegate al ticket, %s da controllare", linked, cr.rowcount
+        "%s riparazioni collegate al ticket, %s da controllare", linked, cr.rowcount
     )
     env.invalidate_all()

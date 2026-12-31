@@ -25,7 +25,7 @@ class HelpdeskTicket(models.Model):
     def _source_repair(self):
         return (
             self.env["repair.order"]
-            .browse(self.env.context.get("steda_from_repair_id"))
+            .browse(self.env.context.get("helpdesk_repair_from_repair_id"))
             .exists()
         )
 
@@ -56,7 +56,7 @@ class HelpdeskTicket(models.Model):
     def copy(self, default=None):
         # duplicando dal modulo aperto col pulsante il contesto è ancora attivo: senza
         # toglierlo la copia verrebbe collegata di nuovo
-        records = super(HelpdeskTicket, self.with_context(steda_from_repair_id=False)).copy(default)
+        records = super(HelpdeskTicket, self.with_context(helpdesk_repair_from_repair_id=False)).copy(default)
         return records.with_env(self.env)
 
     def action_create_repair(self):
@@ -67,7 +67,7 @@ class HelpdeskTicket(models.Model):
             "res_model": "repair.order",
             "view_mode": "form",
             "views": [(False, "form")],
-            "context": {"steda_from_ticket_id": self.id},
+            "context": {"helpdesk_repair_from_ticket_id": self.id},
         }
 
     def action_view_repairs(self):

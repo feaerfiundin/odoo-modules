@@ -29,7 +29,7 @@ class RepairOrder(models.Model):
         default_*: quelle passerebbero anche ai ricambi creati insieme alla riparazione."""
         res = super().default_get(fields_list)
         ticket = self.env["helpdesk.ticket"].browse(
-            self.env.context.get("steda_from_ticket_id")
+            self.env.context.get("helpdesk_repair_from_ticket_id")
         ).exists()
         if ticket:
             res.update(
@@ -58,7 +58,7 @@ class RepairOrder(models.Model):
     def copy(self, default=None):
         # duplicando dal modulo aperto col pulsante il contesto è ancora attivo: senza
         # toglierlo la copia verrebbe collegata di nuovo
-        records = super(RepairOrder, self.with_context(steda_from_ticket_id=False)).copy(default)
+        records = super(RepairOrder, self.with_context(helpdesk_repair_from_ticket_id=False)).copy(default)
         return records.with_env(self.env)
 
     def write(self, vals):
@@ -91,7 +91,7 @@ class RepairOrder(models.Model):
             "res_model": "helpdesk.ticket",
             "view_mode": "form",
             "views": [(False, "form")],
-            "context": {"steda_from_repair_id": self.id},
+            "context": {"helpdesk_repair_from_repair_id": self.id},
         }
 
     def action_view_ticket(self):
