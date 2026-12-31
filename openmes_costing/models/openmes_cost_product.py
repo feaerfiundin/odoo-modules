@@ -26,12 +26,20 @@ class OpenmesCostProduct(models.Model):
 
     @api.depends("product_id", "company_id", "median_cost")
     def _compute_current(self):
+        """
+        Summary: Current cost of the product in the company, and the change of the median
+                 from it in percent
+        """
         for record in self:
             current = record.product_id.with_company(record.company_id).sudo().standard_price
             record.current_cost = current
             record.variation_pct = (record.median_cost - current) / current * 100 if current else 0.0
 
     def init(self):
+        """
+        Summary: Create the SQL view: one row per product and company, from the orders of
+                 the analysis view that are in the window
+        """
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute(
             f"""

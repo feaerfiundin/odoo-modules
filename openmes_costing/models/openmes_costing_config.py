@@ -60,6 +60,10 @@ class OpenmesCostingConfig(models.Model):
 
     @api.constrains("window_months", "low_orders", "mid_orders", "tolerance_mid", "tolerance_high", "anomaly_threshold", "anomaly_min_orders")
     def _check_values(self):
+        """
+        Summary: Window and order numbers at least 1, ranges in order, tolerances not
+                 negative and a positive anomaly threshold; raise ValidationError otherwise
+        """
         for config in self:
             if config.window_months < 1 or config.low_orders < 1 or config.anomaly_min_orders < 1:
                 raise ValidationError(_("The window and the numbers of orders must be at least 1."))
@@ -70,12 +74,21 @@ class OpenmesCostingConfig(models.Model):
 
     @api.model
     def _get(self, company=None):
+        """
+        Summary: Settings of a company, created with the defaults when missing (sudo)
+        Parameters: company - res.company, the current one by default
+        Return: openmes.costing.config
+        """
         company = company or self.env.company
         config = self.sudo().search([("company_id", "=", company.id)], limit=1)
         return config or self.sudo().create({"company_id": company.id})
 
     @api.model
     def action_open(self):
+        """
+        Summary: Menu entry: the settings of the current company
+        Return: Dict of the form action
+        """
         config = self._get()
         return {
             "type": "ir.actions.act_window",
@@ -87,7 +100,12 @@ class OpenmesCostingConfig(models.Model):
         }
 
     def _orders_domain(self, product=None):
-        """Work orders that count: settled, with a cost, in the window and in the company currency."""
+        """
+        Summary: Work orders that count: settled, with a cost, in the window and in the
+                 company currency (unless the currency is ignored)
+        Parameters: product - product.product, None for every product
+        Return: Domain
+        """
         self.ensure_one()
         domain = [
             ("company_id", "=", self.company_id.id),
@@ -104,17 +122,26 @@ class OpenmesCostingConfig(models.Model):
         return domain
 
     def _unit_costs(self, product):
+        """
+        Summary: Unit cost of each work order of a product that counts
+        Parameters: product - product.product
+        Return: List of floats, total cost / produced quantity
+        """
         self.ensure_one()
         orders = self.env["openmes.work.order"].sudo().search(self._orders_domain(product))
         return [order.settlement_total_cost / order.produced_qty for order in orders]
 
     def _decide(self, order_count, current, new):
-        """What to do with a new cost: ('none'|'apply'|'propose', reason).
-
-        Up to ``low_orders`` orders a person always decides. Beyond, the new
-        cost is applied by itself when it is within the tolerance of the current
-        one (tight up to ``mid_orders``, wide above), else it is proposed. A
-        product with no cost yet has nothing to compare with: proposed.
+        """
+        Summary: What to do with a new cost. Up to low_orders orders a person always
+                 decides. Beyond, the new cost is applied by itself when it is within the
+                 tolerance of the current one (tight up to mid_orders, wide above), else
+                 it is proposed. A product with no cost yet has nothing to compare with:
+                 proposed
+        Parameters: order_count - orders the new cost rests on
+                    current     - current cost of the product
+                    new         - new cost (the median)
+        Return: Tuple ("none" | "apply" | "propose", reason)
         """
         self.ensure_one()
         precision = self.env["decimal.precision"].precision_get("Product Price")
@@ -131,6 +158,12 @@ class OpenmesCostingConfig(models.Model):
         return "propose", _("%(count)s orders, change of %(var).2f%% beyond ±%(tol).1f%%.", count=order_count, var=variation, tol=tolerance)
 
     def action_recompute_all(self):
+        """
+        Summary: Button "Recompute all costs": every product with orders that count.
+                 Raise AccessError for users who are neither system administrators nor
+                 manufacturing managers
+        Return: Dict of the notification action
+        """
         self.ensure_one()
         # Applies cost changes through sudo: not for every manufacturing user (read access to the settings)
         user = self.env.user
@@ -144,4 +177,9 @@ class OpenmesCostingConfig(models.Model):
 
     @staticmethod
     def _stats(values):
+        """
+        Summary: Median and mean of the unit costs
+        Parameters: values - list of unit costs
+        Return: Tuple (median, mean)
+        """
         return statistics.median(values), statistics.fmean(values)

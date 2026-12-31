@@ -51,6 +51,11 @@ class OpenmesCostAnalysis(models.Model):
                                help="What an anomaly above the median cost beyond the median: (unit cost − median) × produced.")
 
     def init(self):
+        """
+        Summary: Create the SQL view: settled work orders with their unit costs, the
+                 statistics of the product in the window (median, mean, MAD), the robust
+                 deviation, the anomaly flag with direction, main driver and extra cost
+        """
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute(
             f"""
