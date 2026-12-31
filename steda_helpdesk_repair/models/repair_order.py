@@ -4,6 +4,8 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 
+from .tools import form_action
+
 
 class RepairOrder(models.Model):
     _inherit = "repair.order"
@@ -85,21 +87,9 @@ class RepairOrder(models.Model):
 
     def action_create_ticket(self):
         self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "name": "Nuovo ticket",
-            "res_model": "helpdesk.ticket",
-            "view_mode": "form",
-            "views": [(False, "form")],
-            "context": {"helpdesk_repair_from_repair_id": self.id},
-        }
+        return form_action("helpdesk.ticket", "Nuovo ticket",
+                           context={"helpdesk_repair_from_repair_id": self.id})
 
     def action_view_ticket(self):
         self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "res_model": "helpdesk.ticket",
-            "view_mode": "form",
-            "views": [(False, "form")],
-            "res_id": self.ticket_id.id,
-        }
+        return form_action("helpdesk.ticket", res_id=self.ticket_id.id)

@@ -1,5 +1,7 @@
 from odoo import api, fields, models
 
+from .tools import form_action
+
 
 class HelpdeskTicket(models.Model):
     _inherit = "helpdesk.ticket"
@@ -61,26 +63,17 @@ class HelpdeskTicket(models.Model):
 
     def action_create_repair(self):
         self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "name": "Nuova riparazione",
-            "res_model": "repair.order",
-            "view_mode": "form",
-            "views": [(False, "form")],
-            "context": {"helpdesk_repair_from_ticket_id": self.id},
-        }
+        return form_action("repair.order", "Nuova riparazione",
+                           context={"helpdesk_repair_from_ticket_id": self.id})
 
     def action_view_repairs(self):
         self.ensure_one()
-        action = {
+        if len(self.repair_ids) == 1:
+            return form_action("repair.order", "Riparazioni", res_id=self.repair_ids.id)
+        return {
             "type": "ir.actions.act_window",
             "name": "Riparazioni",
             "res_model": "repair.order",
+            "view_mode": "list,form",
+            "domain": [("ticket_id", "=", self.id)],
         }
-        if len(self.repair_ids) == 1:
-            action.update(
-                view_mode="form", views=[(False, "form")], res_id=self.repair_ids.id
-            )
-        else:
-            action.update(view_mode="list,form", domain=[("ticket_id", "=", self.id)])
-        return action
