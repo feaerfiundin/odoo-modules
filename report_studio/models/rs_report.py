@@ -452,6 +452,12 @@ class RsReport(models.Model):
 
     # ----- access rights -----
 
+    def _check_editable(self):
+        """The report can be changed: write access and not archived."""
+        self.ensure_one()
+        self.check_access("write")
+        self._check_not_archived()
+
     def _check_model_access(self):
         """Users can only work on reports of models they can read."""
         self.ensure_one()
@@ -558,6 +564,21 @@ class RsReport(models.Model):
             )
         )
 
+    def _create_print_action(self, report_key, **vals):
+        """PDF print action of the report model for the template ``report_key``."""
+        return (
+            self.env["ir.actions.report"]
+            .sudo()
+            .create(
+                {
+                    **vals,
+                    "model": self.model_name,
+                    "report_type": "qweb-pdf",
+                    "report_name": report_key,
+                }
+            )
+        )
+
     def _ensure_report_action(self, report_key):
         """Create the print action on first use, then point it to the active version."""
         self.ensure_one()
@@ -566,27 +587,15 @@ class RsReport(models.Model):
         if self.action_id:
             self.action_id.sudo().write({"report_name": report_key})
             return
-        self.action_id = (
-            self.env["ir.actions.report"]
-            .sudo()
-            .create(
-                {
-                    **self._print_action_vals(),
-                    "model": self.model_name,
-                    "report_type": "qweb-pdf",
-                    "report_name": report_key,
-                    "binding_type": "report",
-                }
-            )
+        self.action_id = self._create_print_action(
+            report_key, **self._print_action_vals(), binding_type="report"
         )
 
     # ----- versions -----
 
     def _create_version(self, definition, comment=False):
         """Compile the definition, create a new immutable version and activate it."""
-        self.ensure_one()
-        self.check_access("write")
-        self._check_not_archived()
+        self._check_editable()
         self._check_model_access()
         definition = definition or EMPTY_DEFINITION
         self._check_definition_permission(definition)
@@ -632,18 +641,7 @@ class RsReport(models.Model):
         key = "report_studio.preview_%s_%s" % (self.id, uuid.uuid4().hex)
         templates = self._compile(definition, key, annotate=annotate)
         views = self._create_qweb_views("%s - preview" % self.name, templates)
-        action = (
-            self.env["ir.actions.report"]
-            .sudo()
-            .create(
-                {
-                    "name": "%s - preview" % self.name,
-                    "model": self.model_name,
-                    "report_type": "qweb-pdf",
-                    "report_name": key,
-                }
-            )
-        )
+        action = self._create_print_action(key, name="%s - preview" % self.name)
         try:
             yield key
         except QWebException as exc:
@@ -1047,27 +1045,21 @@ class RsReport(models.Model):
 
     def save_draft(self, definition, comment=False):
         """Save the work in progress without a new version (not printed)."""
-        self.ensure_one()
-        self.check_access("write")
-        self._check_not_archived()
+        self._check_editable()
         self._check_definition_permission(definition or EMPTY_DEFINITION)
         self.write({"draft_definition": definition, "draft_comment": comment or False})
         self._log(self.env._("Draft saved: %s", comment or "-"))
         return True
 
     def discard_draft(self):
-        self.ensure_one()
-        self.check_access("write")
-        self._check_not_archived()
+        self._check_editable()
         self.write({"draft_definition": False, "draft_comment": False})
         self._log(self.env._("Draft discarded"))
         return True
 
     def activate_version_by_id(self, version_id):
         """Make an existing version the active (printed) one, without copying it."""
-        self.ensure_one()
-        self.check_access("write")
-        self._check_not_archived()
+        self._check_editable()
         version = self._get_own_version(int(version_id))
         self.current_version_id = version
         self._ensure_report_action(version.view_id.key)
@@ -1076,9 +1068,7 @@ class RsReport(models.Model):
 
     def delete_version_by_id(self, version_id):
         """Delete an old version (never the active one)."""
-        self.ensure_one()
-        self.check_access("write")
-        self._check_not_archived()
+        self._check_editable()
         version = self._get_own_version(int(version_id))
         number = version.version_no
         version.unlink()
@@ -1086,9 +1076,7 @@ class RsReport(models.Model):
         return True
 
     def set_version_comment(self, version_id, comment):
-        self.ensure_one()
-        self.check_access("write")
-        self._check_not_archived()
+        self._check_editable()
         self._get_own_version(int(version_id)).write({"comment": comment or False})
         return True
 
