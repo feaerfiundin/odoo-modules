@@ -33,7 +33,7 @@ class StartupSetupPlan(models.Model):
         "worker time limit (limit_time_real) and a failure rolls back all of it.",
     )
 
-    @api.depends("step_ids")
+    @api.depends("step_ids.state", "step_ids.sequence")
     def _compute_counts(self):
         for plan in self:
             states = Counter(plan.step_ids.mapped("state"))

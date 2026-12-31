@@ -13,7 +13,7 @@ from .setup_plan import FOCUS_PARAM
 
 _logger = logging.getLogger(__name__)
 
-ODOO_DIR = os.path.dirname(odoo.__file__) + os.sep
+ODOO_DIR = os.path.realpath(os.path.dirname(odoo.__file__)) + os.sep
 INSTALLED = ("installed", "to upgrade")
 STATES = [
     ("missing", "Not available"),
@@ -117,7 +117,7 @@ class StartupSetupStep(models.Model):
     def _search_state(self, operator, value):
         if operator not in ("=", "!=", "in", "not in"):
             raise UserError(_("Unsupported search on the state of a setup step."))
-        values = {value} if isinstance(value, str) else set(value)
+        values = set(value) if isinstance(value, (list, tuple, set)) else {value}
         ids = self.search([]).filtered(lambda s: s.state in values).ids
         return [("id", "in" if operator in ("=", "in") else "not in", ids)]
 

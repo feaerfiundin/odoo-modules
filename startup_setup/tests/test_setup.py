@@ -58,6 +58,7 @@ class TestStartupSetup(TransactionCase):
         Step = self.env["startup.setup.step"]
         self.assertIn(self.steps["not_a_real_module_xyz"], Step.search([("state", "=", "missing")]))
         self.assertNotIn(self.steps["not_a_real_module_xyz"], Step.search([("state", "!=", "missing")]))
+        self.assertNotIn(self.steps["base"], Step.search([("state", "=", False)]))
         with self.assertRaises(UserError):
             Step.search([("state", "like", "miss")])
 
@@ -69,9 +70,12 @@ class TestStartupSetup(TransactionCase):
         self.assertEqual(len(base.check_ids), len(guides), "Checklist lines are not duplicated")
         self.assertTrue(base.has_config)
         self.assertEqual(base.checks_todo, len(guides))
+        self.assertEqual(base.state, "configure")
+        count_done = self.plan.count_done
         base.action_mark_configured()
         self.assertTrue(base.configured)
         self.assertEqual(base.state, "done")
+        self.assertEqual(self.plan.count_done, count_done + 1, "Counters follow the steps")
         base.action_reopen()
         self.assertFalse(base.configured)
         # the guide opens its menu
