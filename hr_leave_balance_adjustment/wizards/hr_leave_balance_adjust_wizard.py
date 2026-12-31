@@ -62,18 +62,47 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
 
     # ------------------------------------------------------------------
     def _unit_of(self, kind, leave_type):
+        """
+        Summary: Unit of a balance (see the adjustment model)
+        Parameters: kind       - "leave" or "overtime"
+                    leave_type - hr.leave.type for "leave"
+        Return: String, 'day' or 'hour'
+        """
         return self.env["hr.leave.balance.adjustment"]._balance_unit(kind, leave_type)
 
     def _convert(self, qty, from_unit, to_unit, hpd):
+        """
+        Summary: Convert between days and hours (see the adjustment model)
+        Parameters: qty       - quantity in from_unit
+                    from_unit - 'day' or 'hour'
+                    to_unit   - 'day' or 'hour'
+                    hpd       - hours of a working day
+        Return: Float
+        """
         return self.env["hr.leave.balance.adjustment"]._convert(qty, from_unit, to_unit, hpd)
 
     def _employee(self):
+        """
+        Summary: The hr.employee of the wizard (the field is a public employee)
+        Return: hr.employee
+        """
         return self.env["hr.employee"].browse(self.employee_id.id)
 
     def _hpd(self):
+        """
+        Summary: Daily hours of the employee at the wizard date
+        Return: Float, hours
+        """
         return self.env["hr.leave.balance.adjustment"]._hours_per_day(self._employee(), self.date)
 
     def _balance_of(self, kind, leave_type):
+        """
+        Summary: Current balance, 0 when the employee or the type is missing or the user
+                 cannot see the balances
+        Parameters: kind       - "leave" or "overtime"
+                    leave_type - hr.leave.type for "leave"
+        Return: Float, in the balance unit
+        """
         employee = self._employee()
         Adjustment = self.env["hr.leave.balance.adjustment"]
         if not employee or (kind == "leave" and not leave_type) or not Adjustment._can_view(employee):
@@ -81,23 +110,43 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
         return Adjustment._current_balance(employee, kind, leave_type, self.date)
 
     def _source(self):
+        """
+        Summary: Chosen balance (source of a transfer)
+        Return: Tuple (kind, leave_type or None)
+        """
         return self.kind, (self.leave_type_id if self.kind == "leave" else None)
 
     def _dest(self):
+        """
+        Summary: Destination balance of a transfer
+        Return: Tuple (kind, leave_type or None)
+        """
         return self.dest_kind, (self.dest_leave_type_id if self.dest_kind == "leave" else None)
 
     def _dest_ready(self):
+        """
+        Summary: Whether the destination of a transfer is complete
+        Return: Boolean
+        """
         return self.dest_kind == "overtime" or bool(self.dest_leave_type_id)
 
     # ------------------------------------------------------------------
     @api.depends("kind", "leave_type_id")
     def _compute_input_unit(self):
+        """
+        Summary: Default unit of the quantity typed: the unit of the chosen balance
+        """
         for wiz in self:
             wiz.input_unit = wiz._unit_of(wiz.kind, wiz.leave_type_id)
 
     @api.depends("mode", "transfer_amount", "employee_id", "kind", "leave_type_id", "dest_kind",
                  "dest_leave_type_id", "transfer_factor", "input_unit", "date")
     def _compute_quantity(self):
+        """
+        Summary: Quantity proposed for a transfer: the whole available source, or what
+                 brings the destination back to zero (divided by the conversion factor); typed
+                 by hand otherwise
+        """
         for wiz in self:
             if wiz.mode != "transfer" or wiz.transfer_amount in (False, "manual"):
                 wiz.quantity = wiz.quantity or 0.0
@@ -117,6 +166,10 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
     @api.depends("employee_id", "kind", "leave_type_id", "mode", "quantity", "date",
                  "input_unit", "dest_kind", "dest_leave_type_id", "transfer_factor")
     def _compute_preview(self):
+        """
+        Summary: Preview of the operation: daily hours, source and destination before and
+                 after, warning for negative balances
+        """
         for wiz in self:
             hpd = wiz._hpd()
             wiz.hours_per_day = hpd
@@ -125,7 +178,10 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
             wiz.negative_warning = wiz._negative_message()
 
     def _preview_source(self, hpd):
-        """Converted quantity and before/after of the chosen balance (source)."""
+        """
+        Summary: Converted quantity and before/after of the chosen balance (source)
+        Parameters: hpd - hours of a working day
+        """
         unit = self._unit_of(self.kind, self.leave_type_id)
         qty = self._convert(self.quantity, self.input_unit, unit, hpd)
         current = self._balance_of(*self._source())
@@ -144,7 +200,10 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
             self.new_balance = current - qty
 
     def _preview_dest(self, hpd):
-        """Quantity and before/after of a transfer destination."""
+        """
+        Summary: Quantity and before/after of a transfer destination
+        Parameters: hpd - hours of a working day
+        """
         dest_unit = self._unit_of(self.dest_kind, self.dest_leave_type_id)
         dest_qty = self._convert(self.quantity, self.input_unit, dest_unit, hpd) * self.transfer_factor
         dest_current = (self._balance_of(*self._dest())
@@ -155,7 +214,10 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
         self.dest_new_balance = dest_current + dest_qty
 
     def _negative_message(self):
-        """Warning when the operation makes the source or destination negative."""
+        """
+        Summary: Warning when the operation makes the source or destination negative
+        Return: String, or False for no warning
+        """
         negatives = []
         if float_compare(self.new_balance, 0, precision_digits=PREC) < 0:
             negatives.append(_("source") if self.mode == "transfer" else _("balance"))
@@ -167,10 +229,19 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
 
     # ------------------------------------------------------------------
     def _entered_label(self):
+        """
+        Summary: Value as typed by the user, for the history
+        Return: String, e.g. "1 day"
+        """
         label = self.env["hr.leave.balance.adjustment"]._unit_label(self.input_unit, self.quantity)
         return "%s %s" % (_fmt(self.quantity), label)
 
     def action_confirm(self):
+        """
+        Summary: Confirm: check the transfer data, then record the entry or the transfer.
+                 Raise UserError for a missing destination, factor or reason
+        Return: Action that closes the wizard
+        """
         self.ensure_one()
         Adjustment = self.env["hr.leave.balance.adjustment"]
         if self.mode == "transfer":

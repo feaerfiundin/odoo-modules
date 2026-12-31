@@ -14,6 +14,10 @@ class HrLeaveType(models.Model):
 
     @api.constrains("deduction_factor")
     def _check_deduction_factor(self):
+        """
+        Summary: The deduction factor must be greater than zero; raise ValidationError
+                 otherwise
+        """
         for leave_type in self:
             if leave_type.deduction_factor <= 0:
                 raise ValidationError(_("The deduction factor must be greater than zero."))

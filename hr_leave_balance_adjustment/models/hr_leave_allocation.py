@@ -19,6 +19,12 @@ class HrLeaveAllocation(models.Model):
     ]
 
     def _validate_overtime_and_create_adjustment(self):
+        """
+        Summary: Overtime deduction of hr_holidays_attendance, skipped for the allocations
+                 managed by adjustments: the overtime side of a transfer is already recorded by
+                 its own adjustment
+        Return: The result of the core method
+        """
         # Allocations managed by adjustments do not consume the overtime bank: the
         # overtime side of a transfer is already recorded by its own adjustment.
         return super(HrLeaveAllocation, self.filtered(

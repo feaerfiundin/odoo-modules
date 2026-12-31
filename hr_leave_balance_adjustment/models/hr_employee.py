@@ -15,10 +15,19 @@ class LeaveBalanceMixin(models.AbstractModel):
         "hr.leave.balance.adjustment", string="Entries", compute="_compute_leave_balance")
 
     def _leave_balance_employee(self):
+        """
+        Summary: The hr.employee of the record (employee or public employee), with sudo:
+                 access is checked by _can_view and _can_manage
+        Return: hr.employee (sudo)
+        """
         return self.env["hr.employee"].sudo().browse(self.id)
 
     @api.depends_context("uid")
     def _compute_leave_balance(self):
+        """
+        Summary: Content of the Time Off Balances tab for the current user: visible to who
+                 can see the balances, editable by who can change them
+        """
         Adjustment = self.env["hr.leave.balance.adjustment"]
         for rec in self:
             employee = rec._leave_balance_employee()
@@ -30,6 +39,11 @@ class LeaveBalanceMixin(models.AbstractModel):
                 [("employee_id", "=", employee.id)]) if visible else False
 
     def action_leave_balance_adjust(self):
+        """
+        Summary: "Update Balance" button: open the wizard. Raise AccessError for users
+                 who cannot change the balances
+        Return: Dict of the wizard action
+        """
         self.ensure_one()
         employee = self._leave_balance_employee()
         if not self.env["hr.leave.balance.adjustment"]._can_manage(employee):
@@ -57,6 +71,10 @@ class HrEmployee(models.Model):
 
     @api.depends("overtime_bank")
     def _compute_total_overtime(self):
+        """
+        Summary: Overtime bank balance; for employees with overtime_bank disabled (paid
+                 overtime) only the adjustments count
+        """
         super()._compute_total_overtime()
         paid = self.filtered(lambda e: not e.sudo().overtime_bank)
         if not paid:

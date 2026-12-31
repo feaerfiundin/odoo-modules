@@ -8,7 +8,11 @@ PREC = 2
 
 
 def _fmt(value):
-    """Number with a decimal comma and no trailing zeros: 2.50 -> '2,5'."""
+    """
+    Summary: Number with a decimal comma and no trailing zeros: 2.50 -> '2,5'
+    Parameters: value - number, None counts as 0
+    Return: String
+    """
     return ("%.2f" % (value or 0.0)).rstrip("0").rstrip(".").replace(".", ",") or "0"
 
 
@@ -23,14 +27,25 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
 
     @api.model
     def _unit_label(self, unit, qty=None):
-        """Translatable unit label ('day' or 'hour'): singular when qty is 1 (or -1),
-        otherwise plural."""
+        """
+        Summary: Translatable unit label: singular when qty is 1 (or -1), otherwise plural
+        Parameters: unit - 'day' or 'hour'
+                    qty  - quantity the label refers to, None for the plural
+        Return: String, e.g. "day", "hours"
+        """
         if qty is not None and abs(qty) == 1:
             return _("hour") if unit == "hour" else _("day")
         return _("hours") if unit == "hour" else _("days")
 
     @api.model
     def _summary_rows(self, employee):
+        """
+        Summary: Rows of the balance table: one per time off type with allocations, then the
+                 overtime bank (adjustments only when overtime is paid)
+        Parameters: employee - hr.employee
+        Return: List of dicts with name, unit, allocated, taken, requested, remaining,
+                expire and expire_qty (None where a column does not apply)
+        """
         rows = []
         types = self._leave_types(employee)
         for lt, info in self._leave_data(employee, types).items():
@@ -57,6 +72,12 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
 
     @api.model
     def _summary_html(self, employee):
+        """
+        Summary: HTML table of the balances for the Time Off Balances tab; negative
+                 balances in red. Every value is escaped by Markup
+        Parameters: employee - hr.employee
+        Return: Markup
+        """
         head = Markup(
             "<table class='table table-sm o_leave_balance_summary'><thead><tr>"
             "<th>%s</th><th class='text-end'>%s</th><th class='text-end'>%s</th>"

@@ -8,6 +8,10 @@ from odoo.tests import Form, TransactionCase, new_test_user, tagged
 class TestBalanceAdjustment(TransactionCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Shared data: an officer, a manager (direct manager and approver of the
+                 worker), the worker, a colleague, a type in days and one in hours
+        """
         super().setUpClass()
         cls.today = date(2026, 12, 31)
         cls.officer = new_test_user(cls.env, "hrba_officer",
@@ -28,11 +32,23 @@ class TestBalanceAdjustment(TransactionCase):
         cls.Adj = cls.env["hr.leave.balance.adjustment"]
 
     def _balance(self, leave_type, employee=None):
+        """
+        Summary: Balance of a type at the test date
+        Parameters: leave_type - hr.leave.type
+                    employee   - hr.employee, default the worker
+        Return: Float
+        """
         return self.Adj._current_balance(employee or self.emp, "leave", leave_type, self.today)
 
     def _wizard_form(self, user, context=None, **values):
-        """Update Balance wizard, filled in as the user would.
-        Values are set in the given order; the date is the test date."""
+        """
+        Summary: Update Balance wizard, filled in as the user would. Values are set in the
+                 given order; the date is the test date
+        Parameters: user    - res.users filling in the wizard
+                    context - wizard context, default the worker
+                    values  - field values
+        Return: Form
+        """
         Wizard = self.env["hr.leave.balance.adjust.wizard"].with_user(user)
         form = Form(Wizard.with_context(context or {"default_employee_id": self.emp.id}))
         form.date = self.today
@@ -41,12 +57,23 @@ class TestBalanceAdjustment(TransactionCase):
         return form
 
     def _reg(self, user, *args, **kw):
+        """
+        Summary: Record an entry as the user, at the test date by default
+        Parameters: user - res.users recording it
+                    args - arguments of _apply_adjustment after the employee
+                    kw   - keyword arguments; employee defaults to the worker
+        Return: The hr.leave.balance.adjustment
+        """
         kw.setdefault("date", self.today)
         return self.Adj.with_user(user)._apply_adjustment(
             self.env["hr.employee"].with_user(user).browse((kw.pop("employee", None) or self.emp).id),
             *args, **kw)
 
     def test_set_add_and_history(self):
+        """
+        Summary: "Set" and "add" entries change the balance and are kept in the history
+                 with before and after
+        """
         rec = self._reg(self.officer, "leave", 10, "initial balance", mode="set", leave_type=self.ferie)
         self.assertEqual(self._balance(self.ferie), 10)
         self.assertEqual((rec.balance_before, rec.quantity, rec.balance_after), (0, 10, 10))
@@ -73,6 +100,9 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertEqual(len(self.Adj.search([("employee_id", "=", self.emp.id)])), 6)
 
     def test_expiring_quota_consumed_first(self):
+        """
+        Summary: A reduction takes first from the allocation expiring first
+        """
         self._reg(self.officer, "leave", 5, "current year", leave_type=self.ferie)
         exp = self._reg(self.officer, "leave", 3, "previous years", leave_type=self.ferie,
                         date_to=date(2027, 6, 30))
@@ -82,12 +112,19 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertEqual(exp.allocation_ids.number_of_days, 1)
 
     def test_summary_with_expiring_allocation(self):
+        """
+        Summary: The balance table is shown also with an allocation that expires
+        """
         self._reg(self.officer, "leave", 3, "previous years", leave_type=self.ferie,
                   date_to=date(2027, 6, 30))
         html = self.Adj._summary_html(self.emp)
         self.assertIn("Leave T", html)
 
     def test_own_balance_not_editable(self):
+        """
+        Summary: Neither a user who approves their own time off nor an officer can change
+                 their own balances
+        """
         # a user who approves their own time off cannot change their own balances
         self.boss_emp.leave_manager_id = self.boss
         with self.assertRaises(AccessError):
@@ -100,6 +137,9 @@ class TestBalanceAdjustment(TransactionCase):
                       employee=self.officer.employee_id)
 
     def test_officer_rule_other_company(self):
+        """
+        Summary: An officer does not see the entries of another company's employees
+        """
         other_company = self.env["res.company"].create({"name": "LBA Rule Company"})
         foreign_emp = self.env["hr.employee"].create({
             "name": "Foreign employee", "company_id": other_company.id})
@@ -111,6 +151,10 @@ class TestBalanceAdjustment(TransactionCase):
             [("employee_id", "=", foreign_emp.id)]))
 
     def test_reduce_with_taken_leaves(self):
+        """
+        Summary: A reduction never takes what has already been taken: the shortfall goes
+                 into the negative balance
+        """
         self._reg(self.officer, "leave", 10, "balance", mode="set", leave_type=self.ferie)
         leave = self.env["hr.leave"].create({
             "employee_id": self.emp.id, "holiday_status_id": self.ferie.id,
@@ -128,6 +172,10 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertEqual(sum(positive.mapped("number_of_days")), 2)
 
     def test_negative_initial_and_transfer(self):
+        """
+        Summary: Negative initial balance, then a transfer from the overtime bank that
+                 clears it
+        """
         # negative initial balance of compensatory time off, positive overtime bank
         self._reg(self.officer, "leave", -10, "initial balance", mode="set", leave_type=self.rol)
         self.assertAlmostEqual(self._balance(self.rol), -10)
@@ -166,6 +214,9 @@ class TestBalanceAdjustment(TransactionCase):
             self.Adj._apply_transfer(self.emp, ("leave", self.rol), ("leave", self.rol), 1, 1, "x")
 
     def test_overtime_bank(self):
+        """
+        Summary: Entries on the overtime bank are extra hours adjustments
+        """
         rec = self._reg(self.officer, "overtime", 14, "initial overtime bank", mode="set")
         self.assertEqual(self.emp.sudo().total_overtime, 14)
         self.assertTrue(rec.overtime_id.adjustment)
@@ -173,6 +224,10 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertEqual(self.emp.sudo().total_overtime, 8)
 
     def test_employee_sees_only_own(self):
+        """
+        Summary: The employee sees their own balances but cannot change them, nor see
+                 those of colleagues
+        """
         self._reg(self.officer, "leave", 10, "balance", mode="set", leave_type=self.ferie)
         # the employee sees their own balances but cannot change them
         mine = self.env["hr.employee.public"].with_user(self.worker).browse(self.emp.id)
@@ -190,7 +245,10 @@ class TestBalanceAdjustment(TransactionCase):
         self.assertFalse(self.Adj.with_user(self.other).search([("employee_id", "=", self.emp.id)]))
 
     def _boss_action(self):
-        """Update Balance action opened by the manager on the public employee form."""
+        """
+        Summary: Update Balance action opened by the manager on the public employee form
+        Return: Dict of the action
+        """
         boss_view = self.env["hr.employee.public"].with_user(self.boss).browse(self.emp.id)
         self.assertTrue(boss_view.leave_balance_can_edit)
         action = boss_view.action_leave_balance_adjust()
@@ -198,6 +256,10 @@ class TestBalanceAdjustment(TransactionCase):
         return action
 
     def test_manager_edits_collaborator(self):
+        """
+        Summary: The manager, without HR rights, changes the balances of the employees
+                 they manage and only those
+        """
         self._reg(self.officer, "leave", 10, "balance", mode="set", leave_type=self.ferie)
         # the manager (without HR access rights) edits from the public employee form
         action = self._boss_action()
@@ -212,6 +274,10 @@ class TestBalanceAdjustment(TransactionCase):
             self._reg(self.boss, "leave", 1, "no", leave_type=self.ferie, employee=self.other_emp)
 
     def test_type_and_company_checked(self):
+        """
+        Summary: Types of another company or without allocation are refused, and an
+                 officer cannot change another company's employees
+        """
         other_company = self.env["res.company"].create({"name": "LBA Other Company"})
         foreign_type = self.env["hr.leave.type"].create({
             "name": "Foreign type", "requires_allocation": "yes",
@@ -230,6 +296,10 @@ class TestBalanceAdjustment(TransactionCase):
                       employee=foreign_emp)
 
     def test_wizard_unit_conversion(self):
+        """
+        Summary: The wizard converts between days and hours with the daily hours, without
+                 rounding
+        """
         self._reg(self.officer, "leave", 12, "balance", mode="set", leave_type=self.ferie)
         action = self._boss_action()
         # unit different from the balance unit: 1 day of ROL = daily hours
@@ -269,6 +339,10 @@ class TestBalanceAdjustment(TransactionCase):
 class TestDeductionFactorAndOvertimeBank(TransactionCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Shared data: an employee, one with paid overtime, a type in days with
+                 factor 1.2 and an overtime recovery type with factor 0.87
+        """
         super().setUpClass()
         cls.today = date(2026, 12, 31)
         cls.emp = cls.env["hr.employee"].create({"name": "Coeff"})
@@ -283,6 +357,14 @@ class TestDeductionFactorAndOvertimeBank(TransactionCase):
         cls.Adj = cls.env["hr.leave.balance.adjustment"]
 
     def _leave(self, leave_type, d_from, d_to, employee=None):
+        """
+        Summary: Create and approve a time off
+        Parameters: leave_type - hr.leave.type
+                    d_from     - first day
+                    d_to       - last day
+                    employee   - hr.employee, default the test employee
+        Return: The hr.leave
+        """
         leave = self.env["hr.leave"].create({
             "employee_id": (employee or self.emp).id, "holiday_status_id": leave_type.id,
             "request_date_from": d_from, "request_date_to": d_to})
@@ -290,6 +372,9 @@ class TestDeductionFactorAndOvertimeBank(TransactionCase):
         return leave
 
     def test_factor_on_days(self):
+        """
+        Summary: The deduction factor multiplies the days deducted from the balance
+        """
         self.Adj._apply_adjustment(self.emp, "leave", 10, "balance", mode="set",
                                    leave_type=self.ferie, date=self.today)
         one = self._leave(self.ferie, date(2027, 1, 4), date(2027, 1, 4))
@@ -301,6 +386,9 @@ class TestDeductionFactorAndOvertimeBank(TransactionCase):
         self.assertAlmostEqual(balance, 2.8)
 
     def test_factor_on_overtime_recovery(self):
+        """
+        Summary: The deduction factor applies to the hours taken from the overtime bank
+        """
         self.Adj._apply_adjustment(self.emp, "overtime", 10, "overtime bank", mode="set", date=self.today)
         leave = self._leave(self.recupero, date(2027, 1, 4), date(2027, 1, 4))
         hours = self.emp._get_hours_per_day(date(2027, 1, 4))
@@ -308,6 +396,10 @@ class TestDeductionFactorAndOvertimeBank(TransactionCase):
         self.assertAlmostEqual(self.emp.total_overtime, 10 - hours * 0.87, places=2)
 
     def test_paid_overtime_not_banked(self):
+        """
+        Summary: With paid overtime only adjustments count in the bank; enabling banking
+                 puts the overtime back
+        """
         for employee in (self.emp, self.paid):
             self.env["hr.attendance"].create({
                 "employee_id": employee.id,
