@@ -69,7 +69,7 @@ class OpenmesCostUpdate(models.Model):
         precision = self.env["decimal.precision"].precision_get("Product Price")
         median, mean = config._stats(values)
         median, mean = round(median, precision), round(mean, precision)
-        current = product.with_company(company).sudo().standard_price
+        current = self._product_cost(product, company)
         action, reason = config._decide(len(values), current, median)
 
         pending = self.sudo().search([("product_id", "=", product.id), ("company_id", "=", company.id), ("state", "=", "pending")])
@@ -92,6 +92,10 @@ class OpenmesCostUpdate(models.Model):
         update = self._create_update(product, company, vals, state="pending")
         update._notify_proposal()
         return update
+
+    @api.model
+    def _product_cost(self, product, company):
+        return product.with_company(company).sudo().standard_price
 
     @api.model
     def _create_update(self, product, company, vals, **extra):
@@ -149,7 +153,7 @@ class OpenmesCostUpdate(models.Model):
                 raise UserError(_("Only a change waiting for approval can be approved."))
             update.sudo().write({
                 "state": "applied", "mode": "manual", "decided_by": self.env.user.id, "decided_on": fields.Datetime.now(),
-                "old_cost": update.product_id.with_company(update.company_id).sudo().standard_price,
+                "old_cost": self._product_cost(update.product_id, update.company_id),
             })
             update.sudo()._apply_cost()
             update.sudo().activity_unlink(["mail.mail_activity_data_todo"])
