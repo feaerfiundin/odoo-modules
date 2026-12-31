@@ -52,6 +52,14 @@ class RepairOrder(models.Model):
             return super().write(vals)
         old = {r.id: r.van_location_id for r in self}
         res = super().write(vals)
+        # Cambia solo l'origine componenti: il compute riproporrebbe il
+        # furgone del tecnico. Il furgone scelto resta se è ancora dentro.
+        if "location_id" in vals and not {"user_id", "van_location_id"} & set(vals):
+            for repair in self:
+                van = old[repair.id]
+                if (van and repair.van_location_id != van
+                        and repair.location_id and van._child_of(repair.location_id)):
+                    super(RepairOrder, repair).write({"van_location_id": van.id})
         # Furgone cambiato su una riparazione confermata: rifà la riserva.
         for repair in self.filtered(lambda r: r.state == "confirmed"):
             if old[repair.id] != repair.van_location_id:

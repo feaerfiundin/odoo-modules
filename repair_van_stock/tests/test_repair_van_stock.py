@@ -115,6 +115,14 @@ class TestRepairVanStock(TransactionCase):
         self.assertEqual(repair.van_location_id, self.van2)
         self.assertEqual(self._reserved(repair), {self.van2: 4})
 
+    def test_change_source_keeps_chosen_van(self):
+        repair = self._repair(4, user_id=self.tech.id)
+        repair._action_repair_confirm()
+        repair.van_location_id = self.van2
+        repair.location_id = self.stock
+        self.assertEqual(repair.van_location_id, self.van2)
+        self.assertEqual(self._reserved(repair), {self.van2: 4})
+
     def test_technician_van_outside_source_ignored(self):
         outside = self.env["stock.location"].create(
             {"name": "Furgone fuori", "usage": "internal", "is_van": True,
