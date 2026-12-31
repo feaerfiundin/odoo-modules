@@ -211,13 +211,7 @@ class RsReportOverride(models.Model):
         if not used:
             base.unlink()
             return
-        vals = {
-            "binding_model_id": original.binding_model_id.id,
-            "binding_type": original.binding_type,
-            "paperformat_id": original.paperformat_id.id,
-            "print_report_name": original.print_report_name,
-            "groups_id": [(6, 0, original.groups_id.ids)],
-        }
+        vals = self._base_report_vals(original)
         if not base:
             vals.update({
                 BASE_FLAG: True,
@@ -233,6 +227,17 @@ class RsReportOverride(models.Model):
         for lang, _name in self.env["res.lang"].get_installed():
             name = original.with_context(lang=lang).name
             base.with_context(lang=lang).name = name + BASE_SUFFIX
+
+    @api.model
+    def _base_report_vals(self, original):
+        """Values of the "(Odoo)" entry kept equal to the standard report."""
+        return {
+            "binding_model_id": original.binding_model_id.id,
+            "binding_type": original.binding_type,
+            "paperformat_id": original.paperformat_id.id,
+            "print_report_name": original.print_report_name,
+            "groups_id": [(6, 0, original.groups_id.ids)],
+        }
 
     def _sync_invoice_flag(self):
         """The accounting engine handles the invoice reports in a special way
