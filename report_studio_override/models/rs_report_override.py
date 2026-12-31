@@ -264,17 +264,18 @@ class RsReportOverride(models.Model):
 
         The company is the one of the records when they all share it, the
         current company otherwise."""
+        no_report = self.env["ir.actions.report"]
         if len(report) != 1 or report.report_type != "qweb-pdf":
-            return self.env["ir.actions.report"]
+            return no_report
         overrides = self.sudo().search([("original_report_name", "=", report.report_name)])
         if not overrides:
-            return self.env["ir.actions.report"]
+            return no_report
         company = self._records_company(report.model, res_ids)
         override = overrides.filtered(lambda o: o.company_id == company)[:1]
         rs_report = override.rs_report_id
         if rs_report.active and rs_report.enabled and rs_report.action_id:
             return rs_report.action_id.sudo()
-        return self.env["ir.actions.report"]
+        return no_report
 
     @api.model
     def _records_company(self, model, res_ids):
