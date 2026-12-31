@@ -68,7 +68,7 @@ be saved with "Save as Block" and inserted in other reports from the
 "Custom Content" group of the toolbox. A block saved on a linked model
 (e.g. res.partner) adapts to each document through the linking field
 (customer, delivery address...); the insertion is an independent copy. Native Odoo documents can be copied
-into an editable free QWeb report (Administrators only).
+into an editable free QWeb report (system administrators only).
 
 Texts, field labels and table headers can be translated, and a report can
 be printed in the language of the customer, like the native Odoo documents.
@@ -88,8 +88,10 @@ form (Settings → Users):
 - **Viewer**: sees the designer, the history and the preview, read only.
 - **Editor**: creates reports, saves and restores versions, manages the
   Print menu entries.
-- **Administrator**: also edits free QWeb and changes the Report Studio roles
-  of the other users.
+- **Administrator**: also changes the Report Studio roles of the other users.
+
+Free QWeb runs code on the server, so only system administrators (*Settings*
+access) can edit it, as for the QWeb views of Odoo.
 
 Languages: activate them in Settings → Languages. The editor offers every
 active language; the main one is the default language of contacts.

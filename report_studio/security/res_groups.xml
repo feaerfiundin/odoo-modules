@@ -22,7 +22,7 @@
         <field name="implied_ids" eval="[(4, ref('group_rs_viewer'))]" />
     </record>
 
-    <!-- Administrator: manages the roles of the other users and edits free QWeb. -->
+    <!-- Administrator: manages the roles of the other users (free QWeb: base.group_system only). -->
     <record id="group_rs_manager" model="res.groups">
         <field name="name">Report Studio / Administrator</field>
         <field name="implied_ids" eval="[(4, ref('group_rs_editor'))]" />

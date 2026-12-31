@@ -5,8 +5,10 @@ form (Settings → Users):
 - **Viewer**: sees the designer, the history and the preview, read only.
 - **Editor**: creates reports, saves and restores versions, manages the
   Print menu entries.
-- **Administrator**: also edits free QWeb and changes the Report Studio roles
-  of the other users.
+- **Administrator**: also changes the Report Studio roles of the other users.
+
+Free QWeb runs code on the server, so only system administrators (*Settings*
+access) can edit it, as for the QWeb views of Odoo.
 
 Languages: activate them in Settings → Languages. The editor offers every
 active language; the main one is the default language of contacts.

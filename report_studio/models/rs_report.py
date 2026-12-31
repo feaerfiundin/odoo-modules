@@ -458,11 +458,9 @@ class RsReport(models.Model):
         self.env[self.model_name].check_access("read")
 
     def _can_edit_qweb(self):
-        """Free QWeb can run code on the server: Administrators only."""
-        return (
-            self.env.user.has_group("report_studio.group_rs_manager")
-            or self.env.user.has_group("base.group_system")
-        )
+        """Free QWeb can run code on the server (e.g. ``o.sudo().write(...)``):
+        like the QWeb views of Odoo, system administrators only."""
+        return self.env.user.has_group("base.group_system")
 
     def _check_definition_permission(self, definition):
         if _is_qweb_definition(definition) and not self._can_edit_qweb():

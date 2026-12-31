@@ -102,10 +102,19 @@ class TestRoles(TransactionCase):
         with self.assertRaises(UserError):
             self._rs(self.editor).create_from_source("No", "action:%s" % action.id)
 
+        # free QWeb runs code on the server: not even the Report Studio Administrator
         manager_catalog = self._rs(self.manager).get_source_catalog()
-        self.assertIn("action:%s" % action.id, [i["key"] for i in manager_catalog])
-        report_id = self._rs(self.manager).create_from_source("Order", "action:%s" % action.id)
-        self.assertEqual(self._rs(self.manager).browse(report_id).report_mode, "qweb")
+        self.assertFalse([i for i in manager_catalog if i["key"].startswith("action:")])
+        with self.assertRaises(UserError):
+            self._rs(self.manager).create_from_source("No", "action:%s" % action.id)
+
+        admin = new_test_user(
+            self.env, login="rs_sysadmin",
+            groups="base.group_user,base.group_system,%s,report_studio.group_rs_manager" % SALES)
+        admin_catalog = self._rs(admin).get_source_catalog()
+        self.assertIn("action:%s" % action.id, [i["key"] for i in admin_catalog])
+        report_id = self._rs(admin).create_from_source("Order", "action:%s" % action.id)
+        self.assertEqual(self._rs(admin).browse(report_id).report_mode, "qweb")
 
     def test_role_field(self):
         user = new_test_user(self.env, login="rs_role", groups="base.group_user")
