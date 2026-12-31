@@ -4,14 +4,18 @@ _logger = logging.getLogger(__name__)
 
 
 def post_init_hook(env):
-    """Collega le riparazioni storiche al ticket scritto nel nome (RMA/2026/00001/HT00001).
-
-    - Il numero viene normalizzato a 5 cifre: HT000421 -> HT00421. Se nel nome ci sono due
-      ticket vale il primo.
-    - Si collega solo se l'azienda del cliente coincide. Gli altri casi restano senza
-      ticket, con il motivo in ticket_check (filtro "Ticket da controllare").
-    - I nomi delle riparazioni non vengono modificati.
     """
+    Summary: Collega le riparazioni storiche al ticket scritto nel nome
+             (RMA/2026/00001/HT00001). Il numero viene normalizzato a 5 cifre: HT000421 ->
+             HT00421; con due ticket nel nome vale il primo. Si collega solo se l'azienda
+             del cliente coincide; con più ticket con lo stesso numero si preferisce quello
+             dello stesso cliente, poi quello della stessa azienda. Gli altri casi restano
+             senza ticket, con il motivo in ticket_check (filtro "Ticket da controllare").
+             I nomi delle riparazioni non vengono modificati
+    Parameters: env - ambiente Odoo dell'installazione
+    """
+    # Riparazioni con un numero HT nel nome e ticket corrispondente, una riga per
+    # riparazione
     env.flush_all()
     cr = env.cr
     cr.execute(r"""
@@ -33,12 +37,16 @@ def post_init_hook(env):
          ORDER BY x.id, (pr.commercial_partner_id = pt.commercial_partner_id) IS TRUE DESC,
                   (t.company_id = x.company_id) IS TRUE DESC, t.id
     """)
+
+    # Collegamento dove il cliente coincide
     cr.execute("""
         UPDATE repair_order r SET ticket_id = x.ticket_id
           FROM helpdesk_repair_ticket_tmp x
          WHERE x.id = r.id AND x.ticket_id IS NOT NULL AND x.same_company
     """)
     linked = cr.rowcount
+
+    # Gli altri casi: motivo in ticket_check
     cr.execute("""
         UPDATE repair_order r
            SET ticket_check = x.number || CASE WHEN x.ticket_id IS NULL

@@ -21,10 +21,17 @@ class HelpdeskTicket(models.Model):
 
     @api.depends("repair_ids")
     def _compute_repair_count(self):
+        """
+        Summary: Numero delle riparazioni collegate, per il pulsante del ticket
+        """
         for ticket in self:
             ticket.repair_count = len(ticket.repair_ids)
 
     def _source_repair(self):
+        """
+        Summary: Riparazione da cui si crea il ticket (pulsante "Crea ticket")
+        Return: repair.order dal contesto, vuota se manca o non esiste più
+        """
         return (
             self.env["repair.order"]
             .browse(self.env.context.get("helpdesk_repair_from_repair_id"))
@@ -33,11 +40,19 @@ class HelpdeskTicket(models.Model):
 
     @api.model
     def default_get(self, fields_list):
-        """Valori dalla riparazione (pulsante "Crea ticket")."""
+        """
+        Summary: Valori dalla riparazione (pulsante "Crea ticket"): cliente, nome, email e
+                 prodotto, con i default dell'azienda della riparazione
+        Parameters: fields_list - campi richiesti
+        Return: Dict dei valori predefiniti
+        """
         repair = self._source_repair()
+
         # ticket nella stessa azienda della riparazione (se consentita all'utente)
         res = super(HelpdeskTicket, with_source_company(self, repair.company_id)).default_get(
             fields_list)
+
+        # Valori dalla riparazione, solo per i campi richiesti
         if repair:
             partner = repair.partner_id
             vals = {
@@ -51,6 +66,12 @@ class HelpdeskTicket(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """
+        Summary: Crea i ticket; aperti dal pulsante di una riparazione senza ticket, il
+                 primo viene collegato a quella riparazione
+        Parameters: vals_list - lista dei valori dei ticket
+        Return: I ticket creati (helpdesk.ticket)
+        """
         tickets = super().create(vals_list)
         repair = self._source_repair()
         if repair and not repair.ticket_id:
@@ -58,17 +79,30 @@ class HelpdeskTicket(models.Model):
         return tickets
 
     def copy(self, default=None):
+        """
+        Summary: Duplica il ticket senza il contesto del pulsante
+        Parameters: default - valori da sovrascrivere nella copia
+        Return: Le copie, nell'ambiente di partenza
+        """
         # duplicando dal modulo aperto col pulsante il contesto è ancora attivo: senza
         # toglierlo la copia verrebbe collegata di nuovo
         records = super(HelpdeskTicket, self.with_context(helpdesk_repair_from_repair_id=False)).copy(default)
         return records.with_env(self.env)
 
     def action_create_repair(self):
+        """
+        Summary: Pulsante "Crea riparazione": form di una riparazione nuova compilata dal ticket
+        Return: Dict dell'azione
+        """
         self.ensure_one()
         return form_action("repair.order", "Nuova riparazione",
                            context={"helpdesk_repair_from_ticket_id": self.id})
 
     def action_view_repairs(self):
+        """
+        Summary: Pulsante delle riparazioni: il form se è una sola, altrimenti l'elenco
+        Return: Dict dell'azione
+        """
         self.ensure_one()
         if len(self.repair_ids) == 1:
             return form_action("repair.order", "Riparazioni", res_id=self.repair_ids.id)
