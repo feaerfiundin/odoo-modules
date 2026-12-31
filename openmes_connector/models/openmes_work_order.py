@@ -291,6 +291,14 @@ class OpenmesWorkOrder(models.Model):
             return _("Planned quantity must be at least 0.01.")
         return None
 
+    def _openmes_base_payload(self):
+        return {
+            "order_no": self.name,
+            "line_code": self.line_code,
+            "product_type_code": self.product_id.default_code,
+            "planned_qty": float_round(self.planned_qty, precision_digits=4),
+        }
+
     def _openmes_prepare_payload(self):
         self.ensure_one()
         if self.source_type == "production":
@@ -298,10 +306,7 @@ class OpenmesWorkOrder(models.Model):
         order = self.sale_order_id
         line = self.sale_line_id
         payload = {
-            "order_no": self.name,
-            "line_code": self.line_code,
-            "product_type_code": self.product_id.default_code,
-            "planned_qty": float_round(self.planned_qty, precision_digits=4),
+            **self._openmes_base_payload(),
             "customer_order_no": (order.client_order_ref or order.name)[:100],
             "description": (line.name or self.product_id.display_name or "")[:2000] or None,
             "external_system": EXTERNAL_SYSTEM,
@@ -336,10 +341,7 @@ class OpenmesWorkOrder(models.Model):
         if order:
             extra["sale_order"] = order.name
         payload = {
-            "order_no": self.name,
-            "line_code": self.line_code,
-            "product_type_code": self.product_id.default_code,
-            "planned_qty": float_round(self.planned_qty, precision_digits=4),
+            **self._openmes_base_payload(),
             "description": (line.name or self.product_id.display_name or "")[:2000] or None,
             "external_system": EXTERNAL_SYSTEM,
             "external_ref": f"mrp.production,{production.id}",
