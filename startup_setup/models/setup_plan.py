@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from ..lib.actions import form_action
+
 FOCUS_PARAM = "startup_setup.focus_step"
 
 
@@ -96,11 +98,4 @@ class StartupSetupPlan(models.Model):
         plan = step.plan_id or self.browse(ident if kind == "plan" else 0).exists() or self.search([], limit=1)
         if not plan:
             return self.env["ir.actions.actions"]._for_xml_id("startup_setup.action_startup_setup_import")
-        return {
-            "type": "ir.actions.act_window",
-            "res_model": self._name,
-            "res_id": plan.id,
-            "view_mode": "form",
-            "views": [(False, "form")],
-            "target": "current",
-        }
+        return form_action(self._name, plan.id)

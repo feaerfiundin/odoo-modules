@@ -8,6 +8,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.modules.module import get_module_path
 
+from ..lib.actions import form_action
 from .setup_plan import FOCUS_PARAM
 
 _logger = logging.getLogger(__name__)
@@ -169,14 +170,7 @@ class StartupSetupStep(models.Model):
 
     def _form_action(self):
         self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "res_model": self._name,
-            "res_id": self.id,
-            "view_mode": "form",
-            "views": [(False, "form")],
-            "target": "current",
-        }
+        return form_action(self._name, self.id)
 
 
     def action_install(self):

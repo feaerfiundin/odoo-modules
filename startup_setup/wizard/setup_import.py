@@ -5,6 +5,7 @@ from odoo import _, fields, models
 from odoo.exceptions import UserError
 
 from ..lib import module_list
+from ..lib.actions import form_action
 from ..models.setup_step import is_core_module
 
 
@@ -87,11 +88,4 @@ class StartupSetupImport(models.TransientModel):
             }
         )
         plan.step_ids._sync_checks()
-        return {
-            "type": "ir.actions.act_window",
-            "res_model": "startup.setup.plan",
-            "res_id": plan.id,
-            "view_mode": "form",
-            "views": [(False, "form")],
-            "target": "current",
-        }
+        return form_action("startup.setup.plan", plan.id)
