@@ -38,7 +38,6 @@ MAX_ZERO_REFUSALS = 3
 MAX_BOM_COMPONENTS = 200
 # product.template.tracking → OpenMES materials.tracking_type
 TRACKING_MAP = {"none": "none", "lot": "batch", "serial": "serial"}
-MAX_LOGGED_ERRORS = 200
 
 
 class OpenmesSync(models.AbstractModel):
@@ -221,9 +220,7 @@ class OpenmesSync(models.AbstractModel):
             state = "partial"
         else:
             state = "success"
-        message = "\n".join(errors[:MAX_LOGGED_ERRORS])
-        if len(errors) > MAX_LOGGED_ERRORS:
-            message += "\n" + _("… and %s more.", len(errors) - MAX_LOGGED_ERRORS)
+        message = self.env["openmes.sync.log"]._errors_message(errors)
 
         return self.env["openmes.sync.log"].sudo().create(
             {

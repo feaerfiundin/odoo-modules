@@ -18,7 +18,6 @@ _logger = logging.getLogger(__name__)
 
 MAX_CODE_LENGTH = 100
 MAX_NAME_LENGTH = 255
-MAX_LOGGED_ERRORS = 200
 
 
 def clean_line_code(value):
@@ -158,9 +157,7 @@ class OpenmesLine(models.Model):
         ])
         gone.write({"active": False, "last_refresh": now})
 
-        message = "\n".join(errors[:MAX_LOGGED_ERRORS])
-        if len(errors) > MAX_LOGGED_ERRORS:
-            message += "\n" + _("… and %s more.", len(errors) - MAX_LOGGED_ERRORS)
+        message = self.env["openmes.sync.log"]._errors_message(errors)
         return self.env["openmes.sync.log"].sudo().create({
             "operation": "lines",
             "company_id": company.id,

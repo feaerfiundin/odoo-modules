@@ -27,7 +27,6 @@ from .openmes_work_order import in_user_lang
 _logger = logging.getLogger(__name__)
 
 MAX_AUTO_ATTEMPTS = 5
-MAX_LOGGED_ERRORS = 200
 MAX_BLOCKING_LISTED = 20
 # Advisory lock key shared by every run that books documents (crons, buttons),
 # so two overlapping runs never book the same backlog at once.
@@ -645,9 +644,7 @@ class OpenmesStockDocument(models.Model):
         errors = list(fetch_errors) + [
             f"{doc.name}: {doc.error_message}" for doc in fetched if doc.state == "error" and doc.error_message
         ] + [f"{doc.name}: {doc.ack_error}" for doc in to_ack if doc.state == "booked" and doc.ack_error]
-        message = "\n".join(errors[:MAX_LOGGED_ERRORS])
-        if len(errors) > MAX_LOGGED_ERRORS:
-            message += "\n" + _("… and %s more.", len(errors) - MAX_LOGGED_ERRORS)
+        message = self.env["openmes.sync.log"]._errors_message(errors)
         log = self.env["openmes.sync.log"].sudo().create({
             "company_id": company.id,
             "operation": "stock_documents",

@@ -1,9 +1,11 @@
 from datetime import timedelta
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 # How long a synchronisation log is kept.
 LOG_TTL = timedelta(days=90)
+# Error lines kept in the message of a log.
+MAX_LOGGED_ERRORS = 200
 
 
 class OpenmesSyncLog(models.Model):
@@ -58,3 +60,10 @@ class OpenmesSyncLog(models.Model):
         self.sudo().search(
             [("create_date", "<", fields.Datetime.now() - LOG_TTL), ("id", "not in", latest)]
         ).unlink()
+
+    @api.model
+    def _errors_message(self, errors):
+        message = "\n".join(errors[:MAX_LOGGED_ERRORS])
+        if len(errors) > MAX_LOGGED_ERRORS:
+            message += "\n" + _("… and %s more.", len(errors) - MAX_LOGGED_ERRORS)
+        return message
