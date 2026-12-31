@@ -11,7 +11,7 @@ class RepairOrder(models.Model):
         help="Date of the repair, this field and user_id defines the calendar",
     )
     duration = fields.Float("Repair Duration", help="Duration in hours and minutes.")
-    # Nel core 17-18 il nome è sempre in sola lettura: in STEDA si completa a mano
+    # Nel core 17-18 il nome è sempre in sola lettura: qui si completa a mano
     # con il ticket (RMA/2026/00001/HT00001), come nella 14.
     name = fields.Char(readonly=False)
     # Note del preventivo della 14-16: il core 17-18 ha tolto il campo, la colonna resta.

@@ -1,6 +1,6 @@
 # Copyright 2021 - TODAY, Escodoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-# Porting interno STEDA dalla 14.0 (OCA/manufacture, mai portato da OCA oltre la 14).
+# Porting interno dalla 14.0 (OCA/manufacture, mai portato da OCA oltre la 14).
 # Stesso nome del modulo: riusa le colonne date_repair/duration e gli XML ID.
 # Dalla 17 (repair riscritto dal core):
 #  - dipende da OCA repair_service: le "Operazioni" (repair.fee) diventano "Servizi"
@@ -15,7 +15,7 @@
     "summary": "Data e durata della riparazione, calendario, servizi, note storiche",
     "version": "18.0.1.2.0",
     "license": "AGPL-3",
-    "author": "Escodoo, Agile Business Group, Odoo Community Association (OCA), STEDA (porting)",
+    "author": "Escodoo, Agile Business Group, Odoo Community Association (OCA), feaerfiundin (porting)",
     "website": "https://github.com/OCA/manufacture",
     "category": "Manufacturing",
     "depends": ["repair", "repair_service"],
