@@ -14,6 +14,9 @@ from odoo.tools.safe_eval import safe_eval
 @tagged("post_install", "-at_install")
 class TestRsReport(TransactionCase):
     def setUp(self):
+        """
+        Summary: A blocks report on sale.order
+        """
         super().setUp()
         self.model = self.env["ir.model"]._get("sale.order")
         self.report = self.env["rs.report"].create({
@@ -22,6 +25,9 @@ class TestRsReport(TransactionCase):
         })
 
     def test_initial_version_and_action(self):
+        """
+        Summary: Check: initial version and action
+        """
         self.assertEqual(self.report.version_count, 1)
         self.assertTrue(self.report.action_id)
         self.assertEqual(
@@ -30,7 +36,9 @@ class TestRsReport(TransactionCase):
         )
 
     def test_repeated_sections_of_many_documents(self):
-        """Each document keeps its own repeated header and footer."""
+        """
+        Summary: Check: repeated sections of many documents
+        """
         page = (
             '<div class="article"><div class="page">'
             '<div class="o_rs_page_header" data-rs-height="10">HEAD%(n)s</div><p>BODY%(n)s</p>'
@@ -45,6 +53,9 @@ class TestRsReport(TransactionCase):
         self.assertEqual(float(args["data-report-rs-extra-top"]), 10)
 
     def test_new_version_and_restore(self):
+        """
+        Summary: Check: new version and restore
+        """
         definition = {"type": "page", "children": [{"type": "text", "content": "Ciao"}]}
         v2 = self.report._create_version(json.dumps(definition), comment="test")
         self.assertEqual(self.report.current_version_id, v2)
@@ -55,6 +66,9 @@ class TestRsReport(TransactionCase):
         self.assertEqual(self.report.current_version_id, v3)
 
     def test_version_content_is_immutable_comment_is_not(self):
+        """
+        Summary: Check: version content is immutable comment is not
+        """
         version = self.report.version_ids[0]
         with self.assertRaises(UserError):
             version.write({"definition": json.dumps({"children": []})})
@@ -62,6 +76,9 @@ class TestRsReport(TransactionCase):
         self.assertEqual(version.comment, "New comment")
 
     def test_draft_activate_and_delete_versions(self):
+        """
+        Summary: Check: draft activate and delete versions
+        """
         definition = json.dumps({"children": [{"type": "text", "content": "v2"}]})
         v1 = self.report.current_version_id
         v2 = self.report.version_ids.browse(self.report.action_save_version(definition, "two"))
@@ -98,6 +115,9 @@ class TestRsReport(TransactionCase):
             self.report.with_user(viewer).save_draft(draft)
 
     def test_reusable_block_linked_by_many2one(self):
+        """
+        Summary: Check: reusable block linked by many2one
+        """
         Report = self.env["rs.report"]
         section = {"type": "section", "title": {"text": "Customer"}, "children": [
             {"type": "field", "path": "name"}, {"type": "field", "path": "street"}]}
@@ -122,6 +142,9 @@ class TestRsReport(TransactionCase):
         self.assertNotIn(block_id, [b["id"] for b in Report.get_blocks_for_model("res.partner", block_id)])
 
     def test_reusable_block_lifecycle(self):
+        """
+        Summary: Check: reusable block lifecycle
+        """
         Report = self.env["rs.report"]
         block = Report.browse(Report.create_block_from_editor(
             "Footer", "sale.order", {"type": "text", "content": "Thanks"}))
@@ -163,11 +186,17 @@ class TestRsReport(TransactionCase):
         self.assertEqual(imported.report_kind, "block")
 
     def test_invalid_field_is_rejected(self):
+        """
+        Summary: Check: invalid field is rejected
+        """
         bad = {"type": "page", "children": [{"type": "field", "path": "missing_field"}]}
         with self.assertRaises(UserError):
             self.report._create_version(json.dumps(bad))
 
     def test_table_source_must_be_x2many(self):
+        """
+        Summary: Check: table source must be x2many
+        """
         bad = {"type": "page", "children": [{
             "type": "table",
             "source": "partner_id",
@@ -177,11 +206,17 @@ class TestRsReport(TransactionCase):
             self.report._create_version(json.dumps(bad))
 
     def test_preview_rejects_invalid_definition_before_rendering(self):
+        """
+        Summary: Check: preview rejects invalid definition before rendering
+        """
         bad = {"type": "page", "children": [{"type": "field", "path": "missing_field"}]}
         with self.assertRaises(UserError):
             self.report._render_preview_pdf(json.dumps(bad), res_id=1)
 
     def test_copy_version_creates_report_without_history(self):
+        """
+        Summary: Check: copy version creates report without history
+        """
         definition = {"type": "page", "children": [{"type": "text", "content": "Copy"}]}
         self.report._create_version(json.dumps(definition), comment="v2")
         source_version = self.report.current_version_id
@@ -193,6 +228,9 @@ class TestRsReport(TransactionCase):
         self.assertEqual(self.report.version_count, 2)
 
     def test_active_and_archived_states(self):
+        """
+        Summary: Check: active and archived states
+        """
         self.report.action_add_print_menu()
         self.assertTrue(self.report.enabled)
         self.assertTrue(self.report.action_id.binding_model_id)
@@ -214,7 +252,9 @@ class TestRsReport(TransactionCase):
         self.assertEqual(self.report.action_id.binding_model_id, self.report.model_id)
 
     def test_print_menu_only_with_button(self):
-        """A new report is not in the Print menu until it is added."""
+        """
+        Summary: Check: print menu only with button
+        """
         action = self.report.action_id
         self.assertFalse(self.report.in_print_menu)
         self.assertFalse(action.binding_model_id)
@@ -235,6 +275,9 @@ class TestRsReport(TransactionCase):
             self.report.action_add_print_menu()
 
     def test_print_settings_copied_to_action(self):
+        """
+        Summary: Check: print settings copied to action
+        """
         paper = self.env["report.paperformat"].search([], limit=1)
         self.report.write({
             "print_name": "Print order",
@@ -256,6 +299,9 @@ class TestRsReport(TransactionCase):
             self.report.print_report_name = "'Order' %"
 
     def test_print_page_roles(self):
+        """
+        Summary: Check: print page roles
+        """
         editor = new_test_user(self.env, login="rs_print_editor",
                                groups="base.group_user,report_studio.group_rs_editor")
         viewer = new_test_user(self.env, login="rs_print_viewer",
@@ -282,6 +328,9 @@ class TestRsReport(TransactionCase):
         self.assertNotIn("action_add_print_menu", form_viewer)
 
     def test_saved_layouts_list_filters(self):
+        """
+        Summary: Check: saved layouts list filters
+        """
         action = self.env.ref("report_studio.action_rs_report_list")
         self.assertEqual(self.env.ref("report_studio.menu_report_studio_root").action, action)
         self.assertEqual(self.env.ref("report_studio.menu_report_studio_layouts").action, action)
@@ -310,6 +359,9 @@ class TestRsReport(TransactionCase):
         self.assertLess(arch.index('name="write_date"'), arch.index('name="enabled"'))
 
     def test_render_canvas_marks_blocks_with_real_data(self):
+        """
+        Summary: Check: render canvas marks blocks with real data
+        """
         order = self._sale_order()
         definition = json.dumps({"children": [
             {"type": "field", "path": "name"},
@@ -330,6 +382,9 @@ class TestRsReport(TransactionCase):
             self.report.render_canvas(definition, 0)
 
     def test_fonts_label_and_widths_in_pdf_template(self):
+        """
+        Summary: Check: fonts label and widths in pdf template
+        """
         order = self._sale_order()
         definition = json.dumps({"children": [
             {"type": "text", "content": "Title", "font": {"size": 18, "bold": True}},
@@ -348,6 +403,9 @@ class TestRsReport(TransactionCase):
         self.assertIn(order.name, html)
 
     def test_layout_blocks_save_and_canvas(self):
+        """
+        Summary: Check: layout blocks save and canvas
+        """
         order = self._sale_order()
         definition = json.dumps({"children": [
             {"type": "section", "margins": {"left": 10}, "children": [
@@ -370,6 +428,9 @@ class TestRsReport(TransactionCase):
         self.assertIn(order.name, html)
 
     def test_text_alignment_child_wins(self):
+        """
+        Summary: Check: text alignment child wins
+        """
         order = self._sale_order()
         definition = json.dumps({"children": [
             {"type": "section", "align": "right", "children": [
@@ -389,6 +450,9 @@ class TestRsReport(TransactionCase):
         self.assertIn("Centered", self.report.render_canvas(definition, order.id))
 
     def test_print_in_customer_language(self):
+        """
+        Summary: Check: print in customer language
+        """
         self.env["res.lang"]._activate_lang("it_IT")
         order = self._sale_order()
         order.partner_id.lang = "it_IT"
@@ -421,6 +485,9 @@ class TestRsReport(TransactionCase):
         self.assertFalse(views.exists())
 
     def test_canvas_in_editing_language(self):
+        """
+        Summary: Check: canvas in editing language
+        """
         self.env["res.lang"]._activate_lang("it_IT")
         order = self._sale_order()
         definition = json.dumps({"children": [
@@ -434,12 +501,17 @@ class TestRsReport(TransactionCase):
         self.assertIn(langs["main"], [lang["code"] for lang in langs["langs"]])
 
     def test_print_lang_field_validated(self):
+        """
+        Summary: Check: print lang field validated
+        """
         bad = {"print_lang": {"enabled": True, "field": "name"}, "children": []}
         with self.assertRaises(UserError):
             self.report._create_version(json.dumps(bad))
 
     def test_messages_translated_in_user_language(self):
-        """Compiler errors and editor placeholders follow the user language."""
+        """
+        Summary: Check: messages translated in user language
+        """
         self.env["res.lang"]._activate_lang("it_IT")
         bad = json.dumps({"children": [{"type": "field", "path": "missing_field"}]})
         with self.assertRaises(UserError) as error:
@@ -462,6 +534,9 @@ class TestRsReport(TransactionCase):
         self.assertNotIn("Interruzione di pagina", html)
 
     def test_section_label_borders_and_classes(self):
+        """
+        Summary: Check: section label borders and classes
+        """
         self.env["res.lang"]._activate_lang("it_IT")
         order = self._sale_order()
         definition = json.dumps({"children": [{
@@ -485,6 +560,9 @@ class TestRsReport(TransactionCase):
                       [f["url"] for f in bundle.files])
 
     def test_table_style_saved_and_rendered(self):
+        """
+        Summary: Check: table style saved and rendered
+        """
         order = self._sale_order()
         product = self.env["product.product"].create({"name": "Styled product"})
         for _i in range(2):
@@ -508,6 +586,9 @@ class TestRsReport(TransactionCase):
         self.assertIn("border-right: 2px solid #333333", html)
 
     def test_section_source_and_repeated_sections(self):
+        """
+        Summary: Check: section source and repeated sections
+        """
         orders = self._sale_order() | self._sale_order()
         orders[1].partner_id.name = "Second customer"
         for layout in ("external", "basic"):
@@ -547,6 +628,9 @@ class TestRsReport(TransactionCase):
         self.assertEqual(float(plain[plain.index("--margin-top") + 1]), paper.margin_top)
 
     def test_grid_saved_and_rendered(self):
+        """
+        Summary: Check: grid saved and rendered
+        """
         order = self._sale_order()
         cells = [
             {"type": "cell", "row": 0, "col": 0, "colspan": 2, "background": "#eeeeee",
@@ -565,6 +649,13 @@ class TestRsReport(TransactionCase):
         self.assertIn("height: 15mm", html)
 
     def _export(self, reports, fmt, module="custom_reports"):
+        """
+        Summary: Export reports and read the file
+        Parameters: reports - rs.report
+                    fmt     - "xml" or "json"
+                    module  - technical name of the target module
+        Return: String, the content of the file
+        """
         wizard = self.env["rs.report.export"].with_context(
             active_model="rs.report", active_ids=reports.ids).create(
             {"export_format": fmt, "module_name": module})
@@ -574,6 +665,9 @@ class TestRsReport(TransactionCase):
         return base64.b64decode(wizard.data).decode(), wizard.filename
 
     def test_export_json_and_import(self):
+        """
+        Summary: Check: export json and import
+        """
         definition = {"children": [{"type": "text", "content": "Exported"},
                                    {"type": "field", "path": "name"}]}
         self.report._create_version(json.dumps(definition))
@@ -597,6 +691,9 @@ class TestRsReport(TransactionCase):
                 self.env["rs.report"].import_reports(bad)
 
     def test_export_xml_loads_as_module_data(self):
+        """
+        Summary: Check: export xml loads as module data
+        """
         from odoo.tools import convert
         self.env["res.lang"]._activate_lang("it_IT")
         order = self._sale_order()
@@ -630,6 +727,9 @@ class TestRsReport(TransactionCase):
         self.assertIn(order.name.encode(), html)
 
     def test_report_page_create_and_history(self):
+        """
+        Summary: Check: report page create and history
+        """
         Report = self.env["rs.report"]
         # from the model, as the report page does
         sale = self.env["ir.model"]._get("sale.order")
@@ -669,6 +769,9 @@ class TestRsReport(TransactionCase):
         self.assertEqual(report.action_open_editor()["params"], {"report_id": report.id})
 
     def test_archived_report_is_read_only(self):
+        """
+        Summary: Check: archived report is read only
+        """
         self.report.action_archive()
         for vals in ({"name": "Changed"}, {"note": "<p>x</p>"}, {"print_name": "x"}):
             with self.assertRaises(UserError):
@@ -682,16 +785,32 @@ class TestRsReport(TransactionCase):
         self.report.name = "Changed"
 
     def _template(self, name, model, children):
+        """
+        Summary: Create a template with blocks
+        Parameters: name     - name of the template
+                    model    - technical name of the model
+                    children - blocks of the page
+        Return: The rs.report of kind template
+        """
         Report = self.env["rs.report"]
         return Report.browse(Report.with_context(default_report_kind="template").create_template_from_editor(
             name, model, children))
 
     def _print(self, report, order):
+        """
+        Summary: HTML of a report printed on an order
+        Parameters: report - rs.report
+                    order  - sale.order
+        Return: String, the HTML
+        """
         html, _fmt = self.env["ir.actions.report"]._render_qweb_html(
             report.action_id.report_name, [order.id])
         return html
 
     def test_template_referenced_and_live(self):
+        """
+        Summary: Check: template referenced and live
+        """
         order = self._sale_order()
         template = self._template("Letterhead", "sale.order", [
             {"type": "text", "content": "Letterhead one"}, {"type": "field", "path": "name"}])
@@ -726,6 +845,9 @@ class TestRsReport(TransactionCase):
         self.assertIn(b"Letterhead one", self._print(self.report, order))
 
     def test_template_rules(self):
+        """
+        Summary: Check: template rules
+        """
         template = self._template("Head", "sale.order", [{"type": "text", "content": "Head"}])
         # page level only
         with self.assertRaises(UserError):
@@ -766,6 +888,9 @@ class TestRsReport(TransactionCase):
         self.assertFalse(template.exists())
 
     def test_template_export(self):
+        """
+        Summary: Check: template export
+        """
         from odoo.tools import convert
         order = self._sale_order()
         template = self._template("Letter Head", "sale.order", [{"type": "text", "content": "From template"}])
@@ -795,6 +920,12 @@ class TestRsReport(TransactionCase):
         self.assertEqual((new_template.name, new_template.report_kind), ("Letter Head", "template"))
 
     def _layout(self, header_text="RS HEADER", footer_text="RS FOOTER"):
+        """
+        Summary: Create a document layout with a header and a footer text
+        Parameters: header_text - text of the header
+                    footer_text - text of the footer
+        Return: The rs.report of kind layout
+        """
         Report = self.env["rs.report"].with_context(default_report_kind="layout")
         layout = Report.create({"name": "Studio Layout"})
         definition = layout._default_layout_definition()
@@ -809,6 +940,9 @@ class TestRsReport(TransactionCase):
         return layout
 
     def test_document_layout_lifecycle(self):
+        """
+        Summary: Check: document layout lifecycle
+        """
         layout = self._layout()
         self.assertEqual((layout.report_kind, layout.model_name), ("layout", "res.company"))
         self.assertFalse(layout.action_id)
@@ -849,6 +983,9 @@ class TestRsReport(TransactionCase):
         self.assertFalse(view.exists())
 
     def test_document_layout_xml_export(self):
+        """
+        Summary: Check: document layout xml export
+        """
         from odoo.tools import convert
         layout = self._layout(header_text="XML HEADER", footer_text="XML FOOTER")
         content, filename = self._export(layout, "xml", module="rs_layout_test")
@@ -872,6 +1009,9 @@ class TestRsReport(TransactionCase):
         self.assertIn(b"XML FOOTER", html)
 
     def test_configure_document_layout_for_report_studio_admin(self):
+        """
+        Summary: Check: configure document layout for report studio admin
+        """
         layout = self._layout()
         manager = new_test_user(self.env, login="rs_layout_manager",
                                 groups="base.group_user,report_studio.group_rs_manager")
@@ -912,6 +1052,9 @@ class TestRsReport(TransactionCase):
         company.external_report_layout_id = self.env.ref("web.external_layout_standard")
 
     def test_company_colors_in_reports(self):
+        """
+        Summary: Check: company colors in reports
+        """
         self.env.company.primary_color = "#abcdef"
         self.report._create_version(json.dumps({"children": [
             {"type": "section", "border": {"sides": ["top"], "style": "solid", "width": 2, "color": "primary"},
@@ -920,10 +1063,17 @@ class TestRsReport(TransactionCase):
         self.assertIn(b"#abcdef", html)
 
     def _sale_order(self):
+        """
+        Summary: An order with a line, for printing
+        Return: The sale.order
+        """
         partner = self.env["res.partner"].create({"name": "Preview customer"})
         return self.env["sale.order"].create({"partner_id": partner.id})
 
     def test_preview_renders_definition(self):
+        """
+        Summary: Check: preview renders definition
+        """
         order = self._sale_order()
         definition = {"children": [{"type": "text", "content": "Preview text"},
                                    {"type": "field", "path": "name"}]}
@@ -933,7 +1083,9 @@ class TestRsReport(TransactionCase):
         self.assertIn(order.name.encode(), html)
 
     def test_preview_respects_record_access(self):
-        """The preview must not read the data in sudo."""
+        """
+        Summary: Check: preview respects record access
+        """
         order = self._sale_order()
         viewer = new_test_user(
             self.env, login="rs_viewer_no_sales",
@@ -944,13 +1096,22 @@ class TestRsReport(TransactionCase):
             self.report.with_user(viewer)._render_preview_pdf(json.dumps(definition), order.id)
 
     def test_model_name_is_stored(self):
+        """
+        Summary: Check: model name is stored
+        """
         self.assertEqual(self.report.model_name, "sale.order")
 
     def test_rename_updates_print_action(self):
+        """
+        Summary: Check: rename updates print action
+        """
         self.report.name = "New name"
         self.assertEqual(self.report.action_id.name, "New name")
 
     def test_unlink_removes_views_and_action(self):
+        """
+        Summary: Check: unlink removes views and action
+        """
         self.report._create_version(json.dumps({"children": []}))
         views = self.report.version_ids.view_id
         action = self.report.action_id
@@ -960,6 +1121,9 @@ class TestRsReport(TransactionCase):
         self.assertFalse(action.exists())
 
     def test_version_of_other_report_is_rejected(self):
+        """
+        Summary: Check: version of other report is rejected
+        """
         other = self.env["rs.report"].create({"name": "Other", "model_id": self.model.id})
         with self.assertRaises(UserError):
             self.report.restore_version_by_id(other.current_version_id.id)
@@ -969,6 +1133,9 @@ class TestRsReport(TransactionCase):
             self.report.restore_version_by_id(999999999)
 
     def test_create_from_studio_report(self):
+        """
+        Summary: Check: create from studio report
+        """
         definition = {"layout": "basic", "children": [{"type": "text", "content": "Source"}]}
         self.report._create_version(json.dumps(definition))
         new_id = self.env["rs.report"].create_from_source("Copy", "report:%s" % self.report.id)
@@ -978,6 +1145,9 @@ class TestRsReport(TransactionCase):
         self.assertEqual(json.loads(copy.current_version_id.definition), definition)
 
     def test_create_from_odoo_document(self):
+        """
+        Summary: Check: create from odoo document
+        """
         action = self.env.ref("sale.action_report_saleorder")
         new_id = self.env["rs.report"].create_from_source("Order", "action:%s" % action.id)
         copy = self.env["rs.report"].browse(new_id)
@@ -986,10 +1156,16 @@ class TestRsReport(TransactionCase):
         self.assertIn(copy.action_id.report_name, copy.current_version_id.arch)
 
     def test_create_from_invalid_source(self):
+        """
+        Summary: Check: create from invalid source
+        """
         for key in ("", "report:abc", "altro:1", "report:999999999"):
             with self.assertRaises(UserError):
                 self.env["rs.report"].create_from_source("X", key)
 
     def test_layout_is_kept_in_compiled_template(self):
+        """
+        Summary: Check: layout is kept in compiled template
+        """
         version = self.report._create_version(json.dumps({"layout": "basic", "children": []}))
         self.assertIn("web.basic_layout", version.arch)

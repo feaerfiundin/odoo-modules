@@ -39,6 +39,12 @@ FIELDS = {
 
 
 def resolver(model, path):
+    """
+    Summary: Field resolver of the tests, on the FIELDS table instead of Odoo models
+    Parameters: model - technical name of the model
+                path  - dotted field path
+    Return: Tuple (type, comodel), None when the path is not valid
+    """
     current = model
     ftype = comodel = None
     parts = path.split(".")
@@ -58,6 +64,12 @@ KEY = "report_studio.test_v1"
 
 
 def compile_(children, layout=None):
+    """
+    Summary: Compile blocks on sale.order with the test resolver
+    Parameters: children - blocks of the page
+                others   - layout, annotate or templates, depending on the test class
+    Return: String with the templates
+    """
     definition = {"children": children}
     if layout:
         definition["layout"] = layout
@@ -68,6 +80,9 @@ def compile_(children, layout=None):
 
 class TestCompiler(unittest.TestCase):
     def test_template_wrapper(self):
+        """
+        Summary: Check: template wrapper
+        """
         xml = compile_([])
         self.assertIn('t-name="report_studio.test_v1"', xml)
         self.assertIn('t-call="web.html_container"', xml)
@@ -75,18 +90,30 @@ class TestCompiler(unittest.TestCase):
         self.assertIn("web.external_layout", xml)  # default layout: the Odoo one
 
     def test_external_layout(self):
+        """
+        Summary: Check: external layout
+        """
         self.assertIn("web.external_layout", compile_([], layout="external"))
 
     def test_text_is_escaped(self):
+        """
+        Summary: Check: text is escaped
+        """
         xml = compile_([{"type": "text", "content": "<b>A & B</b>"}])
         self.assertIn("&lt;b&gt;A &amp; B&lt;/b&gt;", xml)
         self.assertNotIn("<b>A", xml)
 
     def test_field_uses_t_field(self):
+        """
+        Summary: Check: field uses t field
+        """
         xml = compile_([{"type": "field", "path": "partner_id.name"}])
         self.assertIn('<span t-field="o.partner_id.name"/>', xml)
 
     def test_table_loops_over_x2many(self):
+        """
+        Summary: Check: table loops over x2many
+        """
         xml = compile_([{
             "type": "table",
             "source": "order_line",
@@ -98,6 +125,9 @@ class TestCompiler(unittest.TestCase):
         self.assertIn("<th>Description</th>", xml)
 
     def test_if_block_with_literal(self):
+        """
+        Summary: Check: if block with literal
+        """
         xml = compile_([{
             "type": "if", "path": "amount_total", "op": ">", "value": 0,
             "children": [{"type": "text", "content": "Positive total"}],
@@ -105,6 +135,9 @@ class TestCompiler(unittest.TestCase):
         self.assertIn('t-if="o.amount_total &gt; 0"', xml)
 
     def test_if_string_literal_is_repr_quoted(self):
+        """
+        Summary: Check: if string literal is repr quoted
+        """
         xml = compile_([{
             "type": "if", "path": "name", "op": "==", "value": "x'y",
             "children": [],
@@ -112,6 +145,9 @@ class TestCompiler(unittest.TestCase):
         self.assertIn("t-if=", xml)
 
     def test_empty_css_class_means_no_class(self):
+        """
+        Summary: Check: empty css class means no class
+        """
         for empty in ("", "   "):
             xml = compile_([
                 {"type": "text", "content": "x", "class": empty},
@@ -121,20 +157,32 @@ class TestCompiler(unittest.TestCase):
             self.assertNotIn('class=""', xml)
 
     def test_invalid_css_class_rejected(self):
+        """
+        Summary: Check: invalid css class rejected
+        """
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "text", "content": "x", "class": '" onload="alert(1)'}])
 
     def test_invalid_path_rejected(self):
+        """
+        Summary: Check: invalid path rejected
+        """
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "field", "path": "__import__"}])
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "field", "path": "name; os.system"}])
 
     def test_unknown_field_rejected(self):
+        """
+        Summary: Check: unknown field rejected
+        """
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "field", "path": "missing_field"}])
 
     def test_table_sections_and_notes(self):
+        """
+        Summary: Check: table sections and notes
+        """
         block = [{"type": "table", "source": "order_line", "columns": [
             {"path": "name", "label": "Description"},
             {"path": "product_uom_qty", "label": "Qty"}]}]
@@ -150,6 +198,9 @@ class TestCompiler(unittest.TestCase):
         self.assertIn('<tr t-else=""><td', xml)
 
     def test_field_date_only(self):
+        """
+        Summary: Check: field date only
+        """
         FIELDS["sale.order"]["date_order"] = ("datetime", None)
         try:
             xml = compile_([{"type": "field", "path": "date_order", "date_only": True}])
@@ -162,6 +213,9 @@ class TestCompiler(unittest.TestCase):
             del FIELDS["sale.order"]["date_order"]
 
     def test_section_skip_first_page(self):
+        """
+        Summary: Check: section skip first page
+        """
         section = {"type": "section", "position": "header", "height": 8, "skip_first": True,
                    "children": [{"type": "field", "path": "name"}]}
         self.assertIn("o_rs_page_header o_rs_skip_first", compile_([section]))
@@ -171,31 +225,49 @@ class TestCompiler(unittest.TestCase):
             compile_([dict(section, skip_first=1)])
 
     def test_table_on_many2one_rejected(self):
+        """
+        Summary: Check: table on many2one rejected
+        """
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "table", "source": "partner_id",
                        "columns": [{"path": "name"}]}])
 
     def test_bad_operator_rejected(self):
+        """
+        Summary: Check: bad operator rejected
+        """
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "if", "path": "amount_total", "op": "and",
                        "value": 1, "children": []}])
 
     def test_unsupported_value_rejected(self):
+        """
+        Summary: Check: unsupported value rejected
+        """
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "if", "path": "amount_total", "op": "==",
                        "value": {"x": 1}, "children": []}])
 
     def test_unknown_block_rejected(self):
+        """
+        Summary: Check: unknown block rejected
+        """
         with self.assertRaises(compiler.CompileError):
             compile_([{"type": "script"}])
 
     def test_bad_layout_and_key_rejected(self):
+        """
+        Summary: Check: bad layout and key rejected
+        """
         with self.assertRaises(compiler.CompileError):
             compile_([], layout="magic")
         with self.assertRaises(compiler.CompileError):
             compiler.compile_definition({"children": []}, "sale.order", "Bad Key!")
 
     def test_json_string_input(self):
+        """
+        Summary: Check: json string input
+        """
         xml = compiler.compile_definition(
             '{"children": [{"type": "text", "content": "ok"}]}',
             "sale.order", "report_studio.test_v2",
@@ -203,6 +275,9 @@ class TestCompiler(unittest.TestCase):
         self.assertIn("<p>ok</p>", xml)
 
     def test_depth_limit(self):
+        """
+        Summary: Check: depth limit
+        """
         block = {"type": "text", "content": "x"}
         for _ in range(12):
             block = {"type": "section", "children": [block]}
@@ -210,6 +285,9 @@ class TestCompiler(unittest.TestCase):
             compile_([block])
 
     def test_qweb_mode_rekeys_template(self):
+        """
+        Summary: Check: qweb mode rekeys template
+        """
         arch = '<t t-name="sale.report_saleorder"><t t-call="web.html_container"/></t>'
         xml = compiler.compile_definition(
             {"mode": "qweb", "arch": arch}, "sale.order", "report_studio.test_q1",
@@ -218,12 +296,18 @@ class TestCompiler(unittest.TestCase):
         self.assertNotIn("sale.report_saleorder", xml)
 
     def test_qweb_mode_wraps_fragment(self):
+        """
+        Summary: Check: qweb mode wraps fragment
+        """
         xml = compiler.compile_definition(
             {"mode": "qweb", "arch": "<div>x</div>"}, "sale.order", "report_studio.test_q2",
         )
         self.assertIn('<t t-name="report_studio.test_q2"><div>x</div></t>', xml)
 
     def test_qweb_empty_rejected(self):
+        """
+        Summary: Check: qweb empty rejected
+        """
         with self.assertRaises(compiler.CompileError):
             compiler.compile_definition({"mode": "qweb", "arch": " "}, "sale.order", "report_studio.test_q3")
 
@@ -231,11 +315,19 @@ class TestCompiler(unittest.TestCase):
     # ----- visual view of the editor (annotate=True) -----
 
     def _annotated(self, children):
+        """
+        Summary: Compile blocks for the visual view of the editor
+        Parameters: children - blocks of the page
+        Return: String with the templates
+        """
         return compiler.compile_definition(
             {"children": children}, "sale.order", KEY, resolver=resolver, annotate=True
         )
 
     def test_annotate_marks_blocks_with_tree_path(self):
+        """
+        Summary: Check: annotate marks blocks with tree path
+        """
         arch = self._annotated([
             {"type": "text", "content": "Hello"},
             {"type": "section", "children": [{"type": "field", "path": "name"}]},
@@ -246,6 +338,9 @@ class TestCompiler(unittest.TestCase):
         etree_ok(arch)
 
     def test_annotate_invalid_block_is_placeholder(self):
+        """
+        Summary: Check: annotate invalid block is placeholder
+        """
         arch = self._annotated([
             {"type": "field", "path": ""},
             {"type": "field", "path": "field_<missing>"},
@@ -257,6 +352,9 @@ class TestCompiler(unittest.TestCase):
         etree_ok(arch)
 
     def test_annotate_condition_always_visible(self):
+        """
+        Summary: Check: annotate condition always visible
+        """
         arch = self._annotated([{"type": "if", "path": "amount_total", "op": ">", "value": 0,
                                  "children": [{"type": "text", "content": "x"}]}])
         self.assertIn('data-rs-path="0.0"', arch)
@@ -265,6 +363,9 @@ class TestCompiler(unittest.TestCase):
         etree_ok(arch)
 
     def test_saved_templates_are_not_annotated(self):
+        """
+        Summary: Check: saved templates are not annotated
+        """
         arch = compiler.compile_definition(
             {"children": [{"type": "text", "content": "Hello"}]}, "sale.order", KEY, resolver=resolver
         )
@@ -278,32 +379,50 @@ class TestCompiler(unittest.TestCase):
     # ----- font, field label, column widths -----
 
     def test_text_font(self):
+        """
+        Summary: Check: text font
+        """
         xml = compile_([{"type": "text", "content": "Hello",
                          "font": {"size": 14, "bold": True, "italic": True, "underline": True}}])
         self.assertIn('<p style="font-size: 14pt; font-weight: bold; font-style: italic; '
                       'text-decoration: underline">Hello</p>', xml)
 
     def test_empty_font_adds_no_style(self):
+        """
+        Summary: Check: empty font adds no style
+        """
         xml = compile_([{"type": "text", "content": "Hello", "font": {"size": None, "bold": False}}])
         self.assertIn("<p>Hello</p>", xml)
 
     def test_invalid_font_rejected(self):
+        """
+        Summary: Check: invalid font rejected
+        """
         for font in ({"size": 200}, {"size": "12"}, {"bold": "yes"}, {"color": "red"}, "bold"):
             with self.assertRaises(compiler.CompileError, msg=font):
                 compile_([{"type": "text", "content": "x", "font": font}])
 
     def test_field_label_and_fonts(self):
+        """
+        Summary: Check: field label and fonts
+        """
         xml = compile_([{"type": "field", "path": "name", "label": "Delivery <no>:",
                          "label_font": {"bold": True}, "font": {"size": 10}}])
         self.assertIn('<span class="o_rs_label" style="font-weight: bold">Delivery &lt;no&gt;:</span>&#160;'
                       '<span t-field="o.name" style="font-size: 10pt"/>', xml)
 
     def test_field_without_label_unchanged(self):
+        """
+        Summary: Check: field without label unchanged
+        """
         xml = compile_([{"type": "field", "path": "name", "label": "  "}])
         self.assertIn('<span t-field="o.name"/>', xml)
         self.assertNotIn("o_rs_label", xml)
 
     def test_table_fonts_and_widths(self):
+        """
+        Summary: Check: table fonts and widths
+        """
         xml = compile_([{
             "type": "table", "source": "order_line",
             "head_font": {"bold": True}, "body_font": {"size": 9},
@@ -315,12 +434,18 @@ class TestCompiler(unittest.TestCase):
         self.assertIn('<td style="font-size: 9pt"><span t-field="line_1.product_uom_qty"/></td>', xml)
 
     def test_table_without_widths_unchanged(self):
+        """
+        Summary: Check: table without widths unchanged
+        """
         xml = compile_([{"type": "table", "source": "order_line",
                          "columns": [{"path": "name", "label": "Description"}]}])
         self.assertIn('<table class="table table-sm">', xml)
         self.assertIn("<th>Description</th>", xml)
 
     def test_invalid_width_rejected(self):
+        """
+        Summary: Check: invalid width rejected
+        """
         for width in (0, 120, "50", True):
             with self.assertRaises(compiler.CompileError, msg=width):
                 compile_([{"type": "table", "source": "order_line",
@@ -330,11 +455,20 @@ class TestCompiler(unittest.TestCase):
     # ----- separator, spacer, page break, columns, margins -----
 
     def _cols(self, n, **extra):
+        """
+        Summary: Columns block with n text columns
+        Parameters: n     - number of columns
+                    extra - other keys of the block
+        Return: Block dict
+        """
         return dict({"type": "columns", "children": [
             {"type": "column", "children": [{"type": "text", "content": "C%d" % i}]} for i in range(n)
         ]}, **extra)
 
     def test_separator_spacer_page_break(self):
+        """
+        Summary: Check: separator spacer page break
+        """
         xml = compile_([
             {"type": "separator", "style": "dashed", "thickness": 2},
             {"type": "spacer", "height": 15},
@@ -346,12 +480,18 @@ class TestCompiler(unittest.TestCase):
         self.assertNotIn("Page break", xml)  # label only in the editor
 
     def test_separator_and_spacer_validation(self):
+        """
+        Summary: Check: separator and spacer validation
+        """
         for block in ({"type": "separator", "style": "double"}, {"type": "separator", "thickness": 9},
                       {"type": "spacer", "height": 0}, {"type": "spacer", "height": "10"}):
             with self.assertRaises(compiler.CompileError, msg=block):
                 compile_([block])
 
     def test_columns_table_with_divider_and_margins(self):
+        """
+        Summary: Check: columns table with divider and margins
+        """
         block = self._cols(3, divider=True, margins={"top": 5})
         block["children"][1]["margins"] = {"left": 3, "right": 3}
         xml = compile_([block])
@@ -362,6 +502,9 @@ class TestCompiler(unittest.TestCase):
         self.assertIn("C2", xml)
 
     def test_columns_count_and_content_validated(self):
+        """
+        Summary: Check: columns count and content validated
+        """
         for block in (self._cols(1), self._cols(5), self._cols(2, divider="yes"),
                       {"type": "columns", "children": [{"type": "text", "content": "x"}] * 2},
                       {"type": "column", "children": []}):
@@ -369,6 +512,9 @@ class TestCompiler(unittest.TestCase):
                 compile_([block])
 
     def test_section_margins(self):
+        """
+        Summary: Check: section margins
+        """
         xml = compile_([{"type": "section", "margins": {"left": 10, "top": 0}, "children": []}])
         self.assertIn('<div style="padding: 0mm 0mm 0mm 10mm">', xml)
         self.assertIn("<div>", compile_([{"type": "section", "margins": {"left": 0}, "children": []}]))
@@ -377,6 +523,9 @@ class TestCompiler(unittest.TestCase):
                 compile_([{"type": "section", "margins": margins, "children": []}])
 
     def test_annotate_columns_are_selectable(self):
+        """
+        Summary: Check: annotate columns are selectable
+        """
         arch = self._annotated([{"type": "section", "children": [self._cols(2)]}])
         self.assertIn('data-rs-path="0.0" data-rs-type="columns"', arch)
         self.assertIn('class="o_rs_cv_block o_rs_cv_column" data-rs-path="0.0.1" data-rs-type="column"', arch)
@@ -384,6 +533,9 @@ class TestCompiler(unittest.TestCase):
         etree_ok(arch)
 
     def test_annotate_page_break_label(self):
+        """
+        Summary: Check: annotate page break label
+        """
         arch = self._annotated([{"type": "page_break"}])
         self.assertIn("Page break", arch)
 
@@ -391,9 +543,15 @@ class TestCompiler(unittest.TestCase):
     # ----- text alignment -----
 
     def test_document_is_left_aligned(self):
+        """
+        Summary: Check: document is left aligned
+        """
         self.assertIn('<div class="page" style="text-align: left">', compile_([]))
 
     def test_align_on_text_section_columns(self):
+        """
+        Summary: Check: align on text section columns
+        """
         cols = self._cols(2, align="right")
         cols["children"][0]["align"] = "justify"
         xml = compile_([{"type": "section", "align": "left", "children": [
@@ -408,6 +566,9 @@ class TestCompiler(unittest.TestCase):
         self.assertIn("vertical-align: top; text-align: justify", xml)
 
     def test_table_and_column_align(self):
+        """
+        Summary: Check: table and column align
+        """
         xml = compile_([{"type": "table", "source": "order_line", "align": "center", "columns": [
             {"path": "name", "label": "Description", "align": "left"},
             {"path": "product_uom_qty", "label": "Qty"},
@@ -418,11 +579,17 @@ class TestCompiler(unittest.TestCase):
         self.assertIn('<th style="text-align: center">Qty</th>', xml)  # as the table
 
     def test_text_line_breaks(self):
+        """
+        Summary: Check: text line breaks
+        """
         xml = compile_([{"type": "text", "content": "Line 1\nLine <2>\r\nLine 3"}])
         self.assertIn("<p>Line 1<br/>Line &lt;2&gt;<br/>Line 3</p>", xml)
         self.assertIn("<p>One line</p>", compile_([{"type": "text", "content": "One line"}]))
 
     def test_table_margins(self):
+        """
+        Summary: Check: table margins
+        """
         table = {"type": "table", "source": "order_line", "columns": [{"path": "name"}]}
         self.assertNotIn("padding", compile_([dict(table, margins={"top": 0})]))
         xml = compile_([dict(table, margins={"top": 2, "left": 5})])
@@ -433,11 +600,17 @@ class TestCompiler(unittest.TestCase):
     # ----- section label and borders -----
 
     def test_section_without_label_and_borders_unchanged(self):
+        """
+        Summary: Check: section without label and borders unchanged
+        """
         xml = compile_([{"type": "section", "margins": {"left": 10}, "title": {"text": " "},
                          "border": {"sides": []}, "children": []}])
         self.assertIn('<div style="padding: 0mm 0mm 0mm 10mm">\n</div>', xml)
 
     def test_section_label_bar(self):
+        """
+        Summary: Check: section label bar
+        """
         xml = compile_([{"type": "section", "margins": {"left": 5}, "align": "right", "children": [
             {"type": "text", "content": "x"}],
             "title": {"text": "Customer", "translations": {"it_IT": "Cliente"},
@@ -450,6 +623,9 @@ class TestCompiler(unittest.TestCase):
                       '<div style="padding: 0mm 0mm 0mm 5mm">\n<p>x</p>\n</div>\n</div>', xml)
 
     def test_section_borders(self):
+        """
+        Summary: Check: section borders
+        """
         xml = compile_([{"type": "section", "children": [],
                          "border": {"sides": ["top", "bottom"], "style": "double", "width": 3}}])
         self.assertIn('<div style="border-top: 3px double #333333; border-bottom: 3px double #333333">', xml)
@@ -459,6 +635,9 @@ class TestCompiler(unittest.TestCase):
                       "border-bottom: 1px solid #ff0000; border-left: 1px solid #ff0000", xml)
 
     def test_section_label_and_borders_validated(self):
+        """
+        Summary: Check: section label and borders validated
+        """
         for extra in ({"title": {"text": "x", "background": "red"}},
                       {"title": {"text": "x", "color": "#12345"}},
                       {"title": "x"},
@@ -470,6 +649,9 @@ class TestCompiler(unittest.TestCase):
                 compile_([dict({"type": "section", "children": []}, **extra)])
 
     def test_section_label_selectable_in_editor(self):
+        """
+        Summary: Check: section label selectable in editor
+        """
         arch = self._annotated([{"type": "section", "children": [],
                                  "title": {"text": "Customer"}, "border": {"sides": ["top"]}}])
         self.assertIn('data-rs-path="0" data-rs-type="section"', arch)
@@ -479,6 +661,9 @@ class TestCompiler(unittest.TestCase):
     # ----- section: source, size, position in the page -----
 
     def test_section_source_and_use_document(self):
+        """
+        Summary: Check: section source and use document
+        """
         xml = compile_([{"type": "section", "source": "partner_id", "children": [
             {"type": "field", "path": "name"},
             {"type": "field", "path": "amount_total", "use_document": True}]}])
@@ -496,6 +681,9 @@ class TestCompiler(unittest.TestCase):
             compile_([{"type": "field", "path": "name", "use_document": "yes"}])
 
     def test_section_width_and_position(self):
+        """
+        Summary: Check: section width and position
+        """
         xml = compile_([{"type": "section", "width": {"mode": "percent", "value": 50},
                          "halign": "right", "children": []}])
         self.assertIn('<div style="width: 50%; box-sizing: border-box; margin-left: auto">', xml)
@@ -508,6 +696,9 @@ class TestCompiler(unittest.TestCase):
                 compile_([{"type": "section", "width": width, "children": []}])
 
     def test_section_height_and_vertical_alignment(self):
+        """
+        Summary: Check: section height and vertical alignment
+        """
         xml = compile_([{"type": "section", "height": 40, "valign": "middle", "margins": {"left": 2},
                          "title": {"text": "Shipping"}, "children": [{"type": "text", "content": "x"}]}])
         self.assertIn('<div style="display: table; width: 100%; height: 40mm; border-collapse: collapse">', xml)
@@ -516,6 +707,9 @@ class TestCompiler(unittest.TestCase):
         etree_ok(xml)
 
     def test_section_repeated_on_every_page(self):
+        """
+        Summary: Check: section repeated on every page
+        """
         xml = compile_([{"type": "section", "position": "footer", "height": 30, "class": "small",
                          "children": [{"type": "field", "path": "name"}]}])
         self.assertIn('class="small o_rs_page_footer"', xml)
@@ -530,6 +724,13 @@ class TestCompiler(unittest.TestCase):
     # ----- grid -----
 
     def _grid(self, rows=2, cols=3, **extra):
+        """
+        Summary: Grid block with empty cells covering every position
+        Parameters: rows  - number of rows
+                    cols  - number of columns
+                    extra - other keys of the block
+        Return: Block dict
+        """
         cells = [{"type": "cell", "row": r, "col": c, "children": []}
                  for r in range(rows) for c in range(cols)]
         return dict({"type": "grid", "columns": [{"width": round(100 / cols)} for _c in range(cols)],
@@ -537,6 +738,9 @@ class TestCompiler(unittest.TestCase):
                      "children": cells}, **extra)
 
     def test_grid_cells_with_blocks_and_merge(self):
+        """
+        Summary: Check: grid cells with blocks and merge
+        """
         grid = self._grid(rows=2, cols=3)
         # first row: a cell over two columns, then one cell; second row: three cells
         grid["children"] = [
@@ -557,6 +761,9 @@ class TestCompiler(unittest.TestCase):
         etree_ok(xml)
 
     def test_grid_borders_scheme_and_own_sides(self):
+        """
+        Summary: Check: grid borders scheme and own sides
+        """
         grid = self._grid(rows=2, cols=2, border={"preset": "outer", "width": 2})
         grid["children"][3]["borders"] = {"bottom": True, "top": False}
         xml = compile_([grid])
@@ -568,6 +775,9 @@ class TestCompiler(unittest.TestCase):
         self.assertNotIn("border-right", tds[3])
 
     def test_grid_validated(self):
+        """
+        Summary: Check: grid validated
+        """
         overlap = self._grid(rows=1, cols=2)
         overlap["children"][0]["colspan"] = 2
         hole = self._grid(rows=1, cols=2)
@@ -582,6 +792,9 @@ class TestCompiler(unittest.TestCase):
             compile_([{"type": "cell", "row": 0, "col": 0, "children": []}])
 
     def test_grid_cells_selectable_in_editor(self):
+        """
+        Summary: Check: grid cells selectable in editor
+        """
         arch = self._annotated([self._grid(rows=1, cols=2)])
         self.assertIn('class="o_rs_cv_block o_rs_cv_cell" data-rs-path="0.1" data-rs-type="cell"', arch)
         self.assertIn("Empty cell", arch)
@@ -590,6 +803,9 @@ class TestCompiler(unittest.TestCase):
     # ----- vertical position of the blocks -----
 
     def test_vpos_in_grid_cell_with_row_heights(self):
+        """
+        Summary: Check: vpos in grid cell with row heights
+        """
         grid = self._grid(rows=1, cols=1)
         grid["rows"] = [{"height": 20}]
         grid["children"][0]["margins"] = {"top": 1, "bottom": 1}
@@ -612,6 +828,9 @@ class TestCompiler(unittest.TestCase):
         self.assertNotIn("o_rs_slots", compile_([grid]))
 
     def test_vpos_in_section_with_height(self):
+        """
+        Summary: Check: vpos in section with height
+        """
         xml = compile_([{"type": "section", "height": 30, "title": {"text": "Box"}, "children": [
             {"type": "text", "content": "Caption"},
             {"type": "text", "content": "Value", "vpos": "bottom"}]}])
@@ -622,6 +841,9 @@ class TestCompiler(unittest.TestCase):
             compile_([{"type": "text", "content": "x", "vpos": "baseline"}])
 
     def test_column_vertical_alignment(self):
+        """
+        Summary: Check: column vertical alignment
+        """
         cols = self._cols(2)
         cols["children"][1]["valign"] = "bottom"
         xml = compile_([cols])
@@ -631,11 +853,19 @@ class TestCompiler(unittest.TestCase):
     # ----- table style -----
 
     def _table(self, **extra):
+        """
+        Summary: Table block on the order lines with description and quantity
+        Parameters: extra - other keys of the block
+        Return: Block dict
+        """
         return dict({"type": "table", "source": "order_line", "columns": [
             {"path": "name", "label": "Description"},
             {"path": "product_uom_qty", "label": "Qty"}]}, **extra)
 
     def test_table_header_and_rows_style(self):
+        """
+        Summary: Check: table header and rows style
+        """
         xml = compile_([self._table(style={
             "head": {"background": "#000080", "color": "#ffffff", "height": 8},
             "rows": {"background": "#ffffff", "height": 6, "valign": "middle"}})])
@@ -644,6 +874,9 @@ class TestCompiler(unittest.TestCase):
                       '<span t-field="line_1.name"/></td>', xml)
 
     def test_table_alternate_rows_and_column_wins(self):
+        """
+        Summary: Check: table alternate rows and column wins
+        """
         table = self._table(style={"rows": {"alt_background": "#eeeeee"}})
         table["columns"][1]["background"] = "#ffff00"
         xml = compile_([table])
@@ -655,6 +888,9 @@ class TestCompiler(unittest.TestCase):
         etree_ok(xml)
 
     def test_table_border_presets(self):
+        """
+        Summary: Check: table border presets
+        """
         line = "1px solid #333333"
         cases = {
             "all": ('<th style="border: %s">' % line, '<td style="border: %s">' % line),
@@ -675,6 +911,9 @@ class TestCompiler(unittest.TestCase):
                       'border: 3px double #ff0000">', xml)
 
     def test_table_column_borders(self):
+        """
+        Summary: Check: table column borders
+        """
         table = self._table(style={"borders": {"width": 2}})
         table["columns"][0]["border_right"] = True
         xml = compile_([table])
@@ -683,6 +922,9 @@ class TestCompiler(unittest.TestCase):
         self.assertIn('style="border-collapse: collapse"', xml)
 
     def test_table_style_validated(self):
+        """
+        Summary: Check: table style validated
+        """
         for style in ({"head": {"background": "blue"}}, {"rows": {"valign": "baseline"}},
                       {"rows": {"height": 500}}, {"head": {"height": -1}}, {"borders": {"preset": "diagonal"}},
                       {"borders": {"style": "groove"}}, {"other": 1}, "x"):
@@ -696,6 +938,9 @@ class TestCompiler(unittest.TestCase):
     # ----- languages -----
 
     def test_translations_choose_text_by_lang(self):
+        """
+        Summary: Check: translations choose text by lang
+        """
         xml = compile_([
             {"type": "text", "content": "Hello\nWorld", "translations": {"it_IT": "Ciao\nMondo", "fr_FR": ""}},
             {"type": "field", "path": "name", "label": "Order", "label_translations": {"it_IT": "Ordine"}},
@@ -711,6 +956,9 @@ class TestCompiler(unittest.TestCase):
                       "<t t-else=\"\">Qty</t>", xml)
 
     def test_translations_validated(self):
+        """
+        Summary: Check: translations validated
+        """
         for block in ({"type": "text", "content": "x", "translations": {"it' or 1": "y"}},
                       {"type": "text", "content": "x", "translations": {"it_IT": 3}},
                       {"type": "text", "content": "x", "translations": ["it_IT"]},
@@ -721,6 +969,9 @@ class TestCompiler(unittest.TestCase):
             compiler.compile_definition({"base_lang": "x'y", "children": []}, "sale.order", KEY, resolver=resolver)
 
     def test_print_lang_uses_document_template(self):
+        """
+        Summary: Check: print lang uses document template
+        """
         definition = {"print_lang": {"enabled": True, "field": "partner_id"},
                       "children": [{"type": "field", "path": "name"}]}
         templates = compiler.compile_templates(definition, "sale.order", KEY, resolver=resolver)
@@ -738,6 +989,9 @@ class TestCompiler(unittest.TestCase):
                                                         resolver=resolver, annotate=True)), 1)
 
     def test_print_lang_field_must_be_partner(self):
+        """
+        Summary: Check: print lang field must be partner
+        """
         for field in ("name", "order_line", "missing", "partner_id.name"):
             with self.assertRaises(compiler.CompileError, msg=field):
                 compiler.compile_templates({"print_lang": {"enabled": True, "field": field}, "children": []},
@@ -745,6 +999,9 @@ class TestCompiler(unittest.TestCase):
 
     def test_field_align(self):
         # Without alignment the field stays inline, as before.
+        """
+        Summary: Check: field align
+        """
         self.assertIn('<span t-field="o.name"/>', compile_([{"type": "field", "path": "name"}]))
         xml = compile_([
             {"type": "field", "path": "name", "align": "right"},
@@ -762,6 +1019,9 @@ class TestCompiler(unittest.TestCase):
     # ----- translation of messages -----
 
     def test_messages_are_marked_and_translatable(self):
+        """
+        Summary: Check: messages are marked and translatable
+        """
         italian = {
             "Invalid field path: %r": "Percorso di campo non valido: %r",
             "Empty column": "Colonna vuota",
@@ -788,6 +1048,9 @@ class TestCompiler(unittest.TestCase):
         self.assertIn("Colonna vuota", arch)
 
     def test_invalid_align_rejected(self):
+        """
+        Summary: Check: invalid align rejected
+        """
         for block in ({"type": "text", "content": "x", "align": "middle"},
                       {"type": "section", "align": 1, "children": []},
                       {"type": "table", "source": "order_line",
@@ -797,7 +1060,10 @@ class TestCompiler(unittest.TestCase):
 
 
 def etree_ok(arch):
-    """The annotated template is well formed XML."""
+    """
+    Summary: The annotated template is well formed XML
+    Parameters: arch - template text
+    """
     import xml.dom.minidom
     xml.dom.minidom.parseString(arch)
 
@@ -809,12 +1075,21 @@ class TemplateRefTest(unittest.TestCase):
     }
 
     def compile_(self, children, annotate=False, templates=TEMPLATES.get):
+        """
+        Summary: Compile blocks on sale.order with the test resolver
+        Parameters: children - blocks of the page
+                    others   - layout, annotate or templates, depending on the test class
+        Return: String with the templates
+        """
         return compiler.compile_definition(
             {"children": children}, "sale.order", KEY, resolver=resolver,
             annotate=annotate, templates=templates,
         )
 
     def test_same_model_and_link(self):
+        """
+        Summary: Check: same model and link
+        """
         xml = self.compile_([{"type": "template", "template_id": 7}])
         self.assertIn('<t t-call="report_studio.rs_template_7"><t t-set="o" t-value="o"/></t>', xml)
         xml = self.compile_([{"type": "template", "template_id": 8, "link": "partner_id"}])
@@ -823,6 +1098,9 @@ class TemplateRefTest(unittest.TestCase):
         etree_ok(xml)
 
     def test_errors(self):
+        """
+        Summary: Check: errors
+        """
         bad = [
             [{"type": "template", "template_id": 9}],                      # unknown
             [{"type": "template", "template_id": "7"}],                    # not an id
@@ -837,6 +1115,9 @@ class TemplateRefTest(unittest.TestCase):
             self.compile_([{"type": "template", "template_id": 7}], templates=None)
 
     def test_annotated_label_and_fragment(self):
+        """
+        Summary: Check: annotated label and fragment
+        """
         xml = self.compile_([{"type": "template", "template_id": 7}], annotate=True)
         self.assertIn('data-rs-type="template"', xml)
         self.assertIn("Template: Letterhead", xml)
@@ -864,6 +1145,9 @@ LAYOUT = {"children": [
 
 class LayoutTest(unittest.TestCase):
     def test_layout_structure(self):
+        """
+        Summary: Check: layout structure
+        """
         xml = compiler.compile_layout(LAYOUT, "report_studio.rs_layout_1", resolver=resolver)
         etree_ok(xml)
         for part in ('t-name="report_studio.rs_layout_1"', '<t t-set="rs_company" t-value="company"/>',
@@ -882,6 +1166,9 @@ class LayoutTest(unittest.TestCase):
         self.assertIn('<span>1</span> / <span>1</span>', main[1][1])
 
     def test_layout_rules(self):
+        """
+        Summary: Check: layout rules
+        """
         bad = [
             {"children": [{"type": "text", "content": "x"}] + LAYOUT["children"]},   # block at root
             {"children": LAYOUT["children"][:2]},                                    # no document content
@@ -897,6 +1184,9 @@ class LayoutTest(unittest.TestCase):
             compile_([{"type": "doc_content"}])
 
     def test_company_colors_and_address(self):
+        """
+        Summary: Check: company colors and address
+        """
         xml = compile_([{"type": "section", "border": {"sides": ["top"], "color": "primary"},
                          "children": [{"type": "text", "content": "x"}]}])
         self.assertIn("{{rs_company.primary_color or '#000000'}}", xml)
@@ -913,6 +1203,9 @@ class LayoutTest(unittest.TestCase):
 
 class ShapeTest(unittest.TestCase):
     def test_parametric_shapes(self):
+        """
+        Summary: Check: parametric shapes
+        """
         for shape in ("wave", "bubbles", "diagonal", "band"):
             xml = compile_([{"type": "shape", "shape": shape, "height": 30, "color": "secondary",
                              "color2": "#ff0000", "opacity": 0.5, "flip": True, "mirror": True}])
@@ -927,6 +1220,9 @@ class ShapeTest(unittest.TestCase):
                 compile_([dict({"type": "shape", "shape": "wave"}, **bad)])
 
     def test_svg_is_cleaned(self):
+        """
+        Summary: Check: svg is cleaned
+        """
         svg = ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
                'width="200" height="100" onload="alert(1)">'
                '<script>alert(1)</script><foreignObject><div>x</div></foreignObject>'
@@ -955,6 +1251,9 @@ class ShapeTest(unittest.TestCase):
 class LayoutTablesTest(unittest.TestCase):
     def test_layout_tables_are_marked(self):
         # report.scss removes the phantom borders of wkhtmltopdf on these tables
+        """
+        Summary: Check: layout tables are marked
+        """
         xml = compile_([{"type": "columns", "children": [
             {"type": "column", "children": []}, {"type": "column", "children": []}]}])
         self.assertIn('<table class="o_rs_columns"', xml)

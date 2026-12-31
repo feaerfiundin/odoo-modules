@@ -16,6 +16,11 @@ _logger = logging.getLogger(__name__)
 
 
 def migrate(cr, version):
+    """
+    Summary: See the module docstring
+    Parameters: cr      - database cursor
+                version - installed version of the module
+    """
     cr.execute("SELECT to_regclass('rs_block')")
     if not cr.fetchone()[0]:
         return

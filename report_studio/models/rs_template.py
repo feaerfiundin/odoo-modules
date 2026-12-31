@@ -11,7 +11,11 @@ TEMPLATE_KEY = "report_studio.rs_template_%s"
 
 
 def _template_ids(definition):
-    """Ids of the templates referenced by a definition (JSON string)."""
+    """
+    Summary: Ids of the templates referenced by a definition
+    Parameters: definition - JSON string, possibly invalid or empty
+    Return: Set of ids
+    """
     try:
         children = json.loads(definition or "{}").get("children") or []
     except (TypeError, ValueError, AttributeError):
@@ -44,7 +48,11 @@ class RsReport(models.Model):
     # ----- stable QWeb template -----
 
     def _template_info(self, template_id):
-        """Compiler callback: key, model and name of a template (None if missing)."""
+        """
+        Summary: Compiler callback: key, model and name of a template
+        Parameters: template_id - id of the rs.report of kind template
+        Return: Dict {key, model, name}, None if missing
+        """
         template = self.sudo().with_context(active_test=False).browse(template_id).exists()
         if not template or template.report_kind != "template":
             return None
@@ -57,7 +65,9 @@ class RsReport(models.Model):
         }
 
     def _sync_template_view(self):
-        """Point the stable QWeb template to the active version."""
+        """
+        Summary: Point the stable QWeb template to the active version
+        """
         for template in self.sudo().filtered(lambda r: r.report_kind == "template"):
             key = TEMPLATE_KEY % template.id
             try:
@@ -81,13 +91,21 @@ class RsReport(models.Model):
                 )
 
     def write(self, vals):
+        """
+        Summary: Write; a new active version updates the stable template
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         result = super().write(vals)
         if "current_version_id" in vals:
             self._sync_template_view()
         return result
 
     def _reports_using_templates(self):
-        """Reports whose active version or draft references these templates."""
+        """
+        Summary: Reports whose versions or draft reference these templates
+        Return: rs.report
+        """
         ids = set(self.ids)
         users = self.browse()
         reports = self.sudo().with_context(active_test=False).search([("report_kind", "=", "report")])
@@ -98,6 +116,11 @@ class RsReport(models.Model):
         return users
 
     def unlink(self):
+        """
+        Summary: Delete; a template only when no other report uses it (raise UserError),
+                 with its stable QWeb template
+        Return: The result of the core method
+        """
         templates = self.filtered(lambda r: r.report_kind == "template")
         if templates:
             # Reports deleted together with the template do not count.
@@ -119,8 +142,12 @@ class RsReport(models.Model):
 
     @api.model
     def get_templates_for_model(self, report_model):
-        """Active templates usable in a report of report_model: same model, or
-        reached by a many2one field of the report model ("links")."""
+        """
+        Summary: Active templates usable in a report of report_model: same model, or
+                 reached by a many2one field of the report model ("links")
+        Parameters: report_model - technical name of the report model
+        Return: List of dicts describing the templates and their links
+        """
         if report_model not in self.env:
             return []
         fields_info = self.env[report_model].fields_get(attributes=["type", "relation", "string"])
@@ -151,8 +178,14 @@ class RsReport(models.Model):
 
     @api.model
     def create_template_from_editor(self, name, model_name, children):
-        """"Save as Template": the blocks of the page become a new template
-        (template references are left out: a template cannot contain them)."""
+        """
+        Summary: "Save as Template": the blocks of the page become a new template
+                 (template references are left out: a template cannot contain them)
+        Parameters: name       - name of the template
+                    model_name - technical name of the model
+                    children   - blocks of the page
+        Return: Id of the new template
+        """
         if not (name or "").strip():
             raise UserError(self.env._("Enter the name of the template."))
         if isinstance(children, str):

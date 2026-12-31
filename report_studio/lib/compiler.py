@@ -207,7 +207,11 @@ class _Term(str):
 
 
 def _(message):
-    """Mark a message for translation; it is translated by the caller."""
+    """
+    Summary: Mark a message for translation; it is translated by the caller
+    Parameters: message - English text
+    Return: _Term wrapping the text
+    """
     return _Term(message)
 
 
@@ -220,6 +224,11 @@ MARGIN_LABELS = {
 
 
 def _identity(text):
+    """
+    Summary: Default gettext: the text unchanged
+    Parameters: text - text to translate
+    Return: The same text
+    """
     return text
 
 
@@ -231,12 +240,28 @@ class CompileError(ValueError):
     """
 
     def __init__(self, message, *args):
+        """
+        Summary: Compile error with its message and the values to put in it
+        Parameters: message - English message, possibly with %s / %(name)s
+                    args    - values of the message (a dict for named values)
+        """
         super().__init__(message, *args)
         self.message = message
         self.args_values = args
 
     def translate(self, gettext=_identity):
+        """
+        Summary: Message with its values, translated with gettext (the values that
+                 are _Term are translated too)
+        Parameters: gettext - translation function, default none
+        Return: String
+        """
         def value(arg):
+            """
+            Summary: A value of the message, translated if it is a _Term
+            Parameters: arg - value
+            Return: The value to put in the message
+            """
             return gettext(arg) if isinstance(arg, _Term) else arg
 
         text = gettext(self.message)
@@ -248,12 +273,25 @@ class CompileError(ValueError):
         return text % tuple(value(arg) for arg in args)
 
     def __str__(self):
+        """
+        Summary: English message with its values
+        Return: String
+        """
         return self.translate()
 
 
 class _Context:
     def __init__(self, resolver, annotate=False, gettext=None, root_model=None, templates=None,
                  layout=False):
+        """
+        Summary: State shared by the compile functions
+        Parameters: resolver   - callable (model, path) -> (type, comodel) | None, or None
+                    annotate   - mark the blocks for the visual view of the editor
+                    gettext    - translates the messages, default none
+                    root_model - technical name of the report model
+                    templates  - callable for the template blocks, None inside a template
+                    layout     - True when compiling a document layout
+        """
         self.resolver = resolver
         self.templates = templates
         # Document layout: zones allowed, company fields guarded (the preview
@@ -265,15 +303,31 @@ class _Context:
         self._counter = 0
 
     def new_var(self, prefix="line"):
+        """
+        Summary: New unique QWeb variable name (for the loops of tables)
+        Parameters: prefix - start of the name
+        Return: String, e.g. "line_3"
+        """
         self._counter += 1
         return "%s_%d" % (prefix, self._counter)
 
 
 def _attr(value):
+    """
+    Summary: Value escaped for a double-quoted XML attribute
+    Parameters: value - text
+    Return: Markup
+    """
     return escape(value, {'"': "&quot;"})
 
 
 def _css_attr(css_class):
+    """
+    Summary: class attribute of the user's CSS classes; raise CompileError for
+             characters that are not allowed
+    Parameters: css_class - classes separated by spaces, None or blank for none
+    Return: String, ' class="..."' or ""
+    """
     # No class: None or an empty/blank string (the editor default).
     if css_class is None or (isinstance(css_class, str) and not css_class.strip()):
         return ""
@@ -283,7 +337,11 @@ def _css_attr(css_class):
 
 
 def _font_css(font):
-    """CSS declarations from a validated font object ("" when none)."""
+    """
+    Summary: CSS declarations from a validated font object ("" when none)
+    Parameters: font - dict with size, flags and color, or None
+    Return: String of CSS declarations
+    """
     if font is None:
         return ""
     if not isinstance(font, dict):
@@ -319,11 +377,25 @@ def _font_css(font):
 
 
 def _style_attr(*declarations):
+    """
+    Summary: style attribute from CSS declarations, the empty ones skipped
+    Parameters: declarations - CSS declarations, "" for none
+    Return: String, ' style="..."' or "" when every declaration is empty
+    """
     css = "; ".join(d for d in declarations if d)
     return ' style="%s"' % _attr(css) if css else ""
 
 
 def _number(value, low, high, what):
+    """
+    Summary: A number between low and high; raise CompileError otherwise (booleans are
+             not numbers)
+    Parameters: value - value of the definition
+                low   - lowest value allowed
+                high  - highest value allowed
+                what  - name of the value, for the error
+    Return: The number
+    """
     if (
         isinstance(value, bool)
         or not isinstance(value, int | float)
@@ -337,7 +409,11 @@ def _number(value, low, high, what):
 
 
 def _align_css(align):
-    """text-align from a validated alignment ("" when missing: inherited)."""
+    """
+    Summary: text-align from a validated alignment ("" when missing: inherited)
+    Parameters: align - left, center, right, justify or None
+    Return: String, CSS declaration or ""
+    """
     if align in (None, ""):
         return ""
     if align not in ALIGNS:
@@ -346,7 +422,11 @@ def _align_css(align):
 
 
 def _margins_css(margins):
-    """Padding from the margins in mm ("" when missing or all zero)."""
+    """
+    Summary: Padding from the margins in mm ("" when missing or all zero)
+    Parameters: margins - dict with top, right, bottom, left in mm, or None
+    Return: String, CSS declaration or ""
+    """
     if margins is None:
         return ""
     if not isinstance(margins, dict) or set(margins) - set(MARGIN_SIDES):
@@ -361,6 +441,12 @@ def _margins_css(margins):
 
 
 def _column_width(column):
+    """
+    Summary: CSS width of a column; raise CompileError for a width outside 0-100 %
+             or a 'locked' that is not a boolean
+    Parameters: column - column dict with optional width (percent) and locked
+    Return: String, e.g. "width: 20%", or "" without width
+    """
     width = column.get("width")
     if width is None:
         return ""
@@ -376,7 +462,14 @@ def _column_width(column):
 
 
 def _check_path(path, model, ctx):
-    """Validate a field path and return (type, comodel)."""
+    """
+    Summary: Validate a field path (syntax, then on the model with the resolver);
+             raise CompileError when it is not valid
+    Parameters: path  - dotted field path, e.g. "partner_id.name"
+                model - technical name of the model, None to check the syntax only
+                ctx   - compile context (_Context)
+    Return: Tuple (type, comodel) of the last field, (None, None) without resolver
+    """
     if not isinstance(path, str) or not FIELD_PATH_RE.match(path):
         raise CompileError(_("Invalid field path: %r"), path)
     if ctx.resolver is None or model is None:
@@ -391,7 +484,14 @@ def _check_path(path, model, ctx):
 
 
 def _translations(value, limit, what):
-    """Validated translations {language code: text}, without the empty ones."""
+    """
+    Summary: Validated translations {language code: text}, without the empty ones;
+             raise CompileError for invalid codes or texts
+    Parameters: value - dict of translations, or None
+                limit - maximum length of a text
+                what  - name of the value, for the error
+    Return: Dict
+    """
     if value is None:
         return {}
     if not isinstance(value, dict) or len(value) > MAX_LANGS:
@@ -411,7 +511,13 @@ def _translations(value, limit, what):
 
 
 def _by_lang(base, translations, render):
-    """QWeb choosing the text in the print language (rs_lang); base when missing."""
+    """
+    Summary: QWeb choosing the text in the print language (rs_lang); base when missing
+    Parameters: base         - text in the main language
+                translations - dict {language code: text}
+                render       - function turning a text into QWeb
+    Return: String of QWeb
+    """
     if not translations:
         return render(base)
     parts = []
@@ -425,20 +531,39 @@ def _by_lang(base, translations, render):
 
 
 def _text_html(text):
-    """Static text: escaped, line breaks as <br/>."""
+    """
+    Summary: Static text: escaped, line breaks as <br/>
+    Parameters: text - text typed by the user
+    Return: String of HTML
+    """
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     return "<br/>".join(escape(line) for line in lines)
 
 
 def _literal(value):
+    """
+    Summary: Python literal of a comparison value, for a QWeb expression; raise
+             CompileError for other types
+    Parameters: value - None, boolean, number or string
+    Return: String, repr of the value
+    """
     if value is None or isinstance(value, bool | int | float | str):
         return repr(value)
     raise CompileError(_("Comparison value not allowed: %r"), value)
 
 
 def _render_children_parts(children, model, var, depth, ctx, tree_path=""):
-    """Rendered children as [(vpos, lines)]: vpos is the own vertical position
-    of the block in its container (top, middle, bottom, "" = the container's)."""
+    """
+    Summary: Rendered children as [(vpos, lines)]: vpos is the own vertical position
+             of the block in its container (top, middle, bottom, "" = the container's)
+    Parameters: children  - list of block dicts
+                model     - technical name of the model the block reads (None without resolver)
+                var       - QWeb variable of the current record (e.g. "o")
+                depth     - nesting depth of the block
+                ctx       - compile context (_Context)
+                tree_path - path of the block in the definition, marked in the editor
+    Return: List of tuples (vpos, list of QWeb lines)
+    """
     if not isinstance(children, list):
         raise CompileError(_("'children' must be a list"))
     if len(children) > MAX_CHILDREN:
@@ -465,6 +590,16 @@ def _render_children_parts(children, model, var, depth, ctx, tree_path=""):
 
 
 def _render_children(children, model, var, depth, ctx, tree_path=""):
+    """
+    Summary: Rendered children one after the other
+    Parameters: children  - list of block dicts
+                model     - technical name of the model the block reads (None without resolver)
+                var       - QWeb variable of the current record (e.g. "o")
+                depth     - nesting depth of the block
+                ctx       - compile context (_Context)
+                tree_path - path of the block in the definition, marked in the editor
+    Return: List of QWeb lines
+    """
     lines = []
     for _vpos, block_lines in _render_children_parts(
         children, model, var, depth, ctx, tree_path
@@ -474,12 +609,17 @@ def _render_children(children, model, var, depth, ctx, tree_path=""):
 
 
 def _slots(parts, default, height, padding=""):
-    """Blocks placed at the top, middle or bottom of a container of known height.
-
-    A box of that height (relative position): top blocks in the flow, bottom
-    ones absolute at the bottom, middle ones centered by a CSS table as tall
-    as the box (the same result in wkhtmltopdf and in the editor). None when
-    no block has its own position or the height is unknown.
+    """
+    Summary: Blocks placed at the top, middle or bottom of a container of known height.
+             A box of that height (relative position): top blocks in the flow, bottom
+             ones absolute at the bottom, middle ones centered by a CSS table as tall as
+             the box (the same result in wkhtmltopdf and in the editor)
+    Parameters: parts   - list of (vpos, lines) from _render_children_parts
+                default - vertical position of the blocks without their own
+                height  - height of the container in mm, None when unknown
+                padding - CSS padding of the container
+    Return: List of QWeb lines, or None when no block has its own position or the
+            height is unknown
     """
     if not height or not any(vpos for vpos, _lines in parts):
         return None
@@ -505,7 +645,11 @@ def _slots(parts, default, height, padding=""):
 
 
 def _margin_values(margins):
-    """[top, right, bottom, left] in mm (zeros when missing)."""
+    """
+    Summary: Margins as numbers, zeros when missing
+    Parameters: margins - dict with top, right, bottom, left in mm, or None
+    Return: List [top, right, bottom, left] in mm
+    """
     if not margins:
         return [0, 0, 0, 0]
     _margins_css(margins)  # validation
@@ -513,14 +657,32 @@ def _margin_values(margins):
 
 
 def _empty_placeholder(children, ctx, text):
-    """In the editor an empty container invites to add blocks."""
+    """
+    Summary: In the editor an empty container invites to add blocks
+    Parameters: children - blocks of the container
+                ctx      - compile context (_Context)
+                text     - text of the invitation
+    Return: List of HTML lines, empty when the container has blocks or outside the
+            editor
+    """
     if ctx.annotate and not children:
         return ['<div class="o_rs_cv_empty">%s</div>' % escape(ctx.gettext(text))]
     return []
 
 
 def _render_annotated(block, model, var, depth, ctx, tree_path):
-    """Block for the visual view: wrapped and marked, errors as placeholders."""
+    """
+    Summary: Block for the visual view: wrapped and marked with its path, errors shown
+             as placeholders instead of raised
+    Parameters:
+                block     - block dict of the definition
+                model     - technical name of the model the block reads (None without resolver)
+                var       - QWeb variable of the current record (e.g. "o")
+                depth     - nesting depth of the block
+                ctx       - compile context (_Context)
+                tree_path - path of the block in the definition, marked in the editor
+    Return: List of QWeb lines
+    """
     btype = block.get("type") if isinstance(block, dict) else None
     # A field is inline, unless it has its own alignment (then it is a block).
     tag = "span" if btype == "field" and not block.get("align") else "div"
@@ -544,6 +706,19 @@ def _render_annotated(block, model, var, depth, ctx, tree_path):
 
 
 def _render_block(block, model, var, depth, ctx, tree_path=""):
+    """
+    Summary: QWeb of one block by its type (section, template, shape, text, field,
+             image, table, grid, columns, condition, ...); raise CompileError for an
+             unknown type, a block that is not an object or too deep a nesting
+    Parameters:
+                block     - block dict of the definition
+                model     - technical name of the model the block reads (None without resolver)
+                var       - QWeb variable of the current record (e.g. "o")
+                depth     - nesting depth of the block
+                ctx       - compile context (_Context)
+                tree_path - path of the block in the definition, marked in the editor
+    Return: List of QWeb lines
+    """
     if depth > MAX_DEPTH:
         raise CompileError(_("Maximum block depth exceeded"))
     if not isinstance(block, dict):
@@ -756,12 +931,22 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
 
 
 def _svg_local(tag):
+    """
+    Summary: Local name of an SVG tag, without namespace, in lower case
+    Parameters: tag - tag of an ElementTree element (comments have none)
+    Return: String, "" for elements without a tag name
+    """
     return tag.rsplit("}", 1)[-1].lower() if isinstance(tag, str) else ""
 
 
 def _clean_svg(text, recolor=None):
-    """Imported SVG without scripts, events, external links and entities;
-    recolor: fill / stroke colors replaced by this color."""
+    """
+    Summary: Imported SVG without scripts, events, external links and entities; raise
+             CompileError when it is not a valid SVG
+    Parameters: text    - SVG source
+                recolor - color replacing fill / stroke colors, or None
+    Return: String, the cleaned SVG
+    """
     if not isinstance(text, str) or not text.strip():
         raise CompileError(_("The SVG image is empty"))
     if len(text) > MAX_SVG:
@@ -827,7 +1012,16 @@ def _clean_svg(text, recolor=None):
 
 
 def _shape_svg(shape, color, color2, opacity, flip, mirror):
-    """Parametric shape on a 1000 x 100 box, stretched to the block."""
+    """
+    Summary: Parametric shape on a 1000 x 100 box, stretched to the block
+    Parameters: shape   - shape name (SHAPES)
+                color   - main color #RRGGBB
+                color2  - second color, for two-colored shapes
+                opacity - opacity 0-1
+                flip    - upside down
+                mirror  - left to right
+    Return: String, the SVG
+    """
     fill = 'fill="%s" fill-opacity="%g"' % (color, opacity)
     fill2 = 'fill="%s" fill-opacity="%g"' % (color2 or color, opacity)
     body = {
@@ -854,6 +1048,13 @@ def _shape_svg(shape, color, color2, opacity, flip, mirror):
 
 
 def _render_shape(block, ctx):
+    """
+    Summary: Shape block: a decorative SVG band, optionally behind the content; raise
+             CompileError for invalid options
+    Parameters: block - block dict of the definition
+                ctx   - compile context (_Context)
+    Return: List of QWeb lines
+    """
     shape = block.get("shape", "wave")
     if shape not in SHAPES:
         raise CompileError(_("Shape not allowed: %r"), shape)
@@ -895,7 +1096,18 @@ def _render_shape(block, ctx):
 
 
 def _render_template_ref(block, model, var, depth, ctx):
-    """Call of a Report Studio template (see the module docstring)."""
+    """
+    Summary: Call of a Report Studio template, on the record or on the record reached
+             by a many2one field (see the module docstring); only on the page and not
+             inside another template
+    Parameters:
+                block     - block dict of the definition
+                model     - technical name of the model the block reads (None without resolver)
+                var       - QWeb variable of the current record (e.g. "o")
+                depth     - nesting depth of the block
+                ctx       - compile context (_Context)
+    Return: List of QWeb lines
+    """
     if depth != 0:
         raise CompileError(_("A template can only be on the page, not inside other blocks"))
     if ctx.templates is None:
@@ -934,7 +1146,12 @@ def _render_template_ref(block, model, var, depth, ctx):
 
 
 def _color(value, what):
-    """Validated #RRGGBB color, or "" when missing."""
+    """
+    Summary: Validated #RRGGBB color, or "" when missing; raise CompileError otherwise
+    Parameters: value - color of the definition
+                what  - name of the value, for the error
+    Return: String
+    """
     if value in (None, ""):
         return ""
     if value in COMPANY_COLORS:
@@ -947,9 +1164,19 @@ def _color(value, what):
 
 
 def _company_colors(arch):
-    """Attributes using the company colors become t-attf-* attributes."""
+    """
+    Summary: Attributes using the company colors become t-attf-* attributes, read from
+             rs_company at print time
+    Parameters: arch - QWeb or SVG text
+    Return: String
+    """
 
     def replace(match):
+        """
+        Summary: One attribute with the company colors as a t-attf-* attribute
+        Parameters: match - match of COMPANY_COLOR_ATTR_RE
+        Return: String, the new attribute
+        """
         name, value = match.groups()
         for token, expr in COMPANY_COLOR_EXPR.items():
             value = value.replace(token, expr)
@@ -961,7 +1188,11 @@ def _company_colors(arch):
 
 
 def _border_css(border):
-    """CSS of the section borders: chosen sides, one style, width and color."""
+    """
+    Summary: CSS of the section borders: chosen sides, one style, width and color
+    Parameters: border - dict with sides, style, width and color, or None
+    Return: List of CSS declarations
+    """
     if border is None:
         return []
     if not isinstance(border, dict):
@@ -984,7 +1215,11 @@ def _border_css(border):
 
 
 def _section_title(title):
-    """Label of the section: a full width bar on top, translatable."""
+    """
+    Summary: Label of the section: a full width bar on top, translatable
+    Parameters: title - dict with text, translations and colors, or None
+    Return: List of QWeb lines
+    """
     if title is None:
         return []
     if not isinstance(title, dict):
@@ -1011,7 +1246,12 @@ def _section_title(title):
 
 
 def _section_classes(block, extra):
-    """class attribute: the classes of the user plus the module ones."""
+    """
+    Summary: class attribute: the classes of the user plus the module ones
+    Parameters: block - section block dict
+                extra - classes added by the module
+    Return: String, ' class="..."' or ""
+    """
     classes = []
     css_class = block.get("class")
     if css_class is not None and not (isinstance(css_class, str) and not css_class.strip()):
@@ -1023,7 +1263,11 @@ def _section_classes(block, extra):
 
 
 def _section_box(block):
-    """Width (percent or mm) and horizontal position of the section."""
+    """
+    Summary: Width (percent or mm) and horizontal position of the section
+    Parameters: block - section block dict
+    Return: List of CSS declarations
+    """
     width = _check_keys(block.get("width"), ("mode", "value"), _("section width"))
     mode = width.get("mode") or "full"
     if mode not in SECTION_WIDTH_MODES:
@@ -1045,21 +1289,29 @@ def _section_box(block):
 
 
 def _render_section(block, model, var, depth, ctx, tree_path):
-    """Section: container with optional source, label bar, borders, size and margins.
-
-    - ``source``: a many2one field; the blocks inside use its fields (unless
-      they set ``use_document``).
-    - ``width`` ({"mode": "full" | "percent" | "mm", "value": n}) and
-      ``halign`` (left, center, right): narrower section and its position.
-    - ``height`` (mm) and ``valign`` (top, middle, bottom): fixed height and
-      vertical position of the content inside it.
-    - ``position``: "flow" (default), "header" or "footer": repeated at the
-      top / bottom of every page of the PDF (needs a height, which the page
-      margins reserve; see models/ir_actions_report.py).
-    - ``skip_first``: a repeated section is not printed on the first page of
-      the document (its height is reserved there too).
-
-    Without any of them the output is a single div (as before).
+    """
+    Summary: Section: container with optional source, label bar, borders, size and
+             margins:
+             - source: a many2one field; the blocks inside use its fields (unless they
+               set use_document);
+             - width ({"mode": "full" | "percent" | "mm", "value": n}) and halign (left,
+               center, right): narrower section and its position;
+             - height (mm) and valign (top, middle, bottom): fixed height and vertical
+               position of the content inside it;
+             - position: "flow" (default), "header" or "footer": repeated at the top /
+               bottom of every page of the PDF (needs a height, which the page margins
+               reserve; see models/ir_actions_report.py);
+             - skip_first: a repeated section is not printed on the first page of the
+               document (its height is reserved there too).
+             Without any of them the output is a single div
+    Parameters:
+                block     - block dict of the definition
+                model     - technical name of the model the block reads (None without resolver)
+                var       - QWeb variable of the current record (e.g. "o")
+                depth     - nesting depth of the block
+                ctx       - compile context (_Context)
+                tree_path - path of the block in the definition, marked in the editor
+    Return: List of QWeb lines
     """
     before = []
     inner_model, inner_var = model, var
@@ -1196,6 +1448,13 @@ def _render_section(block, model, var, depth, ctx, tree_path):
 
 
 def _check_keys(value, allowed, what):
+    """
+    Summary: An optional object with only the allowed keys; raise CompileError otherwise
+    Parameters: value   - dict of the definition, or None
+                allowed - allowed keys
+                what    - name of the value, for the error
+    Return: The dict, {} when missing
+    """
     if value is None:
         return {}
     if not isinstance(value, dict) or set(value) - set(allowed):
@@ -1204,10 +1463,11 @@ def _check_keys(value, allowed, what):
 
 
 def _table_style(block):
-    """Validated table style: header, data rows and borders.
-
-    Returns a dict of ready CSS pieces; everything is optional and a table
-    without style compiles as before.
+    """
+    Summary: Validated table style: header, data rows and borders. Everything is
+             optional: a table without style compiles as before
+    Parameters: block - table block dict
+    Return: Dict of ready CSS pieces
     """
     style = _check_keys(block.get("style"), ("head", "rows", "borders"), _("table style"))
     head = _check_keys(
@@ -1249,7 +1509,12 @@ def _table_style(block):
 
 
 def _cell_borders(style, header):
-    """Border CSS of a cell for the chosen scheme ([] = Odoo default)."""
+    """
+    Summary: Border CSS of a cell for the chosen scheme ([] = Odoo default)
+    Parameters: style  - table style from _table_style
+                header - True for a header cell
+    Return: List of CSS declarations
+    """
     line = style["line"]
     preset = style["preset"]
     if preset == "all":
@@ -1266,7 +1531,12 @@ def _cell_borders(style, header):
 
 
 def _column_extra(column, style):
-    """Background and side borders of a single column."""
+    """
+    Summary: Background and side borders of a single column
+    Parameters: column - column dict
+                style  - table style from _table_style
+    Return: List of CSS declarations
+    """
     background = _color(column.get("background"), _("column background"))
     sides = []
     for side in ("left", "right"):
@@ -1279,19 +1549,40 @@ def _column_extra(column, style):
 
 
 def _has_text_rows(comodel, ctx):
-    """Lines with sections and notes (display_type), like the order lines."""
+    """
+    Summary: Whether the lines have sections and notes (display_type), like the order
+             lines
+    Parameters: comodel - technical name of the line model
+                ctx     - compile context (_Context)
+    Return: Boolean
+    """
     if ctx.resolver is None or comodel is None:
         return False
     return bool(ctx.resolver(comodel, "display_type") and ctx.resolver(comodel, "name"))
 
 
 def _table_line_test(comodel, ctx):
+    """
+    Summary: t-else of the normal rows when the lines can be sections or notes
+    Parameters: comodel - technical name of the line model
+                ctx     - compile context (_Context)
+    Return: String, ' t-else=""' or ""
+    """
     return ' t-else=""' if _has_text_rows(comodel, ctx) else ""
 
 
 def _table_text_rows(line, comodel, columns, body_css, style, ctx):
-    """Sections (bold) and notes of the document on one cell as wide as the
-    table, like the native documents: they have no quantities or prices."""
+    """
+    Summary: Sections (bold) and notes of the document on one cell as wide as the
+             table, like the native documents: they have no quantities or prices
+    Parameters: line     - QWeb variable of the line
+                comodel  - technical name of the line model
+                columns  - columns of the table
+                body_css - CSS of the data rows
+                style    - table style from _table_style
+                ctx      - compile context (_Context)
+    Return: List of QWeb lines, empty when the lines have no sections
+    """
     if not _has_text_rows(comodel, ctx):
         return []
     rows = []
@@ -1313,6 +1604,16 @@ def _table_text_rows(line, comodel, columns, body_css, style, ctx):
 
 
 def _render_table(block, model, var, ctx):
+    """
+    Summary: Table block: one row per line of a one2many / many2many field, with its
+             columns (field, label, width, alignment, total); raise CompileError for an
+             invalid source or columns
+    Parameters: block - table block dict
+                model - technical name of the model the block reads
+                var   - QWeb variable of the current record
+                ctx   - compile context (_Context)
+    Return: List of QWeb lines
+    """
     source = block.get("source")
     ftype, comodel = _check_path(source, model, ctx)
     if ftype is not None and ftype not in TABLE_TYPES:
@@ -1423,6 +1724,11 @@ def _render_table(block, model, var, ctx):
 
 
 def _grid_line(border):
+    """
+    Summary: Validated grid border: scheme and CSS of the line
+    Parameters: border - dict with preset, style, width and color, or None
+    Return: Tuple (preset, CSS border value)
+    """
     border = _check_keys(border, ("preset", "style", "width", "color"), _("grid borders"))
     preset = border.get("preset") or "none"
     if preset not in BORDER_PRESETS:
@@ -1436,7 +1742,17 @@ def _grid_line(border):
 
 
 def _grid_preset_sides(preset, row, col, rowspan, colspan, rows, cols):
-    """Sides of a cell drawn by the grid scheme."""
+    """
+    Summary: Sides of a cell drawn by the grid scheme
+    Parameters: preset  - scheme (all, none, outer, horizontal, vertical, header)
+                row     - first row of the cell
+                col     - first column of the cell
+                rowspan - rows covered
+                colspan - columns covered
+                rows    - rows of the grid
+                cols    - columns of the grid
+    Return: Set of sides (top, right, bottom, left)
+    """
     if preset == "all":
         return set(MARGIN_SIDES)
     if preset == "outer":
@@ -1460,15 +1776,23 @@ def _grid_preset_sides(preset, row, col, rowspan, colspan, rows, cols):
 
 
 def _render_grid(block, model, var, depth, ctx, tree_path):
-    """Grid block: a free table of cells (containers of blocks).
-
-    ``columns``: [{"width": 20, "locked": false}] (percent), ``rows``:
-    [{"height": 8}] (mm, optional), ``border``: scheme for every cell
-    (all, none, outer, horizontal, vertical, header) with style, width and
-    color; the ``children`` are the cells {"type": "cell", "row", "col",
-    "rowspan", "colspan", "borders": {"top": true, ...} (own sides instead of
-    the scheme), "background", "valign", "align", "margins", "children"}.
-    The cells must cover every position of the grid exactly once.
+    """
+    Summary: Grid block: a free table of cells (containers of blocks). columns:
+             [{"width": 20, "locked": false}] (percent), rows: [{"height": 8}] (mm,
+             optional), border: scheme for every cell (all, none, outer, horizontal,
+             vertical, header) with style, width and color; the children are the cells
+             {"type": "cell", "row", "col", "rowspan", "colspan", "borders": {"top":
+             true, ...} (own sides instead of the scheme), "background", "valign",
+             "align", "margins", "children"}. The cells must cover every position of the
+             grid exactly once
+    Parameters:
+                block     - block dict of the definition
+                model     - technical name of the model the block reads (None without resolver)
+                var       - QWeb variable of the current record (e.g. "o")
+                depth     - nesting depth of the block
+                ctx       - compile context (_Context)
+                tree_path - path of the block in the definition, marked in the editor
+    Return: List of QWeb lines
     """
     columns = block.get("columns")
     rows = block.get("rows")
@@ -1598,6 +1922,11 @@ def _render_grid(block, model, var, depth, ctx, tree_path):
 
 
 def _column_valign(column):
+    """
+    Summary: Validated vertical alignment of a column
+    Parameters: column - column dict
+    Return: String, top by default
+    """
     valign = column.get("valign") or "top"
     if valign not in VALIGNS:
         raise CompileError(_("Vertical alignment not allowed: %r"), valign)
@@ -1605,7 +1934,17 @@ def _column_valign(column):
 
 
 def _render_columns(block, model, var, depth, ctx, tree_path):
-    """Columns block: borderless table, equal widths, optional vertical line."""
+    """
+    Summary: Columns block: borderless table, equal widths, optional vertical line
+    Parameters:
+                block     - block dict of the definition
+                model     - technical name of the model the block reads (None without resolver)
+                var       - QWeb variable of the current record (e.g. "o")
+                depth     - nesting depth of the block
+                ctx       - compile context (_Context)
+                tree_path - path of the block in the definition, marked in the editor
+    Return: List of QWeb lines
+    """
     columns = block.get("children")
     low, high = COLUMNS_RANGE
     if not isinstance(columns, list) or not low <= len(columns) <= high:
@@ -1665,10 +2004,13 @@ def _render_columns(block, model, var, depth, ctx, tree_path):
 
 
 def _compile_qweb(definition, report_key):
-    """Free QWeb mode: the template is used as it is, with its name changed.
-
-    The template must already contain its own layout (e.g.
-    web.external_layout), like the native documents copied into Report Studio.
+    """
+    Summary: Free QWeb mode: the template is used as it is, with its name changed. The
+             template must already contain its own layout (e.g. web.external_layout),
+             like the native documents copied into Report Studio
+    Parameters: definition - dict with mode "qweb" and arch
+                report_key - key of the template
+    Return: String, the template
     """
     arch = definition.get("arch")
     if not isinstance(arch, str) or not arch.strip():
@@ -1682,7 +2024,14 @@ def _compile_qweb(definition, report_key):
 
 
 def _print_lang(definition, model, ctx):
-    """Contact field the print language is read from, or None."""
+    """
+    Summary: Contact field the print language is read from, or None; raise
+             CompileError for a field that is not a contact
+    Parameters: definition - definition dict
+                model      - technical name of the report model
+                ctx        - compile context (_Context)
+    Return: String, field path, or None when not printing in the customer language
+    """
     options = definition.get("print_lang")
     if options is None:
         return None
@@ -1702,6 +2051,13 @@ def _print_lang(definition, model, ctx):
 
 
 def _parse(definition, report_key):
+    """
+    Summary: Definition as a dict, checking the report key, the JSON and the main
+             language; raise CompileError otherwise
+    Parameters: definition - dict or JSON string
+                report_key - key of the main template
+    Return: Dict
+    """
     if not isinstance(report_key, str) or not REPORT_KEY_RE.match(report_key):
         raise CompileError(_("Invalid report key: %r"), report_key)
     if isinstance(definition, str):
@@ -1720,8 +2076,16 @@ def _parse(definition, report_key):
 
 
 def compile_fragment(definition, model, key, resolver=None, gettext=None):
-    """Stable QWeb template of a Report Studio template: only the blocks of the
-    page, with ``o`` = the record (no layout: the report calling it has one)."""
+    """
+    Summary: Stable QWeb template of a Report Studio template: only the blocks of the
+             page, with o = the record (no layout: the report calling it has one)
+    Parameters: definition - dict or JSON string
+                model      - technical name of the model
+                key        - key of the template
+                resolver   - callable (model, path) -> (type, comodel) | None
+                gettext    - translates the messages, default none
+    Return: String, the template
+    """
     definition = _parse(definition, key)
     if definition.get("mode") == "qweb":
         raise CompileError(_("A template cannot be free QWeb"))
@@ -1738,7 +2102,12 @@ RS_COMPANY = (
 
 
 def _layout_parts(definition, ctx):
-    """Rendered zones of a document layout {zone: lines} and the document content."""
+    """
+    Summary: Rendered zones of a document layout {zone: lines} and the document content
+    Parameters: definition - layout definition dict
+                ctx        - compile context (_Context)
+    Return: Tuple (dict of zones, content lines)
+    """
     children = definition.get("children", [])
     if not isinstance(children, list):
         raise CompileError(_("'children' must be a list"))
@@ -1758,10 +2127,18 @@ def _layout_parts(definition, ctx):
 
 
 def compile_layout(definition, key, resolver=None, annotate=False, gettext=None):
-    """Document layout for Configure Document Layout: like
-    web.external_layout_standard (header, article with the address, title
-    and document, footer) with the zones of the definition. The company is
-    ``company`` (in the preview of the wizard: the wizard itself)."""
+    """
+    Summary: Document layout for Configure Document Layout: like
+             web.external_layout_standard (header, article with the address, title and
+             document, footer) with the zones of the definition. The company is company
+             (in the preview of the wizard: the wizard itself)
+    Parameters: definition - dict or JSON string
+                key        - key of the layout template
+                resolver   - callable (model, path) -> (type, comodel) | None
+                annotate   - mark the blocks for the editor
+                gettext    - translates the messages, default none
+    Return: String, the template
+    """
     definition = _parse(definition, key)
     if definition.get("mode") == "qweb":
         raise CompileError(_("A document layout cannot be free QWeb"))
@@ -1804,9 +2181,17 @@ def compile_layout(definition, key, resolver=None, annotate=False, gettext=None)
 
 
 def compile_layout_templates(definition, report_key, resolver=None, annotate=False, gettext=None):
-    """Templates of a version of a document layout: the layout and a page
-    showing it on a company (editor view, QWeb tab), with a sample content in
-    place of the document."""
+    """
+    Summary: Templates of a version of a document layout: the layout and a page showing
+             it on a company (editor view, QWeb tab), with a sample content in place of
+             the document
+    Parameters: definition - dict or JSON string
+                report_key - key of the page template
+                resolver   - callable (model, path) -> (type, comodel) | None
+                annotate   - mark the blocks for the editor
+                gettext    - translates the messages, default none
+    Return: List of (key, xml), the page first
+    """
     layout_key = "%s_layout" % report_key
     layout = compile_layout(definition, layout_key, resolver=resolver, annotate=annotate,
                             gettext=gettext)
@@ -1832,19 +2217,22 @@ def compile_templates(
     definition, model, report_key, resolver=None, annotate=False, gettext=None,
     templates=None,
 ):
-    """Compile a definition into the QWeb templates of the report.
-
-    :param definition: dict or JSON string with the definition.
-    :param model: technical name of the Odoo model (e.g. ``sale.order``).
-    :param report_key: key of the main template (``t-name``), e.g.
-        ``report_studio.rs_report_1_v1``; it is the one of the print action.
-    :param resolver: callable ``(model, path) -> (type, comodel) | None``.
-    :param annotate: mark the blocks for the visual view of the editor (never
-        in saved PDFs). The visual view always uses a single template: the
-        language is the one of the context (the language being edited).
-    :param gettext: translates the editor placeholders (default: English).
-    :returns: list of ``(key, xml)``; the first is the main template, the
-        second (only when printing in the customer language) the page.
+    """
+    Summary: Compile a definition into the QWeb templates of the report
+    Parameters: definition - dict or JSON string with the definition
+                model      - technical name of the Odoo model (e.g. sale.order)
+                report_key - key of the main template (t-name), e.g.
+                             report_studio.rs_report_1_v1; it is the one of the print
+                             action
+                resolver   - callable (model, path) -> (type, comodel) | None
+                annotate   - mark the blocks for the visual view of the editor (never in
+                             saved PDFs). The visual view always uses a single template:
+                             the language is the one of the context (being edited)
+                gettext    - translates the editor placeholders (default: English)
+                templates  - callable template id -> {key, model, name} | None, for the
+                             template blocks
+    Return: List of (key, xml); the first is the main template, the second (only when
+            printing in the customer language) the page
     """
     definition = _parse(definition, report_key)
     if definition.get("mode") == "qweb":
@@ -1908,11 +2296,19 @@ def compile_definition(
     definition, model, report_key, resolver=None, annotate=False, gettext=None,
     templates=None,
 ):
-    """All the templates of ``compile_templates`` joined, main one first.
-
-    With printing in the customer language there are two templates: here they
-    are returned one after the other (for tests and inspection), while Odoo
-    gets one per view from ``compile_templates``.
+    """
+    Summary: All the templates of compile_templates joined, main one first. With
+             printing in the customer language there are two templates: here they are
+             returned one after the other (for tests and inspection), while Odoo gets
+             one per view from compile_templates
+    Parameters: definition - dict or JSON string
+                model      - technical name of the model
+                report_key - key of the main template
+                resolver   - callable (model, path) -> (type, comodel) | None
+                annotate   - mark the blocks for the editor
+                gettext    - translates the messages, default none
+                templates  - callable for the template blocks
+    Return: String with the templates
     """
     return "\n".join(
         arch

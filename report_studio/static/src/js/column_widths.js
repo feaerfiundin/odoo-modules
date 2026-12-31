@@ -5,8 +5,14 @@
 // Pure functions on column objects {width, locked}: they change the given
 // columns and do not depend on the editor, so they can be tested alone.
 
-// Split `total` into integers proportional to the weights (largest remainder
-// method), with at least `min` per item when the total allows it.
+/*
+ * Summary: Split `total` into integers proportional to the weights (largest remainder
+ *          method), with at least `min` per item when the total allows it
+ * Parameters: total   - integer to split
+ *             weights - weights of the items
+ *             min     - minimum per item
+ * Return: Array of integers, one per weight
+ */
 export function distribute(total, weights, min = 1) {
     const n = weights.length;
     if (!n) return [];
@@ -31,7 +37,10 @@ export function distribute(total, weights, min = 1) {
 const lockedSum = (columns, except) =>
     columns.reduce((a, c) => a + (c !== except && c.locked ? c.width || 0 : 0), 0);
 
-// Columns without width (reports created before this feature): equal parts.
+/*
+ * Summary: Columns without width (reports created before this feature): equal parts
+ * Parameters: columns - columns of a table, changed in place
+ */
 export function ensureWidths(columns) {
     if (columns.length && columns.some((c) => !(c.width > 0))) {
         distribute(100, columns.map(() => 1)).forEach((w, i) => {
@@ -41,9 +50,14 @@ export function ensureWidths(columns) {
     }
 }
 
-// Set the width of a column; the other unlocked ones share the remaining space
-// in proportion to their previous values. The value stops at what the locked
-// columns leave free (at least 1% for every other free column).
+/*
+ * Summary: Set the width of a column; the other unlocked ones share the remaining
+ *          space in proportion to their previous values. The value stops at what the
+ *          locked columns leave free (at least 1% for every other free column)
+ * Parameters: columns - columns of a table, changed in place
+ *             column  - column being resized
+ *             value   - new width in percent
+ */
 export function setWidth(columns, column, value) {
     const others = columns.filter((c) => c !== column && !c.locked);
     const available = 100 - lockedSum(columns, column);
@@ -59,9 +73,13 @@ export function setWidth(columns, column, value) {
     return column.width;
 }
 
-// New column (unlocked): it gets its share of the free space and the other
-// free columns shrink in proportion.
-// 1 column 100 -> 2 columns 50/50 -> 3 columns 34/33/33.
+/*
+ * Summary: New column (unlocked): it gets its share of the free space and the other
+ *          free columns shrink in proportion. 1 column 100 -> 2 columns 50/50 -> 3
+ *          columns 34/33/33
+ * Parameters: columns - columns of a table, changed in place
+ *             column  - new column
+ */
 export function addColumn(columns, column) {
     const free = columns.filter((c) => !c.locked);
     const available = 100 - lockedSum(columns, null);
@@ -74,7 +92,11 @@ export function addColumn(columns, column) {
     columns.push(column);
 }
 
-// Removed column: its width goes to the free columns, in proportion.
+/*
+ * Summary: Removed column: its width goes to the free columns, in proportion
+ * Parameters: columns - columns of a table, changed in place
+ *             column  - column to remove
+ */
 export function removeColumn(columns, column) {
     const index = columns.indexOf(column);
     if (index < 0) return;

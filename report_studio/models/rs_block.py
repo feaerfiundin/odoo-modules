@@ -23,7 +23,12 @@ class RsReport(models.Model):
     _inherit = "rs.report"
 
     def _check_block(self, model_name, block):
-        """The block must compile on its model (same rules as the reports)."""
+        """
+        Summary: The block must compile on its model (same rules as the reports); raise
+                 UserError otherwise
+        Parameters: model_name - technical name of the model
+                    block      - block dict
+        """
         if model_name not in self.env:
             raise UserError(self.env._("Model %s not found.", model_name))
         self.env[model_name].check_access("read")
@@ -44,7 +49,13 @@ class RsReport(models.Model):
 
     @api.model
     def create_block_from_editor(self, name, model_name, block):
-        """Save a block of the editor; paths already relative to model_name."""
+        """
+        Summary: Save a block of the editor; paths already relative to model_name
+        Parameters: name       - name of the block
+                    model_name - technical name of the model
+                    block      - block dict
+        Return: Id of the new rs.report of kind block
+        """
         if isinstance(block, str):
             block = json.loads(block)
         if not (name or "").strip():
@@ -66,8 +77,11 @@ class RsReport(models.Model):
         )
 
     def _block_content(self):
-        """Block inserted by the editor: the content of the active version
-        (several blocks are wrapped in a plain section)."""
+        """
+        Summary: Block inserted by the editor: the content of the active version (several
+                 blocks are wrapped in a plain section)
+        Return: Block dict, None when empty
+        """
         self.ensure_one()
         children = self._current_version_children()
         if len(children) == 1:
@@ -75,6 +89,10 @@ class RsReport(models.Model):
         return {"type": "section", "children": children}
 
     def _current_version_children(self):
+        """
+        Summary: Blocks of the active version
+        Return: List of block dicts, empty when missing or not valid JSON
+        """
         try:
             definition = json.loads(self.current_version_id.definition or "{}")
         except (TypeError, ValueError):
@@ -83,10 +101,12 @@ class RsReport(models.Model):
 
     @api.model
     def get_blocks_for_model(self, report_model, exclude_id=False):
-        """Active blocks usable in a report of report_model.
-
-        A block is usable when it is on the same model, or when the report
-        model has many2one fields to the block model ("links").
+        """
+        Summary: Active blocks usable in a report of report_model: on the same model, or
+                 on a model reached by a many2one field of the report model ("links")
+        Parameters: report_model - technical name of the report model
+                    exclude_id   - id of a block to leave out (the one being edited)
+        Return: List of dicts describing the blocks and their links
         """
         if report_model not in self.env:
             return []

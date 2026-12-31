@@ -12,6 +12,11 @@ EXTRA_BOTTOM = "data-report-rs-extra-bottom"
 
 
 def _klass(name):
+    """
+    Summary: XPath test for an element with a CSS class
+    Parameters: name - class name
+    Return: String, XPath condition
+    """
     return "contains(concat(' ', normalize-space(@class), ' '), ' %s ')" % name
 
 
@@ -19,13 +24,13 @@ class IrActionsReport(models.Model):
     _inherit = "ir.actions.report"
 
     def _prepare_html(self, html, report_model=False):
-        """Move the Report Studio sections repeated on every page into the
-        header / footer of their document, before Odoo splits the PDF parts.
-
-        wkhtmltopdf draws header and footer on every page: a section at the
-        top goes under the company header, one at the bottom above the company
-        footer. The page margins grow by the height of these sections
-        (see _build_wkhtmltopdf_args).
+        """
+        Summary: Move the Report Studio sections repeated on every page into the header /
+                 footer of their document, before Odoo splits the PDF parts. wkhtmltopdf draws
+                 header and footer on every page
+        Parameters: html         - HTML of the report
+                    report_model - technical name of the model
+        Return: The result of the core method
         """
         raw = html if isinstance(html, bytes) else (html or "").encode()
         if HEADER_CLASS.encode() not in raw and FOOTER_CLASS.encode() not in raw:
@@ -69,7 +74,12 @@ class IrActionsReport(models.Model):
         )
 
     def _build_wkhtmltopdf_args(self, *args, **kwargs):
-        """Enlarge the top / bottom margins for the repeated sections."""
+        """
+        Summary: Enlarge the top / bottom margins for the repeated sections
+        Parameters: args   - passed to the core method
+                    kwargs - passed to the core method
+        Return: List of wkhtmltopdf arguments
+        """
         command_args = super()._build_wkhtmltopdf_args(*args, **kwargs)
         specific = kwargs.get("specific_paperformat_args")
         if specific is None and len(args) > 2:

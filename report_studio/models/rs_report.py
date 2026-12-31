@@ -17,7 +17,11 @@ EMPTY_DEFINITION = json.dumps({"children": []})
 
 
 def _is_qweb_definition(definition):
-    """True when the definition (JSON string) is in free QWeb mode."""
+    """
+    Summary: Whether the definition is in free QWeb mode
+    Parameters: definition - JSON string, possibly invalid or empty
+    Return: Boolean
+    """
     try:
         parsed = json.loads(definition)
     except (TypeError, ValueError):
@@ -207,13 +211,19 @@ class RsReport(models.Model):
         compute="_compute_version_count", string="Number of Versions"
     )
 
-
     @api.model
     def _selection_langs(self):
+        """
+        Summary: Active languages, for the selection fields
+        Return: List of (code, name)
+        """
         return self.env["res.lang"].get_installed()
 
     def _current_definition(self):
-        """Definition being edited: the draft, or the active version."""
+        """
+        Summary: Definition being edited: the draft, or the active version
+        Return: Dict, {} when missing or not valid JSON
+        """
         self.ensure_one()
         try:
             return json.loads(self.draft_definition or self.current_version_id.definition or "{}")
@@ -222,6 +232,10 @@ class RsReport(models.Model):
 
     @api.depends("current_version_id", "draft_definition")
     def _compute_lang_settings(self):
+        """
+        Summary: Language settings of the report page, read from the definition: main
+                 language, printing in the customer language and its contact field
+        """
         for report in self:
             definition = report._current_definition() if report.id else {}
             options = definition.get("print_lang") or {}
@@ -230,6 +244,11 @@ class RsReport(models.Model):
             report.print_lang_field = options.get("field") or "partner_id"
 
     def _inverse_lang_settings(self):
+        """
+        Summary: Language settings changed from the report page: a new version with the
+                 options in the definition (only when they change), and the same options in
+                 the draft. Not for free QWeb reports
+        """
         for report in self:
             if report.report_mode == "qweb" or not report.current_version_id:
                 continue
@@ -265,6 +284,10 @@ class RsReport(models.Model):
 
     @api.depends("current_version_id")
     def _compute_sources_preview(self):
+        """
+        Summary: Sources tab: the definition JSON and the QWeb of the active version,
+                 indented
+        """
         for report in self:
             version = report.current_version_id.sudo()
             if not version:
@@ -288,6 +311,9 @@ class RsReport(models.Model):
 
     @api.depends("version_ids")
     def _compute_version_count(self):
+        """
+        Summary: Number of versions, for the button
+        """
         for report in self:
             report.version_count = len(report.version_ids)
 
@@ -295,10 +321,12 @@ class RsReport(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Create reports and their first version.
-
-        From the report page the model comes from setup_model_id, or from the
-        starting document (setup_source), whose definition is copied.
+        """
+        Summary: Create reports and their first version. From the report page the model
+                 comes from setup_model_id, or from the starting document (setup_source),
+                 whose definition is copied. Raise UserError without a model
+        Parameters: vals_list - list of the values
+        Return: The rs.report created
         """
         reports = self.browse()
         default_definition = self.env.context.get("rs_initial_definition") or EMPTY_DEFINITION
@@ -345,8 +373,11 @@ class RsReport(models.Model):
     )
 
     def _print_action_vals(self):
-        """Print action values. In the Print menu only when active (enabled and
-        not archived) and added."""
+        """
+        Summary: Print action values. In the Print menu only when active (enabled and not
+                 archived) and added
+        Return: Dict for the ir.actions.report
+        """
         self.ensure_one()
         return {
             "name": self.print_name or self.name,
@@ -361,6 +392,10 @@ class RsReport(models.Model):
 
     @api.constrains("print_report_name", "attachment")
     def _check_print_expressions(self):
+        """
+        Summary: The file name and attachment expressions must be valid Python
+                 expressions; raise ValidationError otherwise
+        """
         for report in self:
             for field in ("print_report_name", "attachment"):
                 expr = report[field]
@@ -375,6 +410,10 @@ class RsReport(models.Model):
                     )
 
     def _check_not_archived(self):
+        """
+        Summary: Raise UserError when one of the reports is archived: an archived report
+                 is read only
+        """
         if self.filtered(lambda r: not r.active):
             raise UserError(
                 self.env._(
@@ -384,6 +423,13 @@ class RsReport(models.Model):
             )
 
     def write(self, vals):
+        """
+        Summary: Write. An archived report accepts only its restore and suspension;
+                 archiving also suspends it; the print action follows the print fields. Raise
+                 UserError for changes to an archived report
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         vals = dict(vals)
         changes = {
             key
@@ -394,6 +440,8 @@ class RsReport(models.Model):
         }
         if changes and not vals.get("active"):
             self._check_not_archived()
+
+        # An archived report cannot be enabled before it is restored
         if vals.get("active") is False:
             # Archiving suspends the report.
             vals["enabled"] = False
@@ -404,6 +452,8 @@ class RsReport(models.Model):
                     "archive first (Actions > Unarchive)."
                 )
             )
+
+        # The print action follows the print fields
         result = super().write(vals)
         if any(key in vals for key in self._PRINT_FIELDS):
             for report in self.filtered("action_id"):
@@ -411,7 +461,10 @@ class RsReport(models.Model):
         return result
 
     def action_add_print_menu(self):
-        """Button "Add to Print Menu" (Reports page)."""
+        """
+        Summary: Button "Add to Print Menu" (Reports page)
+        Return: True
+        """
         self.check_access("write")
         if self.filtered(lambda r: r.report_kind != "report"):
             raise UserError(self.env._("Only reports can be printed, not blocks or templates."))
@@ -430,17 +483,21 @@ class RsReport(models.Model):
         return True
 
     def action_remove_print_menu(self):
-        """Button "Remove from Print Menu" (Reports page)."""
+        """
+        Summary: Button "Remove from Print Menu" (Reports page)
+        Return: True
+        """
         self.check_access("write")
         self.write({"in_print_menu": False})
         return True
 
     def unlink(self):
-        """Also delete the QWeb views and print actions generated by the report.
-
-        Versions are deleted by the database (ondelete cascade) without going
-        through rs.report.version.unlink(), which protects them from being
-        deleted one by one.
+        """
+        Summary: Also delete the QWeb views and print actions generated by the report.
+                 Versions are deleted by the database (ondelete cascade) without going
+                 through rs.report.version.unlink(), which protects them from being deleted
+                 one by one
+        Return: The result of the core method
         """
         reports = self.sudo()
         views = reports.version_ids.view_id | reports.version_ids.document_view_id
@@ -453,22 +510,37 @@ class RsReport(models.Model):
     # ----- access rights -----
 
     def _check_editable(self):
-        """The report can be changed: write access and not archived."""
+        """
+        Summary: The report can be changed: write access and not archived; raise
+                 AccessError or UserError otherwise
+        """
         self.ensure_one()
         self.check_access("write")
         self._check_not_archived()
 
     def _check_model_access(self):
-        """Users can only work on reports of models they can read."""
+        """
+        Summary: Users can only work on reports of models they can read; raise
+                 AccessError otherwise
+        """
         self.ensure_one()
         self.env[self.model_name].check_access("read")
 
     def _can_edit_qweb(self):
-        """Free QWeb can run code on the server (e.g. ``o.sudo().write(...)``):
-        like the QWeb views of Odoo, system administrators only."""
+        """
+        Summary: Whether the user can edit free QWeb. Free QWeb can run code on the server
+                 (e.g. o.sudo().write(...)): like the QWeb views of Odoo, system
+                 administrators only
+        Return: Boolean
+        """
         return self.env.user.has_group("base.group_system")
 
     def _check_definition_permission(self, definition):
+        """
+        Summary: Raise UserError when the definition is free QWeb and the user cannot
+                 edit it
+        Parameters: definition - JSON string
+        """
         if _is_qweb_definition(definition) and not self._can_edit_qweb():
             raise UserError(
                 self.env._("Only Report Studio Administrators can edit free QWeb.")
@@ -477,7 +549,12 @@ class RsReport(models.Model):
     # ----- compilation, views and print action -----
 
     def _resolve_field(self, model_name, path):
-        """Return (type, comodel) for a field path, None when not valid."""
+        """
+        Summary: Type and comodel of a field path, for the compiler
+        Parameters: model_name - technical name of the model
+                    path       - dotted field path
+        Return: Tuple (type, comodel), None when the path is not valid
+        """
         current = model_name
         ftype = comodel = None
         parts = path.split(".")
@@ -496,20 +573,26 @@ class RsReport(models.Model):
         return ftype, comodel
 
     def _gettext(self, text):
-        """Translate a compiler message in the user interface language.
-
-        The visual view is rendered in the language being edited
-        (``render_canvas``), while its placeholders and errors belong to the
-        editor: ``rs_ui_lang`` keeps the language of the user interface.
+        """
+        Summary: Translate a compiler message in the user interface language. The visual
+                 view is rendered in the language being edited (render_canvas), while its
+                 placeholders and errors belong to the editor: rs_ui_lang keeps the language
+                 of the user interface
+        Parameters: text - English message
+        Return: String
         """
         ui_lang = self.env.context.get("rs_ui_lang")
         env = self.with_context(lang=ui_lang).env if ui_lang else self.env
         return env._(text)
 
     def _compile(self, definition, report_key, annotate=False):
-        """Compile the definition into QWeb templates [(key, xml)].
-
-        Errors are raised as UserError, in the user language.
+        """
+        Summary: Compile the definition into QWeb templates; errors are raised as
+                 UserError, in the user language
+        Parameters: definition - JSON string
+                    report_key - key of the main template
+                    annotate   - mark the blocks for the editor
+        Return: List of (key, xml)
         """
         self.ensure_one()
         if self.report_kind == "layout":
@@ -544,13 +627,26 @@ class RsReport(models.Model):
             ) from exc
 
     def _create_qweb_views(self, name, templates):
-        """One QWeb view per template; the first one is the main one."""
+        """
+        Summary: One QWeb view per template; the first one is the main one
+        Parameters: name      - name of the views
+                    templates - list of (key, xml)
+        Return: List of ir.ui.view
+        """
         return [
             self._create_qweb_view(name if index == 0 else "%s - page" % name, key, arch)
             for index, (key, arch) in enumerate(templates)
         ]
 
     def _create_qweb_view(self, name, key, arch):
+        """
+        Summary: Create a QWeb view (sudo: the templates come from the compiler, which
+                 validates every value)
+        Parameters: name - name of the view
+                    key  - key of the template
+                    arch - QWeb of the template
+        Return: The ir.ui.view
+        """
         return (
             self.env["ir.ui.view"]
             .sudo()
@@ -565,7 +661,12 @@ class RsReport(models.Model):
         )
 
     def _create_print_action(self, report_key, **vals):
-        """PDF print action of the report model for the template ``report_key``."""
+        """
+        Summary: PDF print action of the report model for a template
+        Parameters: report_key - key of the template
+                    vals       - other values of the action
+        Return: The ir.actions.report (sudo)
+        """
         return (
             self.env["ir.actions.report"]
             .sudo()
@@ -580,7 +681,10 @@ class RsReport(models.Model):
         )
 
     def _ensure_report_action(self, report_key):
-        """Create the print action on first use, then point it to the active version."""
+        """
+        Summary: Create the print action on first use, then point it to the active version
+        Parameters: report_key - key of the active template
+        """
         self.ensure_one()
         if self.report_kind != "report":
             return
@@ -594,7 +698,13 @@ class RsReport(models.Model):
     # ----- versions -----
 
     def _create_version(self, definition, comment=False):
-        """Compile the definition, create a new immutable version and activate it."""
+        """
+        Summary: Compile the definition, create a new immutable version and activate it.
+                 Raise when the report cannot be changed or the definition is not allowed
+        Parameters: definition - JSON string, empty for an empty report
+                    comment    - comment of the version
+        Return: The rs.report.version
+        """
         self._check_editable()
         self._check_model_access()
         definition = definition or EMPTY_DEFINITION
@@ -619,7 +729,12 @@ class RsReport(models.Model):
         return version
 
     def _get_own_version(self, version):
-        """Check that the version (record or id) belongs to this report."""
+        """
+        Summary: The version, checking that it belongs to this report; raise UserError
+                 otherwise
+        Parameters: version - rs.report.version record or id
+        Return: The rs.report.version
+        """
         self.ensure_one()
         if isinstance(version, int):
             version = self.env["rs.report.version"].browse(version)
@@ -630,10 +745,13 @@ class RsReport(models.Model):
 
     @contextmanager
     def _temporary_report(self, definition, annotate=False):
-        """Temporary QWeb views and print action for an unsaved definition.
-
-        Yield the template key; views and action are always deleted on exit,
-        errors included.
+        """
+        Summary: Temporary QWeb views and print action for an unsaved definition; views
+                 and action are always deleted on exit, errors included. Access and user
+                 errors raised while rendering are given back as they are
+        Parameters: definition - JSON string
+                    annotate   - mark the blocks for the editor
+        Return: Context manager yielding the template key
         """
         self.ensure_one()
         definition = definition or EMPTY_DEFINITION
@@ -656,11 +774,13 @@ class RsReport(models.Model):
                 view.unlink()
 
     def _render_preview_pdf(self, definition, res_id):
-        """Preview PDF from a definition not saved yet.
-
-        Rendering happens with the current user (not in sudo), so it respects
-        the read access on the record and related fields; the caller checks
-        the read access on the record anyway.
+        """
+        Summary: Preview PDF from a definition not saved yet. Rendering happens with the
+                 current user (not in sudo), so it respects the read access on the record and
+                 related fields; the caller checks the read access on the record anyway
+        Parameters: definition - JSON string
+                    res_id     - id of the record
+        Return: Bytes of the PDF
         """
         with self._temporary_report(definition) as key:
             pdf, _fmt = self.env["ir.actions.report"]._render_qweb_pdf(
@@ -669,13 +789,16 @@ class RsReport(models.Model):
             return pdf
 
     def render_canvas(self, definition, res_id, lang=None):
-        """HTML of the visual view of the editor for a record.
-
-        It is the same page as the PDF (company layout included) with the
-        blocks marked by ``data-rs-path`` for selection; incomplete blocks
-        are shown as placeholders instead of raising an error. ``lang`` is
-        the language being edited: translated texts and Odoo fields are shown
-        in that language (active languages only).
+        """
+        Summary: HTML of the visual view of the editor for a record. It is the same page as
+                 the PDF (company layout included) with the blocks marked by data-rs-path for
+                 selection; incomplete blocks are shown as placeholders instead of raising an
+                 error. Raise UserError when the record does not exist
+        Parameters: definition - JSON string
+                    res_id     - id of the record
+                    lang       - language being edited: translated texts and Odoo fields are
+                                 shown in it (active languages only)
+        Return: String, the HTML
         """
         self.ensure_one()
         self.check_access("read")
@@ -694,12 +817,19 @@ class RsReport(models.Model):
     # ----- languages -----
 
     def _active_lang_codes(self):
+        """
+        Summary: Codes of the active languages
+        Return: List of strings
+        """
         return [code for code, _name in self.env["res.lang"].get_installed()]
 
     @api.model
     def _main_lang(self):
-        """Main Odoo language: the default one of contacts, then the company
-        one, then the first active one."""
+        """
+        Summary: Main Odoo language: the default one of contacts, then the company one,
+                 then the first active one
+        Return: String, language code
+        """
         codes = self._active_lang_codes()
         for code in (
             self.env["ir.default"]._get("res.partner", "lang"),
@@ -711,7 +841,10 @@ class RsReport(models.Model):
 
     @api.model
     def get_languages(self):
-        """Languages for the editor: the active ones in Odoo and the main one."""
+        """
+        Summary: Languages for the editor: the active ones in Odoo and the main one
+        Return: Dict {main, langs: [{code, name}]}
+        """
         return {
             "main": self._main_lang(),
             "langs": [
@@ -724,11 +857,12 @@ class RsReport(models.Model):
 
     @api.model
     def get_editor_labels(self):
-        """Labels of the editor, translated on the server.
-
-        Short common words (Table, Solid, Top...) would get the translation of
-        other modules in the web client, where JS translations are global;
-        Python translations are per module, so these stay the module's own.
+        """
+        Summary: Labels of the editor, translated on the server. Short common words (Table,
+                 Solid, Top...) would get the translation of other modules in the web client,
+                 where JS translations are global; Python translations are per module, so
+                 these stay the module's own
+        Return: Dict {key: label}
         """
         _ = self.env._
         return {
@@ -850,7 +984,10 @@ class RsReport(models.Model):
 
     @api.model
     def get_model_options(self):
-        """Models available for a new report: only those the user can read."""
+        """
+        Summary: Models available for a new report: only those the user can read
+        Return: List of dicts {model, name}
+        """
         options = []
         models_ = self.env["ir.model"].sudo().with_context(rs_report_models=False).search(
             [("transient", "=", False)], order="model"
@@ -866,7 +1003,11 @@ class RsReport(models.Model):
 
     @api.model
     def get_model_fields(self, model_name):
-        """Fields of a model for the editor suggestions."""
+        """
+        Summary: Fields of a model for the editor suggestions
+        Parameters: model_name - technical name of the model
+        Return: List of dicts describing the fields
+        """
         if model_name not in self.env:
             raise UserError(self.env._("Model %s not found.", model_name))
         records = self.env[model_name]
@@ -884,10 +1025,11 @@ class RsReport(models.Model):
 
     @api.model
     def get_source_catalog(self):
-        """Starting documents: native Odoo/module documents and Studio reports.
-
-        Native documents become free QWeb copies, editable by Administrators
-        only: they are not offered to the other roles.
+        """
+        Summary: Starting documents: native Odoo/module documents and Studio reports.
+                 Native documents and free QWeb reports become free QWeb copies, editable by
+                 system administrators only: they are not offered to the other roles
+        Return: List of dicts {key, name, ...}
         """
         items = []
         can_edit_qweb = self._can_edit_qweb()
@@ -923,6 +1065,11 @@ class RsReport(models.Model):
     # ----- creation: new report, version copy, document copy -----
 
     def _get_model(self, model_name):
+        """
+        Summary: ir.model of a model; raise UserError when it does not exist
+        Parameters: model_name - technical name of the model
+        Return: The ir.model
+        """
         model = self.env["ir.model"]._get(model_name)
         if not model:
             raise UserError(self.env._("Model %s not found.", model_name))
@@ -930,7 +1077,12 @@ class RsReport(models.Model):
 
     @api.model
     def create_new_report(self, name, model_name):
-        """New empty blocks report on the given model."""
+        """
+        Summary: New empty blocks report on the given model
+        Parameters: name       - name of the report
+                    model_name - technical name of the model
+        Return: Id of the rs.report
+        """
         model = self._get_model(model_name)
         return self.create(
             {"name": name, "model_id": model.id, "report_mode": "blocks"}
@@ -938,8 +1090,12 @@ class RsReport(models.Model):
 
     @api.model
     def _parse_source_key(self, source_key):
-        """("report" or "action", id) of a starting document key such as
-        "report:12"; raise UserError when the id is not a number."""
+        """
+        Summary: Kind and id of a starting document key such as "report:12"; raise
+                 UserError when the id is not a number in the database range
+        Parameters: source_key - key from the catalog
+        Return: Tuple ("report" or "action" or other text, id)
+        """
         kind, _sep, raw_id = (source_key or "").partition(":")
         # ids are PostgreSQL integers: a larger number would fail in the query
         if not (raw_id.isascii() and raw_id.isdigit()) or int(raw_id) > 2**31 - 1:
@@ -948,7 +1104,12 @@ class RsReport(models.Model):
 
     @api.model
     def _source_values(self, source_key):
-        """(model, mode, definition, comment) of a starting document."""
+        """
+        Summary: What a new report copies from a starting document: a Studio report, or the
+                 QWeb template of an Odoo document; raise UserError when it is not found
+        Parameters: source_key - key from the catalog
+        Return: Tuple (model, mode, definition, comment)
+        """
         kind, source_id = self._parse_source_key(source_key)
         if kind == "report":
             source = self.browse(source_id).exists()
@@ -981,7 +1142,12 @@ class RsReport(models.Model):
 
     @api.model
     def create_from_source(self, name, source_key):
-        """Create an editable report from an Odoo document or a Studio report."""
+        """
+        Summary: Create an editable report from an Odoo document or a Studio report
+        Parameters: name       - name of the report
+                    source_key - key from the catalog
+        Return: Id of the rs.report
+        """
         kind, source_id = self._parse_source_key(source_key)
         field = {"report": "source_report_id", "action": "source_action_id"}.get(kind)
         if not field:
@@ -989,10 +1155,13 @@ class RsReport(models.Model):
         return self.create({"name": name, field: source_id}).id
 
     def action_copy_version_to_new_report(self, version, name=None):
-        """Create a new report from the definition of a version, without history.
-
-        The new report starts from version 1 and does not inherit the earlier
-        versions of the original.
+        """
+        Summary: Create a new report from the definition of a version, without history:
+                 the new report starts from version 1 and does not inherit the earlier
+                 versions of the original
+        Parameters: version - rs.report.version record or id
+                    name    - name of the new report, default "<name> (copy)"
+        Return: The new rs.report
         """
         version = self._get_own_version(version)
         copy = self.with_context(
@@ -1016,7 +1185,11 @@ class RsReport(models.Model):
         return copy
 
     def action_restore_version(self, version):
-        """Restore a version by creating a new version copied from it."""
+        """
+        Summary: Restore a version by creating a new version copied from it
+        Parameters: version - rs.report.version record or id
+        Return: The new rs.report.version
+        """
         version = self._get_own_version(version)
         restored = self._create_version(
             version.definition,
@@ -1031,11 +1204,17 @@ class RsReport(models.Model):
     # ----- public methods called by the editor (they return ids) -----
 
     def _log(self, body):
-        """Note in the chatter of the report (history of the interactions)."""
+        """
+        Summary: Note in the chatter of the report (history of the interactions)
+        Parameters: body - text of the note
+        """
         self.message_post(body=body, subtype_xmlid="mail.mt_note")
 
     def action_open_editor(self):
-        """Button "Editor" of the report page."""
+        """
+        Summary: Button "Editor" of the report page
+        Return: Dict of the client action of the editor
+        """
         self.ensure_one()
         return {
             "type": "ir.actions.client",
@@ -1045,7 +1224,12 @@ class RsReport(models.Model):
         }
 
     def action_save_version(self, definition, comment=False):
-        """New version from the editor; the draft, if any, is consumed."""
+        """
+        Summary: New version from the editor; the draft, if any, is consumed
+        Parameters: definition - JSON string
+                    comment    - comment of the version
+        Return: Id of the rs.report.version
+        """
         self.ensure_one()
         version = self._create_version(definition, comment=comment)
         self.write({"draft_definition": False, "draft_comment": False})
@@ -1056,7 +1240,12 @@ class RsReport(models.Model):
         return version.id
 
     def save_draft(self, definition, comment=False):
-        """Save the work in progress without a new version (not printed)."""
+        """
+        Summary: Save the work in progress without a new version (not printed)
+        Parameters: definition - JSON string
+                    comment    - comment of the draft
+        Return: True
+        """
         self._check_editable()
         self._check_definition_permission(definition or EMPTY_DEFINITION)
         self.write({"draft_definition": definition, "draft_comment": comment or False})
@@ -1064,13 +1253,22 @@ class RsReport(models.Model):
         return True
 
     def discard_draft(self):
+        """
+        Summary: Discard the work in progress
+        Return: True
+        """
         self._check_editable()
         self.write({"draft_definition": False, "draft_comment": False})
         self._log(self.env._("Draft discarded"))
         return True
 
     def activate_version_by_id(self, version_id):
-        """Make an existing version the active (printed) one, without copying it."""
+        """
+        Summary: Make an existing version the active (printed) one, without copying it; a
+                 free QWeb version needs the right to edit free QWeb
+        Parameters: version_id - id of the rs.report.version
+        Return: Id of the version
+        """
         self._check_editable()
         version = self._get_own_version(int(version_id))
         # an old free QWeb version runs code again when printed
@@ -1081,7 +1279,11 @@ class RsReport(models.Model):
         return version.id
 
     def delete_version_by_id(self, version_id):
-        """Delete an old version (never the active one)."""
+        """
+        Summary: Delete an old version (never the active one)
+        Parameters: version_id - id of the rs.report.version
+        Return: True
+        """
         self._check_editable()
         version = self._get_own_version(int(version_id))
         number = version.version_no
@@ -1090,12 +1292,29 @@ class RsReport(models.Model):
         return True
 
     def set_version_comment(self, version_id, comment):
+        """
+        Summary: Change the comment of a version
+        Parameters: version_id - id of the rs.report.version
+                    comment    - new comment, empty to remove it
+        Return: True
+        """
         self._check_editable()
         self._get_own_version(int(version_id)).write({"comment": comment or False})
         return True
 
     def restore_version_by_id(self, version_id):
+        """
+        Summary: Editor call of action_restore_version
+        Parameters: version_id - id of the rs.report.version
+        Return: Id of the new version
+        """
         return self.action_restore_version(int(version_id)).id
 
     def copy_version_by_id(self, version_id, name=None):
+        """
+        Summary: Editor call of action_copy_version_to_new_report
+        Parameters: version_id - id of the rs.report.version
+                    name       - name of the new report
+        Return: Id of the new rs.report
+        """
         return self.action_copy_version_to_new_report(int(version_id), name=name).id

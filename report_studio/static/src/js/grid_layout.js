@@ -13,16 +13,30 @@ export const covers = (cell, row, col) =>
     col >= cell.col &&
     col < cell.col + (cell.colspan || 1);
 
+/*
+ * Summary: Cell covering a position of the grid
+ * Parameters: grid - grid block
+ *             row  - row index
+ *             col  - column index
+ * Return: The cell, or null
+ */
 export function cellAt(grid, row, col) {
     return grid.children.find((cell) => covers(cell, row, col)) || null;
 }
 
-// Cells in reading order (top to bottom, left to right).
+/*
+ * Summary: Cells in reading order (top to bottom, left to right)
+ * Parameters: grid - grid block, changed in place
+ */
 export function sortCells(grid) {
     grid.children.sort((a, b) => a.row - b.row || a.col - b.col);
 }
 
-// Fill the positions not covered by any cell with empty cells.
+/*
+ * Summary: Fill the positions not covered by any cell with empty cells
+ * Parameters: grid     - grid block, changed in place
+ *             makeCell - function (row, col) creating an empty cell
+ */
 function fill(grid, makeCell) {
     for (let row = 0; row < grid.rows.length; row++) {
         for (let col = 0; col < grid.columns.length; col++) {
@@ -63,9 +77,17 @@ export function setSize(grid, rows, cols, makeCell, makeColumn = () => ({})) {
     }
 }
 
-// Span of a cell (merge / split). The new area may only contain whole cells
-// starting inside it: they are merged (their blocks move into the cell).
-// Returns "" when done, otherwise the reason ("outside" | "overlap").
+/*
+ * Summary: Span of a cell (merge / split). The new area may only contain whole cells
+ *          starting inside it: they are merged (their blocks move into the cell).
+ *          Returns "" when done, otherwise the reason ("outside" | "overlap")
+ * Parameters: grid     - grid block, changed in place
+ *             cell     - cell to resize
+ *             rowspan  - new rows covered
+ *             colspan  - new columns covered
+ *             makeCell - function (row, col) creating an empty cell
+ * Return: String, "" or the reason
+ */
 export function setSpan(grid, cell, rowspan, colspan, makeCell) {
     rowspan = Math.max(1, Math.round(rowspan));
     colspan = Math.max(1, Math.round(colspan));

@@ -19,8 +19,14 @@ class IrModel(models.Model):
 
     @api.model
     def _search(self, domain, *args, **kwargs):
-        """With the context key rs_report_models (model of a new report), only
-        the models the user can use in a report (see rs.report.get_model_options)."""
+        """
+        Summary: With the context key rs_report_models (model of a new report), only the
+                 models the user can use in a report (see rs.report.get_model_options)
+        Parameters: domain - search domain
+                    args   - passed to the core method
+                    kwargs - passed to the core method
+        Return: Query of the core method
+        """
         if self.env.context.get("rs_report_models"):
             allowed = [option["model"] for option in self.env["rs.report"].get_model_options()]
             domain = expression.AND([domain or [], [("model", "in", allowed)]])
@@ -28,8 +34,15 @@ class IrModel(models.Model):
 
     @api.model
     def name_search(self, name="", args=None, operator="ilike", limit=100):
-        """For the model of a new report, with no text typed, the most used
-        business models come first."""
+        """
+        Summary: For the model of a new report, with no text typed, the most used business
+                 models come first
+        Parameters: name     - text typed
+                    args     - extra domain
+                    operator - search operator
+                    limit    - maximum results
+        Return: List of (id, name)
+        """
         result = super().name_search(name, args, operator, limit)
         if name or not self.env.context.get("rs_report_models"):
             return result

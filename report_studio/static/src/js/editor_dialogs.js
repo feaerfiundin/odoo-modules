@@ -8,7 +8,12 @@ import { useService } from "@web/core/utils/hooks";
 import { formatDateTime, deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 
-// Readable message from an Odoo RPC error.
+/*
+ * Summary: Readable message from an Odoo RPC error
+ * Parameters: error    - error of an RPC call
+ *             fallback - text when the error has no message
+ * Return: String
+ */
 function errorMessage(error, fallback) {
     return error?.data?.message || (typeof error?.message === "string" && error.message) || fallback;
 }
@@ -29,6 +34,10 @@ export class VersionsDialog extends Component {
         onOpenReport: Function,
     };
 
+    /*
+     * Summary: Services and state of the Versions dialog; the versions are loaded
+     *          before it opens
+     */
     setup() {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
@@ -37,6 +46,9 @@ export class VersionsDialog extends Component {
         onWillStart(() => this.load());
     }
 
+    /*
+     * Summary: Load the versions of the report, newest first, with date and author
+     */
     async load() {
         const versions = await this.orm.searchRead(
             "rs.report.version",
@@ -51,6 +63,12 @@ export class VersionsDialog extends Component {
         }));
     }
 
+    /*
+     * Summary: Call a method of the report; a failure is notified and raised again
+     * Parameters: method - method of rs.report
+     *             args   - arguments after the report ids
+     * Return: Result of the call
+     */
     async call(method, ...args) {
         try {
             return await this.orm.call("rs.report", method, [[this.props.reportId], ...args]);
@@ -60,13 +78,21 @@ export class VersionsDialog extends Component {
         }
     }
 
+    /*
+     * Summary: Change the comment of a version
+     * Parameters: version - version row
+     *             ev      - change event of the input
+     */
     async onComment(version, ev) {
         await this.call("set_version_comment", version.id, ev.target.value);
         version.comment = ev.target.value;
     }
 
-    // With a draft, activating or restoring a version discards it (the editor
-    // shows the draft otherwise): ask first.
+    /*
+     * Summary: With a draft, activating or restoring a version discards it (the editor
+     *          shows the draft otherwise): ask first
+     * Return: Promise of a boolean: true to go on
+     */
     confirmDiscardDraft() {
         if (!this.state.hasDraft) {
             return Promise.resolve(true);
@@ -92,6 +118,10 @@ export class VersionsDialog extends Component {
         });
     }
 
+    /*
+     * Summary: Make a version the active one, after the draft confirmation
+     * Parameters: version - version row
+     */
     async activate(version) {
         if (!(await this.confirmDiscardDraft())) {
             return;
@@ -104,6 +134,10 @@ export class VersionsDialog extends Component {
         await this.props.onReload();
     }
 
+    /*
+     * Summary: Restore a version as a new version, after the draft confirmation
+     * Parameters: version - version row
+     */
     async restore(version) {
         if (!(await this.confirmDiscardDraft())) {
             return;
@@ -114,6 +148,10 @@ export class VersionsDialog extends Component {
         await this.props.onReload();
     }
 
+    /*
+     * Summary: Copy a version into a new report and open it
+     * Parameters: version - version row
+     */
     async copy(version) {
         const name =
             (this.state.copyNames[version.id] || "").trim() ||
@@ -124,6 +162,10 @@ export class VersionsDialog extends Component {
         this.notification.add(_t("New report created from the copy"), { type: "success" });
     }
 
+    /*
+     * Summary: Delete a version, after a confirmation
+     * Parameters: version - version row
+     */
     delete(version) {
         this.dialog.add(ConfirmationDialog, {
             title: _t("Delete Version"),
@@ -137,6 +179,9 @@ export class VersionsDialog extends Component {
         });
     }
 
+    /*
+     * Summary: Discard the draft, after a confirmation
+     */
     async discardDraft() {
         await this.call("discard_draft");
         this.state.hasDraft = false;
@@ -156,10 +201,16 @@ export class SaveDialog extends Component {
         onSave: Function,
     };
 
+    /*
+     * Summary: State of the Save dialog: new version or draft, comment
+     */
     setup() {
         this.state = useState({ newVersion: true, comment: this.props.comment || "", saving: false });
     }
 
+    /*
+     * Summary: Save through the editor callback; the dialog closes when it succeeds
+     */
     async save() {
         this.state.saving = true;
         try {
@@ -189,6 +240,10 @@ export class SaveBlockDialog extends Component {
         onSave: Function,
     };
 
+    /*
+     * Summary: State of the Save as Block dialog: name and model (the last option by
+     *          default)
+     */
     setup() {
         this.state = useState({
             name: "",
@@ -197,6 +252,10 @@ export class SaveBlockDialog extends Component {
         });
     }
 
+    /*
+     * Summary: Save the block through the editor callback; the dialog closes when it
+     *          succeeds
+     */
     async save() {
         this.state.saving = true;
         try {
@@ -225,10 +284,18 @@ export class LinkDialog extends Component {
         onChoose: Function,
     };
 
+    /*
+     * Summary: Question of the dialog with the block name
+     * Return: String
+     */
     get question() {
         return _t("Which data of the document should the block \"%s\" show?", this.props.blockName);
     }
 
+    /*
+     * Summary: Choose a field and close
+     * Parameters: link - chosen link {field, label}
+     */
     choose(link) {
         this.props.onChoose(link);
         this.props.close();
@@ -245,6 +312,10 @@ export class TemplatePickDialog extends Component {
         onChoose: Function,
     };
 
+    /*
+     * Summary: Choose a template and close
+     * Parameters: template - chosen template
+     */
     choose(template) {
         this.props.close();
         this.props.onChoose(template);
@@ -260,10 +331,17 @@ export class SaveTemplateDialog extends Component {
         onSave: Function,
     };
 
+    /*
+     * Summary: State of the Save as Template dialog: the name
+     */
     setup() {
         this.state = useState({ name: "", saving: false });
     }
 
+    /*
+     * Summary: Save the template through the editor callback; the dialog closes when
+     *          it succeeds
+     */
     async save() {
         this.state.saving = true;
         try {

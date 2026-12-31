@@ -10,7 +10,11 @@ const BORDER_STYLES = ["solid", "double", "dashed", "dotted"];
 const PRESETS = ["all", "none", "outer", "horizontal", "vertical", "header"];
 const VALIGNS = ["top", "middle", "bottom"];
 
-// Editable copy of the table style, complete with every key.
+/*
+ * Summary: Editable copy of the table style, complete with every key
+ * Parameters: block - table block
+ * Return: Object {head, rows, borders}
+ */
 export function tableStyleState(block) {
     const style = block.style || {};
     return {
@@ -20,8 +24,13 @@ export function tableStyleState(block) {
     };
 }
 
-// Table style without the empty values; undefined when nothing is set.
-// keepLine: keep the border line even without scheme (used by column borders).
+/*
+ * Summary: Table style without the empty values; undefined when nothing is set.
+ *          keepLine: keep the border line even without scheme (used by column borders)
+ * Parameters: style    - edited style
+ *             keepLine - keep the border line without a scheme
+ * Return: Object, or undefined
+ */
 export function cleanTableStyle(style, keepLine = false) {
     if (!style) {
         return undefined;
@@ -59,6 +68,10 @@ export class TableStyleDialog extends Component {
         onApply: Function,
     };
 
+    /*
+     * Summary: State of the dialog: the style and the column options, with the
+     *          translated labels
+     */
     setup() {
         const block = this.props.block;
         this.state = useState({
@@ -82,12 +95,22 @@ export class TableStyleDialog extends Component {
         };
     }
 
+    /*
+     * Summary: Positive number up to 100 from an input, null when empty or not
+     *          positive
+     * Parameters: target - object to change
+     *             key    - key of the value
+     *             ev     - change event of the input
+     */
     onNumber(target, key, ev) {
         const value = Number(ev.target.value);
         target[key] = value > 0 ? Math.min(value, 100) : null;
         ev.target.value = target[key] || "";
     }
 
+    /*
+     * Summary: Apply: style and columns go to the editor, then the dialog closes
+     */
     apply() {
         const { head, rows, borders, columns } = this.state;
         this.props.onApply({

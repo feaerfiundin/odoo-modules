@@ -7,4 +7,9 @@ Archived reports are not active; the others stay active.
 
 
 def migrate(cr, version):
+    """
+    Summary: See the module docstring
+    Parameters: cr      - database cursor
+                version - installed version of the module
+    """
     cr.execute("UPDATE rs_report SET enabled = active")

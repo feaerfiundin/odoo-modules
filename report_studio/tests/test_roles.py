@@ -18,6 +18,9 @@ SALES = "sales_team.group_sale_salesman"
 class TestRoles(TransactionCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Users with the roles Viewer, Editor and Administrator (sales rights too)
+        """
         super().setUpClass()
         cls.viewer = new_test_user(
             cls.env, login="rs_viewer", groups="base.group_user,%s,report_studio.group_rs_viewer" % SALES
@@ -33,9 +36,17 @@ class TestRoles(TransactionCase):
         cls.order = cls.env["sale.order"].create({"partner_id": partner.id, "user_id": cls.editor.id})
 
     def _rs(self, user):
+        """
+        Summary: The rs.report model as a user
+        Parameters: user - res.users
+        Return: rs.report model with that user
+        """
         return self.env["rs.report"].with_user(user)
 
     def test_editor_full_workflow(self):
+        """
+        Summary: Check: editor full workflow
+        """
         Report = self._rs(self.editor)
         models = {m["model"] for m in Report.get_model_options()}
         self.assertIn("sale.order", models)
@@ -63,6 +74,9 @@ class TestRoles(TransactionCase):
         self.assertEqual(Report.browse(copy_id).version_count, 1)
 
     def test_preview_is_not_rendered_as_superuser(self):
+        """
+        Summary: Check: preview is not rendered as superuser
+        """
         report = self._rs(self.editor).browse(
             self._rs(self.editor).create_new_report("Preview", "sale.order")
         )
@@ -71,6 +85,13 @@ class TestRoles(TransactionCase):
         seen = []
 
         def spy(records, *args, **kwargs):
+            """
+            Summary: Rendering stub recording the user that renders
+            Parameters: records - ir.actions.report
+                        args    - passed to the original
+                        kwargs  - passed to the original
+            Return: The result of the original method
+            """
             seen.append((records.env.su, records.env.uid))
             return original(records, *args, **kwargs)
 
@@ -79,12 +100,18 @@ class TestRoles(TransactionCase):
         self.assertEqual(seen, [(False, self.editor.id)])
 
     def test_editor_cannot_read_unreadable_model(self):
+        """
+        Summary: Check: editor cannot read unreadable model
+        """
         with self.assertRaises(AccessError):
             self._rs(self.editor).get_model_fields("ir.config_parameter")
         with self.assertRaises(AccessError):
             self._rs(self.editor).create_new_report("No", "ir.config_parameter")
 
     def test_viewer_is_read_only(self):
+        """
+        Summary: Check: viewer is read only
+        """
         report = self.env["rs.report"].create({
             "name": "Read only", "model_id": self.env["ir.model"]._get("sale.order").id,
         })
@@ -96,6 +123,9 @@ class TestRoles(TransactionCase):
             as_viewer.action_save_version(json.dumps({"children": []}))
 
     def test_qweb_only_for_managers(self):
+        """
+        Summary: Check: qweb only for managers
+        """
         action = self.env.ref("sale.action_report_saleorder")
         editor_catalog = self._rs(self.editor).get_source_catalog()
         self.assertFalse([i for i in editor_catalog if i["key"].startswith("action:")])
@@ -117,6 +147,9 @@ class TestRoles(TransactionCase):
         self.assertEqual(self._rs(admin).browse(report_id).report_mode, "qweb")
 
     def test_activate_qweb_version_only_for_system(self):
+        """
+        Summary: Check: activate qweb version only for system
+        """
         admin = new_test_user(
             self.env, login="rs_sysadmin2",
             groups="base.group_user,base.group_system,%s,report_studio.group_rs_manager" % SALES)
@@ -131,6 +164,9 @@ class TestRoles(TransactionCase):
         self.assertEqual(report.current_version_id, qweb_version)
 
     def test_role_field(self):
+        """
+        Summary: Check: role field
+        """
         user = new_test_user(self.env, login="rs_role", groups="base.group_user")
         self.assertEqual(user.report_studio_role, "none")
         user.report_studio_role = "editor"
@@ -142,6 +178,9 @@ class TestRoles(TransactionCase):
         self.assertFalse(user.has_group("report_studio.group_rs_user"))
 
     def test_only_managers_change_roles(self):
+        """
+        Summary: Check: only managers change roles
+        """
         user = new_test_user(self.env, login="rs_target", groups="base.group_user")
         # "Access rights" without Report Studio role: cannot assign RS roles.
         access_admin = new_test_user(

@@ -21,6 +21,11 @@ STUDIO_ONLY = ("o_rs_page_header", "o_rs_page_footer", "o_rs_keep_together")
 
 
 def _slug(text):
+    """
+    Summary: Technical name from a text: ASCII lower case, other characters as "_"
+    Parameters: text - name of the report
+    Return: String, "report" when nothing is left
+    """
     text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_") or "report"
 
@@ -31,7 +36,10 @@ class RsReport(models.Model):
     # ----- JSON (export / import in Report Studio) -----
 
     def _used_templates(self):
-        """Templates referenced by the active versions of these reports."""
+        """
+        Summary: Templates referenced by the active versions of these reports
+        Return: rs.report of kind template
+        """
         ids = set()
         for report in self:
             ids |= _template_ids(report.current_version_id.definition)
@@ -39,6 +47,11 @@ class RsReport(models.Model):
         return templates.filtered(lambda r: r.report_kind == "template") - self
 
     def _export_json_data(self):
+        """
+        Summary: Content of a JSON export: the reports with their active definition and
+                 print settings, and the templates they use
+        Return: Dict in the Report Studio export format
+        """
         reports = []
         templates = [
             {
@@ -79,7 +92,11 @@ class RsReport(models.Model):
 
     @api.model
     def _import_templates(self, items):
-        """{old id: new id} of the templates of an export file."""
+        """
+        Summary: Create the templates of an export file
+        Parameters: items - list of template dicts of the file, or None
+        Return: Dict {old id: new id}
+        """
         mapping = {}
         for item in items or []:
             if not isinstance(item, dict) or not isinstance(item.get("definition"), dict):
@@ -103,6 +120,13 @@ class RsReport(models.Model):
 
     @api.model
     def _remap_templates(self, definition, mapping):
+        """
+        Summary: Template references of a definition pointed to the imported templates;
+                 raise UserError for a template missing from the file
+        Parameters: definition - definition dict, changed in place
+                    mapping    - dict {old id: new id}
+        Return: The definition
+        """
         for child in definition.get("children") or []:
             if isinstance(child, dict) and child.get("type") == "template":
                 if child.get("template_id") not in mapping:
@@ -114,10 +138,12 @@ class RsReport(models.Model):
 
     @api.model
     def import_reports(self, content):
-        """Create reports from a JSON export; return their ids.
-
-        Reports are created at version 1, active, out of the Print menu; a
-        name already in use gets " (imported)".
+        """
+        Summary: Create reports from a JSON export. Reports are created at version 1,
+                 active, out of the Print menu; a name already in use gets " (imported)".
+                 Raise UserError for files that are not a valid export
+        Parameters: content - JSON text or bytes
+        Return: List of rs.report ids
         """
         if isinstance(content, bytes):
             content = content.decode("utf-8")
@@ -175,8 +201,12 @@ class RsReport(models.Model):
     # ----- XML (data file of an Odoo module) -----
 
     def _export_xml(self, module):
-        """Data file of an Odoo module with the QWeb templates and print
-        actions of the reports (active versions)."""
+        """
+        Summary: Data file of an Odoo module with the QWeb templates and print actions of
+                 the reports (active versions)
+        Parameters: module - technical name of the target module
+        Return: String, the XML
+        """
         if not MODULE_RE.match(module or ""):
             raise UserError(
                 self.env._(
@@ -248,6 +278,15 @@ class RsReport(models.Model):
 
     @api.model
     def _xml_template(self, arch, ident, keys, module):
+        """
+        Summary: <template> element of a QWeb template; calls between the templates of the
+                 report use the module name
+        Parameters: arch   - QWeb of the template
+                    ident  - id of the template in the module
+                    keys   - dict {Report Studio key: id in the module}
+                    module - technical name of the target module
+        Return: lxml element
+        """
         node = etree.fromstring(arch)
         template = etree.Element("template", id=ident)
         template.text = node.text
@@ -261,8 +300,13 @@ class RsReport(models.Model):
         return template
 
     def _xml_layout(self, used, module):
-        """Document layout: its QWeb template and the report.layout record that
-        offers it in Configure Document Layout (as web/data/report_layout.xml)."""
+        """
+        Summary: Document layout: its QWeb template and the report.layout record that offers
+                 it in Configure Document Layout (as web/data/report_layout.xml)
+        Parameters: used   - document layout (rs.report)
+                    module - technical name of the target module
+        Return: List of lxml elements
+        """
         self.ensure_one()
         ident = base = "layout_%s" % _slug(self.name)
         counter = 1
@@ -288,8 +332,11 @@ class RsReport(models.Model):
         return nodes
 
     def _fresh_arch(self):
-        """Stable QWeb template of a template or document layout, compiled
-        again from its active version."""
+        """
+        Summary: Stable QWeb template of a template or document layout, compiled again from
+                 its active version
+        Return: String, the template
+        """
         self.ensure_one()
         definition = self.current_version_id.definition
         try:
@@ -302,8 +349,12 @@ class RsReport(models.Model):
             return self.template_view_id.arch_db
 
     def _fresh_report_archs(self, version):
-        """{view key: arch} of a report version compiled again; the saved
-        views when the definition no longer compiles."""
+        """
+        Summary: Templates of a report version compiled again; the saved views when the
+                 definition no longer compiles
+        Parameters: version - rs.report.version
+        Return: Dict {view key: arch}
+        """
         self.ensure_one()
         saved = {view.key: view.arch_db for view in version.view_id | version.document_view_id}
         try:
@@ -313,10 +364,22 @@ class RsReport(models.Model):
         return fresh if set(fresh) == set(saved) else saved
 
     def _xml_action(self, ident, module):
+        """
+        Summary: <record> of the print action of the report in the data file
+        Parameters: ident  - id of the template in the module
+                    module - technical name of the target module
+        Return: lxml element
+        """
         self.ensure_one()
         record = etree.Element("record", id="action_%s" % ident, model="ir.actions.report")
 
         def field(name, value=None, **attrs):
+            """
+            Summary: Add a <field> to the record
+            Parameters: name  - field name
+                        value - text of the field, or None
+                        attrs - other attributes (ref, eval)
+            """
             element = etree.SubElement(record, "field", name=name, **attrs)
             if value is not None:
                 element.text = value
@@ -369,6 +432,11 @@ class RsReportExport(models.TransientModel):
 
     @api.model
     def default_get(self, fields_list):
+        """
+        Summary: Defaults of the export popup: the reports selected in the list
+        Parameters: fields_list - fields requested
+        Return: Dict of the defaults
+        """
         values = super().default_get(fields_list)
         ids = self.env.context.get("active_ids") or []
         if "report_ids" in fields_list and self.env.context.get("active_model") == "rs.report":
@@ -376,6 +444,11 @@ class RsReportExport(models.TransientModel):
         return values
 
     def action_export(self):
+        """
+        Summary: Export the selected reports in the chosen format and download the file;
+                 raise UserError without reports
+        Return: Dict of the download action
+        """
         self.ensure_one()
         reports = self.report_ids
         if not reports:

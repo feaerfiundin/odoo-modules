@@ -73,11 +73,17 @@ class RsReportVersion(models.Model):
 
     @api.depends("report_id.current_version_id")
     def _compute_is_active(self):
+        """
+        Summary: Whether the version is the active (printed) one
+        """
         for version in self:
             version.is_active = version.report_id.current_version_id == version
 
     @api.constrains("definition")
     def _check_definition_json(self):
+        """
+        Summary: The definition must be valid JSON; raise ValidationError otherwise
+        """
         for version in self:
             try:
                 json.loads(version.definition)
@@ -87,6 +93,13 @@ class RsReportVersion(models.Model):
                 ) from exc
 
     def write(self, vals):
+        """
+        Summary: Write; the content of a version cannot be changed, only its comment.
+                 Raise UserError otherwise (no exception through the context: the context
+                 also comes from RPC clients)
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         # No exception through the context: the context also comes from RPC clients.
         if IMMUTABLE_FIELDS & set(vals):
             raise UserError(
@@ -100,16 +113,28 @@ class RsReportVersion(models.Model):
     # ----- buttons of the Versions tab of the report page -----
 
     def action_activate(self):
+        """
+        Summary: Button "Activate" of the Versions tab
+        Return: True
+        """
         self.ensure_one()
         self.report_id.activate_version_by_id(self.id)
         return True
 
     def action_restore(self):
+        """
+        Summary: Button "Restore" of the Versions tab
+        Return: True
+        """
         self.ensure_one()
         self.report_id.restore_version_by_id(self.id)
         return True
 
     def action_copy(self):
+        """
+        Summary: Button "Copy to a new report" of the Versions tab
+        Return: Dict of the form action of the new report
+        """
         self.ensure_one()
         copy = self.report_id.action_copy_version_to_new_report(self)
         return {
@@ -121,12 +146,20 @@ class RsReportVersion(models.Model):
         }
 
     def action_delete(self):
+        """
+        Summary: Button "Delete" of the Versions tab
+        Return: True
+        """
         self.ensure_one()
         self.report_id.delete_version_by_id(self.id)
         return True
 
     def unlink(self):
-        """Delete old versions and their QWeb views; never the active one."""
+        """
+        Summary: Delete old versions and their QWeb views; never the active one (raise
+                 UserError)
+        Return: The result of the core method
+        """
         if self.filtered("is_active"):
             raise UserError(
                 self.env._(

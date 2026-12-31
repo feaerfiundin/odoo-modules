@@ -10,7 +10,12 @@ import { _t } from "@web/core/l10n/translation";
 // Number of suggestions before "Search More...", as in Odoo many2one fields.
 const SUGGESTIONS = 4;
 
-// Fields matching a search term: name or label, those starting with it first.
+/*
+ * Summary: Fields matching a search term: name or label, those starting with it first
+ * Parameters: fields - fields of a model
+ *             term   - text typed
+ * Return: Array of fields
+ */
 function matchFields(fields, term) {
     const needle = (term || "").toLowerCase();
     const scored = [];
@@ -29,7 +34,14 @@ function matchFields(fields, term) {
     return scored.map(([, field]) => field);
 }
 
-// Model and prefix of a dotted path: "partner_id.na" -> res.partner, "partner_id.", "na".
+/*
+ * Summary: Model and prefix of a dotted path: "partner_id.na" -> res.partner,
+ *          "partner_id.", "na"
+ * Parameters: rootModel  - technical name of the report model
+ *             text       - path typed
+ *             loadFields - function loading the fields of a model
+ * Return: Promise of {model, prefix, term}, null for an invalid path
+ */
 async function resolvePath(rootModel, text, loadFields) {
     const parts = (text || "").split(".");
     const term = parts.pop();
@@ -60,6 +72,10 @@ export class FieldSearchDialog extends Component {
         search: { type: String, optional: true },
     };
 
+    /*
+     * Summary: State of the search dialog; opens the levels of the initial prefix,
+     *          then the fields of the last one
+     */
     setup() {
         this.state = useState({
             // Path walked so far: [{model, label, prefix}]
@@ -75,11 +91,19 @@ export class FieldSearchDialog extends Component {
         });
     }
 
+    /*
+     * Summary: Level being browsed: the last one of the path
+     * Return: Object {model, label, prefix}
+     */
     get level() {
         return this.state.stack[this.state.stack.length - 1];
     }
 
-    // Open the levels of an initial prefix ("partner_id.").
+    /*
+     * Summary: Open the levels of an initial prefix ("partner_id.")
+     * Parameters: prefix - dotted prefix
+     * Return: Promise
+     */
     async walkPrefix(prefix) {
         let model = this.props.model;
         let path = "";
@@ -94,18 +118,36 @@ export class FieldSearchDialog extends Component {
         }
     }
 
+    /*
+     * Summary: Load the fields of the current level
+     * Return: Promise
+     */
     async loadLevel() {
         this.state.fields = await this.props.loadFields(this.level.model);
     }
 
+    /*
+     * Summary: Fields of the level matching the search
+     * Return: Array of fields
+     */
     get rows() {
         return matchFields(this.state.fields, this.state.search);
     }
 
+    /*
+     * Summary: Whether a field can be chosen (filter of the caller)
+     * Parameters: field - field description
+     * Return: Boolean
+     */
     selectable(field) {
         return !this.props.filter || this.props.filter(field);
     }
 
+    /*
+     * Summary: Go down to the fields of a relational field
+     * Parameters: field - relational field
+     * Return: Promise
+     */
     async openRelation(field) {
         this.state.stack.push({
             model: field.relation,
@@ -116,12 +158,21 @@ export class FieldSearchDialog extends Component {
         await this.loadLevel();
     }
 
+    /*
+     * Summary: Go back to a level of the path
+     * Parameters: index - position of the level
+     * Return: Promise
+     */
     async goTo(index) {
         this.state.stack.splice(index + 1);
         this.state.search = "";
         await this.loadLevel();
     }
 
+    /*
+     * Summary: Choose a field: its full path goes to the caller and the dialog closes
+     * Parameters: field - field description
+     */
     choose(field) {
         if (!this.selectable(field)) {
             return;
@@ -150,14 +201,27 @@ export class FieldSelector extends Component {
         featuredLabel: { type: String, optional: true },
     };
 
+    /*
+     * Summary: Dialog service
+     */
     setup() {
         this.dialog = useService("dialog");
     }
 
+    /*
+     * Summary: Sources of the autocomplete: the fields of the path typed
+     * Return: Array
+     */
     get sources() {
         return [{ options: (request) => this.loadOptions(request) }];
     }
 
+    /*
+     * Summary: Suggestions for the path typed: the fields of its level (the featured
+     *          ones first when at the top level) and Search More...
+     * Parameters: request - text typed
+     * Return: Promise of an array of options
+     */
     async loadOptions(request) {
         if (!this.props.model) {
             return [];
@@ -202,6 +266,10 @@ export class FieldSelector extends Component {
         return options;
     }
 
+    /*
+     * Summary: Option chosen: a path, or the search dialog for Search More...
+     * Parameters: option - chosen option
+     */
     onSelect(option) {
         if (option.header) {
             return;
@@ -220,6 +288,10 @@ export class FieldSelector extends Component {
         this.props.onChange(option.path);
     }
 
+    /*
+     * Summary: Text typed and confirmed: the path as it is
+     * Parameters: event - {inputValue}
+     */
     onChange({ inputValue }) {
         this.props.onChange((inputValue || "").trim());
     }

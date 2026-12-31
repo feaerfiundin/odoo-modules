@@ -10,21 +10,26 @@ _logger = logging.getLogger(__name__)
 
 
 def _error(message, status):
+    """
+    Summary: JSON error response for the editor
+    Parameters: message - text of the error
+                status  - HTTP status
+    Return: HTTP response {"error": message}
+    """
     return request.make_json_response({"error": message}, status=status)
 
 
 class ReportStudioPreview(http.Controller):
     @http.route("/report_studio/preview", type="http", auth="user", methods=["POST"])
     def preview(self, report_id, res_id, definition, **kwargs):
-        """PDF preview of a definition (even unsaved) on a real record.
-
-        Parameters (form-encoded, with csrf_token):
-          report_id  - id of rs.report
-          res_id     - id of the record of the report model
-          definition - JSON definition of the blocks
-
-        Errors: JSON {"error": message} with status 400 (data or access
-        rights), 404 (missing report or record) or 500 (rendering error).
+        """
+        Summary: PDF preview of a definition (even unsaved) on a real record
+        Parameters: report_id  - id of rs.report (form-encoded, with csrf_token)
+                    res_id     - id of the record of the report model
+                    definition - JSON definition of the blocks
+                    kwargs     - ignored
+        Return: PDF response; JSON {"error": message} with status 400 (data or access
+                rights), 404 (missing report or record) or 500 (rendering error)
         """
         env = request.env
         try:

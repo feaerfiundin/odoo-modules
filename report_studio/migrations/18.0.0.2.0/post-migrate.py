@@ -7,6 +7,11 @@ Before, every active report was in the Print menu: those reports stay there.
 
 
 def migrate(cr, version):
+    """
+    Summary: See the module docstring
+    Parameters: cr      - database cursor
+                version - installed version of the module
+    """
     cr.execute(
         """
         UPDATE rs_report r

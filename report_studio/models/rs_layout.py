@@ -47,7 +47,10 @@ class RsReport(models.Model):
     )
 
     def _layout_companies(self):
-        """Companies whose Configure Document Layout uses this layout."""
+        """
+        Summary: Companies whose Configure Document Layout uses this layout
+        Return: res.company
+        """
         self.ensure_one()
         view = self.sudo().template_view_id
         Company = self.env["res.company"].sudo()
@@ -56,11 +59,19 @@ class RsReport(models.Model):
         return Company.search([("external_report_layout_id", "=", view.id)])
 
     def _compute_layout_company_ids(self):
+        """
+        Summary: Companies using each layout, for the layout page
+        """
         for report in self:
             report.layout_company_ids = report._layout_companies()
 
     @api.model
     def _default_layout_definition(self):
+        """
+        Summary: Definition of a new document layout: logo, header and company details on
+                 top, the document, separator, footer and page number at the bottom
+        Return: Dict
+        """
         return {
             "children": [
                 {
@@ -89,7 +100,10 @@ class RsReport(models.Model):
 
     @api.model
     def get_layout_fields(self):
-        """Group "Document Layout" of the field selector (editor of a layout)."""
+        """
+        Summary: Group "Document Layout" of the field selector (editor of a layout)
+        Return: List of dicts {name, string, type, relation}
+        """
         info = self.env["res.company"].fields_get(LAYOUT_FIELDS, attributes=["type", "string", "relation"])
         wizard = self.env["base.document.layout"]._fields
         return [
@@ -102,6 +116,11 @@ class RsReport(models.Model):
     # ----- stable QWeb template and Configure Document Layout -----
 
     def _sync_template_view(self):
+        """
+        Summary: Stable QWeb template of each document layout compiled from its active
+                 version, then its offer in Configure Document Layout; raise UserError for a
+                 layout that does not compile
+        """
         super()._sync_template_view()
         for layout in self.sudo().filtered(lambda r: r.report_kind == "layout"):
             key = LAYOUT_KEY % layout.id
@@ -126,6 +145,9 @@ class RsReport(models.Model):
         self._sync_report_layout()
 
     def _check_layout_unused(self):
+        """
+        Summary: Raise UserError when a company still uses the layout
+        """
         for layout in self.sudo().filtered(lambda r: r.report_kind == "layout"):
             companies = layout._layout_companies()
             if companies:
@@ -139,7 +161,9 @@ class RsReport(models.Model):
                 )
 
     def _sync_report_layout(self):
-        """Offered in Configure Document Layout only while active."""
+        """
+        Summary: Offered in Configure Document Layout only while active
+        """
         for layout in self.sudo().filtered(lambda r: r.report_kind == "layout"):
             if layout.active and layout.enabled and layout.template_view_id:
                 values = {"name": layout.name, "view_id": layout.template_view_id.id}
@@ -154,12 +178,22 @@ class RsReport(models.Model):
                 layout.report_layout_id.unlink()
 
     def write(self, vals):
+        """
+        Summary: Write, and keep the offer in Configure Document Layout up to date
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         result = super().write(vals)
         if {"active", "enabled", "name"} & set(vals):
             self._sync_report_layout()
         return result
 
     def unlink(self):
+        """
+        Summary: Delete; document layouts only when no company uses them, with their
+                 report.layout record and their QWeb template
+        Return: The result of the core method
+        """
         layouts = self.filtered(lambda r: r.report_kind == "layout")
         layouts._check_layout_unused()
         records = layouts.sudo().report_layout_id
@@ -170,7 +204,10 @@ class RsReport(models.Model):
         return result
 
     def action_configure_document_layout(self):
-        """Button of the layout page: Configure Document Layout of Odoo."""
+        """
+        Summary: Button of the layout page: Configure Document Layout of Odoo
+        Return: Dict of the wizard action
+        """
         return self.env["ir.actions.actions"]._for_xml_id(
             "report_studio.action_rs_document_layout"
         )

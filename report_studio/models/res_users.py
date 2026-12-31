@@ -36,7 +36,11 @@ class ResUsers(models.Model):
     )
 
     def _rs_role_groups(self):
-        """{role: group} from the highest to the lowest, existing groups only."""
+        """
+        Summary: Report Studio groups by role, from the highest to the lowest, existing
+                 groups only
+        Return: Dict {role: res.groups}
+        """
         roles = {}
         for role, xmlid in RS_ROLES:
             group = self.env.ref(xmlid, raise_if_not_found=False)
@@ -46,6 +50,9 @@ class ResUsers(models.Model):
 
     @api.depends(GROUPS_FIELD)
     def _compute_report_studio_role(self):
+        """
+        Summary: Role of the user: the highest Report Studio group they have
+        """
         roles = self._rs_role_groups()
         for user in self:
             user_groups = user[GROUPS_FIELD]
@@ -54,6 +61,10 @@ class ResUsers(models.Model):
             )
 
     def _inverse_report_studio_role(self):
+        """
+        Summary: Set the role: remove every Report Studio group, then add only the group of
+                 the chosen role (the lower roles come from implied_ids)
+        """
         roles = self._rs_role_groups()
         rs_group_ids = {group.id for group in roles.values()}
         for user in self:
@@ -67,7 +78,12 @@ class ResUsers(models.Model):
                 user.write({GROUPS_FIELD: commands})
 
     def write(self, vals):
-        """Only the Report Studio Administrator can change Report Studio roles."""
+        """
+        Summary: Write; only system administrators and Report Studio administrators can
+                 change Report Studio roles (raise AccessError otherwise)
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         if (
             GROUPS_FIELD not in vals
             or self.env.su

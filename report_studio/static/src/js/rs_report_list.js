@@ -14,6 +14,9 @@ import { _t } from "@web/core/l10n/translation";
 export class RsReportListController extends ListController {
     static template = "report_studio.RsReportListView";
 
+    /*
+     * Summary: Import input and services
+     */
     setup() {
         super.setup();
         this.importInput = useRef("importInput");
@@ -21,12 +24,19 @@ export class RsReportListController extends ListController {
         this.ormService = useService("orm");
     }
 
+    /*
+     * Summary: Import button: open the file chooser
+     */
     onClickImport() {
         this.importInput.el.value = "";
         this.importInput.el.click();
     }
 
-    // Import the reports of a JSON file exported by Report Studio.
+    /*
+     * Summary: Import the reports of a JSON file exported by Report Studio
+     * Parameters: ev - change event of the file input
+     * Return: Promise
+     */
     async onImportFile(ev) {
         const file = ev.target.files[0];
         if (!file) {

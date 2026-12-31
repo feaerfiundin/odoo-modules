@@ -17,10 +17,19 @@ export class CompanyColorInput extends Component {
         title: { type: String, optional: true },
     };
 
+    /*
+     * Summary: Whether the value is one of the company colors
+     * Return: Boolean
+     */
     get isCompany() {
         return this.props.value === "primary" || this.props.value === "secondary";
     }
 
+    /*
+     * Summary: Color shown in the swatch: the company color, the fixed color or the
+     *          fallback
+     * Return: String, #RRGGBB
+     */
     get shown() {
         const value = this.props.value;
         if (value === "primary") return this.props.colors.primary_value;
@@ -28,6 +37,11 @@ export class CompanyColorInput extends Component {
         return value || this.props.fallback || "#ffffff";
     }
 
+    /*
+     * Summary: Company color button: choose it, or go back to no color when already
+     *          chosen
+     * Parameters: which - "primary" or "secondary"
+     */
     toggle(which) {
         this.props.onChange(this.props.value === which ? "" : which);
     }
