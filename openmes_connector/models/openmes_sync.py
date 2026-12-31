@@ -604,15 +604,7 @@ class OpenmesSync(models.AbstractModel):
     @api.model
     def _stock_blocked_log(self, warehouse, message):
         _logger.info("OpenMES stock snapshot of warehouse %s not sent: %s", warehouse.openmes_code, message)
-        return self.env["openmes.sync.log"].sudo().create(
-            {
-                "company_id": self.env.company.id,
-                "operation": "stock",
-                "state": "failed",
-                "error_count": 1,
-                "message": message,
-            }
-        )
+        return self.env["openmes.sync.log"]._failed("stock", message)
 
     @api.model
     def _sync_stock(self, products, materials):
@@ -726,15 +718,7 @@ class OpenmesSync(models.AbstractModel):
                     document_log.message,
                 )
                 _logger.info("OpenMES stock snapshot not sent: stock documents could not be read")
-                logs |= self.env["openmes.sync.log"].sudo().create(
-                    {
-                        "company_id": self.env.company.id,
-                        "operation": "stock",
-                        "state": "failed",
-                        "error_count": 1,
-                        "message": message,
-                    }
-                )
+                logs |= self.env["openmes.sync.log"]._failed("stock", message)
             return logs
         products = self._manufactured_products()
         materials = self._materials(self._boms_by_product(products))

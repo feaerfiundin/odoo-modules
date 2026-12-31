@@ -111,15 +111,7 @@ class OpenmesLine(models.Model):
     @api.model
     def _openmes_failed_log(self, message):
         _logger.warning("OpenMES line refresh failed: %s", message)
-        return self.env["openmes.sync.log"].sudo().create(
-            {
-                "operation": "lines",
-                "state": "failed",
-                "error_count": 1,
-                "message": message,
-                "company_id": self.env.company.id,
-            }
-        )
+        return self.env["openmes.sync.log"]._failed("lines", message)
 
     @api.model
     def _openmes_refresh(self):

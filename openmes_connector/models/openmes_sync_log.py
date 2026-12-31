@@ -67,3 +67,13 @@ class OpenmesSyncLog(models.Model):
         if len(errors) > MAX_LOGGED_ERRORS:
             message += "\n" + _("… and %s more.", len(errors) - MAX_LOGGED_ERRORS)
         return message
+
+    @api.model
+    def _failed(self, operation, message):
+        return self.sudo().create({
+            "company_id": self.env.company.id,
+            "operation": operation,
+            "state": "failed",
+            "error_count": 1,
+            "message": message,
+        })

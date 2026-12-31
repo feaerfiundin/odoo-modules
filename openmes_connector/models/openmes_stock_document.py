@@ -594,13 +594,7 @@ class OpenmesStockDocument(models.Model):
 
     @api.model
     def _openmes_failed_log(self, message):
-        return self.env["openmes.sync.log"].sudo().create({
-            "company_id": self.env.company.id,
-            "operation": "stock_documents",
-            "state": "failed",
-            "error_count": 1,
-            "message": message,
-        })
+        return self.env["openmes.sync.log"]._failed("stock_documents", message)
 
     @api.model
     def _openmes_sync_documents(self):
