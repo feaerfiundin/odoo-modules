@@ -15,3 +15,10 @@
   with control points), besides the ready made shapes and the imported SVG.
 - **Background image of Configure Document Layout** ("Custom" background)
   chosen and previewed from Report Studio.
+- **Free QWeb versions saved before 18.0.0.7.0** by a Report Studio
+  administrator who is not a system administrator stay active: after the
+  upgrade, check the free QWeb reports (*Mode* = QWeb) and their author.
+- **Preview of free QWeb reports**: users who are not system administrators
+  see the Save and Preview buttons disabled, without an explanation.
+- **Tests** use quotations: they need the module *sale* (e.g.
+  `-i report_studio,sale_management`), which is not a dependency.
