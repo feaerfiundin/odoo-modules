@@ -9,3 +9,9 @@ def form_action(res_model, name=None, **extra):
         action["name"] = name
     action.update(extra)
     return action
+
+
+def with_source_company(records, company):
+    if company and company != records.env.company and company in records.env.user.company_ids:
+        return records.with_company(company)
+    return records

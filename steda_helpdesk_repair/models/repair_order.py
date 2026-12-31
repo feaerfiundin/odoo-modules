@@ -4,7 +4,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 
-from .tools import form_action
+from .tools import form_action, with_source_company
 
 
 class RepairOrder(models.Model):
@@ -32,11 +32,8 @@ class RepairOrder(models.Model):
         ticket = self._source_ticket()
         # azienda del ticket (se consentita all'utente): così anche il tipo operazione di
         # default è di quell'azienda e il controllo multi-azienda non blocca il salvataggio
-        company = ticket.company_id
-        if company and company != self.env.company and company in self.env.user.company_ids:
-            res = super(RepairOrder, self.with_company(company)).default_get(fields_list)
-        else:
-            res = super().default_get(fields_list)
+        res = super(RepairOrder, with_source_company(self, ticket.company_id)).default_get(
+            fields_list)
         if ticket:
             res.update(
                 {k: v for k, v in self._vals_from_ticket(ticket).items() if k in fields_list}

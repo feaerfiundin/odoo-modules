@@ -1,6 +1,6 @@
 from odoo import api, fields, models
 
-from .tools import form_action
+from .tools import form_action, with_source_company
 
 
 class HelpdeskTicket(models.Model):
@@ -36,11 +36,8 @@ class HelpdeskTicket(models.Model):
         """Valori dalla riparazione (pulsante "Crea ticket")."""
         repair = self._source_repair()
         # ticket nella stessa azienda della riparazione (se consentita all'utente)
-        company = repair.company_id
-        if company and company != self.env.company and company in self.env.user.company_ids:
-            res = super(HelpdeskTicket, self.with_company(company)).default_get(fields_list)
-        else:
-            res = super().default_get(fields_list)
+        res = super(HelpdeskTicket, with_source_company(self, repair.company_id)).default_get(
+            fields_list)
         if repair:
             partner = repair.partner_id
             vals = {
