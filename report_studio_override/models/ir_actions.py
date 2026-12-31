@@ -10,8 +10,13 @@ class IrActionsActions(models.Model):
 
     @api.model
     def get_bindings(self, model_name):
-        """The "Name (Odoo)" entries of the substituted reports are shown only
-        in the companies where the substitution is active."""
+        """
+        Summary: Print menu entries of a model; the "Name (Odoo)" entries of the
+                 substituted reports are shown only in the companies where the substitution is
+                 active
+        Parameters: model_name - technical name of the model
+        Return: Dict of the bindings, as the core method
+        """
         result = super().get_bindings(model_name)
         reports = result.get("report")
         if not reports:
@@ -26,8 +31,12 @@ class IrActionsActions(models.Model):
 
     @api.model
     def _rs_hidden_base_ids(self, model_name):
-        """Ids of the "(Odoo)" entries of ``model_name`` whose report is not
-        substituted in the current company."""
+        """
+        Summary: "(Odoo)" entries of a model whose report is not substituted in the
+                 current company
+        Parameters: model_name - technical name of the model
+        Return: Set of ir.actions.report ids
+        """
         Report = self.env["ir.actions.report"].sudo().with_context(active_test=False)
         bases = Report.search([
             ("binding_model_id.model", "=", model_name),

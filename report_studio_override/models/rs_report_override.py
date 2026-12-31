@@ -85,6 +85,9 @@ class RsReportOverride(models.Model):
 
     @api.depends("model")
     def _compute_model_id(self):
+        """
+        Summary: Model of the standard report as ir.model
+        """
         for override in self:
             override.model_id = (
                 self.env["ir.model"]._get(override.model) if override.model else False
@@ -92,6 +95,10 @@ class RsReportOverride(models.Model):
 
     @api.depends("original_report_id")
     def _compute_usage(self):
+        """
+        Summary: Where the standard report is used: Print menu, email templates that attach
+                 it, "(Odoo)" entry that still prints it
+        """
         Template = self.env["mail.template"].sudo().with_context(active_test=False)
         for override in self:
             original = override.original_report_id
@@ -105,6 +112,10 @@ class RsReportOverride(models.Model):
 
     @api.depends("rs_report_id.active", "rs_report_id.enabled")
     def _compute_warning(self):
+        """
+        Summary: Warning when the Report Studio report is disabled or archived: the
+                 standard report is printed
+        """
         for override in self:
             rs_report = override.rs_report_id
             override.warning = (
@@ -118,6 +129,9 @@ class RsReportOverride(models.Model):
 
     @api.depends("original_report_id", "rs_report_id", "company_id")
     def _compute_display_name(self):
+        """
+        Summary: Name "Standard report → Report Studio report"
+        """
         for override in self:
             override.display_name = "%s → %s" % (
                 override.original_report_id.name or "",
@@ -126,6 +140,11 @@ class RsReportOverride(models.Model):
 
     @api.constrains("original_report_id", "rs_report_id", "company_id", "active")
     def _check_override(self):
+        """
+        Summary: Checks: a standard Odoo report replaced by a Report Studio report of the
+                 same model, at most one active substitution per report and company. Raise
+                 ValidationError otherwise
+        """
         for override in self:
             original = override.original_report_id
             if original.rs_managed or original[BASE_FLAG]:
@@ -159,11 +178,22 @@ class RsReportOverride(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """
+        Summary: Create the substitutions and their "(Odoo)" entries and invoice flag
+        Parameters: vals_list - list of the values
+        Return: The rs.report.override created
+        """
         overrides = super().create(vals_list)
         overrides._sync()
         return overrides
 
     def write(self, vals):
+        """
+        Summary: Write; when the activity or a report changes, resync the "(Odoo)" entries
+                 of the old and new standard reports
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         originals = self.original_report_id
         res = super().write(vals)
         if {"active", "original_report_id", "rs_report_id"} & set(vals):
@@ -171,12 +201,22 @@ class RsReportOverride(models.Model):
         return res
 
     def unlink(self):
+        """
+        Summary: Delete the substitutions and resync the "(Odoo)" entries of their
+                 standard reports
+        Return: The result of the core method
+        """
         originals = self.original_report_id
         res = super().unlink()
         self.browse()._sync(originals)
         return res
 
     def _sync(self, originals=None):
+        """
+        Summary: Resync the "(Odoo)" entries of the standard reports involved and the
+                 invoice flag of the active substitutions
+        Parameters: originals - other standard reports to resync (e.g. those before a write)
+        """
         originals = (originals or self.env["ir.actions.report"]) | self.original_report_id
         for original in originals.exists():
             self._sync_base_report(original)
@@ -185,6 +225,11 @@ class RsReportOverride(models.Model):
 
     @api.model
     def _base_report(self, original):
+        """
+        Summary: "(Odoo)" entry of a standard report
+        Parameters: original - ir.actions.report, possibly empty
+        Return: ir.actions.report (sudo), empty if missing
+        """
         if not original:
             return self.env["ir.actions.report"]
         return (
@@ -202,15 +247,21 @@ class RsReportOverride(models.Model):
 
     @api.model
     def _sync_base_report(self, original):
-        """Keep a "Name (Odoo)" Print menu entry of the standard report while
-        it is substituted in some company (shown only in those companies, see
-        ir.actions.actions.get_bindings)."""
+        """
+        Summary: Keep a "Name (Odoo)" Print menu entry of the standard report while it is
+                 substituted in some company (shown only in those companies, see
+                 ir.actions.actions.get_bindings); remove it when no longer substituted. Its
+                 name follows the standard report in every installed language
+        Parameters: original - ir.actions.report, the standard report
+        """
         original = original.sudo()
         base = self._base_report(original)
         used = self.sudo().search_count([("original_report_id", "=", original.id)])
         if not used:
             base.unlink()
             return
+
+        # Entry kept equal to the standard report, created as a non-stored copy the first time
         vals = self._base_report_vals(original)
         if not base:
             vals.update({
@@ -224,13 +275,19 @@ class RsReportOverride(models.Model):
             base = original.copy(vals)
         else:
             base.write(vals)
+
+        # Name "Name (Odoo)" in every installed language
         for lang, _name in self.env["res.lang"].get_installed():
             name = original.with_context(lang=lang).name
             base.with_context(lang=lang).name = name + BASE_SUFFIX
 
     @api.model
     def _base_report_vals(self, original):
-        """Values of the "(Odoo)" entry kept equal to the standard report."""
+        """
+        Summary: Values of the "(Odoo)" entry kept equal to the standard report
+        Parameters: original - ir.actions.report (sudo)
+        Return: Dict for create or write
+        """
         return {
             "binding_model_id": original.binding_model_id.id,
             "binding_type": original.binding_type,
@@ -240,9 +297,11 @@ class RsReportOverride(models.Model):
         }
 
     def _sync_invoice_flag(self):
-        """The accounting engine handles the invoice reports in a special way
-        (company of the invoices, electronic invoice embedded in the PDF):
-        the Report Studio report replacing one gets the same flag."""
+        """
+        Summary: The accounting engine handles the invoice reports in a special way (company
+                 of the invoices, electronic invoice embedded in the PDF): the Report Studio report
+                 replacing one gets the same flag
+        """
         self.ensure_one()
         Report = self.env["ir.actions.report"]
         action = self.rs_report_id.action_id.sudo()
@@ -259,17 +318,22 @@ class RsReportOverride(models.Model):
 
     @api.model
     def _substitute(self, report, res_ids):
-        """Print action replacing ``report`` (sudo ir.actions.report) for the
-        records ``res_ids``, or an empty recordset.
-
-        The company is the one of the records when they all share it, the
-        current company otherwise."""
+        """
+        Summary: Print action replacing a standard report for some records: the
+                 substitution of the records' company, if its Report Studio report is active and
+                 enabled
+        Parameters: report  - ir.actions.report (sudo), the standard report
+                    res_ids - ids of the records
+        Return: ir.actions.report (sudo), empty when there is no substitution
+        """
         no_report = self.env["ir.actions.report"]
         if len(report) != 1 or report.report_type != "qweb-pdf":
             return no_report
         overrides = self.sudo().search([("original_report_name", "=", report.report_name)])
         if not overrides:
             return no_report
+
+        # Substitution of the records' company, only with an active Report Studio report
         company = self._records_company(report.model, res_ids)
         override = overrides.filtered(lambda o: o.company_id == company)[:1]
         rs_report = override.rs_report_id
@@ -279,8 +343,13 @@ class RsReportOverride(models.Model):
 
     @api.model
     def _records_company(self, model, res_ids):
-        """Company of the records ``res_ids`` of ``model`` when they all share
-        it, the current company otherwise."""
+        """
+        Summary: Company of the records when they all have the same one, the current
+                 company otherwise
+        Parameters: model   - technical name of the model
+                    res_ids - ids of the records
+        Return: res.company
+        """
         Model = self.env.get(model)
         if res_ids and Model is not None and "company_id" in Model._fields:
             records = Model.sudo().browse(res_ids).exists()
@@ -291,10 +360,17 @@ class RsReportOverride(models.Model):
 
     @api.model
     def _unlink_where(self, domain):
-        """Delete the substitutions matching ``domain``, archived ones included,
-        through the ORM so that their "(Odoo)" Print menu entries go too."""
+        """
+        Summary: Delete the substitutions matching a domain, archived ones included, through
+                 the ORM so that their "(Odoo)" Print menu entries go too
+        Parameters: domain - domain list
+        """
         self.sudo().with_context(active_test=False).search(domain).unlink()
 
     def action_open_rs_report(self):
+        """
+        Summary: Open the Report Studio report of the substitution
+        Return: Dict of the form action
+        """
         self.ensure_one()
         return self.rs_report_id.get_formview_action()

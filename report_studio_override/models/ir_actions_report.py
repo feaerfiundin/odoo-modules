@@ -22,15 +22,28 @@ class IrActionsReport(models.Model):
     )
 
     def _rs_action_ids(self):
+        """
+        Summary: Print actions of the Report Studio reports, archived ones included
+        Return: Set of ir.actions.report ids
+        """
         reports = self.env["rs.report"].sudo().with_context(active_test=False)
         return set(reports.search([("action_id", "!=", False)]).action_id.ids)
 
     def _compute_rs_managed(self):
+        """
+        Summary: Whether the action prints a Report Studio report
+        """
         ids = self._rs_action_ids()
         for report in self:
             report.rs_managed = report.id in ids
 
     def _search_rs_managed(self, operator, value):
+        """
+        Summary: Search on rs_managed
+        Parameters: operator - "=" or "!="
+                    value    - value searched
+        Return: Domain list, or NotImplemented for other operators
+        """
         if operator not in ("=", "!="):
             return NotImplemented
         positive = (operator == "=") == bool(value)
@@ -40,8 +53,12 @@ class IrActionsReport(models.Model):
 
     @api.model
     def _get_report(self, report_ref):
-        """By report_name, the standard report and not its "(Odoo)" copy (same
-        report_name): the copy has no attachment and no invoice flag."""
+        """
+        Summary: Report by reference; by report_name, the standard report and not its
+                 "(Odoo)" copy (same report_name): the copy has no attachment and no invoice flag
+        Parameters: report_ref - report_name, XML id, id or record
+        Return: ir.actions.report
+        """
         report = super()._get_report(report_ref)
         if isinstance(report_ref, str) and len(report) == 1 and report[BASE_FLAG]:
             original = report.search(
@@ -51,14 +68,24 @@ class IrActionsReport(models.Model):
         return report
 
     def unlink(self):
+        """
+        Summary: Delete the reports and, first, their substitutions through the ORM (see
+                 rs.report)
+        Return: The result of the core method
+        """
         # Substitutions of the deleted reports, through the ORM (see rs.report).
         self.env["rs.report.override"]._unlink_where([("original_report_id", "in", self.ids)])
         return super().unlink()
 
     def read(self, fields=None, load="_classic_read"):
-        """The web client loads a report action with read() and sends its
-        context to the PDF download: the "(Odoo)" entries carry the flag that
-        prints the standard report."""
+        """
+        Summary: The web client loads a report action with read() and sends its context to
+                 the PDF download: the "(Odoo)" entries carry the flag that prints the standard
+                 report
+        Parameters: fields - fields to read, None for all
+                    load   - passed to the core method
+        Return: List of dicts, as the core method
+        """
         result = super().read(fields, load=load)
         if not fields:
             bases = set(self.filtered(BASE_FLAG).ids)
@@ -68,9 +95,14 @@ class IrActionsReport(models.Model):
         return result
 
     def _rs_substitute_ref(self, report_ref, res_ids):
-        """report_name of the Report Studio report replacing ``report_ref``,
-        or ``report_ref`` itself. The "(Odoo)" entries print the standard
-        report (context flag)."""
+        """
+        Summary: report_name of the Report Studio report replacing report_ref, or
+                 report_ref itself. The "(Odoo)" entries print the standard report (context
+                 flag)
+        Parameters: report_ref - reference of the report to print
+                    res_ids    - ids of the records, a list or a single id
+        Return: Reference of the report to render
+        """
         if self.env.context.get(BASE_FLAG) or not report_ref:
             return report_ref
         if isinstance(res_ids, int):
@@ -80,13 +112,35 @@ class IrActionsReport(models.Model):
         return substitute.report_name if substitute else report_ref
 
     def _render_qweb_pdf(self, report_ref, res_ids=None, data=None):
+        """
+        Summary: PDF rendering, with the substitute report when there is one
+        Parameters: report_ref - reference of the report
+                    res_ids    - ids of the records
+                    data       - passed to the core method
+        Return: The result of the core method
+        """
         report_ref = self._rs_substitute_ref(report_ref, res_ids)
         return super()._render_qweb_pdf(report_ref, res_ids=res_ids, data=data)
 
     def _pre_render_qweb_pdf(self, report_ref, res_ids=None, data=None):
+        """
+        Summary: PDF pre-rendering (attachments, mail), with the substitute report when
+                 there is one
+        Parameters: report_ref - reference of the report
+                    res_ids    - ids of the records
+                    data       - passed to the core method
+        Return: The result of the core method
+        """
         report_ref = self._rs_substitute_ref(report_ref, res_ids)
         return super()._pre_render_qweb_pdf(report_ref, res_ids=res_ids, data=data)
 
     def _render_qweb_html(self, report_ref, docids, data=None):
+        """
+        Summary: HTML rendering (preview), with the substitute report when there is one
+        Parameters: report_ref - reference of the report
+                    docids     - ids of the records
+                    data       - passed to the core method
+        Return: The result of the core method
+        """
         report_ref = self._rs_substitute_ref(report_ref, docids)
         return super()._render_qweb_html(report_ref, docids, data=data)

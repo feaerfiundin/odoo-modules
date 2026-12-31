@@ -14,6 +14,10 @@ from ..models.rs_report_override import BASE_FLAG
 class TestOverride(TransactionCase):
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Shared data: a standard partner report in the Print menu, a Report Studio
+                 report of partners, a partner and a second company
+        """
         super().setUpClass()
         cls.partner_model = cls.env["ir.model"]._get("res.partner")
         key = "report_studio_override.test_standard"
@@ -44,6 +48,11 @@ class TestOverride(TransactionCase):
         cls.company2 = cls.env["res.company"].create({"name": "RS Override Co 2"})
 
     def _override(self, **vals):
+        """
+        Summary: Create a substitution of the standard report by the Report Studio report
+        Parameters: vals - other values (company_id, active, ...)
+        Return: The rs.report.override
+        """
         return self.env["rs.report.override"].create({
             "original_report_id": self.original.id,
             "rs_report_id": self.rs_report.id,
@@ -51,17 +60,33 @@ class TestOverride(TransactionCase):
         })
 
     def _html(self, ref=None, records=None, env=None):
+        """
+        Summary: HTML rendering of a report
+        Parameters: ref     - report reference, default the standard report
+                    records - records to print, default the partner
+                    env     - environment to render with, default the test one
+        Return: The rendered HTML (bytes)
+        """
         env = env or self.env
         html, _fmt = env["ir.actions.report"]._render_qweb_html(
             ref or self.original.report_name, (records or self.partner).ids)
         return html
 
     def _bindings(self, env=None):
+        """
+        Summary: Ids of the Print menu entries of partners
+        Parameters: env - environment to read with, default the test one
+        Return: List of ir.actions.report ids
+        """
         env = env or self.env
         return [a["id"] for a in env["ir.actions.actions"].get_bindings(
             "res.partner").get("report", [])]
 
     def test_substitution_and_base_entry(self):
+        """
+        Summary: The substituted report prints the Report Studio report; its "(Odoo)" entry
+                 prints the standard one and goes away with the substitution
+        """
         self.assertIn(b"STANDARD", self._html())
         override = self._override()
         html = self._html()
@@ -103,6 +128,10 @@ class TestOverride(TransactionCase):
         self.assertFalse(self.env["rs.report.override"]._base_report(self.original))
 
     def test_company(self):
+        """
+        Summary: The substitution applies to the records of its company and its "(Odoo)"
+                 entry is shown only there
+        """
         override = self._override(company_id=self.company2.id)
         # current company: no substitution, no "(Odoo)" entry in its Print menu
         self.assertIn(b"STANDARD", self._html())
@@ -122,6 +151,10 @@ class TestOverride(TransactionCase):
         self._override()  # the current company is another one
 
     def test_disabled_report_prints_standard(self):
+        """
+        Summary: A disabled or archived Report Studio report prints the standard report,
+                 with a warning on the substitution
+        """
         override = self._override()
         self.assertFalse(override.warning)
         self.rs_report.enabled = False
@@ -133,6 +166,10 @@ class TestOverride(TransactionCase):
         self.assertIn(b"STANDARD", self._html())
 
     def test_checks(self):
+        """
+        Summary: Only standard reports, Report Studio reports of the same model, and one
+                 active substitution per report and company are accepted
+        """
         other = self.env["rs.report"].create({
             "name": "Studio Users",
             "model_id": self.env["ir.model"]._get("res.users").id,
@@ -148,6 +185,10 @@ class TestOverride(TransactionCase):
         self.assertNotIn(self.original, found)
 
     def test_mail_template_attachment(self):
+        """
+        Summary: An email template attaching the standard report attaches the Report Studio
+                 report
+        """
         template = self.env["mail.template"].create({
             "name": "Override mail",
             "model_id": self.partner_model.id,
@@ -162,6 +203,9 @@ class TestOverride(TransactionCase):
         self.assertIn(b"RS SUBSTITUTE", base64.b64decode(attachments[0][1]))
 
     def test_invoice_flag(self):
+        """
+        Summary: The Report Studio report replacing an invoice report gets the invoice flag
+        """
         if "is_invoice_report" not in self.env["ir.actions.report"]._fields:
             self.skipTest("account is not installed")
         invoices = self.env.ref("account.account_invoices")
@@ -182,6 +226,10 @@ class TestOverride(TransactionCase):
         self.assertTrue(Report._is_invoice_report(invoices.report_name))
 
     def test_access(self):
+        """
+        Summary: Substitutions are managed by administrators and Report Studio managers, in
+                 their own companies
+        """
         editor = new_test_user(self.env, login="rs_override_editor",
                                groups="base.group_user,report_studio.group_rs_editor")
         manager = new_test_user(self.env, login="rs_override_manager",
@@ -199,6 +247,10 @@ class TestOverride(TransactionCase):
         self.assertIn(b"RS SUBSTITUTE", self._html(env=self.env(user=user)))
 
     def test_deleted_reports_remove_the_entry(self):
+        """
+        Summary: Deleting the standard or the Report Studio report removes the substitution
+                 and its "(Odoo)" entry
+        """
         override = self._override()
         base = override.base_report_id
         self.rs_report.unlink()
@@ -213,6 +265,9 @@ class TestOverride(TransactionCase):
         self.assertFalse(base.exists())
 
     def test_uninstall_hook(self):
+        """
+        Summary: The uninstall hook removes the "(Odoo)" entries
+        """
         override = self._override()
         base = override.base_report_id
         uninstall_hook(self.env)
