@@ -185,6 +185,16 @@ class StockTerminal(http.Controller):
             self._flash(result, "warn")
         return request.redirect(redirect)
 
+    def _fail(self, message, redirect):
+        """
+        Summary: Show an error message on the next page and go there
+        Parameters: message  - text of the error
+                    redirect - URL of the next page
+        Return: Redirect response
+        """
+        self._flash(message, "err")
+        return request.redirect(redirect)
+
     def _browse(self, model, record_id):
         """
         Summary: Record with the id received from a form or a URL
@@ -462,14 +472,12 @@ class StockTerminal(http.Controller):
             if choices:
                 return self._render("stock_terminal_lite.page_inventory", {
                     "location": None, "quants": [], "location_choices": choices})
-            self._flash(_("Location not found: %s", code), "err")
-            return request.redirect(back)
+            return self._fail(_("Location not found: %s", code), back)
 
         # Product: exact code, or a list to choose from if the text matches by name
         product, error = self._scanned_product(code, pid)
         if error:
-            self._flash(error, "err")
-            return request.redirect(back)
+            return self._fail(error, back)
         if not product and code and not pid:
             choices = self._search_products(code)
             if choices:
@@ -477,8 +485,7 @@ class StockTerminal(http.Controller):
                     "location": location, "quants": Line.stl_counted_quants(location),
                     "product_choices": choices, "qty": qty})
         if not product:
-            self._flash(_("Unknown code: %s", code), "err")
-            return request.redirect(back)
+            return self._fail(_("Unknown code: %s", code), back)
 
         def action():
             """
@@ -568,8 +575,7 @@ class StockTerminal(http.Controller):
             "|", ("name", "=ilike", escape_psql(code)), ("origin", "=ilike", escape_psql(code))],
             limit=1)
         if not picking:
-            self._flash(_("Document not found: %s", code), "err")
-            return request.redirect(f"{BASE}/documenti/{kind}")
+            return self._fail(_("Document not found: %s", code), f"{BASE}/documenti/{kind}")
         return request.redirect(self._doc_url(picking))
 
     # ------------------------------------------------------------------
@@ -615,8 +621,8 @@ class StockTerminal(http.Controller):
                 choices = self._search_locations(code.strip())
                 found = choices if len(choices) == 1 else Location
             if not found:
-                self._flash(_("Location not found: %s", code), "err")
-                return request.redirect(f"{BASE}/trasferimento" + (f"?da={src.id}" if src else ""))
+                return self._fail(_("Location not found: %s", code),
+                                  f"{BASE}/trasferimento" + (f"?da={src.id}" if src else ""))
             if src:
                 dst = found
             else:
@@ -750,15 +756,13 @@ class StockTerminal(http.Controller):
         # Product: exact code, or in a transfer a list to choose from by name
         product, error = self._scanned_product(code, pid)
         if error:
-            self._flash(error, "err")
-            return request.redirect(back)
+            return self._fail(error, back)
         if not product and code and not pid and picking.stl_direct:
             if self._search_products(code):
                 return request.redirect(
                     f"{back}?" + urlencode({"fase": "scegli", "code": code, "qty": qty or ""}))
         if not product:
-            self._flash(_("Unknown code: %s", code), "err")
-            return request.redirect(back)
+            return self._fail(_("Unknown code: %s", code), back)
 
         # Record the units: in a transfer between the cursor locations, otherwise
         # on the reserved move lines
@@ -801,9 +805,8 @@ class StockTerminal(http.Controller):
         roots = [root for root in (picking.location_id, picking.location_dest_id)
                  if location._child_of(root)]
         if not roots:
-            self._flash(_("%s is not part of this transfer.",
-                          location.complete_name), "err")
-            return request.redirect(back)
+            return self._fail(_("%s is not part of this transfer.", location.complete_name),
+                              back)
 
         # Inside both (e.g. Stock and Stock/Van): the more specific one, the
         # deeper in the tree, decides
@@ -904,8 +907,7 @@ class StockTerminal(http.Controller):
 
         # Either confirm or a count is needed
         if not confirm and counted in (None, ""):
-            self._flash(_("Enter how many units you counted."), "err")
-            return request.redirect(back)
+            return self._fail(_("Enter how many units you counted."), back)
 
         # Record the check, then the next check or the validation
         ok, _result = self._try(
@@ -933,8 +935,7 @@ class StockTerminal(http.Controller):
             # Their units can no longer be matched to the document: clear them,
             # the operator reads the units again.
             unlinked.unlink()
-            self._flash(picking._stl_unlinked_message(), "err")
-            return request.redirect(back)
+            return self._fail(picking._stl_unlinked_message(), back)
 
         # Stock checks still to do, then the choice about the missing units
         if picking.stl_next_check():
