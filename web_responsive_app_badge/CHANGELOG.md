@@ -10,7 +10,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 - Translations: Italian, French, Spanish and German (`i18n/`), including the counter tooltip.
 - Test for `post_init_hook` (0fc7fd9).
 
+### Fixed
+- New users whose home action comes from the context defaults or from *ir.default*, or with
+  an explicit *Redirect to Home* default, are no longer forced to the apps screen (9cb21ff,
+  ebd3692).
+
 ### Changed
+- Code comments: Summary / Parameters / Return headers and commented paragraphs.
 - The counter tooltip ("N to read") is translatable; source texts, comments, tests and README
   are in English. The Italian interface is unchanged through `i18n/it.po`.
 - Refactoring with no change in behaviour: counter split into `mailCounter` and

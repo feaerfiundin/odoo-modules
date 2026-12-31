@@ -10,7 +10,20 @@ Complements ``web_responsive`` (OCA/web):
   time.
 * **App icons screen after login**: on installation it enables *Redirect to
   Home* for internal users without a home action, and enables it by default
-  for new users.
+  for new users. Users who get a home action (on the form, from the context
+  defaults or from *ir.default*) keep it, and so does an explicit
+  *Redirect to Home* value.
+
+How it works
+============
+
+* ``static/src/app_badge.esm.js`` patches ``AppMenuItem`` of ``web_responsive``:
+  only the Discuss icon reads the ``mail.store`` service. The count mirrors the
+  two Odoo files that build the bell counter (``mailCounter`` and
+  ``channelsCounter``), so it stays the same number.
+* ``models/res_users.py`` and ``hooks.py`` set *Redirect to Home*.
+
+Tests: ``odoo-bin -u web_responsive_app_badge --test-tags /web_responsive_app_badge``.
 
 Translations
 ============
