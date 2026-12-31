@@ -16,7 +16,7 @@ def post_init_hook(env):
     cr = env.cr
     cr.execute(r"""
         CREATE TEMP TABLE helpdesk_repair_ticket_tmp ON COMMIT DROP AS
-        SELECT x.id, x.number, t.id AS ticket_id,
+        SELECT DISTINCT ON (x.id) x.id, x.number, t.id AS ticket_id,
                (pr.commercial_partner_id = pt.commercial_partner_id) IS TRUE AS same_company
           FROM (SELECT id, partner_id,
                        'HT' || CASE WHEN length(n) < 5 THEN lpad(n, 5, '0') ELSE n END AS number
@@ -27,6 +27,9 @@ def post_init_hook(env):
           LEFT JOIN helpdesk_ticket t ON t.number = x.number
           LEFT JOIN res_partner pr ON pr.id = x.partner_id
           LEFT JOIN res_partner pt ON pt.id = t.partner_id
+         -- numero di ticket ripetuto (sequenze per azienda): una riga per riparazione,
+         -- prima il ticket dello stesso cliente
+         ORDER BY x.id, (pr.commercial_partner_id = pt.commercial_partner_id) IS TRUE DESC, t.id
     """)
     cr.execute("""
         UPDATE repair_order r SET ticket_id = x.ticket_id

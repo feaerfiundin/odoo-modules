@@ -82,11 +82,13 @@ class RepairOrder(models.Model):
         ticket né le riparazioni chiuse."""
         for repair in self:
             number = repair.ticket_id.sudo().number
+            name = repair.name or ""
             if (
                 number
                 and number != "/"
                 and repair.state not in ("done", "cancel")
-                and not re.search(r"HT\d+", repair.name or "")
+                and number not in name
+                and not re.search(r"HT\d+", name)
             ):
                 repair.name = f"{repair.name}/{number}"
 

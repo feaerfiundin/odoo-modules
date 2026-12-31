@@ -67,6 +67,26 @@ class TestHelpdeskRepair(TransactionCase):
         repair.ticket_id = self.ticket
         self.assertEqual(repair.name.count("HT"), 1, "Name with a ticket not changed again")
 
+    def test_other_ticket_prefix(self):
+        ticket = self.env["helpdesk.ticket"].create({
+            "name": "HR prefix", "description": "<p>x</p>", "partner_id": self.partner.id,
+            "number": "TK00001"})
+        repair = self.env["repair.order"].create({"partner_id": self.partner.id})
+        repair.ticket_id = ticket
+        repair.ticket_id = ticket
+        self.assertEqual(repair.name.count("TK00001"), 1)
+
+    def test_post_init_hook_duplicate_number(self):
+        other = self.env["res.partner"].create({"name": "HR Other"})
+        self.env["helpdesk.ticket"].create({
+            "name": "HR same number", "description": "<p>x</p>", "partner_id": other.id,
+            "number": self.ticket.number})
+        repair = self.env["repair.order"].create({"partner_id": self.partner.id})
+        repair.name = f"RMA/X/4/{self.ticket.number}"
+        post_init_hook(self.env)
+        self.assertEqual(repair.ticket_id, self.ticket, "The same customer's ticket wins")
+        self.assertFalse(repair.ticket_check)
+
     def test_view_repairs(self):
         first = self._repair_from_ticket(self.ticket)
         action = self.ticket.action_view_repairs()
