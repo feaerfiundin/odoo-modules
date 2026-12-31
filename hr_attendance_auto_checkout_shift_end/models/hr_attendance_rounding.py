@@ -18,6 +18,13 @@ def round_to_step(dt, step, tz, up):
     return tz.normalize(midnight + timedelta(minutes=slots * step)).astimezone(pytz.utc)
 
 
+def _snap_to_planned(dt, planned, early, late):
+    """The planned time when `dt` is within `early` before it or `late` after it."""
+    if (dt < planned and planned - dt <= early) or (dt > planned and dt - planned <= late):
+        return planned
+    return dt
+
+
 class HrAttendance(models.Model):
     _inherit = "hr.attendance"
 
@@ -46,14 +53,12 @@ class HrAttendance(models.Model):
             check_out = pytz.utc.localize(attendance.check_out)
             # Tolerances first, as Odoo does: within them the time counts as
             # the scheduled start/end and there is nothing to round.
-            if (check_in < planned_start and planned_start - check_in <= company_threshold) or (
-                check_in > planned_start and check_in - planned_start <= employee_threshold
-            ):
-                check_in = planned_start
-            if (check_out > planned_end and check_out - planned_end <= company_threshold) or (
-                check_out < planned_end and planned_end - check_out <= employee_threshold
-            ):
-                check_out = planned_end
+            check_in = _snap_to_planned(
+                check_in, planned_start, early=company_threshold, late=employee_threshold
+            )
+            check_out = _snap_to_planned(
+                check_out, planned_end, early=employee_threshold, late=company_threshold
+            )
             check_in = self._round_check_in(
                 check_in, planned_start, overtime_step, lateness_step, tz
             )
