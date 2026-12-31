@@ -69,6 +69,9 @@ class ResCompany(models.Model):
 
     @api.constrains(*STEP_FIELDS)
     def _check_attendance_steps(self):
+        """
+        Summary: The rounding steps must be 0 or divide 60; raise ValidationError otherwise
+        """
         for company in self:
             for field in STEP_FIELDS:
                 step = company[field]
@@ -82,6 +85,12 @@ class ResCompany(models.Model):
     def write(self, vals):
         # Like Odoo does for the tolerances: a new step recomputes the
         # overtime of the company's attendances.
+        """
+        Summary: Write; a new rounding step recomputes the overtime of the company's
+                 attendances, as Odoo does for the tolerances
+        Parameters: vals - values to write
+        Return: The result of the core method
+        """
         changed = self.filtered(
             lambda c: any(f in vals and vals[f] != c[f] for f in STEP_FIELDS)
         )

@@ -11,6 +11,10 @@ class AttendanceShiftCase(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
+        """
+        Summary: Company with automatic check-out (tolerance 1 hour); one employee in UTC
+                 and one in Europe/Rome
+        """
         super().setUpClass()
         cls.company = cls.env["res.company"].create(
             {
@@ -22,6 +26,11 @@ class AttendanceShiftCase(TransactionCase):
 
         def calendar(tz):
             # Mon-Fri 08:00-12:00 / 13:00-17:00
+            """
+            Summary: Mon-Fri 08:00-12:00 / lunch / 13:00-17:00 calendar
+            Parameters: tz - timezone of the calendar
+            Return: resource.calendar
+            """
             lines = []
             for day in "01234":
                 lines += [
@@ -47,6 +56,12 @@ class AttendanceShiftCase(TransactionCase):
         )
 
     def _open(self, employee, check_in):
+        """
+        Summary: Open attendance
+        Parameters: employee - hr.employee
+                    check_in - naive UTC check-in
+        Return: hr.attendance
+        """
         return self.env["hr.attendance"].create(
             {"employee_id": employee.id, "check_in": check_in}
         )
@@ -57,6 +72,9 @@ class TestAutoCheckoutShiftEnd(AttendanceShiftCase):
     @freeze_time("2024-02-01 23:00:00")  # Thursday
     def test_check_out_at_shift_end(self):
         # Late check-in: the standard rule would close at 10:00 + hours + tolerance
+        """
+        Summary: Check: check out at shift end
+        """
         att = self._open(self.employee, datetime(2024, 2, 1, 10, 0))
         self.env["hr.attendance"]._cron_auto_check_out()
         self.assertEqual(att.check_out, datetime(2024, 2, 1, 17, 0))
@@ -66,6 +84,9 @@ class TestAutoCheckoutShiftEnd(AttendanceShiftCase):
 
     @freeze_time("2024-02-01 23:00:00")
     def test_check_out_at_shift_end_after_lunch(self):
+        """
+        Summary: Check: check out at shift end after lunch
+        """
         self.env["hr.attendance"].create(
             {"employee_id": self.employee.id,
              "check_in": datetime(2024, 2, 1, 8, 0),
@@ -77,6 +98,9 @@ class TestAutoCheckoutShiftEnd(AttendanceShiftCase):
 
     @freeze_time("2024-02-05 23:00:00")
     def test_check_out_at_shift_end_past_day(self):
+        """
+        Summary: Check: check out at shift end past day
+        """
         att = self._open(self.employee, datetime(2024, 2, 1, 9, 30))
         self.env["hr.attendance"]._cron_auto_check_out()
         self.assertEqual(att.check_out, datetime(2024, 2, 1, 17, 0))
@@ -84,12 +108,18 @@ class TestAutoCheckoutShiftEnd(AttendanceShiftCase):
     @freeze_time("2024-02-01 23:00:00")
     def test_check_out_at_shift_end_timezone(self):
         # 08:00 in Rome (UTC+1 in winter) -> shift ends 17:00 Rome = 16:00 UTC
+        """
+        Summary: Check: check out at shift end timezone
+        """
         att = self._open(self.rome_employee, datetime(2024, 2, 1, 7, 0))
         self.env["hr.attendance"]._cron_auto_check_out()
         self.assertEqual(att.check_out, datetime(2024, 2, 1, 16, 0))
 
     @freeze_time("2024-02-02 12:00:00")
     def test_check_in_after_shift_end_no_hours(self):
+        """
+        Summary: Check: check in after shift end no hours
+        """
         att = self._open(self.employee, datetime(2024, 2, 1, 18, 0))
         self.env["hr.attendance"]._cron_auto_check_out()
         self.assertEqual(att.check_out, att.check_in)
@@ -99,6 +129,9 @@ class TestAutoCheckoutShiftEnd(AttendanceShiftCase):
 
     @freeze_time("2024-02-01 23:00:00")
     def test_disabled_keeps_standard(self):
+        """
+        Summary: Check: disabled keeps standard
+        """
         self.company.auto_check_out_at_shift_end = False
         att = self._open(self.employee, datetime(2024, 2, 1, 10, 0))
         self.env["hr.attendance"]._cron_auto_check_out()
@@ -109,6 +142,9 @@ class TestAutoCheckoutShiftEnd(AttendanceShiftCase):
 
     @freeze_time("2024-02-01 15:00:00")
     def test_not_closed_within_tolerance(self):
+        """
+        Summary: Check: not closed within tolerance
+        """
         att = self._open(self.employee, datetime(2024, 2, 1, 8, 0))
         self.env["hr.attendance"]._cron_auto_check_out()
         self.assertFalse(att.check_out)

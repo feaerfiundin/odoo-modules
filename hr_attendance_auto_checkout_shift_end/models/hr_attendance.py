@@ -17,6 +17,11 @@ ANOMALIES_TO_CHECK = (
 
 
 def _to_utc_naive(dt):
+    """
+    Summary: Naive UTC datetime of an aware datetime
+    Parameters: dt - aware datetime
+    Return: Naive datetime, in UTC
+    """
     return dt.astimezone(pytz.utc).replace(tzinfo=None)
 
 
@@ -53,9 +58,11 @@ class HrAttendance(models.Model):
     # -------------------------------------------------------------------------
 
     def _get_check_in_day_intervals(self):
-        """Scheduled work intervals (lunch excluded, leaves deducted) of the
-        day of the check-in, in the employee's timezone, sorted by start, as a
-        list of (start, stop) aware datetimes; and the check-in, aware."""
+        """
+        Summary: Scheduled work intervals (lunch excluded, leaves deducted) of the day of
+                 the check-in, in the employee's timezone, sorted by start
+        Return: Tuple (list of (start, stop) aware datetimes, aware check-in)
+        """
         self.ensure_one()
         employee = self.employee_id
         tz = pytz.timezone(employee._get_tz())
@@ -67,20 +74,33 @@ class HrAttendance(models.Model):
         return sorted((start, stop) for start, stop, _rec in intervals), check_in
 
     def _get_shift_end(self):
-        """End of the scheduled shift for the day of the check-in, as a naive
-        UTC datetime, or False when no scheduled work ends after the check-in
-        (day off, public holiday, check-in after the end of the shift)."""
+        """
+        Summary: End of the scheduled shift for the day of the check-in
+        Return: Naive UTC datetime, or False when no scheduled work ends after the
+                check-in (day off, public holiday, check-in after the end of the shift)
+        """
         intervals, check_in = self._get_check_in_day_intervals()
         ends = [stop for _start, stop in intervals if stop > check_in]
         return _to_utc_naive(max(ends)) if ends else False
 
     def _format_time(self, dt):
+        """
+        Summary: Date and time for the messages, in the employee's timezone
+        Parameters: dt - naive UTC datetime
+        Return: String
+        """
         return format_datetime(self.env, dt, tz=self.employee_id._get_tz())
 
     def _belongs_to_ended_shift(self, shift_end, now):
-        """True when `now` is closer to `shift_end` than to the start of the
-        employee's next scheduled shift (both naive UTC): a badge at that time
-        still belongs to the shift that ended, e.g. overtime past midnight."""
+        """
+        Summary: Whether `now` is closer to `shift_end` than to the start of the employee's
+                 next scheduled shift (within 8 hours when there is none in a week): a
+                 badge at that time still belongs to the shift that ended, e.g. overtime
+                 past midnight
+        Parameters: shift_end - naive UTC end of the shift
+                    now       - naive UTC time of the badge
+        Return: Boolean
+        """
         self.ensure_one()
         shift_end = pytz.utc.localize(shift_end)
         now = pytz.utc.localize(now)
@@ -93,6 +113,12 @@ class HrAttendance(models.Model):
         return now - shift_end < min(starts) - now
 
     def _overlaps_other_attendance(self, check_out):
+        """
+        Summary: Whether another attendance of the employee starts between the check-in and
+                 a check-out time
+        Parameters: check_out - naive UTC check-out time
+        Return: Boolean
+        """
         self.ensure_one()
         return bool(
             self.search_count(
@@ -107,15 +133,28 @@ class HrAttendance(models.Model):
         )
 
     def _anomaly_label(self, anomaly_type):
+        """
+        Summary: Translated label of an anomaly type
+        Parameters: anomaly_type - value of anomaly_type
+        Return: String
+        """
         return dict(self._fields["anomaly_type"]._description_selection(self.env))[
             anomaly_type
         ]
 
     def _flag_anomaly(self, anomaly_type, message):
-        """Record an anomaly: chatter message always; the anomaly fields and
-        the manager's activity unless an anomaly to check is already open."""
+        """
+        Summary: Record an anomaly: chatter message always; the anomaly fields unless an
+                 anomaly to check is already open. A new anomaly to check also sends the
+                 approved overtime back to approval (validation by manager) and schedules
+                 an activity for the attendance manager, when enabled
+        Parameters: anomaly_type - value of anomaly_type
+                    message      - text for the chatter and the activity
+        """
         self.ensure_one()
         self.message_post(body=message)
+
+        # Record the anomaly, without hiding an open one that needs a check
         to_check = anomaly_type in ANOMALIES_TO_CHECK
         if self.anomaly_to_check and not to_check:
             return  # keep the open anomaly, which needs a check
@@ -123,11 +162,15 @@ class HrAttendance(models.Model):
         self.write({"anomaly_type": anomaly_type, "anomaly_to_check": to_check})
         if not to_check or already_open:
             return
+
+        # Uncertain hours: approved overtime goes back to approval
         company = self.employee_id.company_id
         if company.attendance_overtime_validation == "by_manager" and (
             self.overtime_status == "approved"
         ):
             self.overtime_status = "to_approve"
+
+        # Activity for the attendance manager (or the user of the employee's manager)
         if not company.attendance_anomaly_activity:
             return
         manager = (
@@ -143,6 +186,13 @@ class HrAttendance(models.Model):
             )
 
     def _close_with_anomaly(self, check_out, anomaly_type, reason, out_mode=None):
+        """
+        Summary: Close the attendance at a time and record the anomaly with that time
+        Parameters: check_out    - naive UTC check-out time
+                    anomaly_type - value of anomaly_type
+                    reason       - first sentence of the message
+                    out_mode     - check-out mode to record, None to keep it
+        """
         self.ensure_one()
         vals = {"check_out": check_out}
         if out_mode:
@@ -155,6 +205,10 @@ class HrAttendance(models.Model):
         )
 
     def action_mark_anomaly_checked(self):
+        """
+        Summary: Button "Mark Anomaly Checked": clear the flag and mark the to-do
+                 activities as done
+        """
         self.write({"anomaly_to_check": False})
         self.activity_feedback(
             ["mail.mail_activity_data_todo"], feedback=_("Anomaly checked.")
@@ -166,9 +220,12 @@ class HrAttendance(models.Model):
 
     @api.model
     def _cron_auto_check_out(self):
-        """Keep the standard rule that decides *when* an attendance is closed
-        (scheduled hours + tolerance), then fix the check-out time of the
-        attendances it closed."""
+        """
+        Summary: Keep the standard rule that decides *when* an attendance is closed
+                 (scheduled hours + tolerance), then fix the check-out time of the
+                 attendances it closed
+        Return: The result of the core method
+        """
         open_attendances = self.search([("check_out", "=", False)])
         res = super()._cron_auto_check_out()
         open_attendances.filtered(
@@ -177,12 +234,20 @@ class HrAttendance(models.Model):
         return res
 
     def _flag_auto_standard(self):
+        """
+        Summary: Record the anomaly of a check-out closed with the tolerance
+        """
         self._flag_anomaly(
             "auto_standard",
             _("Check-out forgotten: closed with the tolerance."),
         )
 
     def _fix_auto_check_out(self):
+        """
+        Summary: Check-out time of the attendances closed by the automatic check-out: the
+                 shift end, no hours without a shift or after its end, the tolerance when
+                 the shift end is not usable (in the future, overlapping, or disabled)
+        """
         now = fields.Datetime.now()
         for attendance in self:
             if not attendance.employee_id.company_id.auto_check_out_at_shift_end:
@@ -220,6 +285,11 @@ class HrAttendance(models.Model):
     # -------------------------------------------------------------------------
 
     def _is_double_badge(self, now):
+        """
+        Summary: Whether a badge comes within the double badge delay of the check-in
+        Parameters: now - naive UTC time of the badge
+        Return: Boolean
+        """
         self.ensure_one()
         delay = self.employee_id.company_id.attendance_double_badge_delay
         return delay > 0 and now - self.check_in < timedelta(seconds=delay)
@@ -229,10 +299,15 @@ class HrAttendance(models.Model):
     # -------------------------------------------------------------------------
 
     def _close_forgotten_previous_day(self, now):
-        """Called on the open attendance when the employee badges. If it was
-        opened on an earlier day, the badge is the check-in of a new day:
-        close the open attendance at the end of its shift (0 hours without a
-        shift) and return True so that the badge becomes a check-in."""
+        """
+        Summary: Called on the open attendance when the employee badges. If it was opened
+                 on an earlier day, the badge is the check-in of a new day: close the open
+                 attendance at the end of its shift (0 hours without a shift). Night
+                 shifts ending at midnight and overtime past midnight are regular
+                 check-outs
+        Parameters: now - naive UTC time of the badge
+        Return: Boolean, True when the badge must become a check-in
+        """
         self.ensure_one()
         employee = self.employee_id
         if not employee.company_id.attendance_next_day_fix or employee.is_flexible:
@@ -261,11 +336,15 @@ class HrAttendance(models.Model):
     # -------------------------------------------------------------------------
 
     def _reopen_for_late_check_out(self, now, mode=None):
-        """Called on the last attendance of an employee who badges while
-        checked out. If the automatic check-out closed it during real work
-        (overtime beyond the tolerance, or work on a day without shift) and
-        the badge still belongs to that shift, the badge is the real
-        check-out: record it and return True."""
+        """
+        Summary: Called on the last attendance of an employee who badges while checked out.
+                 If the automatic check-out closed it during real work (overtime beyond
+                 the tolerance, or work on a day without shift) and the badge still
+                 belongs to that shift, the badge is the real check-out: record it
+        Parameters: now  - naive UTC time of the badge
+                    mode - check-out mode of the badge (kiosk, manual...)
+        Return: Boolean, True when the badge was recorded as the check-out
+        """
         self.ensure_one()
         if (
             not self.employee_id.company_id.auto_check_out_at_shift_end
@@ -291,9 +370,13 @@ class HrAttendance(models.Model):
     # -------------------------------------------------------------------------
 
     def _get_forgotten_break_start(self, grace):
-        """For a closed attendance, the start of the scheduled break it spans
-        when its check-out falls between that break's start and the next
-        shift's start + grace, as a naive UTC datetime; else False."""
+        """
+        Summary: For a closed attendance, the start of the scheduled break it spans when
+                 its check-out falls between that break's start and the next shift's
+                 start + grace
+        Parameters: grace - timedelta after the start of the next shift
+        Return: Naive UTC datetime, or False
+        """
         self.ensure_one()
         intervals, check_in = self._get_check_in_day_intervals()
         tz = check_in.tzinfo
@@ -305,9 +388,10 @@ class HrAttendance(models.Model):
         return _to_utc_naive(break_start) if break_start else False
 
     def _fix_forgotten_break_check_out(self):
-        """Called on the attendance just opened. If the employee checked out a
-        few minutes ago only to check in again after a break, the previous
-        attendance was never closed at the break: close it at the break start.
+        """
+        Summary: Called on the attendance just opened. If the employee checked out a few
+                 minutes ago only to check in again after a break, the previous attendance
+                 was never closed at the break: close it at the break start
         """
         self.ensure_one()
         company = self.employee_id.company_id

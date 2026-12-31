@@ -5,9 +5,22 @@ class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
     def _invalidate_attendance_state(self):
+        """
+        Summary: Forget the cached attendance state after an attendance was closed or
+                 reopened here
+        """
         self.invalidate_recordset(["last_attendance_id", "attendance_state"])
 
     def _attendance_action_change(self, geo_information=None):
+        """
+        Summary: Badge of the employee, with the fixes of the module: a double badge at the
+                 kiosk is ignored, an attendance left open on an earlier day is closed
+                 first, a badge after the automatic check-out becomes the real check-out,
+                 and a check-in right after a check-out may fix a forgotten break
+                 check-out
+        Parameters: geo_information - badge data (mode, location...)
+        Return: The hr.attendance of the badge
+        """
         self.ensure_one()
         mode = (geo_information or {}).get("mode")
         if self.attendance_state == "checked_in":

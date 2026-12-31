@@ -8,9 +8,16 @@ from odoo.tools.float_utils import float_compare
 
 
 def round_to_step(dt, step, tz, up):
-    """Round an aware datetime to the clock grid of `step` minutes (08:00,
-    08:10, 08:20... for 10) in timezone `tz`: up (check-ins) or down
-    (check-outs). Seconds are ignored, so 08:00:40 is still 08:00."""
+    """
+    Summary: Round an aware datetime to the clock grid of `step` minutes (08:00, 08:10,
+             08:20... for 10) in timezone `tz`. Seconds are ignored, so 08:00:40 is
+             still 08:00
+    Parameters: dt   - aware datetime
+                step - minutes of the grid, a divisor of 60
+                tz   - pytz timezone of the grid
+                up   - True to round up (check-ins), False down (check-outs)
+    Return: Aware datetime, in UTC
+    """
     local = dt.astimezone(tz)
     midnight = tz.localize(datetime.combine(local.date(), time.min))
     minutes = (local.replace(second=0, microsecond=0) - midnight).total_seconds() // 60
@@ -19,16 +26,28 @@ def round_to_step(dt, step, tz, up):
 
 
 def _snap_to_planned(dt, planned, early, late):
-    """The planned time when `dt` is within `early` before it or `late` after it."""
+    """
+    Summary: The planned time when `dt` is within `early` before it or `late` after it
+    Parameters: dt      - aware datetime of the badge
+                planned - aware planned time
+                early   - tolerance before the planned time (timedelta)
+                late    - tolerance after the planned time (timedelta)
+    Return: Aware datetime
+    """
     if (dt < planned and planned - dt <= early) or (dt > planned and dt - planned <= late):
         return planned
     return dt
 
 
 def _local_day_bounds(day, tz):
-    """Local midnight of `day` and of the next day, as naive UTC datetimes. On
-    DST change days the local day lasts 23 or 25 hours, and the day start
-    given by Odoo keeps the UTC offset of the badge, so it can be an hour off."""
+    """
+    Summary: Local midnight of `day` and of the next day. On DST change days the local
+             day lasts 23 or 25 hours, and the day start given by Odoo keeps the UTC
+             offset of the badge, so it can be an hour off
+    Parameters: day - date
+                tz  - pytz timezone of the employee
+    Return: Tuple (start, stop) of naive UTC datetimes
+    """
     start, stop = (
         tz.localize(datetime.combine(d, time.min)).astimezone(pytz.utc).replace(tzinfo=None)
         for d in (day, day + timedelta(days=1))
@@ -37,8 +56,15 @@ def _local_day_bounds(day, tz):
 
 
 def _has_shift(employee, day_start, day_stop, day, tz):
-    """Whether the employee has scheduled work starting on `day` (naive UTC
-    `day_start` and `day_stop` are its local midnight and the next one)."""
+    """
+    Summary: Whether the employee has scheduled work starting on `day`
+    Parameters: employee  - hr.employee
+                day_start - naive UTC local midnight of the day
+                day_stop  - naive UTC local midnight of the next day
+                day       - date
+                tz        - pytz timezone of the employee
+    Return: Boolean
+    """
     intervals = employee._employee_attendance_intervals(
         pytz.utc.localize(day_start), pytz.utc.localize(day_stop)
     )
@@ -54,6 +80,15 @@ class HrAttendance(models.Model):
     # -------------------------------------------------------------------------
 
     def _get_pre_post_work_time(self, employee, working_times, attendance_date):
+        """
+        Summary: Working days: round each check-in / check-out before Odoo splits the day
+                 into time before, during and after the scheduled shift. The tolerances
+                 apply first, as in Odoo
+        Parameters: employee        - hr.employee
+                    working_times   - dict date -> scheduled (start, stop) intervals
+                    attendance_date - date
+        Return: The result of the core method on the rounded attendances
+        """
         company = employee.company_id
         overtime_step = company.attendance_overtime_step
         lateness_step = company.attendance_lateness_step
@@ -96,9 +131,17 @@ class HrAttendance(models.Model):
         )
 
     def _round_check_in(self, check_in, planned_start, overtime_step, lateness_step, tz):
-        """Check-ins are rounded up: an early arrival counts only whole
-        overtime steps, a late arrival (also back from a break) counts whole
-        lateness steps."""
+        """
+        Summary: Check-ins are rounded up: an early arrival counts only whole overtime
+                 steps (up to the planned start), a late arrival (also back from a break)
+                 counts whole lateness steps
+        Parameters: check_in      - aware check-in
+                    planned_start - aware planned start
+                    overtime_step - minutes, 0 for no rounding
+                    lateness_step - minutes, 0 for no rounding
+                    tz            - pytz timezone of the employee
+        Return: Aware datetime
+        """
         if check_in < planned_start:
             if not overtime_step:
                 return check_in
@@ -108,8 +151,17 @@ class HrAttendance(models.Model):
         return round_to_step(check_in, lateness_step, tz, up=True)
 
     def _round_check_out(self, check_out, planned_end, overtime_step, lateness_step, tz):
-        """Check-outs are rounded down: a late departure counts only whole
-        overtime steps, an early departure counts whole lateness steps."""
+        """
+        Summary: Check-outs are rounded down: a late departure counts only whole overtime
+                 steps (down to the planned end), an early departure counts whole lateness
+                 steps
+        Parameters: check_out     - aware check-out
+                    planned_end   - aware planned end
+                    overtime_step - minutes, 0 for no rounding
+                    lateness_step - minutes, 0 for no rounding
+                    tz            - pytz timezone of the employee
+        Return: Aware datetime
+        """
         if check_out > planned_end:
             if not overtime_step:
                 return check_out
@@ -123,6 +175,11 @@ class HrAttendance(models.Model):
     # -------------------------------------------------------------------------
 
     def _update_overtime(self, employee_attendance_dates=None):
+        """
+        Summary: Overtime of Odoo, then the rounding of the days without scheduled shift
+        Parameters: employee_attendance_dates - dict employee -> set of (day start, date)
+        Return: The result of the core method
+        """
         if employee_attendance_dates is None:
             employee_attendance_dates = self._get_attendances_dates()
         res = super()._update_overtime(employee_attendance_dates)
@@ -130,6 +187,12 @@ class HrAttendance(models.Model):
         return res
 
     def _round_overtime_days_without_shift(self, employee_attendance_dates):
+        """
+        Summary: Days without scheduled shift: every hour is overtime, in whole steps.
+                 The overtime record of each such day (all attendances closed) gets the
+                 rounded hours, or is deleted when none are left
+        Parameters: employee_attendance_dates - dict employee -> set of (day start, date)
+        """
         Overtime = self.env["hr.attendance.overtime"].sudo()
         to_recompute = self.browse()
         for employee, dates in employee_attendance_dates.items():
@@ -165,6 +228,12 @@ class HrAttendance(models.Model):
             to_recompute._recompute_overtime_hours()
 
     def _rounded_hours(self, step, tz):
+        """
+        Summary: Hours of these attendances with check-ins rounded up and check-outs down
+        Parameters: step - minutes of the grid
+                    tz   - pytz timezone of the employee
+        Return: Float, hours
+        """
         return sum(
             max(
                 timedelta(0),
@@ -176,6 +245,10 @@ class HrAttendance(models.Model):
 
     def _recompute_overtime_hours(self):
         # Same rule as Odoo: keep validated hours changed by hand
+        """
+        Summary: Recompute the overtime hours of these attendances, and their validated
+                 hours unless changed by hand (same rule as Odoo)
+        """
         manually_validated = self.filtered(
             lambda att: att.employee_id.company_id.attendance_overtime_validation == "no_validation"
             and float_compare(att.overtime_hours, att.validated_overtime_hours, precision_digits=2)

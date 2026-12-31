@@ -13,10 +13,19 @@ class TestBreakCheckOut(AttendanceShiftCase):
     Thursday."""
 
     def _badge(self, employee, when):
+        """
+        Summary: Badge at a frozen time
+        Parameters: employee - hr.employee
+                    when     - time of the badge, UTC text
+        Return: hr.attendance
+        """
         with freeze_time(when):
             return employee._attendance_action_change()
 
     def test_forgotten_break_check_out(self):
+        """
+        Summary: Check: forgotten break check out
+        """
         morning = self._badge(self.employee, "2024-02-01 08:00:00")
         # Forgot to check out at 12:00; back at 13:10 the kiosk offers the
         # check-out, then the employee checks in again.
@@ -31,6 +40,9 @@ class TestBreakCheckOut(AttendanceShiftCase):
         self.assertFalse(morning.activity_ids)
 
     def test_back_early_during_break(self):
+        """
+        Summary: Check: back early during break
+        """
         morning = self._badge(self.employee, "2024-02-01 08:00:00")
         self._badge(self.employee, "2024-02-01 12:50:00")
         self._badge(self.employee, "2024-02-01 12:51:00")
@@ -38,24 +50,36 @@ class TestBreakCheckOut(AttendanceShiftCase):
 
     def test_timezone(self):
         # Rome is UTC+1 in February: break starts at 11:00 UTC
+        """
+        Summary: Check: timezone
+        """
         morning = self._badge(self.rome_employee, "2024-02-01 07:00:00")
         self._badge(self.rome_employee, "2024-02-01 12:05:00")
         self._badge(self.rome_employee, "2024-02-01 12:06:00")
         self.assertEqual(morning.check_out, datetime(2024, 2, 1, 11, 0))
 
     def test_real_break_untouched(self):
+        """
+        Summary: Check: real break untouched
+        """
         morning = self._badge(self.employee, "2024-02-01 08:00:00")
         self._badge(self.employee, "2024-02-01 12:05:00")
         self._badge(self.employee, "2024-02-01 13:00:00")
         self.assertEqual(morning.check_out, datetime(2024, 2, 1, 12, 5))
 
     def test_check_in_too_late_after_check_out(self):
+        """
+        Summary: Check: check in too late after check out
+        """
         morning = self._badge(self.employee, "2024-02-01 08:00:00")
         self._badge(self.employee, "2024-02-01 13:05:00")
         self._badge(self.employee, "2024-02-01 13:20:00")  # > 5 minutes
         self.assertEqual(morning.check_out, datetime(2024, 2, 1, 13, 5))
 
     def test_check_out_too_far_in_next_shift(self):
+        """
+        Summary: Check: check out too far in next shift
+        """
         morning = self._badge(self.employee, "2024-02-01 08:00:00")
         self._badge(self.employee, "2024-02-01 15:00:00")  # > 13:00 + 60 min
         self._badge(self.employee, "2024-02-01 15:01:00")
@@ -63,12 +87,18 @@ class TestBreakCheckOut(AttendanceShiftCase):
 
     def test_check_in_during_break(self):
         # Attendance started after the break started: nothing to fix
+        """
+        Summary: Check: check in during break
+        """
         att = self._badge(self.employee, "2024-02-01 12:30:00")
         self._badge(self.employee, "2024-02-01 13:05:00")
         self._badge(self.employee, "2024-02-01 13:06:00")
         self.assertEqual(att.check_out, datetime(2024, 2, 1, 13, 5))
 
     def test_disabled(self):
+        """
+        Summary: Check: disabled
+        """
         self.company.attendance_break_fix = False
         morning = self._badge(self.employee, "2024-02-01 08:00:00")
         self._badge(self.employee, "2024-02-01 13:10:00")
@@ -76,6 +106,9 @@ class TestBreakCheckOut(AttendanceShiftCase):
         self.assertEqual(morning.check_out, datetime(2024, 2, 1, 13, 10))
 
     def test_no_overtime_from_forgotten_break(self):
+        """
+        Summary: Check: no overtime from forgotten break
+        """
         self._badge(self.employee, "2024-02-01 08:00:00")
         self._badge(self.employee, "2024-02-01 13:45:00")
         self._badge(self.employee, "2024-02-01 13:45:30")
