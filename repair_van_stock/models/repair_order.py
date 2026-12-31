@@ -18,11 +18,17 @@ class RepairOrder(models.Model):
         "quello che manca, dal magazzino.",
     )
 
-    @api.depends("user_id")
+    @api.depends("user_id", "location_id")
     def _compute_van_location_id(self):
         for repair in self:
             if repair.state in ("draft", "confirmed") or not repair.van_location_id:
-                repair.van_location_id = repair.user_id.repair_van_location_id
+                # Furgone del tecnico solo se sta dentro l'origine componenti:
+                # altrimenti il vincolo bloccherebbe la riparazione.
+                van = repair.user_id.repair_van_location_id
+                if van and not (repair.location_id
+                                and van._child_of(repair.location_id)):
+                    van = van.browse()
+                repair.van_location_id = van
 
     @api.constrains("van_location_id", "location_id")
     def _check_van_location_id(self):
@@ -41,7 +47,8 @@ class RepairOrder(models.Model):
                 )
 
     def write(self, vals):
-        if "van_location_id" not in vals:
+        # Il furgone cambia anche via compute (tecnico o origine componenti).
+        if not {"van_location_id", "user_id", "location_id"} & set(vals):
             return super().write(vals)
         old = {r.id: r.van_location_id for r in self}
         res = super().write(vals)
