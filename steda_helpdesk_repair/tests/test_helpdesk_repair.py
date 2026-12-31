@@ -1,0 +1,94 @@
+from markupsafe import Markup
+
+from odoo.tests import TransactionCase
+
+from odoo.addons.steda_helpdesk_repair.hooks import post_init_hook
+
+
+class TestHelpdeskRepair(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.partner = cls.env["res.partner"].create({"name": "HR Customer", "email": "c@example.com"})
+        cls.machine = cls.env["product.product"].create({"name": "HR Machine", "type": "consu"})
+        cls.ticket = cls.env["helpdesk.ticket"].create({
+            "name": "HR broken machine", "description": Markup("<p>It stops</p>"),
+            "partner_id": cls.partner.id, "product_id": cls.machine.id})
+
+    def _repair_from_ticket(self, ticket):
+        Repair = self.env["repair.order"].with_context(
+            ticket.action_create_repair()["context"])
+        vals = Repair.default_get(list(Repair._fields))
+        return Repair.create(vals)
+
+    def test_repair_from_ticket(self):
+        repair = self._repair_from_ticket(self.ticket)
+        self.assertEqual(repair.ticket_id, self.ticket)
+        self.assertEqual(repair.partner_id, self.partner)
+        self.assertEqual(repair.product_id, self.machine)
+        self.assertIn("HR broken machine", repair.internal_notes)
+        self.assertTrue(repair.name.endswith("/" + self.ticket.number))
+        self.assertEqual(self.ticket.repair_count, 1)
+        self.assertFalse(repair.move_ids, "No parts created from the context")
+
+    def test_service_product_not_copied(self):
+        service = self.env["product.product"].create({"name": "HR Service", "type": "service"})
+        self.ticket.product_id = service
+        repair = self._repair_from_ticket(self.ticket)
+        self.assertFalse(repair.product_id)
+
+    def test_ticket_from_repair(self):
+        repair = self.env["repair.order"].create({"partner_id": self.partner.id,
+                                                  "product_id": self.machine.id})
+        Ticket = self.env["helpdesk.ticket"].with_context(repair.action_create_ticket()["context"])
+        vals = Ticket.default_get(list(Ticket._fields))
+        self.assertEqual(vals["partner_id"], self.partner.id)
+        self.assertEqual(vals["partner_email"], "c@example.com")
+        ticket = Ticket.create(dict(vals, name="HR from repair", description="<p>x</p>"))
+        self.assertEqual(repair.ticket_id, ticket)
+        self.assertIn(ticket.number, repair.name)
+        copy = ticket.copy()
+        self.assertEqual(repair.ticket_id, ticket, "A copy is not linked again")
+        self.assertNotEqual(copy, ticket)
+
+    def test_copy_repair_not_linked(self):
+        repair = self._repair_from_ticket(self.ticket)
+        Repair = self.env["repair.order"].with_context(self.ticket.action_create_repair()["context"])
+        copy = Repair.browse(repair.id).copy()
+        self.assertFalse(copy.ticket_id)
+
+    def test_write_ticket(self):
+        repair = self.env["repair.order"].create({"partner_id": self.partner.id,
+                                                  "ticket_check": "HT00999: ticket non trovato"})
+        name = repair.name
+        repair.ticket_id = self.ticket
+        self.assertFalse(repair.ticket_check)
+        self.assertEqual(repair.name, f"{name}/{self.ticket.number}")
+        repair.ticket_id = self.ticket
+        self.assertEqual(repair.name.count("HT"), 1, "Name with a ticket not changed again")
+
+    def test_view_repairs(self):
+        first = self._repair_from_ticket(self.ticket)
+        action = self.ticket.action_view_repairs()
+        self.assertEqual(action["res_id"], first.id)
+        self._repair_from_ticket(self.ticket)
+        action = self.ticket.action_view_repairs()
+        self.assertEqual(action["domain"], [("ticket_id", "=", self.ticket.id)])
+        self.assertEqual(first.action_view_ticket()["res_id"], self.ticket.id)
+
+    def test_post_init_hook(self):
+        other = self.env["res.partner"].create({"name": "HR Other"})
+        digits = self.ticket.number[2:].lstrip("0")
+        Repair = self.env["repair.order"]
+        ok = Repair.create({"partner_id": self.partner.id})
+        ok.name = f"RMA/X/1/HT0{digits}"
+        wrong = Repair.create({"partner_id": other.id})
+        wrong.name = f"RMA/X/2/HT{digits}"
+        missing = Repair.create({"partner_id": self.partner.id})
+        missing.name = "RMA/X/3/HT99999"
+        post_init_hook(self.env)
+        self.assertEqual(ok.ticket_id, self.ticket)
+        self.assertFalse(wrong.ticket_id)
+        self.assertIn("cliente diverso", wrong.ticket_check)
+        self.assertIn("non trovato", missing.ticket_check)
+        self.assertEqual(ok.name, f"RMA/X/1/HT0{digits}", "Names are not changed")
