@@ -571,6 +571,13 @@ class StockTerminal(http.Controller):
 
     def _validate_flow(self, picking, backorder):
         back = self._doc_url(picking)
+        unlinked = picking._stl_unlinked_lines()
+        if unlinked:
+            # Their units can no longer be matched to the document: clear them,
+            # the operator reads the units again.
+            unlinked.unlink()
+            self._flash(picking._stl_unlinked_message(), "err")
+            return request.redirect(back)
         if picking.stl_next_check():
             return request.redirect(self._doc_url(picking, "verifica"))
         if backorder in (None, "") and picking.stl_missing():

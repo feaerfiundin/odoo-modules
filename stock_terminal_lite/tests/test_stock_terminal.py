@@ -150,6 +150,15 @@ class TestStockTerminal(StockTerminalCommon):
         self.assertFalse(self.env["stock.picking"].search([("backorder_id", "=", picking.id)]))
         self.assertEqual(self._qty(self.product, self.shelf_a), 9)
 
+    def test_validate_after_reservation_redone(self):
+        picking = self._delivery(self.product, 3)
+        picking.stl_scan_product(self.product, 2)
+        picking.do_unreserve()
+        picking.action_assign()
+        self.assertTrue(picking._stl_unlinked_lines())
+        with self.assertRaisesRegex(UserError, "read the units again"):
+            picking.stl_validate()
+
     def test_set_line_qty(self):
         picking = self._delivery(self.product, 3)
         picking.stl_scan_product(self.product, 3)
@@ -383,6 +392,27 @@ class TestStockTerminalFlows(HttpCase):
                          "/magazzino/documenti/consegne")
         self.assertEqual(picking.state, "done")
         self.assertTrue(self.env["stock.picking"].search([("backorder_id", "=", picking.id)]))
+
+    def test_delivery_reservation_redone(self):
+        customers = self.env.ref("stock.stock_location_customers")
+        picking = self.env["stock.picking"].create({
+            "picking_type_id": self.warehouse.out_type_id.id,
+            "location_id": self.stock.id, "location_dest_id": customers.id,
+            "move_ids": [(0, 0, {
+                "name": "STLF", "product_id": self.product.id, "product_uom_qty": 3,
+                "product_uom": self.product.uom_id.id, "location_id": self.stock.id,
+                "location_dest_id": customers.id})],
+        })
+        picking.action_confirm()
+        picking.action_assign()
+        doc = "/magazzino/doc/%s" % picking.id
+        self._post(doc + "/leggi", {"code": "STLF-FILTRO", "qty": "2"})
+        picking.do_unreserve()
+        picking.action_assign()
+        self.assertEqual(self._post(doc + "/valida", {}), doc)
+        self.assertIn("read the units again", self._flashes(doc, "err")[0])
+        self.assertFalse(picking.stl_line_ids)
+        self.assertEqual(picking.state, "assigned")
 
     def test_transfer_flow(self):
         doc_url = self._post("/magazzino/trasferimento/scegli",

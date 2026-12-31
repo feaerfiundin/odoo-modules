@@ -254,9 +254,21 @@ class StockPicking(models.Model):
                 missing |= move
         return missing
 
+    def _stl_unlinked_lines(self):
+        """Read lines whose move line is gone (reservation redone from a computer)."""
+        if self.stl_direct:
+            return self.env["stock.terminal.line"]
+        return self.stl_line_ids.filtered(lambda tl: not tl.move_line_id)
+
+    def _stl_unlinked_message(self):
+        return _("The reservation of %s was redone from a computer: "
+                 "read the units again.", self.name)
+
     def stl_validate(self, backorder=True):
         self.ensure_one()
         self._stl_check_open()
+        if self._stl_unlinked_lines():
+            raise UserError(self._stl_unlinked_message())
         if not self.stl_line_ids:
             raise UserError(_("You have not read any unit."))
         if self.stl_next_check():

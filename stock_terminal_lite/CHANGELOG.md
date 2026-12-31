@@ -13,6 +13,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
   backorder, transfer with location change and difference, transfer cancellation (1897a99).
 
 ### Fixed
+- Validation is blocked when the reservation was redone from a computer after units were
+  read: the old reads are cleared and the operator reads the units again.
 - A stock check now updates every read line of the same product and location, so a later
   difference is no longer hidden by an earlier "confirmed" result.
 - A transfer line brought down to zero is removed without a red error.

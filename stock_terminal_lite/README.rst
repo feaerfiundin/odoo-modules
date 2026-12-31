@@ -64,6 +64,12 @@ Limitations
 ===========
 
 * Lots, serial numbers and packages are not supported.
-* Quantities are in the product's unit of measure.
+* Quantities are in the product's unit of measure: documents whose moves use
+  another unit (for example a delivery in dozens of a product managed in
+  units) are not read correctly by the terminal and must be processed from a
+  computer.
+* If the reservation of a document is cancelled and redone from a computer
+  after units were read on the terminal, validation is blocked: the reads are
+  cleared and the units must be read again.
 * If validation requires other Odoo confirmations (for example quality
   checks), the document must be closed from a computer.
