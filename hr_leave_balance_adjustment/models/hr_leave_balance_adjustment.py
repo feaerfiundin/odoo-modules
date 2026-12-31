@@ -8,6 +8,10 @@ from .balance_summary import PREC, _fmt
 QTY_PREC = 6
 
 
+def _qty_zero(qty):
+    return float_is_zero(qty, precision_digits=QTY_PREC)
+
+
 class HrLeaveBalanceAdjustment(models.Model):
     """Entry on an employee's time off, leave permission or overtime bank balance."""
 
@@ -155,14 +159,18 @@ class HrLeaveBalanceAdjustment(models.Model):
             vals.update(unit="hour", overtime_id=overtime.id)
         else:
             leave_type = leave_type.sudo()
-            allocations = (self._add_to_allocations(employee, leave_type, delta, date, date_to, reason)
-                           if delta > 0 else
-                           self._take_from_allocations(employee, leave_type, -delta, date))
+            allocations = self._apply_to_allocations(employee, leave_type, delta, date, date_to,
+                                                     reason)
             vals.update(unit=self._balance_unit(kind, leave_type),
                         leave_type_id=leave_type.id, allocation_ids=[(6, 0, allocations.ids)])
         rec = self.sudo().create(vals)
         rec.balance_after = self._current_balance(employee, kind, leave_type, date)
         return rec
+
+    def _apply_to_allocations(self, employee, leave_type, delta, date, date_to, reason):
+        if delta > 0:
+            return self._add_to_allocations(employee, leave_type, delta, date, date_to, reason)
+        return self._take_from_allocations(employee, leave_type, -delta, date)
 
     def _to_days(self, employee, leave_type, qty, date):
         unit = self._balance_unit("leave", leave_type)
@@ -196,14 +204,14 @@ class HrLeaveBalanceAdjustment(models.Model):
         for negative in self._negative_allocations(employee, leave_type):
             cover = min(days, -negative.number_of_days)
             new_days = negative.number_of_days + cover
-            if float_is_zero(new_days, precision_digits=QTY_PREC):
+            if _qty_zero(new_days):
                 negative.number_of_days = 0.0
                 negative.action_refuse()
             else:
                 negative.number_of_days = new_days
             touched |= negative
             days -= cover
-            if float_is_zero(days, precision_digits=QTY_PREC):
+            if _qty_zero(days):
                 break
         return touched, days
 
@@ -215,7 +223,7 @@ class HrLeaveBalanceAdjustment(models.Model):
         # first bring any negative balance back towards zero (only additions without expiration)
         if not date_to:
             touched, days = self._cover_negative(employee, leave_type, days)
-            if float_is_zero(days, precision_digits=QTY_PREC):
+            if _qty_zero(days):
                 return touched
         allocation = Allocation.search(
             self._managed_domain(employee, leave_type)
@@ -288,13 +296,13 @@ class HrLeaveBalanceAdjustment(models.Model):
                 continue
             take = min(available, rest)
             new_days = allocation.number_of_days - self._to_days(employee, leave_type, take, date)
-            if allocation.allocation_type == "regular" and float_is_zero(new_days, precision_digits=QTY_PREC):
+            if allocation.allocation_type == "regular" and _qty_zero(new_days):
                 allocation.action_refuse()
             else:
                 allocation.number_of_days = max(new_days, 0.0)
             touched |= allocation
             rest = float_round(rest - take, precision_digits=QTY_PREC)
-            if float_is_zero(rest, precision_digits=QTY_PREC):
+            if _qty_zero(rest):
                 return touched
         return touched | self._book_negative(
             employee, leave_type, -self._to_days(employee, leave_type, rest, date), date)
