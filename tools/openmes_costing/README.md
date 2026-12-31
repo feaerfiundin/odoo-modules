@@ -35,8 +35,12 @@ fetched**. What it does with the result depends on the number of orders `n`:
 All the numbers are settings (**Sales > OpenMES > Costs > Settings**). A proposal
 is a record in **Cost updates** with a *To approve* activity for a manufacturing
 manager, who approves or rejects it (*Approve* writes the cost). There is one
-proposal per product: a new order refreshes it. Every applied change is kept in
-the log with the orders it rested on and posted in the chatter.
+proposal per product: a new order refreshes it, and its activity too when the
+figures change (same figures: the activity, its assignee and its notes stay).
+Replaced proposals lose their activity. On approval the previous cost and the
+change are read again, so a cost changed by hand meanwhile is taken into
+account. Every applied change is kept in the log with the orders it rested on
+and posted in the chatter.
 
 ### 2. Back to OpenMES
 
@@ -63,7 +67,16 @@ judge* (5) orders of the product: robust deviation
 median absolute deviation. An order is an anomaly when `|z|` exceeds the
 *Anomaly threshold* (3). *Extra cost* of an anomaly above the median is
 `(unit cost − median) × produced`. The *main driver* is the cost component (per
-unit) that rose most above its own median.
+unit) that moved most from its own median in the direction of the anomaly: the
+one that rose most for an expensive order, the one that fell most for a cheap one.
+
+## Security
+
+- Reports and cost updates: manufacturing users read them; managers approve or
+  reject (checked on the server too).
+- Settings: system administrators. *Recompute all costs* is allowed to system
+  administrators and manufacturing managers only, also when called by RPC.
+- Record rules keep every model to the user's companies.
 
 ## Requirements
 
@@ -80,6 +93,15 @@ Put `openmes_costing` in the addons path, update the apps list and install
 ```bash
 ./run-tests.sh        # on a throwaway database of the Odoo test stack
 ```
+
+Or with any Odoo 18 that has `mrp` and the connector in the addons path:
+
+```bash
+odoo-bin -d <new database> -i openmes_costing --test-tags /openmes_costing --stop-after-init
+```
+
+Some tests simulate failures on purpose: the tracebacks they log
+("boom", "down") are expected.
 
 ## License
 
