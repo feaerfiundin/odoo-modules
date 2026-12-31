@@ -37,6 +37,28 @@ class TestBaseRepair(TransactionCase):
         self.assertEqual(repair.product_location_src_id, default_src,
                          "Two customer locations: the default one")
 
+    def test_generic_customer_location_ignored(self):
+        self.env["stock.quant"]._update_available_quantity(self.machine, self.customers, 3)
+        repair = self._repair(product_id=self.machine.id)
+        self.assertNotEqual(repair.product_location_src_id, self.customers)
+        self.env["stock.quant"]._update_available_quantity(self.machine, self.site, 1)
+        repair = self._repair(product_id=self.machine.id)
+        self.assertEqual(repair.product_location_src_id, self.site,
+                         "The customer's own location wins over the generic one")
+
+    def test_serial_location(self):
+        self.machine.tracking = "serial"
+        Lot = self.env["stock.lot"]
+        s1 = Lot.create({"name": "BR-S1", "product_id": self.machine.id})
+        s2 = Lot.create({"name": "BR-S2", "product_id": self.machine.id})
+        other = self.env["stock.location"].create(
+            {"name": "BR Site 2", "usage": "customer", "location_id": self.customers.id})
+        Quant = self.env["stock.quant"]
+        Quant._update_available_quantity(self.machine, self.site, 1, lot_id=s1)
+        Quant._update_available_quantity(self.machine, other, 1, lot_id=s2)
+        repair = self._repair(product_id=self.machine.id, lot_id=s2.id)
+        self.assertEqual(repair.product_location_src_id, other)
+
     def test_name_editable_and_defaults(self):
         repair = self._repair()
         self.assertTrue(repair.date_repair)

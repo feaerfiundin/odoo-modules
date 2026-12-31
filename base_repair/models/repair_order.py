@@ -32,6 +32,14 @@ class RepairOrder(models.Model):
         self._set_customer_product_location("product_location_dest_id")
         return res
 
+    # lot_id non può stare nelle dipendenze: nel core è calcolato senza precompute e
+    # renderebbe vuote le ubicazioni alla creazione. Il seriale indicato alla creazione
+    # vale già nel calcolo; il cambio di seriale nel form passa da qui.
+    @api.onchange("lot_id")
+    def _onchange_lot_id_customer_location(self):
+        self._set_customer_product_location("product_location_src_id")
+        self._set_customer_product_location("product_location_dest_id")
+
     def _set_customer_product_location(self, field_name):
         for repair in self:
             location = repair._get_customer_product_location()
@@ -39,17 +47,22 @@ class RepairOrder(models.Model):
                 repair[field_name] = location
 
     def _get_customer_product_location(self):
-        """Ubicazione cliente del prodotto, solo se è una sola."""
+        """Ubicazione cliente del prodotto (del lotto/seriale, se indicato), solo se è una sola."""
         self.ensure_one()
         if not self.product_id:
             return self.env["stock.location"]
-        quants = self.env["stock.quant"].sudo().search(
-            [
-                ("product_id", "=", self.product_id.id),
-                ("quantity", ">", 0),
-                ("location_id.usage", "=", "customer"),
-                ("company_id", "in", (self.company_id.id, False)),
-            ]
-        )
-        location = quants.location_id
+        domain = [
+            ("product_id", "=", self.product_id.id),
+            ("quantity", ">", 0),
+            ("location_id.usage", "=", "customer"),
+            ("company_id", "in", (self.company_id.id, False)),
+        ]
+        if self.lot_id:
+            # con il seriale si cerca quella macchina, non tutte quelle dello stesso prodotto
+            domain.append(("lot_id", "=", self.lot_id.id))
+        quants = self.env["stock.quant"].sudo().search(domain)
+        # L'ubicazione clienti generica raccoglie tutto il venduto con le consegne
+        # standard: non dice presso quale cliente si trova la macchina.
+        generic = self.env.ref("stock.stock_location_customers", raise_if_not_found=False)
+        location = quants.location_id - generic if generic else quants.location_id
         return location if len(location) == 1 else self.env["stock.location"]
