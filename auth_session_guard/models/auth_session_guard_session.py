@@ -18,7 +18,10 @@ DEFAULTS = {
 }
 DEFAULT_TERMINAL_PATHS = "/magazzino"
 ACTIVITY_THROTTLE = 60        # seconds between two updates of the last activity
-GRACE = 60                    # server-side tolerance in seconds
+PING_INTERVAL = 60            # seconds between two browser pings (PING_EVERY in idle_guard.js)
+# Server-side tolerance in seconds: the recorded last activity can lag the browser by up to
+# ACTIVITY_THROTTLE + PING_INTERVAL, so the server must not expire before the browser timer.
+GRACE = ACTIVITY_THROTTLE + PING_INTERVAL + 30
 
 
 def _paths(value):
@@ -82,10 +85,12 @@ class AuthSessionGuardSession(models.Model):
 
     @api.model
     def _guard_exempt(self, user, what):
-        company = user.sudo().company_id
-        if what == "timeout":
-            return user in company.session_guard_no_timeout_user_ids
-        return user in company.session_guard_no_limit_user_ids
+        # Sessions are not tied to a company: the exemption set in any of the user's
+        # companies applies (the settings edit the lists of the admin's current company).
+        companies = user.sudo().company_ids | user.sudo().company_id
+        field = ("session_guard_no_timeout_user_ids" if what == "timeout"
+                 else "session_guard_no_limit_user_ids")
+        return user in companies.mapped(field)
 
     @api.model
     def _guard_timeout(self, user, terminal, cfg):
@@ -160,9 +165,14 @@ class AuthSessionGuardSession(models.Model):
             return False, expired
         if self._guard_is_ignored(path, cfg):
             return True, None
+        vals = {}
         if not rec.last_activity or now - rec.last_activity > timedelta(seconds=ACTIVITY_THROTTLE):
-            return True, {"last_activity": now}
-        return True, None
+            vals["last_activity"] = now
+        # Session opened elsewhere (e.g. /web/login) that reaches the terminal pages: their
+        # browser timer uses the terminal timeout, so the server must apply it too.
+        if not rec.terminal and self._guard_is_terminal(path, cfg):
+            vals["terminal"] = True
+        return True, vals or None
 
     # ------------------------------------------------------------------
     # HTTP requests
@@ -205,14 +215,19 @@ class AuthSessionGuardSession(models.Model):
         session = request.session
         httpreq = request.httprequest
         cfg = self._guard_config()
+        derived = hashlib.sha256(("asg:" + session.sid).encode()).hexdigest()
         token = session.get(TOKEN_KEY)
         if not token:
             # Session opened before the module or without going through the login:
             # stable token, so parallel requests do not create duplicates.
-            token = hashlib.sha256(("asg:" + session.sid).encode()).hexdigest()
+            token = derived
             session[TOKEN_KEY] = token
         rec = self.sudo().search([("token", "=", token)], limit=1)
         if not rec:
+            if token != derived:
+                # The login registered this session and its record has been deleted by an
+                # administrator: close it instead of registering it again.
+                return False
             self._guard_open_apart(session.uid, token, *self._guard_request_info(request, cfg))
             return True
         if rec.user_id.id != session.uid:

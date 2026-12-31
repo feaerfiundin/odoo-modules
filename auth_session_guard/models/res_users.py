@@ -11,7 +11,10 @@ class ResUsers(models.Model):
 
     def _update_last_login(self):
         res = super()._update_last_login()
-        if request and getattr(request, "session", None) is not None:
+        # Only interactive logins: XML-RPC / JSON-RPC authentications (save_session=False)
+        # are not browser sessions and must not revoke them through the limit per IP.
+        session = getattr(request, "session", None) if request else None
+        if session is not None and getattr(session, "can_save", True):
             try:
                 self.env["auth.session.guard.session"]._guard_login(self, request)
             except Exception:

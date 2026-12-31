@@ -63,7 +63,7 @@ class TestSessionGuardModel(TransactionCase):
         valid, vals = self.Session._guard_evaluate(rec, "/websocket", cfg, now + timedelta(minutes=10))
         self.assertTrue(valid)
         self.assertIsNone(vals, "Automatic requests are not activity")
-        valid, vals = self.Session._guard_evaluate(rec, "/odoo", cfg, now + timedelta(minutes=17))
+        valid, vals = self.Session._guard_evaluate(rec, "/odoo", cfg, now + timedelta(minutes=18))
         self.assertFalse(valid)
         self.assertEqual(vals["state"], "expired")
         # Terminal: its own timeout
@@ -117,6 +117,29 @@ class TestSessionGuardModel(TransactionCase):
         other = new_test_user(self.env, login="asg_other", groups="base.group_user")
         request = self._fake_request(path="/odoo", uid=other.id, token="u1")
         self.assertFalse(self.Session._guard_check_request(request))
+
+    def test_deleted_session_closed(self):
+        request = self._fake_request(uid=self.user.id)
+        self.Session._guard_login(self.user, request)
+        token = request.session["auth_session_guard_token"]
+        self.Session.sudo().search([("token", "=", token)]).unlink()
+        request.httprequest.path = "/odoo"
+        self.assertFalse(self.Session._guard_check_request(request),
+                         "A login session whose record was deleted is closed")
+
+    def test_terminal_reached_after_login(self):
+        rec = self._open("tm1")
+        cfg = self.Session._guard_config()
+        valid, vals = self.Session._guard_evaluate(rec, "/magazzino/inventario", cfg)
+        self.assertTrue(valid)
+        self.assertTrue(vals["terminal"])
+
+    def test_exempt_in_another_company(self):
+        other = self.env["res.company"].create({"name": "ASG Other Company"})
+        self.user.company_ids |= other
+        other.session_guard_no_timeout_user_ids = self.user
+        self.assertTrue(self.Session._guard_exempt(self.user, "timeout"))
+        self.assertFalse(self.Session._guard_exempt(self.user, "limit"))
 
     def test_cron_and_revoke(self):
         rec = self._open("c1")
