@@ -13,6 +13,9 @@ class TestRedirectHome(TransactionCase):
         other = new_test_user(self.env, login="wrab_action", groups="base.group_user",
                               action_id=action.id)
         self.assertFalse(other.is_redirect_home)
+        env = self.env(context=dict(self.env.context, default_action_id=action.id))
+        by_default = new_test_user(env, login="wrab_default_action", groups="base.group_user")
+        self.assertFalse(by_default.is_redirect_home, "Home action from context defaults")
 
     def test_post_init_hook(self):
         action = self.env.ref("base.action_res_users")
