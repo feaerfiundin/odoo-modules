@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Fogli A4 adesivi 70 x 37 mm, 3 x 8 etichette, senza margini. -->
+    <!-- A4 adhesive sheets of 70 x 37 mm labels, 3 x 8, without margins. -->
     <record id="paperformat_stl_labels" model="report.paperformat">
         <field name="name">A4 labels 70x37 (3x8)</field>
         <field name="format">A4</field>

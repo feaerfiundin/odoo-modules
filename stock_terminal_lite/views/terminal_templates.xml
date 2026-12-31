@@ -52,9 +52,18 @@
                     <t t-out="0"/>
                 </main>
                 <script>
+                    /*
+                     * Summary: On every page put the cursor in the scan field, so the scanner
+                     *          can read straight away; after an error vibrate twice and beep
+                     *          (330 Hz for 0.35 s). Each signal is optional: a browser without
+                     *          it simply skips it
+                     */
                     (function () {
+                        // Cursor in the scan field, with its text selected to be replaced
                         var el = document.getElementById('scan');
                         if (el) { el.focus(); if (el.select) { el.select(); } }
+
+                        // Red message on the page: vibration and beep
                         if (document.querySelector('.flash.err')) {
                             try { if (navigator.vibrate) { navigator.vibrate([250, 100, 250]); } } catch (e) {}
                             try {
