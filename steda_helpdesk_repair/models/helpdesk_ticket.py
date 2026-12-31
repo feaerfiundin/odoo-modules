@@ -34,8 +34,13 @@ class HelpdeskTicket(models.Model):
     @api.model
     def default_get(self, fields_list):
         """Valori dalla riparazione (pulsante "Crea ticket")."""
-        res = super().default_get(fields_list)
         repair = self._source_repair()
+        # ticket nella stessa azienda della riparazione (se consentita all'utente)
+        company = repair.company_id
+        if company and company != self.env.company and company in self.env.user.company_ids:
+            res = super(HelpdeskTicket, self.with_company(company)).default_get(fields_list)
+        else:
+            res = super().default_get(fields_list)
         if repair:
             partner = repair.partner_id
             vals = {

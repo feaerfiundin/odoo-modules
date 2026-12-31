@@ -29,8 +29,14 @@ class RepairOrder(models.Model):
     def default_get(self, fields_list):
         """Valori dal ticket (pulsante "Crea riparazione"). Chiave di contesto dedicata e non
         default_*: quelle passerebbero anche ai ricambi creati insieme alla riparazione."""
-        res = super().default_get(fields_list)
         ticket = self._source_ticket()
+        # azienda del ticket (se consentita all'utente): così anche il tipo operazione di
+        # default è di quell'azienda e il controllo multi-azienda non blocca il salvataggio
+        company = ticket.company_id
+        if company and company != self.env.company and company in self.env.user.company_ids:
+            res = super(RepairOrder, self.with_company(company)).default_get(fields_list)
+        else:
+            res = super().default_get(fields_list)
         if ticket:
             res.update(
                 {k: v for k, v in self._vals_from_ticket(ticket).items() if k in fields_list}
