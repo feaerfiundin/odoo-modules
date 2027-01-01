@@ -15,8 +15,8 @@ class SessionGuard(http.Controller):
     )
     def ping(self, **kw):
         """
-        Summary: User activity reported by the browser; ir.http updates the last activity
-                 before the route runs
+        Summary: User activity reported by the browser; ir.http updates the last
+                 activity before the route runs
         Parameters: kw - ignored
         Return: JSON response {"ok": true}, not cached
         """

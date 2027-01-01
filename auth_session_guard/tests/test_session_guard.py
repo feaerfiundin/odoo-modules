@@ -46,8 +46,8 @@ class TestSessionGuardModel(TransactionCase):
 
     def test_limit_per_ip(self):
         """
-        Summary: Beyond 2 sessions per IP the least recently used one of that IP is revoked;
-                 other IPs have their own count
+        Summary: Beyond 2 sessions per IP the least recently used one of that IP is
+                 revoked; other IPs have their own count
         """
         s1 = self._open("t1")
         s2 = self._open("t2")
@@ -69,7 +69,7 @@ class TestSessionGuardModel(TransactionCase):
         Summary: No sessions are revoked with the limit at 0 or for an exempt user
         """
         self.ICP.set_param("auth_session_guard.max_per_ip", 0)
-        sessions = [self._open("d%s" % i) for i in range(4)]
+        sessions = [self._open(f"d{i}") for i in range(4)]
         self.assertTrue(all(s.state == "active" for s in sessions))
         self.ICP.set_param("auth_session_guard.max_per_ip", 1)
         self.user.company_id.session_guard_no_limit_user_ids = [(4, self.user.id)]
@@ -78,8 +78,8 @@ class TestSessionGuardModel(TransactionCase):
 
     def test_evaluate_timeout(self):
         """
-        Summary: Activity, ignored automatic requests, expiry with GRACE and the terminal
-                 timeout
+        Summary: Activity, ignored automatic requests, expiry with GRACE and the
+                 terminal timeout
         """
         cfg = self.Session._guard_config()
         rec = self._open("e1")
@@ -205,7 +205,8 @@ class TestSessionGuardModel(TransactionCase):
 
     def test_deleted_derived_session_closed(self):
         """
-        Summary: A registered session with a derived token whose record was deleted is closed
+        Summary: A registered session with a derived token whose record was deleted is
+                 closed
         """
         request = self._fake_request(path="/odoo", uid=self.user.id)
         token = hashlib.sha256(b"asg:sid-test").hexdigest()
@@ -266,7 +267,8 @@ class TestSessionGuardModel(TransactionCase):
 
     def test_cron_and_revoke(self):
         """
-        Summary: The job expires idle sessions and the Close button revokes the active ones
+        Summary: The job expires idle sessions and the Close button revokes the active
+                 ones
         """
         rec = self._open("c1")
         old = self._open("c2", ip="10.0.0.9")
@@ -347,3 +349,22 @@ class TestSessionGuardHttp(HttpCase):
         # Logout: the session is closed
         self._get(sid3, "/web/session/logout")
         self.assertEqual(recs[2].state, "closed")
+
+    def test_web_client_loads_the_idle_timer(self):
+        """
+        Summary: The web client loads the idle timer (idle_guard.js) and registers the
+                 service that starts it, without errors in the browser console
+                 (browser_js fails the test on any console error)
+        """
+        check = """
+            const {registry} = odoo.loader.modules.get("@web/core/registry");
+            if (
+                window.SessionGuard &&
+                registry.category("services").contains("auth_session_guard")
+            ) {
+                console.log("test successful");
+            } else {
+                console.error("idle timer or service missing");
+            }
+        """
+        self.browser_js("/odoo", check, ready="odoo.isReady", login="admin")

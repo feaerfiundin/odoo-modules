@@ -12,9 +12,10 @@ class IrHttp(models.AbstractModel):
     @classmethod
     def _authenticate_explicit(cls, auth):
         """
-        Summary: Before the authentication of each request, check the guarded session; an
-                 invalid one is logged out and the request goes on as public. A failure of the
-                 check never blocks Odoo: it is logged and the session stays valid
+        Summary: Before the authentication of each request, check the guarded session;
+                 an invalid one is logged out and the request goes on as public. A
+                 failure of the check never blocks Odoo: it is logged and the session
+                 stays valid
         Parameters: auth - auth type of the route
         Return: The result of the core method
         """
@@ -36,7 +37,8 @@ class IrHttp(models.AbstractModel):
     def session_info(self):
         """
         Summary: Add to the web client data the parameters of the idle timer (key
-                 session_guard), with the terminal timeout for a session flagged as terminal
+                 session_guard), with the terminal timeout for a session flagged as
+                 terminal
         Return: Dict of the session data
         """
         info = super().session_info()

@@ -9,8 +9,9 @@ from odoo import SUPERUSER_ID, _, api, fields, models
 _logger = logging.getLogger(__name__)
 
 TOKEN_KEY = "auth_session_guard_token"
-# Set in the session once its record has been seen: a derived-token session whose record then
-# disappears was deleted by an administrator and must be closed, not registered again.
+# Set in the session once its record has been seen: a derived-token session whose record
+# then disappears was deleted by an administrator and must be closed, not registered
+# again.
 SEEN_KEY = "auth_session_guard_seen"
 PARAM = "auth_session_guard."
 DEFAULTS = {
@@ -22,8 +23,9 @@ DEFAULTS = {
 DEFAULT_TERMINAL_PATHS = "/magazzino"
 ACTIVITY_THROTTLE = 60  # seconds between two updates of the last activity
 PING_INTERVAL = 60  # seconds between two browser pings (PING_EVERY in idle_guard.js)
-# Server-side tolerance in seconds: the recorded last activity can lag the browser by up to
-# ACTIVITY_THROTTLE + PING_INTERVAL, so the server must not expire before the browser timer.
+# Server-side tolerance in seconds: the recorded last activity can lag the browser by up
+# to ACTIVITY_THROTTLE + PING_INTERVAL, so the server must not expire before the browser
+# timer.
 GRACE = ACTIVITY_THROTTLE + PING_INTERVAL + 30
 
 
@@ -56,11 +58,9 @@ class AuthSessionGuardSession(models.Model):
     ip = fields.Char("IP Address", readonly=True, index=True)
     user_agent = fields.Char("Browser", readonly=True)
     login_date = fields.Datetime("Login", readonly=True, default=fields.Datetime.now)
-    last_activity = fields.Datetime(
-        "Last Activity", readonly=True, default=fields.Datetime.now
-    )
+    last_activity = fields.Datetime(readonly=True, default=fields.Datetime.now)
     terminal = fields.Boolean(
-        "Terminal", readonly=True, help="Login from the warehouse terminal pages."
+        readonly=True, help="Login from the warehouse terminal pages."
     )
     state = fields.Selection(
         [
@@ -122,7 +122,8 @@ class AuthSessionGuardSession(models.Model):
     @api.model
     def _guard_is_terminal(self, path, cfg):
         """
-        Summary: Whether a path belongs to the terminal pages (the prefix itself or below it)
+        Summary: Whether a path belongs to the terminal pages (the prefix itself or
+                 below it)
         Parameters: path - path of the request
                     cfg  - settings from _guard_config
         Return: Boolean
@@ -135,7 +136,8 @@ class AuthSessionGuardSession(models.Model):
     @api.model
     def _guard_is_ignored(self, path, cfg):
         """
-        Summary: Whether a path is an automatic request of the browser, not counted as activity
+        Summary: Whether a path is an automatic request of the browser, not counted as
+                 activity
         Parameters: path - path of the request
                     cfg  - settings from _guard_config
         Return: Boolean
@@ -145,15 +147,17 @@ class AuthSessionGuardSession(models.Model):
     @api.model
     def _guard_exempt(self, user, what):
         """
-        Summary: Whether the user is excluded from the idle timeout or from the limit per IP.
-                 Sessions are not tied to a company: the exemption set in any of the user's
-                 companies applies (the settings edit the lists of the admin's current company)
+        Summary: Whether the user is excluded from the idle timeout or from the limit
+                 per IP. Sessions are not tied to a company: the exemption set in any of
+                 the user's companies applies (the settings edit the lists of the
+                 admin's current company)
         Parameters: user - res.users
                     what - "timeout" or "limit"
         Return: Boolean
         """
         # Sessions are not tied to a company: the exemption set in any of the user's
-        # companies applies (the settings edit the lists of the admin's current company).
+        # companies applies (the settings edit the lists of the admin's current
+        # company).
         companies = user.sudo().company_ids | user.sudo().company_id
         field = (
             "session_guard_no_timeout_user_ids"
@@ -184,7 +188,8 @@ class AuthSessionGuardSession(models.Model):
         Parameters: user       - res.users of the session
                     terminal   - True for the terminal pages
                     logout_url - page opened when the time runs out
-        Return: Dict for idle_guard.js, empty when there is no limit or the user is public
+        Return: Dict for idle_guard.js, empty when there is no limit or the user is
+                public
         """
         cfg = self._guard_config()
         timeout = self._guard_timeout(user, terminal, cfg)
@@ -288,8 +293,9 @@ class AuthSessionGuardSession(models.Model):
     @api.model
     def _guard_evaluate(self, rec, path, cfg, now=None):
         """
-        Summary: Outcome of a request for a session: still valid or not, and what to write
-                 (expiry, last activity at most every ACTIVITY_THROTTLE seconds, terminal flag)
+        Summary: Outcome of a request for a session: still valid or not, and what to
+                 write (expiry, last activity at most every ACTIVITY_THROTTLE seconds,
+                 terminal flag)
         Parameters: rec  - auth.session.guard.session
                     path - path of the request
                     cfg  - settings from _guard_config
@@ -312,8 +318,9 @@ class AuthSessionGuardSession(models.Model):
         ):
             vals["last_activity"] = now
 
-        # Session opened elsewhere (e.g. /web/login) that reaches the terminal pages: their
-        # browser timer uses the terminal timeout, so the server must apply it too.
+        # Session opened elsewhere (e.g. /web/login) that reaches the terminal pages:
+        # their browser timer uses the terminal timeout, so the server must apply it
+        # too.
         if not rec.terminal and self._guard_is_terminal(path, cfg):
             vals["terminal"] = True
         return True, vals or None
@@ -324,16 +331,17 @@ class AuthSessionGuardSession(models.Model):
     @api.model
     def _guard_apart(self, func, what):
         """
-        Summary: Run func(model) with a separate cursor, as superuser: the request may have a
-                 read-only cursor. Errors (conflicts, parallel requests of the same session) are
-                 only logged
+        Summary: Run func(model) with a separate cursor, as superuser: the request may
+                 have a read-only cursor. Errors (conflicts, parallel requests of the
+                 same session) are only logged
         Parameters: func - function receiving the model in the new environment
                     what - label for the log
         """
         try:
             with self.env.registry.cursor() as cr:
-                # keep env in a variable: the transaction holds environments through weak
-                # references and on commit only flushes the writes of those still alive
+                # keep env in a variable: the transaction holds environments through
+                # weak references and on commit only flushes the writes of those still
+                # alive
                 env = api.Environment(cr, SUPERUSER_ID, {})
                 func(env[self._name])
         except Exception as e:  # noqa: BLE001
@@ -352,8 +360,8 @@ class AuthSessionGuardSession(models.Model):
     def _guard_open_apart(self, user_id, token, ip, user_agent, terminal):
         """
         Summary: Register a session with a separate cursor (see _guard_apart). With
-                 parallel requests of the same session the token may already exist: the error
-                 is only logged
+                 parallel requests of the same session the token may already exist: the
+                 error is only logged
         Parameters: user_id    - id of the res.users
                     token      - token of the HTTP session
                     ip         - address of the request
@@ -389,7 +397,8 @@ class AuthSessionGuardSession(models.Model):
         """
         Summary: Session record of a token
         Parameters: token - token of the HTTP session, also empty
-        Return: auth.session.guard.session (sudo), empty if the token is empty or unknown
+        Return: auth.session.guard.session (sudo), empty if the token is empty or
+                unknown
         """
         if not token:
             return self.sudo().browse()
@@ -399,9 +408,10 @@ class AuthSessionGuardSession(models.Model):
     def _guard_check_request(self, request):
         """
         Summary: Check run on every authenticated request. A session without a token
-                 (opened before the module) gets a token derived from its id and is registered;
-                 a registered session whose record is gone, or that belongs to another user, or
-                 that is closed or expired is not valid. Updates the record when needed
+                 (opened before the module) gets a token derived from its id and is
+                 registered; a registered session whose record is gone, or that belongs
+                 to another user, or that is closed or expired is not valid. Updates the
+                 record when needed
         Parameters: request - current odoo.http request (its session may be modified)
         Return: Boolean, False = the session must be closed
         """
@@ -420,8 +430,8 @@ class AuthSessionGuardSession(models.Model):
         rec = self._guard_find(token)
         if not rec:
             if token != derived or session.get(SEEN_KEY):
-                # The session was registered (by the login or by an earlier request) and its
-                # record has been deleted by an administrator: close it instead of
+                # The session was registered (by the login or by an earlier request) and
+                # its record has been deleted by an administrator: close it instead of
                 # registering it again.
                 return False
             self._guard_open_apart(
@@ -442,8 +452,8 @@ class AuthSessionGuardSession(models.Model):
     @api.model
     def _guard_login(self, user, request):
         """
-        Summary: Successful login: register a new session with a random token and store the
-                 token in the HTTP session
+        Summary: Successful login: register a new session with a random token and store
+                 the token in the HTTP session
         Parameters: user    - res.users that logged in
                     request - current odoo.http request
         """
@@ -491,8 +501,8 @@ class AuthSessionGuardSession(models.Model):
     @api.model
     def _guard_cron_cleanup(self):
         """
-        Summary: Hourly job: expire the idle sessions and delete the closed ones older than
-                 90 days
+        Summary: Hourly job: expire the idle sessions and delete the closed ones older
+                 than 90 days
         """
         cfg = self._guard_config()
         now = fields.Datetime.now()

@@ -1,16 +1,16 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo noupdate="1">
     <record id="param_timeout" model="ir.config_parameter">
         <field name="key">auth_session_guard.timeout</field>
-        <field name="value">15</field>
+        <field name="value" eval="15" />
     </record>
     <record id="param_warning" model="ir.config_parameter">
         <field name="key">auth_session_guard.warning</field>
-        <field name="value">60</field>
+        <field name="value" eval="60" />
     </record>
     <record id="param_terminal_timeout" model="ir.config_parameter">
         <field name="key">auth_session_guard.terminal_timeout</field>
-        <field name="value">15</field>
+        <field name="value" eval="15" />
     </record>
     <record id="param_terminal_paths" model="ir.config_parameter">
         <field name="key">auth_session_guard.terminal_paths</field>
@@ -18,7 +18,7 @@
     </record>
     <record id="param_max_per_ip" model="ir.config_parameter">
         <field name="key">auth_session_guard.max_per_ip</field>
-        <field name="value">2</field>
+        <field name="value" eval="2" />
     </record>
     <record id="param_ignore_paths" model="ir.config_parameter">
         <field name="key">auth_session_guard.ignore_paths</field>

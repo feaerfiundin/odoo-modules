@@ -1,4 +1,6 @@
-/** @odoo-module ignore */
+/* @odoo-module ignore */
+/* The catch clauses keep their binding, which ES5 requires, even when unused */
+/* eslint no-unused-vars: ["error", {"caughtErrors": "none"}] */
 /*
  * Idle timer shared between tabs (localStorage). ES5 with no dependencies:
  * it works in the Odoo interface and in the lightweight terminal pages, even
@@ -97,6 +99,16 @@
         }
 
         /*
+         * Summary: Remove the warning bar
+         */
+        function hideWarning() {
+            if (box && box.parentNode) {
+                box.parentNode.removeChild(box);
+            }
+            box = null;
+        }
+
+        /*
          * Summary: User event: record the activity, share it at most every WRITE_EVERY,
          *          ping at most every PING_EVERY and hide the warning
          */
@@ -172,16 +184,6 @@
         }
 
         /*
-         * Summary: Remove the warning bar
-         */
-        function hideWarning() {
-            if (box && box.parentNode) {
-                box.parentNode.removeChild(box);
-            }
-            box = null;
-        }
-
-        /*
          * Summary: Every second: idle time from the latest activity of all the tabs, then
          *          logout, warning or nothing
          */
@@ -224,7 +226,7 @@
         window.setInterval(check, 1000);
     }
 
-    // Odoo interface: started by session_guard_service.js with the session data
+    // Odoo interface: started by session_guard_service.esm.js with the session data
     window.SessionGuard = {start: start};
 
     // Simple pages: <script src="idle_guard.js" data-config='{...}'>

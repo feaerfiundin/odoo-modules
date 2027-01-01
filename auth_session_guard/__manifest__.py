@@ -19,7 +19,7 @@
     "assets": {
         "web.assets_backend": [
             "auth_session_guard/static/src/idle_guard.js",
-            "auth_session_guard/static/src/session_guard_service.js",
+            "auth_session_guard/static/src/session_guard_service.esm.js",
         ],
     },
     "installable": True,
