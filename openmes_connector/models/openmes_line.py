@@ -59,7 +59,11 @@ class OpenmesLine(models.Model):
 
     _sql_constraints = [
         # Same name as before: two OpenMES instances may both have a line "L1".
-        ("code_uniq", "unique(code, company_id)", "An OpenMES line with this code already exists in this company."),
+        (
+            "code_uniq",
+            "unique(code, company_id)",
+            "An OpenMES line with this code already exists in this company.",
+        ),
     ]
 
     @api.constrains("code")
@@ -71,7 +75,9 @@ class OpenmesLine(models.Model):
         for line in self:
             if clean_line_code(line.code) is None:
                 raise ValidationError(
-                    _("The OpenMES line code must be at most 100 characters, without leading or trailing spaces.")
+                    _(
+                        "The OpenMES line code must be at most 100 characters, without leading or trailing spaces."
+                    )
                 )
 
     @api.depends("code", "name")
@@ -91,7 +97,11 @@ class OpenmesLine(models.Model):
         Summary: A line that is the default line of a company cannot be deleted; raise
                  UserError
         """
-        companies = self.env["res.company"].sudo().search([("openmes_default_line_id", "in", self.ids)], limit=1)
+        companies = (
+            self.env["res.company"]
+            .sudo()
+            .search([("openmes_default_line_id", "in", self.ids)], limit=1)
+        )
         if companies:
             raise UserError(
                 _(
@@ -122,7 +132,9 @@ class OpenmesLine(models.Model):
             active = row.get("is_active")
             parsed[code] = {
                 "name": name.strip()[:MAX_NAME_LENGTH],
-                "description": description if isinstance(description, str) and description else False,
+                "description": description
+                if isinstance(description, str) and description
+                else False,
                 "active": active if isinstance(active, bool) else True,
                 "openmes_updated_at": parse_iso_datetime(row.get("updated_at")),
             }
@@ -149,7 +161,12 @@ class OpenmesLine(models.Model):
         company = self.env.company
         Line = self.sudo().with_company(company).with_context(active_test=False)
         try:
-            rows = list(self.env["openmes.client"].sudo().with_company(company)._iter_export("/lines"))
+            rows = list(
+                self.env["openmes.client"]
+                .sudo()
+                .with_company(company)
+                ._iter_export("/lines")
+            )
         except OpenmesApiError as exc:
             return self.with_company(company)._openmes_failed_log(
                 _("Production lines could not be read from OpenMES: %s", exc)
@@ -157,39 +174,54 @@ class OpenmesLine(models.Model):
 
         parsed, errors = self._openmes_parse_rows(rows)
         now = fields.Datetime.now()
-        existing = {line.code: line for line in Line.search([("company_id", "=", company.id)])}
+        existing = {
+            line.code: line for line in Line.search([("company_id", "=", company.id)])
+        }
         created = updated = 0
         for code, values in parsed.items():
             line = existing.get(code)
             if not line:
-                Line.create(dict(values, code=code, company_id=company.id, last_refresh=now))
+                Line.create(
+                    dict(values, code=code, company_id=company.id, last_refresh=now)
+                )
                 created += 1
                 continue
             changes = {
-                key: value for key, value in values.items()
+                key: value
+                for key, value in values.items()
                 if (line[key] or False) != (value or False)
             }
             if changes:
                 updated += 1
             line.write(dict(changes, last_refresh=now))
 
-        gone = Line.browse([
-            line.id for code, line in existing.items() if code not in parsed and line.active
-        ])
+        gone = Line.browse(
+            [
+                line.id
+                for code, line in existing.items()
+                if code not in parsed and line.active
+            ]
+        )
         gone.write({"active": False, "last_refresh": now})
 
         message = self.env["openmes.sync.log"]._errors_message(errors)
-        return self.env["openmes.sync.log"].sudo().create({
-            "operation": "lines",
-            "company_id": company.id,
-            "state": "partial" if errors else "success",
-            "sent_count": len(rows),
-            "imported_count": created,
-            "updated_count": updated,
-            "skipped_count": len(gone),
-            "error_count": len(errors),
-            "message": message or False,
-        })
+        return (
+            self.env["openmes.sync.log"]
+            .sudo()
+            .create(
+                {
+                    "operation": "lines",
+                    "company_id": company.id,
+                    "state": "partial" if errors else "success",
+                    "sent_count": len(rows),
+                    "imported_count": created,
+                    "updated_count": updated,
+                    "skipped_count": len(gone),
+                    "error_count": len(errors),
+                    "message": message or False,
+                }
+            )
+        )
 
     @api.model
     def _cron_openmes_refresh_lines(self):
@@ -197,13 +229,16 @@ class OpenmesLine(models.Model):
         Summary: Cron: refresh the lines of every enabled company
         """
         self.env["res.company"]._openmes_cron_each(
-            "line refresh", lambda company: self.sudo().with_company(company)._openmes_refresh()
+            "line refresh",
+            lambda company: self.sudo().with_company(company)._openmes_refresh(),
         )
 
     # ── Migration ────────────────────────────────────────────────────────────
 
     @api.model
-    def _openmes_adopt_legacy_codes(self, codes_by_template, default_code=None, company=None):
+    def _openmes_adopt_legacy_codes(
+        self, codes_by_template, default_code=None, company=None
+    ):
         """
         Summary: Turn typed line codes into line records (upgrade from 18.0.1.1.4).
                  Idempotent. The records get the code as name and belong to the company;
@@ -223,7 +258,10 @@ class OpenmesLine(models.Model):
             if not code:
                 continue
             if len(code) > MAX_CODE_LENGTH:
-                _logger.warning("OpenMES line code of product template %s is too long; not migrated.", template_id)
+                _logger.warning(
+                    "OpenMES line code of product template %s is too long; not migrated.",
+                    template_id,
+                )
                 continue
             templates_by_code.setdefault(code, []).append(template_id)
         default = (default_code or "").strip() if isinstance(default_code, str) else ""
@@ -233,14 +271,20 @@ class OpenmesLine(models.Model):
 
         lines = {
             line.code: line
-            for line in Line.search([("code", "in", list(codes)), ("company_id", "=", company.id)])
+            for line in Line.search(
+                [("code", "in", list(codes)), ("company_id", "=", company.id)]
+            )
         }
         for code in sorted(codes - set(lines)):
-            lines[code] = Line.create({"code": code, "name": code, "company_id": company.id})
+            lines[code] = Line.create(
+                {"code": code, "name": code, "company_id": company.id}
+            )
         Template = self.env["product.template"].sudo().with_context(active_test=False)
         for code, template_ids in templates_by_code.items():
-            templates = Template.browse(template_ids).exists().filtered(
-                lambda t: t.company_id in (company, self.env["res.company"])
+            templates = (
+                Template.browse(template_ids)
+                .exists()
+                .filtered(lambda t: t.company_id in (company, self.env["res.company"]))
             )
             templates.write({"openmes_line_id": lines[code].id})
         return Line.browse([line.id for line in lines.values()])

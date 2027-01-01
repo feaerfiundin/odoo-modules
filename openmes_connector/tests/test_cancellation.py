@@ -1,7 +1,5 @@
 from unittest.mock import patch
 
-import requests
-
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -19,7 +17,9 @@ class CancellationCase(OpenmesCase):
         """
         super().setUpClass()
         cls._configure(order_source="manufacturing_orders")
-        warehouse = cls.env["stock.warehouse"].search([("company_id", "=", cls.env.company.id)], limit=1)
+        warehouse = cls.env["stock.warehouse"].search(
+            [("company_id", "=", cls.env.company.id)], limit=1
+        )
         mto = cls.env.ref("stock.route_warehouse0_mto")
         mto.active = True
         routes = mto | warehouse.manufacture_pull_id.route_id
@@ -34,13 +34,23 @@ class CancellationCase(OpenmesCase):
             Return: product.product
             """
             record = cls.env["product.product"].create(
-                {"name": name, "default_code": code, "is_storable": True, "openmes_manufacture": True, **vals}
+                {
+                    "name": name,
+                    "default_code": code,
+                    "is_storable": True,
+                    "openmes_manufacture": True,
+                    **vals,
+                }
             )
-            cls.env["mrp.bom"].create({
-                "product_tmpl_id": record.product_tmpl_id.id,
-                "product_qty": 1,
-                "bom_line_ids": [(0, 0, {"product_id": component.id, "product_qty": 1})],
-            })
+            cls.env["mrp.bom"].create(
+                {
+                    "product_tmpl_id": record.product_tmpl_id.id,
+                    "product_qty": 1,
+                    "bom_line_ids": [
+                        (0, 0, {"product_id": component.id, "product_qty": 1})
+                    ],
+                }
+            )
             return record
 
         # Desk <- frame <- tube: three manufacturing levels.
@@ -53,7 +63,9 @@ class CancellationCase(OpenmesCase):
         Summary: (desk MO, frame MO, tube MO) known to a fake OpenMES.
         Return: Tuple (desk, frame, tube mrp.production, FakeMes)
         """
-        desk = self.env["mrp.production"].create({"product_id": self.desk.id, "product_qty": 2})
+        desk = self.env["mrp.production"].create(
+            {"product_id": self.desk.id, "product_qty": 2}
+        )
         desk.action_confirm()
         return self._family(desk)
 
@@ -67,7 +79,9 @@ class CancellationCase(OpenmesCase):
         tube = frame._openmes_component_productions()
         records = desk | frame | tube
         for number, work_order in enumerate(records.openmes_work_order_ids, 1):
-            work_order.write({"state": "sent", "mes_id": number, "mes_status": "PENDING"})
+            work_order.write(
+                {"state": "sent", "mes_id": number, "mes_status": "PENDING"}
+            )
         return desk, frame, tube, FakeMes(records.openmes_work_order_ids)
 
     def _run(self, mes, method):
@@ -100,7 +114,9 @@ class TestCancellation(CancellationCase):
         self.assertFalse(any((desk | frame | tube).mapped("openmes_cancelling")))
         self.assertEqual({o["status"] for o in mes.orders.values()}, {"CANCELLED"})
         self.assertIn("1. Step 1: Pending", str(desk.message_ids.mapped("body")))
-        self.assertFalse((frame | tube).activity_ids, "nothing left to do on the cancelled orders")
+        self.assertFalse(
+            (frame | tube).activity_ids, "nothing left to do on the cancelled orders"
+        )
 
     def test_running_order_waits_and_idle_components_are_held(self):
         """
@@ -112,7 +128,9 @@ class TestCancellation(CancellationCase):
         self.assertNotIn("cancel", (desk | frame | tube).mapped("state"))
         self.assertTrue(all((desk | frame | tube).mapped("openmes_cancelling")))
         self.assertTrue(all(o["held"] for o in mes.orders.values()))
-        self.assertEqual(mes.get(frame)["status"], "PENDING", "components wait for the decision")
+        self.assertEqual(
+            mes.get(frame)["status"], "PENDING", "components wait for the decision"
+        )
         with self.assertRaises(UserError):
             desk.button_mark_done()
         with self.assertRaises(UserError):
@@ -201,9 +219,13 @@ class TestCancellation(CancellationCase):
         Return: Tuple (sale.order, desk, frame, tube mrp.production, FakeMes)
         """
         order = self._create_order([(self.desk, 1, {})])
-        order.order_line.product_id.route_ids |= self.env.ref("stock.route_warehouse0_mto")
+        order.order_line.product_id.route_ids |= self.env.ref(
+            "stock.route_warehouse0_mto"
+        )
         order.action_confirm()
-        desk = self.env["mrp.production"].search([("product_id", "=", self.desk.id)], limit=1, order="id desc")
+        desk = self.env["mrp.production"].search(
+            [("product_id", "=", self.desk.id)], limit=1, order="id desc"
+        )
         return (order, *self._family(desk))
 
     def test_sale_cancellation_cancels_idle_production(self):
@@ -222,10 +244,14 @@ class TestCancellation(CancellationCase):
         self.env["openmes.work.order"].search([]).unlink()
         self.desk.openmes_manufacture = False
         order = self._create_order([(self.desk, 1, {})])
-        order.order_line.product_id.route_ids |= self.env.ref("stock.route_warehouse0_mto")
+        order.order_line.product_id.route_ids |= self.env.ref(
+            "stock.route_warehouse0_mto"
+        )
         self.frame.openmes_manufacture = self.tube.openmes_manufacture = False
         order.action_confirm()
-        desk = self.env["mrp.production"].search([("product_id", "=", self.desk.id)], limit=1, order="id desc")
+        desk = self.env["mrp.production"].search(
+            [("product_id", "=", self.desk.id)], limit=1, order="id desc"
+        )
         self.assertFalse(desk.openmes_work_order_ids)
         order._action_cancel()
         self.assertEqual(desk.state, "cancel")
@@ -285,8 +311,11 @@ class TestCancellation(CancellationCase):
         self.assertNotEqual(work_order.state, "cancelled")
         mes.orders[work_order.name]["requests"] = [{"id": 5, "status": "REJECTED"}]
         self._advance(mes)
-        self.assertEqual(len(order.activity_ids.filtered("openmes_until_cancelled")), 2,
-                         "needs cancelling, and refused: both stay")
+        self.assertEqual(
+            len(order.activity_ids.filtered("openmes_until_cancelled")),
+            2,
+            "needs cancelling, and refused: both stay",
+        )
         self._run(mes, work_order.action_openmes_cancel_in_mes)
         mes.orders[work_order.name].update(status="CANCELLED")
         self._advance(mes)
@@ -302,7 +331,9 @@ class TestCancellation(CancellationCase):
         order.action_confirm()
         first, second = order.openmes_work_order_ids
         for number, work_order in enumerate(first | second, 3):
-            work_order.write({"state": "sent", "mes_id": number, "mes_status": "IN_PROGRESS"})
+            work_order.write(
+                {"state": "sent", "mes_id": number, "mes_status": "IN_PROGRESS"}
+            )
         mes = FakeMes(first | second)
         mes.set(first, status="IN_PROGRESS")
         mes.set(second, status="IN_PROGRESS")
@@ -338,8 +369,16 @@ class TestCancellation(CancellationCase):
         work_order = self._orders()[2].openmes_work_order_ids
         stamp = "2026-12-01T10:00:00+00:00"
         work_order.write({"mes_status": "IN_PROGRESS"})
-        work_order._openmes_apply_status({"status": "DONE", "updated_at": stamp, "produced_qty": 2})
-        work_order._openmes_apply_status({"status": "IN_PROGRESS", "updated_at": stamp, "produced_qty": 2})
+        work_order._openmes_apply_status(
+            {"status": "DONE", "updated_at": stamp, "produced_qty": 2}
+        )
+        work_order._openmes_apply_status(
+            {"status": "IN_PROGRESS", "updated_at": stamp, "produced_qty": 2}
+        )
         self.assertEqual(work_order.mes_status, "DONE")
-        work_order._openmes_apply_status({"status": "IN_PROGRESS", "updated_at": "2026-12-01T10:00:01+00:00"})
-        self.assertEqual(work_order.mes_status, "IN_PROGRESS", "a later reopening still applies")
+        work_order._openmes_apply_status(
+            {"status": "IN_PROGRESS", "updated_at": "2026-12-01T10:00:01+00:00"}
+        )
+        self.assertEqual(
+            work_order.mes_status, "IN_PROGRESS", "a later reopening still applies"
+        )

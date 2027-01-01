@@ -60,9 +60,16 @@ class OpenmesWorkOrderConsumption(models.Model):
     _order = "id"
 
     work_order_id = fields.Many2one(
-        "openmes.work.order", "Work Order", required=True, readonly=True, index=True, ondelete="cascade"
+        "openmes.work.order",
+        "Work Order",
+        required=True,
+        readonly=True,
+        index=True,
+        ondelete="cascade",
     )
-    company_id = fields.Many2one(related="work_order_id.company_id", store=True, index=True)
+    company_id = fields.Many2one(
+        related="work_order_id.company_id", store=True, index=True
+    )
     material_code = fields.Char("Material Code", readonly=True)
     material_name = fields.Char("Material", readonly=True)
     product_id = fields.Many2one(
@@ -76,11 +83,19 @@ class OpenmesWorkOrderConsumption(models.Model):
         readonly=True,
         help="Lots picked for this material in OpenMES, with the picked quantity in brackets.",
     )
-    consumed_qty = fields.Float("Consumed", digits="Product Unit of Measure", readonly=True)
-    scrap_qty = fields.Float("Scrapped", digits="Product Unit of Measure", readonly=True)
-    returned_qty = fields.Float("Returned", digits="Product Unit of Measure", readonly=True)
+    consumed_qty = fields.Float(
+        "Consumed", digits="Product Unit of Measure", readonly=True
+    )
+    scrap_qty = fields.Float(
+        "Scrapped", digits="Product Unit of Measure", readonly=True
+    )
+    returned_qty = fields.Float(
+        "Returned", digits="Product Unit of Measure", readonly=True
+    )
     unit_of_measure = fields.Char(
-        "Unit", readonly=True, help="The unit of measure as OpenMES sent it; it is not converted."
+        "Unit",
+        readonly=True,
+        help="The unit of measure as OpenMES sent it; it is not converted.",
     )
 
 
@@ -95,9 +110,13 @@ class OpenmesWorkOrder(models.Model):
         index=True,
         help="Whether the settlement (consumption, scrap and cost) of the finished order was fetched from OpenMES.",
     )
-    settlement_attempts = fields.Integer("Settlement Attempts", readonly=True, copy=False)
+    settlement_attempts = fields.Integer(
+        "Settlement Attempts", readonly=True, copy=False
+    )
     settlement_error = fields.Text("Settlement Error", readonly=True, copy=False)
-    settlement_date = fields.Datetime("Settlement Fetched On", readonly=True, copy=False)
+    settlement_date = fields.Datetime(
+        "Settlement Fetched On", readonly=True, copy=False
+    )
     scrap_qty = fields.Float(
         "Scrap",
         digits="Product Unit of Measure",
@@ -127,10 +146,18 @@ class OpenmesWorkOrder(models.Model):
         help="Material cost from OpenMES. Never added to the manufacturing order cost: Odoo values the "
         "components itself.",
     )
-    settlement_labor_cost = fields.Float("Labour Cost", digits=(16, 4), readonly=True, copy=False)
-    settlement_additional_cost = fields.Float("Additional Costs", digits=(16, 4), readonly=True, copy=False)
+    settlement_labor_cost = fields.Float(
+        "Labour Cost", digits=(16, 4), readonly=True, copy=False
+    )
+    settlement_additional_cost = fields.Float(
+        "Additional Costs", digits=(16, 4), readonly=True, copy=False
+    )
     settlement_currency_code = fields.Char(
-        "Cost Currency", size=3, readonly=True, copy=False, help="The currency code as OpenMES sent it."
+        "Cost Currency",
+        size=3,
+        readonly=True,
+        copy=False,
+        help="The currency code as OpenMES sent it.",
     )
     settlement_currency_id = fields.Many2one(
         "res.currency",
@@ -146,7 +173,11 @@ class OpenmesWorkOrder(models.Model):
         help="Some cost items are in another currency; OpenMES summed them without conversion.",
     )
     consumption_ids = fields.One2many(
-        "openmes.work.order.consumption", "work_order_id", "Material Consumption", readonly=True, copy=False
+        "openmes.work.order.consumption",
+        "work_order_id",
+        "Material Consumption",
+        readonly=True,
+        copy=False,
     )
 
     # ── Hook into the pull and the webhook ───────────────────────────────────
@@ -162,11 +193,23 @@ class OpenmesWorkOrder(models.Model):
         before = self.mes_status
         # super() first: closing the MO and the quantity activity run before.
         result = super()._openmes_apply_status(row)
-        if before != "DONE" and self.mes_status == "DONE" and self.settlement_state not in ("pending", "done"):
+        if (
+            before != "DONE"
+            and self.mes_status == "DONE"
+            and self.settlement_state not in ("pending", "done")
+        ):
             # No HTTP here: the webhook answers at once and a failed fetch
             # never rolls back the status. The cron fetches it.
-            self.write({"settlement_state": "pending", "settlement_attempts": 0, "settlement_error": False})
-            self.env.ref("openmes_connector.ir_cron_openmes_settlements").sudo()._trigger()
+            self.write(
+                {
+                    "settlement_state": "pending",
+                    "settlement_attempts": 0,
+                    "settlement_error": False,
+                }
+            )
+            self.env.ref(
+                "openmes_connector.ir_cron_openmes_settlements"
+            ).sudo()._trigger()
         return result
 
     # ── Fetching ─────────────────────────────────────────────────────────────
@@ -178,7 +221,9 @@ class OpenmesWorkOrder(models.Model):
         """
         self.env["res.company"]._openmes_cron_each(
             "settlement fetch",
-            lambda company: self.sudo().with_company(company)._openmes_cron_fetch_settlements(company),
+            lambda company: self.sudo()
+            .with_company(company)
+            ._openmes_cron_fetch_settlements(company),
         )
 
     @api.model
@@ -208,16 +253,24 @@ class OpenmesWorkOrder(models.Model):
         Return: Dict of the notification
         """
         self.check_access("write")
-        todo = self.filtered(lambda r: r.mes_status == "DONE" and r.settlement_state != "done")
+        todo = self.filtered(
+            lambda r: r.mes_status == "DONE" and r.settlement_state != "done"
+        )
         if not todo:
-            raise UserError(_("Only work orders done in OpenMES and not settled yet can fetch a settlement."))
+            raise UserError(
+                _(
+                    "Only work orders done in OpenMES and not settled yet can fetch a settlement."
+                )
+            )
         todo.write({"settlement_attempts": 0})
         todo._openmes_fetch_settlement()
         failed = todo.filtered(lambda r: r.settlement_state != "done")
         if failed:
             return self._notify(
-                _("The settlement of %(count)s work order(s) could not be fetched. See the error on each order.",
-                  count=len(failed)),
+                _(
+                    "The settlement of %(count)s work order(s) could not be fetched. See the error on each order.",
+                    count=len(failed),
+                ),
                 "warning",
             )
         return self._notify(_("Settlement fetched from OpenMES."), "success")
@@ -242,7 +295,11 @@ class OpenmesWorkOrder(models.Model):
                  stored on the order
         """
         for record in self:
-            client = self.env["openmes.client"].sudo().with_company(record.company_id or self.env.company)
+            client = (
+                self.env["openmes.client"]
+                .sudo()
+                .with_company(record.company_id or self.env.company)
+            )
             try:
                 data = client._get_work_order_settlement(record.name)
             except OpenmesApiError as exc:
@@ -250,11 +307,15 @@ class OpenmesWorkOrder(models.Model):
                 continue
             if not any(key in data for key in SETTLEMENT_SECTIONS):
                 record._openmes_settlement_failed(
-                    _("OpenMES did not return settlement data; update OpenMES to a version that supports it.")
+                    _(
+                        "OpenMES did not return settlement data; update OpenMES to a version that supports it."
+                    )
                 )
                 continue
             if data.get("status") != "DONE":
-                record._openmes_settlement_failed(_("OpenMES no longer reports the work order as done."))
+                record._openmes_settlement_failed(
+                    _("OpenMES no longer reports the work order as done.")
+                )
                 continue
             try:
                 vals, lines = record._openmes_parse_settlement(data)
@@ -262,7 +323,8 @@ class OpenmesWorkOrder(models.Model):
                     record.sudo().write(
                         dict(
                             vals,
-                            consumption_ids=[Command.clear()] + [Command.create(line) for line in lines],
+                            consumption_ids=[Command.clear()]
+                            + [Command.create(line) for line in lines],
                             settlement_state="done",
                             settlement_date=fields.Datetime.now(),
                             settlement_error=False,
@@ -270,9 +332,14 @@ class OpenmesWorkOrder(models.Model):
                         )
                     )
             except (ValueError, TypeError, OverflowError, AttributeError):
-                _logger.warning("OpenMES settlement of work order %s carried invalid values", record.id)
+                _logger.warning(
+                    "OpenMES settlement of work order %s carried invalid values",
+                    record.id,
+                )
                 self.env.invalidate_all()
-                record._openmes_settlement_failed(_("OpenMES returned invalid settlement data."))
+                record._openmes_settlement_failed(
+                    _("OpenMES returned invalid settlement data.")
+                )
                 continue
             record._post_on_source(record._openmes_settlement_summary())
 
@@ -287,12 +354,19 @@ class OpenmesWorkOrder(models.Model):
         scrap = data.get("scrap") or {}
         costs = data.get("costs") or {}
         consumption = data.get("consumption") or []
-        if not isinstance(scrap, dict) or not isinstance(costs, dict) or not isinstance(consumption, list):
+        if (
+            not isinstance(scrap, dict)
+            or not isinstance(costs, dict)
+            or not isinstance(consumption, list)
+        ):
             raise ValueError("unexpected settlement section")
         code = _text(costs.get("currency"), 3)
         code = code.upper() if code else False
         currency = (
-            self.env["res.currency"].sudo().with_context(active_test=False).search([("name", "=", code)], limit=1)
+            self.env["res.currency"]
+            .sudo()
+            .with_context(active_test=False)
+            .search([("name", "=", code)], limit=1)
             if code
             else self.env["res.currency"]
         )
@@ -317,7 +391,11 @@ class OpenmesWorkOrder(models.Model):
         }
         consumption = consumption[:MAX_CONSUMPTION_LINES]
         products = self._openmes_settlement_products(
-            {_text(item.get("material_code"), 255) for item in consumption if isinstance(item, dict)}
+            {
+                _text(item.get("material_code"), 255)
+                for item in consumption
+                if isinstance(item, dict)
+            }
         )
         lines = []
         for item in consumption:
@@ -331,7 +409,11 @@ class OpenmesWorkOrder(models.Model):
                 if not number:
                     continue
                 quantity = lot.get("quantity")
-                lots.append(f"{number} ({_qty_str(_number(quantity), 0.0001)})" if quantity is not None else number)
+                lots.append(
+                    f"{number} ({_qty_str(_number(quantity), 0.0001)})"
+                    if quantity is not None
+                    else number
+                )
             material_code = _text(item.get("material_code"), 255)
             lines.append(
                 {
@@ -361,7 +443,10 @@ class OpenmesWorkOrder(models.Model):
             self.env["product.product"]
             .sudo()
             .search_read(
-                [("default_code", "in", codes), ("company_id", "in", [False, self.company_id.id])],
+                [
+                    ("default_code", "in", codes),
+                    ("company_id", "in", [False, self.company_id.id]),
+                ],
                 ["default_code"],
             )
         )
@@ -389,5 +474,7 @@ class OpenmesWorkOrder(models.Model):
             count=len(self.consumption_ids),
         )
         if self.settlement_mixed_currency:
-            text += " " + _("Some costs are in other currencies and were summed without conversion.")
+            text += " " + _(
+                "Some costs are in other currencies and were summed without conversion."
+            )
         return text

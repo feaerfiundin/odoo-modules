@@ -6,14 +6,24 @@ from .openmes_client import DEFAULT_ORDER_PREFIX, SOURCE_MANUFACTURING
 from .openmes_work_order import MES_TERMINAL_STATUSES
 
 # MO fields whose change is sent to OpenMES (as planned_qty / due_date).
-TRACKED_FIELDS = {"product_qty", "product_uom_id", "date_deadline", "date_start", "date_finished"}
+TRACKED_FIELDS = {
+    "product_qty",
+    "product_uom_id",
+    "date_deadline",
+    "date_start",
+    "date_finished",
+}
 
 
 class MrpProduction(models.Model):
     _inherit = "mrp.production"
 
-    openmes_work_order_ids = fields.One2many("openmes.work.order", "production_id", string="OpenMES Work Orders")
-    openmes_work_order_count = fields.Integer(compute="_compute_openmes_work_order_count", compute_sudo=True)
+    openmes_work_order_ids = fields.One2many(
+        "openmes.work.order", "production_id", string="OpenMES Work Orders"
+    )
+    openmes_work_order_count = fields.Integer(
+        compute="_compute_openmes_work_order_count", compute_sudo=True
+    )
 
     @api.depends("openmes_work_order_ids")
     def _compute_openmes_work_order_count(self):
@@ -29,7 +39,9 @@ class MrpProduction(models.Model):
         Return: Dict of the window action
         """
         self.ensure_one()
-        action = self.env["ir.actions.act_window"]._for_xml_id("openmes_connector.action_openmes_work_order")
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "openmes_connector.action_openmes_work_order"
+        )
         action["domain"] = [("production_id", "=", self.id)]
         action["context"] = {"create": False}
         return action
@@ -46,7 +58,9 @@ class MrpProduction(models.Model):
         self._openmes_create_work_orders()
         return res
 
-    def _split_productions(self, amounts=False, cancel_remaining_qty=False, set_consumed_qty=False):
+    def _split_productions(
+        self, amounts=False, cancel_remaining_qty=False, set_consumed_qty=False
+    ):
         # Backorders (also the one after OpenMES produced less) and manual
         # splits are created without action_confirm.
         """
@@ -59,7 +73,9 @@ class MrpProduction(models.Model):
         Return: The mrp.production of the core method
         """
         productions = super()._split_productions(
-            amounts=amounts, cancel_remaining_qty=cancel_remaining_qty, set_consumed_qty=set_consumed_qty
+            amounts=amounts,
+            cancel_remaining_qty=cancel_remaining_qty,
+            set_consumed_qty=set_consumed_qty,
         )
         # Result order: [orig_1, backorder_1a, …, orig_2, backorder_2a, …]. Only
         # the new MOs of an original that is itself in OpenMES get a work order:
@@ -70,7 +86,9 @@ class MrpProduction(models.Model):
         for production in productions:
             if production in self:
                 in_openmes = bool(
-                    production.sudo().openmes_work_order_ids.filtered(lambda w: w.state != "cancelled")
+                    production.sudo().openmes_work_order_ids.filtered(
+                        lambda w: w.state != "cancelled"
+                    )
                 )
             elif in_openmes:
                 new_productions |= production
@@ -88,7 +106,11 @@ class MrpProduction(models.Model):
         """
         live = self.sudo().openmes_work_order_ids.filtered(
             lambda w: w.pending_cancel
-            or (w.state != "cancelled" and w.mes_id and w.mes_status not in MES_TERMINAL_STATUSES)
+            or (
+                w.state != "cancelled"
+                and w.mes_id
+                and w.mes_status not in MES_TERMINAL_STATUSES
+            )
         )
         if live:
             raise UserError(
@@ -108,8 +130,12 @@ class MrpProduction(models.Model):
         res = super().button_mark_done()
         # Closed (by OpenMES or by hand, e.g. a serial-tracked product): a
         # "could not close" error of its finished work orders is obsolete.
-        stale = self.filtered(lambda p: p.state == "done").sudo().openmes_work_order_ids.filtered(
-            lambda w: w.mes_status == "DONE" and w.state == "sent" and w.last_error
+        stale = (
+            self.filtered(lambda p: p.state == "done")
+            .sudo()
+            .openmes_work_order_ids.filtered(
+                lambda w: w.mes_status == "DONE" and w.state == "sent" and w.last_error
+            )
         )
         if stale:
             stale.last_error = False
@@ -143,7 +169,9 @@ class MrpProduction(models.Model):
         Return: Float
         """
         self.ensure_one()
-        return self.product_uom_id._compute_quantity(self.product_qty, self.product_id.uom_id, round=False)
+        return self.product_uom_id._compute_quantity(
+            self.product_qty, self.product_id.uom_id, round=False
+        )
 
     def _openmes_due_date(self):
         """
@@ -166,7 +194,10 @@ class MrpProduction(models.Model):
         Summary: Snapshots of the MOs that have work orders
         Return: Dict id -> (planned qty, due date)
         """
-        return {p.id: p._openmes_snapshot() for p in self.sudo().filtered("openmes_work_order_ids")}
+        return {
+            p.id: p._openmes_snapshot()
+            for p in self.sudo().filtered("openmes_work_order_ids")
+        }
 
     def _openmes_resend_changed(self, before):
         """
@@ -180,8 +211,13 @@ class MrpProduction(models.Model):
             old_qty, old_due = before[production.id]
             new_qty, new_due = production._openmes_snapshot()
             rounding = production.product_id.uom_id.rounding
-            if float_compare(old_qty, new_qty, precision_rounding=rounding) or old_due != new_due:
-                production.openmes_work_order_ids._openmes_request_update({"planned_qty": new_qty})
+            if (
+                float_compare(old_qty, new_qty, precision_rounding=rounding)
+                or old_due != new_due
+            ):
+                production.openmes_work_order_ids._openmes_request_update(
+                    {"planned_qty": new_qty}
+                )
 
     def _openmes_origin_sale_line(self):
         """
@@ -202,12 +238,23 @@ class MrpProduction(models.Model):
         """
         self.ensure_one()
         production = self.sudo()
-        order = production._openmes_origin_sale_line().order_id or production.procurement_group_id.sale_id
+        order = (
+            production._openmes_origin_sale_line().order_id
+            or production.procurement_group_id.sale_id
+        )
         if not order and production.origin:
             # Last resort: "origin" is free text ("S00012", "S1, S2", an orderpoint…),
             # so only an exact match counts.
-            order = self.env["sale.order"].sudo().search(
-                [("name", "=", production.origin), ("company_id", "=", production.company_id.id)], limit=1
+            order = (
+                self.env["sale.order"]
+                .sudo()
+                .search(
+                    [
+                        ("name", "=", production.origin),
+                        ("company_id", "=", production.company_id.id),
+                    ],
+                    limit=1,
+                )
             )
         return order[:1]
 
@@ -236,13 +283,18 @@ class MrpProduction(models.Model):
                     names   - names already used in this batch, filled in place
         Return: List of dicts
         """
-        if not company.openmes_enabled or company.openmes_order_source != SOURCE_MANUFACTURING:
+        if (
+            not company.openmes_enabled
+            or company.openmes_order_source != SOURCE_MANUFACTURING
+        ):
             return []
         prefix = company.openmes_order_prefix or DEFAULT_ORDER_PREFIX
         # MRP users confirm MOs but only read OpenMES work orders.
         WorkOrder = self.env["openmes.work.order"].sudo()
         productions = self.sudo()
-        existing = WorkOrder.search([("production_id", "in", productions.ids)]).production_id
+        existing = WorkOrder.search(
+            [("production_id", "in", productions.ids)]
+        ).production_id
 
         vals_list = []
         for production in productions:
@@ -251,11 +303,18 @@ class MrpProduction(models.Model):
                 production in existing
                 or production.state not in ("confirmed", "progress", "to_close")
                 or not product.product_tmpl_id.openmes_manufacture
-                or float_compare(production.product_qty, 0.0, precision_rounding=production.product_uom_id.rounding) <= 0
+                or float_compare(
+                    production.product_qty,
+                    0.0,
+                    precision_rounding=production.product_uom_id.rounding,
+                )
+                <= 0
             ):
                 continue
             line = production._openmes_origin_sale_line()
-            if line and WorkOrder.search_count([("sale_line_id", "=", line.id), ("state", "!=", "cancelled")]):
+            if line and WorkOrder.search_count(
+                [("sale_line_id", "=", line.id), ("state", "!=", "cancelled")]
+            ):
                 # Made in "sale order lines" mode before the switch: already in OpenMES.
                 production.message_post(
                     body=_(
@@ -276,7 +335,9 @@ class MrpProduction(models.Model):
                     "production_id": production.id,
                     "origin_sale_order_id": production._openmes_origin_sale_order().id,
                     "product_id": product.id,
-                    "line_code": product.product_tmpl_id._openmes_line_code_for(company),
+                    "line_code": product.product_tmpl_id._openmes_line_code_for(
+                        company
+                    ),
                     "planned_qty": production._openmes_planned_qty(),
                 }
             )

@@ -16,23 +16,45 @@ class TestQuantityAttention(OpenmesCase):
                  dough
         """
         super().setUpClass()
-        cls.salesman = new_test_user(cls.env, "om_attn_salesman", groups="sales_team.group_sale_salesman")
-        cls.sale_manager = new_test_user(cls.env, "om_attn_sale_manager", groups="sales_team.group_sale_manager")
-        cls.mrp_user = new_test_user(cls.env, "om_attn_mrp_user", groups="mrp.group_mrp_user")
-        cls.mrp_manager = new_test_user(cls.env, "om_attn_mrp_manager", groups="mrp.group_mrp_manager")
+        cls.salesman = new_test_user(
+            cls.env, "om_attn_salesman", groups="sales_team.group_sale_salesman"
+        )
+        cls.sale_manager = new_test_user(
+            cls.env, "om_attn_sale_manager", groups="sales_team.group_sale_manager"
+        )
+        cls.mrp_user = new_test_user(
+            cls.env, "om_attn_mrp_user", groups="mrp.group_mrp_user"
+        )
+        cls.mrp_manager = new_test_user(
+            cls.env, "om_attn_mrp_manager", groups="mrp.group_mrp_manager"
+        )
         cls.todo = cls.env.ref("mail.mail_activity_data_todo")
-        cls.dough = cls.env["product.product"].create({
-            "name": "Dough", "default_code": "DOUGH-01", "openmes_manufacture": True,
-            "uom_id": cls.uom_kg.id, "uom_po_id": cls.uom_kg.id,
-        })
-        cls.bun = cls.env["product.product"].create({
-            "name": "Bun", "default_code": "BUN-01", "is_storable": True, "openmes_manufacture": True,
-        })
-        cls.env["mrp.bom"].create({
-            "product_tmpl_id": cls.bun.product_tmpl_id.id,
-            "product_qty": 10,
-            "bom_line_ids": [(0, 0, {"product_id": cls.flour.id, "product_qty": 1})],
-        })
+        cls.dough = cls.env["product.product"].create(
+            {
+                "name": "Dough",
+                "default_code": "DOUGH-01",
+                "openmes_manufacture": True,
+                "uom_id": cls.uom_kg.id,
+                "uom_po_id": cls.uom_kg.id,
+            }
+        )
+        cls.bun = cls.env["product.product"].create(
+            {
+                "name": "Bun",
+                "default_code": "BUN-01",
+                "is_storable": True,
+                "openmes_manufacture": True,
+            }
+        )
+        cls.env["mrp.bom"].create(
+            {
+                "product_tmpl_id": cls.bun.product_tmpl_id.id,
+                "product_qty": 10,
+                "bom_line_ids": [
+                    (0, 0, {"product_id": cls.flour.id, "product_qty": 1})
+                ],
+            }
+        )
 
     # ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -58,10 +80,18 @@ class TestQuantityAttention(OpenmesCase):
         order.user_id = user if user is not None else self.salesman
         order.action_confirm()
         work_order = order.openmes_work_order_ids
-        work_order.write(dict({
-            "state": "sent", "mes_id": 77, "mes_status": "IN_PROGRESS", "mes_planned_qty": qty,
-            "sent_date": "2026-11-01 08:00:00",
-        }, **vals))
+        work_order.write(
+            dict(
+                {
+                    "state": "sent",
+                    "mes_id": 77,
+                    "mes_status": "IN_PROGRESS",
+                    "mes_planned_qty": qty,
+                    "sent_date": "2026-11-01 08:00:00",
+                },
+                **vals,
+            )
+        )
         return work_order
 
     def _with_change_request(self, work_order, cr_id=9, kind="CHANGE", mes_qty=50):
@@ -73,11 +103,24 @@ class TestQuantityAttention(OpenmesCase):
                     mes_qty    - quantity OpenMES plans
         Return: openmes.work.order
         """
-        work_order.write({"change_request_id": cr_id, "change_request_type": kind,
-                          "change_request_status": "SUBMITTED", "mes_planned_qty": mes_qty})
+        work_order.write(
+            {
+                "change_request_id": cr_id,
+                "change_request_type": kind,
+                "change_request_status": "SUBMITTED",
+                "mes_planned_qty": mes_qty,
+            }
+        )
         return work_order
 
-    def _cr_row(self, cr_id=9, status="REJECTED", kind="CHANGE", reason="No capacity", proposed=60):
+    def _cr_row(
+        self,
+        cr_id=9,
+        status="REJECTED",
+        kind="CHANGE",
+        reason="No capacity",
+        proposed=60,
+    ):
         """
         Summary: Change request row
         Parameters: cr_id    - id
@@ -87,8 +130,13 @@ class TestQuantityAttention(OpenmesCase):
                     proposed - proposed quantity, None for none
         Return: Dict
         """
-        row = {"id": cr_id, "type": kind, "status": status, "rejection_reason": reason,
-               "updated_at": "2026-11-02T12:00:00+00:00"}
+        row = {
+            "id": cr_id,
+            "type": kind,
+            "status": status,
+            "rejection_reason": reason,
+            "updated_at": "2026-11-02T12:00:00+00:00",
+        }
         if proposed is not None:
             row["proposed"] = {"planned_qty": proposed}
         return row
@@ -99,7 +147,9 @@ class TestQuantityAttention(OpenmesCase):
         Parameters: responses - answers
         """
         with self.mock_openmes(*responses):
-            self.env["openmes.work.order"]._openmes_pull_change_requests(self.env["openmes.client"])
+            self.env["openmes.work.order"]._openmes_pull_change_requests(
+                self.env["openmes.client"]
+            )
 
     def _pull_status(self, *responses):
         """
@@ -107,7 +157,9 @@ class TestQuantityAttention(OpenmesCase):
         Parameters: responses - answers
         """
         with self.mock_openmes(*responses):
-            self.env["openmes.work.order"]._openmes_pull_orders(self.env["openmes.client"])
+            self.env["openmes.work.order"]._openmes_pull_orders(
+                self.env["openmes.client"]
+            )
 
     def _done_row(self, work_order, produced, planned=None):
         """
@@ -117,9 +169,17 @@ class TestQuantityAttention(OpenmesCase):
                     planned    - quantity planned, OpenMES's by default
         Return: Dict
         """
-        return {"order_no": work_order.name, "id": work_order.mes_id or 77, "status": "DONE",
-                "produced_qty": produced, "planned_qty": planned if planned is not None else work_order.mes_planned_qty,
-                "completed_at": "2026-11-02T11:30:00+00:00", "updated_at": "2026-11-02T11:30:00+00:00"}
+        return {
+            "order_no": work_order.name,
+            "id": work_order.mes_id or 77,
+            "status": "DONE",
+            "produced_qty": produced,
+            "planned_qty": planned
+            if planned is not None
+            else work_order.mes_planned_qty,
+            "completed_at": "2026-11-02T11:30:00+00:00",
+            "updated_at": "2026-11-02T11:30:00+00:00",
+        }
 
     def _activities(self, record):
         """
@@ -127,7 +187,9 @@ class TestQuantityAttention(OpenmesCase):
         Parameters: record - any record
         Return: mail.activity
         """
-        return self.env["mail.activity"].search([("res_model", "=", record._name), ("res_id", "=", record.id)])
+        return self.env["mail.activity"].search(
+            [("res_model", "=", record._name), ("res_id", "=", record.id)]
+        )
 
     def _messages(self, record):
         """
@@ -161,7 +223,9 @@ class TestQuantityAttention(OpenmesCase):
         # Same feed again (e.g. the overlap window), then a stray re-open.
         work_order.change_request_status = "SUBMITTED"
         self._pull_change_requests(self._page([self._cr_row()]))
-        self.assertEqual(len(self._activities(order)), 1, "no duplicate for the same request")
+        self.assertEqual(
+            len(self._activities(order)), 1, "no duplicate for the same request"
+        )
         work_order._openmes_apply_change_request(self._cr_row())
         self.assertEqual(len(self._activities(order)), 1)
 
@@ -187,16 +251,35 @@ class TestQuantityAttention(OpenmesCase):
         self._with_change_request(work_order, cr_id=12, kind="CANCEL", mes_qty=60)
         work_order._openmes_queue_cancellation()
         work_order.pending_cancel = False  # the cancellation was sent as a request
-        self._pull_change_requests(self._page([self._cr_row(12, kind="CANCEL", reason="Already packed", proposed=None)]))
+        self._pull_change_requests(
+            self._page(
+                [
+                    self._cr_row(
+                        12, kind="CANCEL", reason="Already packed", proposed=None
+                    )
+                ]
+            )
+        )
         activity = self._activities(order)
         self.assertEqual(len(activity), 1)
         self.assertEqual(activity.user_id, self.salesman)
         self.assertIn("cancellation", activity.note)
         self.assertIn("Already packed", activity.note)
         self.assertIn("keeps producing 60", activity.note)
-        self.assertFalse(work_order.qty_discrepancy, "a rejected cancellation is not a quantity difference")
+        self.assertFalse(
+            work_order.qty_discrepancy,
+            "a rejected cancellation is not a quantity difference",
+        )
         work_order.change_request_status = "SUBMITTED"
-        self._pull_change_requests(self._page([self._cr_row(12, kind="CANCEL", reason="Already packed", proposed=None)]))
+        self._pull_change_requests(
+            self._page(
+                [
+                    self._cr_row(
+                        12, kind="CANCEL", reason="Already packed", proposed=None
+                    )
+                ]
+            )
+        )
         self.assertEqual(len(self._activities(order)), 1)
 
     def test_each_rejected_request_gets_its_own_activity(self):
@@ -207,8 +290,12 @@ class TestQuantityAttention(OpenmesCase):
         order = work_order.sale_order_id
         self._pull_change_requests(self._page([self._cr_row()]))
         # The salesperson asks again; a new request is opened and rejected too.
-        work_order.write({"change_request_id": 10, "change_request_status": "SUBMITTED"})
-        self._pull_change_requests(self._page([self._cr_row(10, reason="Still no capacity")]))
+        work_order.write(
+            {"change_request_id": 10, "change_request_status": "SUBMITTED"}
+        )
+        self._pull_change_requests(
+            self._page([self._cr_row(10, reason="Still no capacity")])
+        )
         activities = self._activities(order)
         self.assertEqual(len(activities), 2)
         self.assertTrue(any("Still no capacity" in a.note for a in activities))
@@ -220,7 +307,9 @@ class TestQuantityAttention(OpenmesCase):
         work_order = self._with_change_request(self._work_order(60))
         self._pull_change_requests(self._page([self._cr_row(status="APPROVED")]))
         self.assertFalse(self._activities(work_order.sale_order_id))
-        self.assertFalse(work_order.qty_discrepancy, "an approved request is still open")
+        self.assertFalse(
+            work_order.qty_discrepancy, "an approved request is still open"
+        )
         work_order.mes_planned_qty = 60  # the status pull after OpenMES applied it
         self._pull_change_requests(self._page([self._cr_row(status="APPLIED")]))
         self.assertFalse(self._activities(work_order.sale_order_id))
@@ -231,7 +320,9 @@ class TestQuantityAttention(OpenmesCase):
         Summary: Check: rejection reason is escaped
         """
         work_order = self._with_change_request(self._work_order(60))
-        self._pull_change_requests(self._page([self._cr_row(reason="<script>x</script>")]))
+        self._pull_change_requests(
+            self._page([self._cr_row(reason="<script>x</script>")])
+        )
         note = self._activities(work_order.sale_order_id).note
         self.assertNotIn("<script>", note)
         self.assertIn("&lt;script&gt;", note)
@@ -241,7 +332,9 @@ class TestQuantityAttention(OpenmesCase):
         Summary: Check: rejection without reason or proposal
         """
         work_order = self._with_change_request(self._work_order(60))
-        self._pull_change_requests(self._page([self._cr_row(reason=None, proposed=None)]))
+        self._pull_change_requests(
+            self._page([self._cr_row(reason=None, proposed=None)])
+        )
         note = self._activities(work_order.sale_order_id).note
         self.assertIn("no reason given", note)
         self.assertIn("requested 60", note, "falls back to the Odoo quantity")
@@ -252,7 +345,10 @@ class TestQuantityAttention(OpenmesCase):
         """
         Summary: Check: done over and under production
         """
-        for produced, summary, diff in ((62, "OpenMES: over-production", "+2"), (58, "OpenMES: under-production", "-2")):
+        for produced, summary, diff in (
+            (62, "OpenMES: over-production", "+2"),
+            (58, "OpenMES: under-production", "-2"),
+        ):
             with self.subTest(produced=produced):
                 work_order = self._work_order(60)
                 order = work_order.sale_order_id
@@ -261,7 +357,10 @@ class TestQuantityAttention(OpenmesCase):
                 self.assertEqual(len(activity), 1)
                 self.assertEqual(activity.summary, summary)
                 self.assertEqual(activity.user_id, self.salesman)
-                self.assertIn(f"with {produced} Units instead of 60 Units ({diff} Units)", activity.note)
+                self.assertIn(
+                    f"with {produced} Units instead of 60 Units ({diff} Units)",
+                    activity.note,
+                )
                 self.assertIn("delivery and the invoice", activity.note)
                 self.assertEqual(work_order.qty_discrepancy, "production")
                 self.assertTrue(work_order.done_activity_scheduled)
@@ -305,17 +404,30 @@ class TestQuantityAttention(OpenmesCase):
         self._pull_status(self._page([self._done_row(other, 10.05)]))
         self.assertEqual(len(self._activities(other.sale_order_id)), 1)
         self.assertEqual(other.qty_discrepancy, "production")
-        self.assertIn("10.05 kg instead of 10 kg (+0.05 kg)", self._activities(other.sale_order_id).note)
+        self.assertIn(
+            "10.05 kg instead of 10 kg (+0.05 kg)",
+            self._activities(other.sale_order_id).note,
+        )
 
         # A unit rounded to whole crates: 24.4 crates is 24, 24.6 is 25.
-        crate = self.env["uom.uom"].create({
-            "name": "Crate", "category_id": self.uom_unit.category_id.id,
-            "uom_type": "bigger", "factor_inv": 10, "rounding": 1.0,
-        })
-        crates = self.env["product.product"].create({
-            "name": "Crated rolls", "default_code": "CRATE-01", "openmes_manufacture": True,
-            "uom_id": crate.id, "uom_po_id": crate.id,
-        })
+        crate = self.env["uom.uom"].create(
+            {
+                "name": "Crate",
+                "category_id": self.uom_unit.category_id.id,
+                "uom_type": "bigger",
+                "factor_inv": 10,
+                "rounding": 1.0,
+            }
+        )
+        crates = self.env["product.product"].create(
+            {
+                "name": "Crated rolls",
+                "default_code": "CRATE-01",
+                "openmes_manufacture": True,
+                "uom_id": crate.id,
+                "uom_po_id": crate.id,
+            }
+        )
         close = self._work_order(24, product=crates)
         self._pull_status(self._page([self._done_row(close, 24.4)]))
         self.assertEqual(close.produced_qty, 24.4)
@@ -329,7 +441,13 @@ class TestQuantityAttention(OpenmesCase):
         units = self._work_order(24)
         units.write({"mes_status": "DONE", "produced_qty": 24.0000001})
         self.assertFalse(units.qty_discrepancy)
-        units.write({"mes_status": "IN_PROGRESS", "produced_qty": 0, "mes_planned_qty": 24.0000001})
+        units.write(
+            {
+                "mes_status": "IN_PROGRESS",
+                "produced_qty": 0,
+                "mes_planned_qty": 24.0000001,
+            }
+        )
         self.assertFalse(units.qty_discrepancy)
 
     # ── Assignee ─────────────────────────────────────────────────────────────
@@ -340,8 +458,11 @@ class TestQuantityAttention(OpenmesCase):
         """
         other_company = self.env["res.company"].create({"name": "Other bakery"})
         outsider = new_test_user(
-            self.env, "om_attn_outsider", groups="sales_team.group_sale_salesman_all_leads",
-            company_id=other_company.id, company_ids=[(6, 0, other_company.ids)],
+            self.env,
+            "om_attn_outsider",
+            groups="sales_team.group_sale_salesman_all_leads",
+            company_id=other_company.id,
+            company_ids=[(6, 0, other_company.ids)],
         )
         for user in (self.env["res.users"], outsider):
             with self.subTest(user=user.login):
@@ -363,14 +484,25 @@ class TestQuantityAttention(OpenmesCase):
         Return: Tuple (mrp.production, openmes.work.order)
         """
         self._configure(order_source="manufacturing_orders")
-        production = self.env["mrp.production"].create({
-            "product_id": self.bun.id, "product_qty": qty, "product_uom_id": self.bun.uom_id.id,
-            "user_id": self.mrp_user.id,
-        })
+        production = self.env["mrp.production"].create(
+            {
+                "product_id": self.bun.id,
+                "product_qty": qty,
+                "product_uom_id": self.bun.uom_id.id,
+                "user_id": self.mrp_user.id,
+            }
+        )
         production.action_confirm()
         work_order = production.openmes_work_order_ids
-        work_order.write({"state": "sent", "mes_id": 77, "mes_status": "IN_PROGRESS", "mes_planned_qty": qty,
-                          "sent_date": "2026-11-01 08:00:00"})
+        work_order.write(
+            {
+                "state": "sent",
+                "mes_id": 77,
+                "mes_status": "IN_PROGRESS",
+                "mes_planned_qty": qty,
+                "sent_date": "2026-11-01 08:00:00",
+            }
+        )
         return production, work_order
 
     def test_mo_done_activity_lands_on_the_mo(self):
@@ -399,26 +531,43 @@ class TestQuantityAttention(OpenmesCase):
         self.assertEqual(work_order.planned_qty, 6)
         self.assertFalse(work_order.qty_discrepancy)
         self.assertFalse(self._activities(production))
-        self.assertIn("the rest is in backorder " + backorder.name, self._messages(production))
+        self.assertIn(
+            "the rest is in backorder " + backorder.name, self._messages(production)
+        )
 
     def test_mo_failed_close_keeps_the_difference_until_closed(self):
         """
         Summary: Check: mo failed close keeps the difference until closed
         """
         self._configure(order_source="manufacturing_orders")
-        production = self.env["mrp.production"].create({
-            "product_id": self.bread.id, "product_qty": 10, "user_id": self.mrp_user.id,
-        })  # lot-tracked yeast, no lot: the close fails
+        production = self.env["mrp.production"].create(
+            {
+                "product_id": self.bread.id,
+                "product_qty": 10,
+                "user_id": self.mrp_user.id,
+            }
+        )  # lot-tracked yeast, no lot: the close fails
         production.action_confirm()
         work_order = production.openmes_work_order_ids
-        work_order.write({"state": "sent", "mes_id": 78, "mes_status": "IN_PROGRESS", "mes_planned_qty": 10})
+        work_order.write(
+            {
+                "state": "sent",
+                "mes_id": 78,
+                "mes_status": "IN_PROGRESS",
+                "mes_planned_qty": 10,
+            }
+        )
         self._pull_status(self._page([self._done_row(work_order, 6)]))
         self.assertNotEqual(production.state, "done")
         self.assertEqual(work_order.qty_discrepancy, "production")
         self.assertEqual(len(self._activities(production)), 1)
 
-        lot = self.env["stock.lot"].create({"name": "YEAST-LOT-F4", "product_id": self.yeast.id})
-        production.move_raw_ids.filtered(lambda m: m.product_id == self.yeast).move_line_ids.lot_id = lot
+        lot = self.env["stock.lot"].create(
+            {"name": "YEAST-LOT-F4", "product_id": self.yeast.id}
+        )
+        production.move_raw_ids.filtered(
+            lambda m: m.product_id == self.yeast
+        ).move_line_ids.lot_id = lot
         work_order.with_user(self.mrp_manager).action_openmes_finish_production()
         self.assertEqual(production.state, "done")
         self.assertEqual(work_order.planned_qty, 6)
@@ -448,14 +597,22 @@ class TestQuantityAttention(OpenmesCase):
         self._pull_change_requests(self._page([self._cr_row()]))
         line = work_order.sale_line_id
         with self.mock_openmes():  # nothing is sent
-            result = work_order.with_user(self.sale_manager).action_openmes_accept_quantity()
+            result = work_order.with_user(
+                self.sale_manager
+            ).action_openmes_accept_quantity()
         self.assertEqual(result["params"]["type"], "success")
         self.assertEqual(work_order.planned_qty, 50)
         self.assertFalse(work_order.qty_discrepancy)
         self.assertEqual(work_order.state, "sent")
         self.assertEqual(line.product_uom_qty, 60, "the sale order is not changed")
-        self.assertIn("set to the OpenMES quantity 50", self._messages(work_order.sale_order_id))
-        self.assertEqual(len(self._activities(work_order.sale_order_id)), 1, "the to-do stays for the person")
+        self.assertIn(
+            "set to the OpenMES quantity 50", self._messages(work_order.sale_order_id)
+        )
+        self.assertEqual(
+            len(self._activities(work_order.sale_order_id)),
+            1,
+            "the to-do stays for the person",
+        )
 
     def test_accept_produced_quantity(self):
         """
@@ -510,7 +667,11 @@ class TestQuantityAttention(OpenmesCase):
         work_order = self._work_order(60, mes_planned_qty=50)
         self.assertEqual(work_order.qty_discrepancy, "plan")
         cases = [
-            {"change_request_id": 9, "change_request_type": "CHANGE", "change_request_status": "SUBMITTED"},
+            {
+                "change_request_id": 9,
+                "change_request_type": "CHANGE",
+                "change_request_status": "SUBMITTED",
+            },
             {"state": "to_send"},
             {"mes_planned_qty": 0},
             {"state": "cancelled"},
@@ -533,7 +694,9 @@ class TestQuantityAttention(OpenmesCase):
         flagged = self._work_order(60, mes_planned_qty=50)
         fine = self._work_order(60)
         done = self._work_order(60, mes_status="DONE", produced_qty=59)
-        found = self.env["openmes.work.order"].search([("qty_discrepancy", "!=", False)])
+        found = self.env["openmes.work.order"].search(
+            [("qty_discrepancy", "!=", False)]
+        )
         self.assertIn(flagged, found)
         self.assertIn(done, found)
         self.assertNotIn(fine, found)
@@ -544,6 +707,7 @@ class TestQuantityAttention(OpenmesCase):
         """
         Summary: Check: feed errors create nothing
         """
+
         def timeout(*args, **kwargs):
             """
             Summary: Fail like a slow OpenMES; raise Timeout

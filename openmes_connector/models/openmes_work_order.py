@@ -55,7 +55,9 @@ def in_user_lang(record):
     Parameters: record - any record
     Return: The record with the language in its context
     """
-    return record.with_context(lang=record.env.context.get("lang") or record.env.user.sudo().lang)
+    return record.with_context(
+        lang=record.env.context.get("lang") or record.env.user.sudo().lang
+    )
 
 
 class OpenmesWorkOrder(models.Model):
@@ -83,10 +85,19 @@ class OpenmesWorkOrder(models.Model):
         help="What the work order was created from: a confirmed sale order line or "
         "a confirmed manufacturing order.",
     )
-    sale_order_id = fields.Many2one("sale.order", readonly=True, index=True, ondelete="cascade")
-    sale_line_id = fields.Many2one("sale.order.line", readonly=True, ondelete="set null")
+    sale_order_id = fields.Many2one(
+        "sale.order", readonly=True, index=True, ondelete="cascade"
+    )
+    sale_line_id = fields.Many2one(
+        "sale.order.line", readonly=True, ondelete="set null"
+    )
     production_id = fields.Many2one(
-        "mrp.production", "Manufacturing Order", readonly=True, index=True, ondelete="cascade", copy=False
+        "mrp.production",
+        "Manufacturing Order",
+        readonly=True,
+        index=True,
+        ondelete="cascade",
+        copy=False,
     )
     production_lot_name = fields.Char(
         "Finished Product Lot",
@@ -107,15 +118,28 @@ class OpenmesWorkOrder(models.Model):
         ondelete="set null",
         help="The sale order the manufacturing order was made for, if any.",
     )
-    source_name = fields.Char("Source Document", compute="_compute_source_name", compute_sudo=True)
+    source_name = fields.Char(
+        "Source Document", compute="_compute_source_name", compute_sudo=True
+    )
     company_id = fields.Many2one(
-        "res.company", compute="_compute_company_id", store=True, index=True, compute_sudo=True
+        "res.company",
+        compute="_compute_company_id",
+        store=True,
+        index=True,
+        compute_sudo=True,
     )
     partner_id = fields.Many2one(
-        "res.partner", "Customer", compute="_compute_partner_id", store=True, index=True, compute_sudo=True
+        "res.partner",
+        "Customer",
+        compute="_compute_partner_id",
+        store=True,
+        index=True,
+        compute_sudo=True,
     )
     product_id = fields.Many2one("product.product", required=True, readonly=True)
-    product_uom_id = fields.Many2one(related="product_id.uom_id", string="Unit of Measure")
+    product_uom_id = fields.Many2one(
+        related="product_id.uom_id", string="Unit of Measure"
+    )
     line_code = fields.Char(
         "OpenMES Line Code",
         tracking=True,
@@ -135,7 +159,9 @@ class OpenmesWorkOrder(models.Model):
         readonly=True,
         help="The quantity OpenMES is currently planned to produce.",
     )
-    produced_qty = fields.Float("Produced Quantity", digits="Product Unit of Measure", readonly=True)
+    produced_qty = fields.Float(
+        "Produced Quantity", digits="Product Unit of Measure", readonly=True
+    )
     state = fields.Selection(
         [
             ("to_send", "To Send"),
@@ -149,7 +175,9 @@ class OpenmesWorkOrder(models.Model):
         index=True,
         tracking=True,
     )
-    mes_status = fields.Selection(MES_STATUSES, "OpenMES Status", readonly=True, tracking=True)
+    mes_status = fields.Selection(
+        MES_STATUSES, "OpenMES Status", readonly=True, tracking=True
+    )
     mes_id = fields.Integer("OpenMES ID", readonly=True, copy=False)
     pending_cancel = fields.Boolean(
         "Cancellation to Send",
@@ -157,10 +185,18 @@ class OpenmesWorkOrder(models.Model):
         copy=False,
         help="The source document was cancelled; the cancellation is waiting to be sent to OpenMES.",
     )
-    change_request_id = fields.Integer("OpenMES Change Request", readonly=True, copy=False)
-    change_request_type = fields.Selection(CHANGE_REQUEST_TYPES, readonly=True, copy=False)
+    change_request_id = fields.Integer(
+        "OpenMES Change Request", readonly=True, copy=False
+    )
+    change_request_type = fields.Selection(
+        CHANGE_REQUEST_TYPES, readonly=True, copy=False
+    )
     change_request_status = fields.Selection(
-        CHANGE_REQUEST_STATUSES, "Change Request Status", readonly=True, copy=False, tracking=True
+        CHANGE_REQUEST_STATUSES,
+        "Change Request Status",
+        readonly=True,
+        copy=False,
+        tracking=True,
     )
     sent_date = fields.Datetime(readonly=True)
     completed_at = fields.Datetime(readonly=True)
@@ -184,7 +220,9 @@ class OpenmesWorkOrder(models.Model):
         Summary: Company of the work order: that of its sale order or manufacturing order
         """
         for record in self:
-            record.company_id = record.sale_order_id.company_id or record.production_id.company_id
+            record.company_id = (
+                record.sale_order_id.company_id or record.production_id.company_id
+            )
 
     @api.depends("sale_order_id.partner_id", "origin_sale_order_id.partner_id")
     def _compute_partner_id(self):
@@ -193,7 +231,9 @@ class OpenmesWorkOrder(models.Model):
                  its manufacturing order was made for
         """
         for record in self:
-            record.partner_id = (record.sale_order_id or record.origin_sale_order_id).partner_id
+            record.partner_id = (
+                record.sale_order_id or record.origin_sale_order_id
+            ).partner_id
 
     @api.depends("sale_order_id.name", "production_id.name")
     def _compute_source_name(self):
@@ -201,7 +241,9 @@ class OpenmesWorkOrder(models.Model):
         Summary: Name of the source document
         """
         for record in self:
-            record.source_name = (record.sale_order_id or record.production_id).name or False
+            record.source_name = (
+                record.sale_order_id or record.production_id
+            ).name or False
 
     @api.constrains("source_type", "sale_order_id", "production_id")
     def _check_source(self):
@@ -217,7 +259,9 @@ class OpenmesWorkOrder(models.Model):
                 valid = record.sale_order_id and not record.production_id
             if not valid:
                 raise ValidationError(
-                    _("An OpenMES work order needs exactly one source: a sale order or a manufacturing order.")
+                    _(
+                        "An OpenMES work order needs exactly one source: a sale order or a manufacturing order."
+                    )
                 )
 
     @api.constrains("line_code")
@@ -230,7 +274,9 @@ class OpenmesWorkOrder(models.Model):
             code = record.line_code
             if code and (len(code) > 100 or code != code.strip()):
                 raise ValidationError(
-                    _("The OpenMES line code must be at most 100 characters, without leading or trailing spaces.")
+                    _(
+                        "The OpenMES line code must be at most 100 characters, without leading or trailing spaces."
+                    )
                 )
 
     # ── Actions ──────────────────────────────────────────────────────────────
@@ -244,7 +290,12 @@ class OpenmesWorkOrder(models.Model):
         self.write({"attempt_count": 0})
         busy = self._openmes_send()
         busy |= self._openmes_send_cancellations()
-        failed = self.filtered(lambda r: r.state == "error" or (r.pending_cancel and r.last_error)) - busy
+        failed = (
+            self.filtered(
+                lambda r: r.state == "error" or (r.pending_cancel and r.last_error)
+            )
+            - busy
+        )
         if busy:
             return self._notify(
                 _(
@@ -255,7 +306,10 @@ class OpenmesWorkOrder(models.Model):
             )
         if failed:
             return self._notify(
-                _("%(count)s work order(s) could not be sent. See the error on each order.", count=len(failed)),
+                _(
+                    "%(count)s work order(s) could not be sent. See the error on each order.",
+                    count=len(failed),
+                ),
                 "warning",
             )
         return self._notify(_("Work orders sent to OpenMES."), "success")
@@ -265,7 +319,9 @@ class OpenmesWorkOrder(models.Model):
         Summary: Cancel the work orders that never reached OpenMES
         """
         self.check_access("write")
-        self.filtered(lambda r: r.state in ("to_send", "error") and not r.mes_id).write({"state": "cancelled"})
+        self.filtered(lambda r: r.state in ("to_send", "error") and not r.mes_id).write(
+            {"state": "cancelled"}
+        )
 
     def action_reset_to_send(self):
         """
@@ -273,9 +329,9 @@ class OpenmesWorkOrder(models.Model):
                  is pending)
         """
         self.check_access("write")
-        self.filtered(lambda r: r.state in ("error", "cancelled") and not r.pending_cancel).write(
-            {"state": "to_send", "attempt_count": 0, "last_error": False}
-        )
+        self.filtered(
+            lambda r: r.state in ("error", "cancelled") and not r.pending_cancel
+        ).write({"state": "to_send", "attempt_count": 0, "last_error": False})
 
     def _notify(self, message, kind):
         """
@@ -303,7 +359,9 @@ class OpenmesWorkOrder(models.Model):
         """
         groups = {}
         for record in self:
-            groups.setdefault(record.company_id or self.env.company, []).append(record.id)
+            groups.setdefault(record.company_id or self.env.company, []).append(
+                record.id
+            )
         return [(company, self.browse(ids)) for company, ids in groups.items()]
 
     def _source_document(self):
@@ -341,7 +399,9 @@ class OpenmesWorkOrder(models.Model):
                 product=self.product_id.display_name,
             )
         if not self.line_code:
-            return _("No OpenMES line code: set one on the product or a default line in Settings.")
+            return _(
+                "No OpenMES line code: set one on the product or a default line in Settings."
+            )
         if float_compare(self.planned_qty, 0.01, precision_digits=2) < 0:
             return _("Planned quantity must be at least 0.01.")
         return None
@@ -372,20 +432,30 @@ class OpenmesWorkOrder(models.Model):
         payload = {
             **self._openmes_base_payload(),
             "customer_order_no": (order.client_order_ref or order.name)[:100],
-            "description": (line.name or self.product_id.display_name or "")[:2000] or None,
+            "description": (line.name or self.product_id.display_name or "")[:2000]
+            or None,
             "external_system": EXTERNAL_SYSTEM,
-            "external_ref": f"sale.order.line,{line.id}" if line else f"openmes.work.order,{self.id}",
-            "customer_name": (order.partner_id.commercial_partner_id.name or "")[:255] or None,
+            "external_ref": f"sale.order.line,{line.id}"
+            if line
+            else f"openmes.work.order,{self.id}",
+            "customer_name": (order.partner_id.commercial_partner_id.name or "")[:255]
+            or None,
             "extra_data": {"sale_order": order.name},
-            "change_reason": _("Changed in Odoo sale order %(order)s.", order=order.name),
+            "change_reason": _(
+                "Changed in Odoo sale order %(order)s.", order=order.name
+            ),
         }
         if line and line.product_uom_qty:
             # Net price per product UoM. OpenMES stores two decimals and treats
             # any other price on an order in production as a locked-field change,
             # so round the same way it does.
-            qty = line.product_uom._compute_quantity(line.product_uom_qty, self.product_id.uom_id, round=False)
+            qty = line.product_uom._compute_quantity(
+                line.product_uom_qty, self.product_id.uom_id, round=False
+            )
             if qty:
-                payload["unit_price"] = max(0.0, float_round(line.price_subtotal / qty, precision_digits=2))
+                payload["unit_price"] = max(
+                    0.0, float_round(line.price_subtotal / qty, precision_digits=2)
+                )
                 payload["price_currency"] = order.currency_id.name
         due = order.commitment_date or order.expected_date
         if due:
@@ -407,15 +477,20 @@ class OpenmesWorkOrder(models.Model):
             extra["sale_order"] = order.name
         payload = {
             **self._openmes_base_payload(),
-            "description": (line.name or self.product_id.display_name or "")[:2000] or None,
+            "description": (line.name or self.product_id.display_name or "")[:2000]
+            or None,
             "external_system": EXTERNAL_SYSTEM,
             "external_ref": f"mrp.production,{production.id}",
             "extra_data": extra,
-            "change_reason": _("Changed in Odoo manufacturing order %(order)s.", order=production.name),
+            "change_reason": _(
+                "Changed in Odoo manufacturing order %(order)s.", order=production.name
+            ),
         }
         if order:
             payload["customer_order_no"] = (order.client_order_ref or order.name)[:100]
-            payload["customer_name"] = (order.partner_id.commercial_partner_id.name or "")[:255] or None
+            payload["customer_name"] = (
+                order.partner_id.commercial_partner_id.name or ""
+            )[:255] or None
         due = production._openmes_due_date()
         if due:
             payload["due_date"] = fields.Date.to_string(due)
@@ -525,7 +600,10 @@ class OpenmesWorkOrder(models.Model):
         """
         if not busy:
             return
-        _logger.info("OpenMES send: work orders %s are being changed elsewhere; retried shortly", busy.ids)
+        _logger.info(
+            "OpenMES send: work orders %s are being changed elsewhere; retried shortly",
+            busy.ids,
+        )
         self.env.ref("openmes_connector.ir_cron_openmes_send").sudo()._trigger(
             fields.Datetime.now() + BUSY_RETRY_DELAY
         )
@@ -541,7 +619,9 @@ class OpenmesWorkOrder(models.Model):
                  them; they are sent again by the cron within a minute.
         Return: openmes.work.order skipped because another transaction was changing them
         """
-        pending = self.filtered(lambda r: r.state in ("to_send", "error") and not r.pending_cancel)
+        pending = self.filtered(
+            lambda r: r.state in ("to_send", "error") and not r.pending_cancel
+        )
         locked = pending._openmes_try_lock()
         busy = pending - locked
         pending = locked
@@ -586,7 +666,9 @@ class OpenmesWorkOrder(models.Model):
         for error in report["errors"]:
             field = error.get("field")
             message = error.get("message") or _("Unknown error")
-            errors_by_row.setdefault(error.get("row"), []).append(f"{field}: {message}" if field else message)
+            errors_by_row.setdefault(error.get("row"), []).append(
+                f"{field}: {message}" if field else message
+            )
         results_by_row = {res.get("row"): res for res in report["results"]}
 
         now = fields.Datetime.now()
@@ -604,7 +686,10 @@ class OpenmesWorkOrder(models.Model):
                 # happen; if it does, the order keeps its state and attempts and
                 # is sent again (update_or_create makes that harmless).
                 self.env.invalidate_all()
-                _logger.warning("OpenMES send: the result of work order %s could not be saved; resent", record.id)
+                _logger.warning(
+                    "OpenMES send: the result of work order %s could not be saved; resent",
+                    record.id,
+                )
                 busy |= record
         self._openmes_retry_busy(busy)
         return busy
@@ -620,11 +705,21 @@ class OpenmesWorkOrder(models.Model):
         busy = pending - locked
         self._openmes_retry_busy(busy)
         for record in locked:
-            client = self.env["openmes.client"].sudo().with_company(record.company_id or self.env.company)
+            client = (
+                self.env["openmes.client"]
+                .sudo()
+                .with_company(record.company_id or self.env.company)
+            )
             if record.source_type == "production":
-                reason = _("Manufacturing order %(order)s was cancelled in Odoo.", order=record.production_id.name)
+                reason = _(
+                    "Manufacturing order %(order)s was cancelled in Odoo.",
+                    order=record.production_id.name,
+                )
             else:
-                reason = _("Sale order %(order)s was cancelled in Odoo.", order=record.sale_order_id.name)
+                reason = _(
+                    "Sale order %(order)s was cancelled in Odoo.",
+                    order=record.sale_order_id.name,
+                )
             try:
                 data = client._cancel_work_order(record.name, reason)
             except OpenmesApiError as exc:
@@ -632,13 +727,28 @@ class OpenmesWorkOrder(models.Model):
                     # Already finished in OpenMES: nothing left to cancel.
                     record.write({"pending_cancel": False, "last_error": str(exc)})
                     record._post_on_source(
-                        _("OpenMES did not cancel work order %(order)s: %(reason)s", order=record.name, reason=str(exc))
+                        _(
+                            "OpenMES did not cancel work order %(order)s: %(reason)s",
+                            order=record.name,
+                            reason=str(exc),
+                        )
                     )
                 elif exc.status_code == 404:
                     # Never reached OpenMES (or was removed there).
-                    record.write({"pending_cancel": False, "state": "cancelled", "last_error": False})
+                    record.write(
+                        {
+                            "pending_cancel": False,
+                            "state": "cancelled",
+                            "last_error": False,
+                        }
+                    )
                 else:
-                    record.write({"last_error": str(exc), "attempt_count": record.attempt_count + 1})
+                    record.write(
+                        {
+                            "last_error": str(exc),
+                            "attempt_count": record.attempt_count + 1,
+                        }
+                    )
                 continue
 
             work_order = data.get("work_order") or {}
@@ -648,13 +758,18 @@ class OpenmesWorkOrder(models.Model):
             if data.get("result") == "cancelled":
                 vals.update({"state": "cancelled", "mes_status": "CANCELLED"})
                 record.write(vals)
-                record._post_on_source(_("OpenMES work order %(order)s was cancelled.", order=record.name))
+                record._post_on_source(
+                    _("OpenMES work order %(order)s was cancelled.", order=record.name)
+                )
             elif data.get("result") == "change_requested":
                 vals.update(
                     {
                         "change_request_id": int(data.get("change_request_id") or 0),
                         "change_request_type": "CANCEL",
-                        "change_request_status": (data.get("change_request") or {}).get("status") or "SUBMITTED",
+                        "change_request_status": (data.get("change_request") or {}).get(
+                            "status"
+                        )
+                        or "SUBMITTED",
                     }
                 )
                 record.write(vals)
@@ -666,7 +781,13 @@ class OpenmesWorkOrder(models.Model):
                     )
                 )
             else:
-                record.write({"last_error": _("Unexpected answer from OpenMES to the cancellation.")})
+                record.write(
+                    {
+                        "last_error": _(
+                            "Unexpected answer from OpenMES to the cancellation."
+                        )
+                    }
+                )
         return busy
 
     @api.model
@@ -677,7 +798,10 @@ class OpenmesWorkOrder(models.Model):
                  company
         """
         self.env["res.company"]._openmes_cron_each(
-            "work order send", lambda company: self.sudo().with_company(company)._openmes_cron_send(company)
+            "work order send",
+            lambda company: self.sudo()
+            .with_company(company)
+            ._openmes_cron_send(company),
         )
 
     @api.model
@@ -712,17 +836,25 @@ class OpenmesWorkOrder(models.Model):
         """
         work_orders = self.filtered(lambda w: w.state != "cancelled")
         # Never reached OpenMES: drop locally.
-        unsent = work_orders.filtered(lambda w: not w.mes_id and w.state in ("to_send", "error"))
+        unsent = work_orders.filtered(
+            lambda w: not w.mes_id and w.state in ("to_send", "error")
+        )
         unsent.write({"state": "cancelled", "last_error": False})
         # Known to OpenMES and not finished: cancel there too. OpenMES cancels
         # at once before production starts, otherwise it asks a manager.
-        to_cancel = (work_orders - unsent).filtered(lambda w: w.mes_status not in MES_TERMINAL_STATUSES)
+        to_cancel = (work_orders - unsent).filtered(
+            lambda w: w.mes_status not in MES_TERMINAL_STATUSES
+        )
         if not to_cancel:
             return
-        to_cancel.write({"pending_cancel": True, "attempt_count": 0, "last_error": False})
+        to_cancel.write(
+            {"pending_cancel": True, "attempt_count": 0, "last_error": False}
+        )
         by_source = {}
         for work_order in to_cancel:
-            by_source.setdefault(work_order._source_document(), []).append(work_order.name)
+            by_source.setdefault(work_order._source_document(), []).append(
+                work_order.name
+            )
         for source, names in by_source.items():
             source.sudo().message_post(
                 body=_(
@@ -738,7 +870,9 @@ class OpenmesWorkOrder(models.Model):
         Parameters: vals - values that changed
         """
         updatable = self.filtered(
-            lambda r: r.state != "cancelled" and not r.pending_cancel and r.mes_status not in MES_TERMINAL_STATUSES
+            lambda r: r.state != "cancelled"
+            and not r.pending_cancel
+            and r.mes_status not in MES_TERMINAL_STATUSES
         )
         if not updatable:
             return
@@ -797,8 +931,11 @@ class OpenmesWorkOrder(models.Model):
                 _(
                     "OpenMES work order %(order)s is now %(status)s (produced %(produced)s of %(planned)s %(uom)s).",
                     order=self.name,
-                    status=dict(in_user_lang(self)._fields["mes_status"]._description_selection(
-                        in_user_lang(self).env))[self.mes_status],
+                    status=dict(
+                        in_user_lang(self)
+                        ._fields["mes_status"]
+                        ._description_selection(in_user_lang(self).env)
+                    )[self.mes_status],
                     produced=self.produced_qty,
                     planned=self.mes_planned_qty or self.planned_qty,
                     uom=in_user_lang(self.product_uom_id).name,
@@ -823,8 +960,10 @@ class OpenmesWorkOrder(models.Model):
         failed = records.filtered(lambda r: r.production_id.state != "done")
         if failed:
             return self._notify(
-                _("%(count)s manufacturing order(s) could not be marked as done. See the error on each order.",
-                  count=len(failed)),
+                _(
+                    "%(count)s manufacturing order(s) could not be marked as done. See the error on each order.",
+                    count=len(failed),
+                ),
                 "warning",
             )
         return self._notify(_("Manufacturing orders marked as done."), "success")
@@ -839,7 +978,9 @@ class OpenmesWorkOrder(models.Model):
         for record in self.filtered("production_id"):
             # Pickings, moves and the backorder belong to the MO's company,
             # not to the cron user's default one.
-            production = record.production_id.with_company(record.production_id.company_id)
+            production = record.production_id.with_company(
+                record.production_id.company_id
+            )
             if production.state in ("done", "cancel"):
                 continue
             if float_compare(record.produced_qty, 0.0, precision_digits=4) <= 0:
@@ -857,13 +998,23 @@ class OpenmesWorkOrder(models.Model):
                 # made up: a person assigns them and closes the MO in Odoo.
                 record._openmes_serial_left_open()
                 continue
-            qty = record.product_id.uom_id._compute_quantity(record.produced_qty, uom, rounding_method="HALF-UP")
-            under_produced = float_compare(qty, production.product_qty, precision_rounding=uom.rounding) < 0
+            qty = record.product_id.uom_id._compute_quantity(
+                record.produced_qty, uom, rounding_method="HALF-UP"
+            )
+            under_produced = (
+                float_compare(
+                    qty, production.product_qty, precision_rounding=uom.rounding
+                )
+                < 0
+            )
             siblings = production.procurement_group_id.mrp_production_ids
             error = None
             try:
                 with self.env.cr.savepoint():
-                    if production.product_id.tracking == "lot" and not production.lot_producing_id:
+                    if (
+                        production.product_id.tracking == "lot"
+                        and not production.lot_producing_id
+                    ):
                         # Before qty_producing, so the finished move lines get the lot.
                         record._openmes_generate_finished_lot(production)
                     production.qty_producing = qty
@@ -875,7 +1026,9 @@ class OpenmesWorkOrder(models.Model):
                     ).button_mark_done()
                     if production.state != "done":
                         # A wizard (e.g. the consumption warning) wants a person.
-                        raise UserError(_("Odoo needs a manual confirmation to close it."))
+                        raise UserError(
+                            _("Odoo needs a manual confirmation to close it.")
+                        )
             except CONCURRENCY_ERRORS:
                 # Another transaction changed the same rows: not a reason to
                 # leave the MO open, the caller runs it again.
@@ -885,12 +1038,15 @@ class OpenmesWorkOrder(models.Model):
             except Exception:
                 # Anything else (a third-party override…) must not stop the
                 # status pull for every other order; details go to the log only.
-                _logger.exception("Closing manufacturing order %s for OpenMES failed", production.id)
+                _logger.exception(
+                    "Closing manufacturing order %s for OpenMES failed", production.id
+                )
                 error = _("Unexpected error; see the server log.")
             if error:
                 self.env.invalidate_all()
                 record.last_error = _(
-                    "Odoo could not mark the manufacturing order as done: %(error)s", error=error
+                    "Odoo could not mark the manufacturing order as done: %(error)s",
+                    error=error,
                 )
                 record._post_on_source(
                     _(
@@ -925,13 +1081,18 @@ class OpenmesWorkOrder(models.Model):
                     order=record.name,
                 )
             if production.lot_producing_id:
-                message += " " + _("Finished product lot: %(lot)s.", lot=production.lot_producing_id.name)
+                message += " " + _(
+                    "Finished product lot: %(lot)s.",
+                    lot=production.lot_producing_id.name,
+                )
                 # The lot also belongs on the OpenMES work order (set by hand or by Odoo).
                 record.sudo().message_post(body=message)
             record._post_on_source(message)
             # Its stock documents waited for the close: book them now, so they
             # stop holding back the stock snapshot.
-            self.env.ref("openmes_connector.ir_cron_openmes_stock_documents").sudo()._trigger()
+            self.env.ref(
+                "openmes_connector.ir_cron_openmes_stock_documents"
+            ).sudo()._trigger()
 
     def _openmes_generate_finished_lot(self, production):
         """
@@ -966,28 +1127,51 @@ class OpenmesWorkOrder(models.Model):
         """
         self.ensure_one()
         status = row.get("status")
-        if status not in dict(CHANGE_REQUEST_STATUSES) or status == self.change_request_status:
+        if (
+            status not in dict(CHANGE_REQUEST_STATUSES)
+            or status == self.change_request_status
+        ):
             return
         self.write({"change_request_status": status})
         cancellation = self.change_request_type == "CANCEL"
         if status == "APPLIED":
             message = (
-                _("OpenMES applied the cancellation of work order %(order)s.", order=self.name)
+                _(
+                    "OpenMES applied the cancellation of work order %(order)s.",
+                    order=self.name,
+                )
                 if cancellation
-                else _("OpenMES applied the change of work order %(order)s.", order=self.name)
+                else _(
+                    "OpenMES applied the change of work order %(order)s.",
+                    order=self.name,
+                )
             )
         elif status == "APPROVED":
             message = (
-                _("OpenMES approved the cancellation of work order %(order)s.", order=self.name)
+                _(
+                    "OpenMES approved the cancellation of work order %(order)s.",
+                    order=self.name,
+                )
                 if cancellation
-                else _("OpenMES approved the change of work order %(order)s.", order=self.name)
+                else _(
+                    "OpenMES approved the change of work order %(order)s.",
+                    order=self.name,
+                )
             )
         elif status == "REJECTED":
             reason = row.get("rejection_reason") or _("no reason given")
             message = (
-                _("OpenMES rejected the cancellation of work order %(order)s: %(reason)s", order=self.name, reason=reason)
+                _(
+                    "OpenMES rejected the cancellation of work order %(order)s: %(reason)s",
+                    order=self.name,
+                    reason=reason,
+                )
                 if cancellation
-                else _("OpenMES rejected the change of work order %(order)s: %(reason)s", order=self.name, reason=reason)
+                else _(
+                    "OpenMES rejected the change of work order %(order)s: %(reason)s",
+                    order=self.name,
+                    reason=reason,
+                )
             )
         else:
             return
@@ -1015,6 +1199,7 @@ class OpenmesWorkOrder(models.Model):
         """
         Summary: Cron: pull the statuses and change requests of every enabled company
         """
+
         def pull(company):
             """
             Summary: Pull the statuses and change requests of a company
@@ -1051,7 +1236,9 @@ class OpenmesWorkOrder(models.Model):
         )
         if not tracked:
             return
-        stored, since = self._openmes_since(company, "openmes_status_since", tracked, "sent_date")
+        stored, since = self._openmes_since(
+            company, "openmes_status_since", tracked, "sent_date"
+        )
         by_name = {record.name: record for record in tracked}
         latest = stored
 
@@ -1063,13 +1250,17 @@ class OpenmesWorkOrder(models.Model):
             """
             params = {"since": since.strftime("%Y-%m-%dT%H:%M:%SZ")}
             try:
-                yield from client._iter_export("/production/completions", dict(params, status="all"))
+                yield from client._iter_export(
+                    "/production/completions", dict(params, status="all")
+                )
             except OpenmesApiError as exc:
                 if exc.status_code != 422:
                     raise
                 # OpenMES before multi-status export: one request per status.
                 for status, _label in MES_STATUSES:
-                    yield from client._iter_export("/production/completions", dict(params, status=status))
+                    yield from client._iter_export(
+                        "/production/completions", dict(params, status=status)
+                    )
 
         try:
             for row in rows():
@@ -1094,18 +1285,24 @@ class OpenmesWorkOrder(models.Model):
         Parameters: client - openmes.client of the company
         """
         company = client.env.company
-        tracked = self.sudo().search([
-            ("company_id", "=", company.id),
-            ("change_request_id", "!=", 0),
-            ("change_request_status", "in", CHANGE_REQUEST_OPEN),
-        ])
+        tracked = self.sudo().search(
+            [
+                ("company_id", "=", company.id),
+                ("change_request_id", "!=", 0),
+                ("change_request_status", "in", CHANGE_REQUEST_OPEN),
+            ]
+        )
         if not tracked:
             return
-        stored, since = self._openmes_since(company, "openmes_cr_since", tracked, "write_date")
+        stored, since = self._openmes_since(
+            company, "openmes_cr_since", tracked, "write_date"
+        )
         by_id = {record.change_request_id: record for record in tracked}
         latest = stored
         try:
-            for row in client._iter_export("/change-requests", {"since": since.strftime("%Y-%m-%dT%H:%M:%SZ")}):
+            for row in client._iter_export(
+                "/change-requests", {"since": since.strftime("%Y-%m-%dT%H:%M:%SZ")}
+            ):
                 updated = parse_iso_datetime(row.get("updated_at"))
                 if updated and (not latest or updated > latest):
                     latest = updated

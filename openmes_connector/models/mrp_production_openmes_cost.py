@@ -85,7 +85,10 @@ class MrpProduction(models.Model):
         done = work_orders.filtered(lambda w: w.mes_status == MES_DONE)
         if not done:
             self._openmes_extra_cost_not_added(
-                _("OpenMES work order %(order)s is not finished yet.", order=", ".join(work_orders.mapped("name")))
+                _(
+                    "OpenMES work order %(order)s is not finished yet.",
+                    order=", ".join(work_orders.mapped("name")),
+                )
             )
             return
         if len(done) > 1:
@@ -131,7 +134,10 @@ class MrpProduction(models.Model):
         qty = self.product_uom_id._compute_quantity(
             self.qty_producing - self.qty_produced, self.product_id.uom_id, round=False
         )
-        if float_compare(qty, 0.0, precision_rounding=self.product_id.uom_id.rounding) <= 0:
+        if (
+            float_compare(qty, 0.0, precision_rounding=self.product_id.uom_id.rounding)
+            <= 0
+        ):
             return
         labor = work_order.settlement_labor_cost
         additional = work_order.settlement_additional_cost
@@ -149,5 +155,7 @@ class MrpProduction(models.Model):
             currency=company_currency.name,
         )
         if old and float_compare(old, unit, precision_digits=6):
-            text += " " + _("It replaces the previous Extra Unit Cost of %(old)s.", old="%.4f" % old)
+            text += " " + _(
+                "It replaces the previous Extra Unit Cost of %(old)s.", old="%.4f" % old
+            )
         self.sudo().message_post(body=text)

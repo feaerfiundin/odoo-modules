@@ -38,7 +38,11 @@ ORDER_PREFIX_RE = re.compile(r"^[A-Za-z0-9_-]{1,20}$")
 # Status pull interval without and with a registered webhook (the pull stays as a fallback).
 PULL_INTERVAL_POLLING = (15, "minutes")
 PULL_INTERVAL_WEBHOOK = (1, "hours")
-PULL_INTERVAL_FIELDS = {"openmes_enabled", "openmes_webhook_id", "openmes_webhook_secret"}
+PULL_INTERVAL_FIELDS = {
+    "openmes_enabled",
+    "openmes_webhook_id",
+    "openmes_webhook_secret",
+}
 CONNECTION_FIELDS = {"openmes_api_url", "openmes_api_key"}
 RESET_ON_RECONNECT = (
     "openmes_status_since",
@@ -69,7 +73,9 @@ class ResCompany(models.Model):
     # reads them as superuser.
     openmes_enabled = fields.Boolean("OpenMES Integration", groups="base.group_system")
     openmes_api_url = fields.Char("OpenMES URL", groups="base.group_system", copy=False)
-    openmes_api_key = fields.Char("OpenMES API Key", groups="base.group_system", copy=False)
+    openmes_api_key = fields.Char(
+        "OpenMES API Key", groups="base.group_system", copy=False
+    )
     openmes_default_line_id = fields.Many2one(
         "openmes.line",
         "Default OpenMES Line",
@@ -80,7 +86,9 @@ class ResCompany(models.Model):
         help="OpenMES line used when a product has no line of its own in this company.",
     )
     openmes_order_prefix = fields.Char(
-        "OpenMES Work Order Prefix", default=DEFAULT_ORDER_PREFIX, groups="base.group_system"
+        "OpenMES Work Order Prefix",
+        default=DEFAULT_ORDER_PREFIX,
+        groups="base.group_system",
     )
     openmes_order_source = fields.Selection(
         [
@@ -97,9 +105,15 @@ class ResCompany(models.Model):
         copy=False,
         groups="base.group_system",
     )
-    openmes_webhook_id = fields.Integer("OpenMES Webhook ID", groups="base.group_system", copy=False)
-    openmes_webhook_secret = fields.Char("OpenMES Webhook Secret", groups="base.group_system", copy=False)
-    openmes_webhook_url = fields.Char("OpenMES Webhook URL", groups="base.group_system", copy=False)
+    openmes_webhook_id = fields.Integer(
+        "OpenMES Webhook ID", groups="base.group_system", copy=False
+    )
+    openmes_webhook_secret = fields.Char(
+        "OpenMES Webhook Secret", groups="base.group_system", copy=False
+    )
+    openmes_webhook_url = fields.Char(
+        "OpenMES Webhook URL", groups="base.group_system", copy=False
+    )
     openmes_status_since = fields.Datetime(
         "OpenMES Status Pull Marker", groups="base.group_system", copy=False
     )
@@ -130,7 +144,9 @@ class ResCompany(models.Model):
         Parameters: vals_list - list of values
         Return: The res.company created
         """
-        companies = super().create([self._openmes_normalize(dict(vals)) for vals in vals_list])
+        companies = super().create(
+            [self._openmes_normalize(dict(vals)) for vals in vals_list]
+        )
         if any(PULL_INTERVAL_FIELDS & set(vals) for vals in vals_list):
             self._openmes_update_pull_interval()
         return companies
@@ -148,7 +164,10 @@ class ResCompany(models.Model):
         before = {}
         if CONNECTION_FIELDS & set(vals):
             before = {
-                company.id: (company.openmes_api_url or "", company.openmes_api_key or "")
+                company.id: (
+                    company.openmes_api_url or "",
+                    company.openmes_api_key or "",
+                )
                 for company in self.sudo()
             }
         res = super().write(vals)
@@ -172,10 +191,19 @@ class ResCompany(models.Model):
         reset = False
         for company in self.sudo().browse(list(before)):
             old_url, old_key = before[company.id]
-            new_url, new_key = company.openmes_api_url or "", company.openmes_api_key or ""
-            if not ((old_url and old_url != new_url) or (old_key and old_key != new_key)):
+            new_url, new_key = (
+                company.openmes_api_url or "",
+                company.openmes_api_key or "",
+            )
+            if not (
+                (old_url and old_url != new_url) or (old_key and old_key != new_key)
+            ):
                 continue
-            clear = {field: False for field in RESET_ON_RECONNECT if field not in vals and company[field]}
+            clear = {
+                field: False
+                for field in RESET_ON_RECONNECT
+                if field not in vals and company[field]
+            }
             if not clear:
                 continue
             if company.openmes_webhook_id and "openmes_webhook_id" in clear:
@@ -190,7 +218,9 @@ class ResCompany(models.Model):
             reset = True
         return reset
 
-    @api.constrains("openmes_enabled", "openmes_api_url", "openmes_api_key", "openmes_order_prefix")
+    @api.constrains(
+        "openmes_enabled", "openmes_api_url", "openmes_api_key", "openmes_order_prefix"
+    )
     def _check_openmes_settings(self):
         """
         Summary: Check the OpenMES settings: URL and key before enabling, a valid URL, a
@@ -202,32 +232,50 @@ class ResCompany(models.Model):
             url = (company.openmes_api_url or "").strip()
             key = (company.openmes_api_key or "").strip()
             if company.openmes_enabled and (not url or not key):
-                raise ValidationError(_("Enter the OpenMES URL and API key before enabling the integration."))
+                raise ValidationError(
+                    _(
+                        "Enter the OpenMES URL and API key before enabling the integration."
+                    )
+                )
             if url:
                 error = validate_api_url(self.env, url)
                 if error:
                     raise ValidationError(error)
-            if key and (not key.startswith(API_KEY_PREFIX) or re.search(r"\s", key) or len(key) > 255):
+            if key and (
+                not key.startswith(API_KEY_PREFIX)
+                or re.search(r"\s", key)
+                or len(key) > 255
+            ):
                 raise ValidationError(
-                    _("The OpenMES API key must start with “%s” (Settings → API Keys in OpenMES).", API_KEY_PREFIX)
+                    _(
+                        "The OpenMES API key must start with “%s” (Settings → API Keys in OpenMES).",
+                        API_KEY_PREFIX,
+                    )
                 )
             prefix = company.openmes_order_prefix
             if prefix and not ORDER_PREFIX_RE.match(prefix):
                 raise ValidationError(
-                    _("The work order prefix may only contain letters, digits, “-” and “_” (max. 20 characters).")
+                    _(
+                        "The work order prefix may only contain letters, digits, “-” and “_” (max. 20 characters)."
+                    )
                 )
-            if company.openmes_enabled and self.sudo().search_count([
-                ("id", "!=", company.id),
-                ("openmes_enabled", "=", True),
-                ("openmes_api_url", "=", url),
-                ("openmes_api_key", "=", key),
-            ], limit=1):
+            if company.openmes_enabled and self.sudo().search_count(
+                [
+                    ("id", "!=", company.id),
+                    ("openmes_enabled", "=", True),
+                    ("openmes_api_url", "=", url),
+                    ("openmes_api_key", "=", key),
+                ],
+                limit=1,
+            ):
                 # Both companies would fetch, book and acknowledge the same
                 # stock documents and status rows.
-                raise ValidationError(_(
-                    "Another company already uses this OpenMES URL and API key. Give each company "
-                    "its own API key."
-                ))
+                raise ValidationError(
+                    _(
+                        "Another company already uses this OpenMES URL and API key. Give each company "
+                        "its own API key."
+                    )
+                )
 
     # ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -273,11 +321,15 @@ class ResCompany(models.Model):
         Summary: The status pull runs less often only when every enabled company is
                  pushed to by a webhook; one company without a webhook keeps 15 minutes
         """
-        cron = self.env.ref("openmes_connector.ir_cron_openmes_pull_status", raise_if_not_found=False)
+        cron = self.env.ref(
+            "openmes_connector.ir_cron_openmes_pull_status", raise_if_not_found=False
+        )
         if not cron:
             return
         companies = self._openmes_enabled_companies()
-        pushed = companies and all(c.openmes_webhook_id and c.openmes_webhook_secret for c in companies)
+        pushed = companies and all(
+            c.openmes_webhook_id and c.openmes_webhook_secret for c in companies
+        )
         number, kind = PULL_INTERVAL_WEBHOOK if pushed else PULL_INTERVAL_POLLING
         if (cron.interval_number, cron.interval_type) != (number, kind):
             cron.sudo().write({"interval_number": number, "interval_type": kind})
@@ -309,7 +361,10 @@ class ResCompany(models.Model):
         if company and not company.openmes_api_url:
             self._openmes_import_legacy(company, legacy)
         elif company:
-            _logger.info("OpenMES settings of company %s are kept; the global ones are dropped.", company.id)
+            _logger.info(
+                "OpenMES settings of company %s are kept; the global ones are dropped.",
+                company.id,
+            )
             webhook_id = legacy[PARAM_WEBHOOK_ID]
             if webhook_id and str(webhook_id) != str(company.openmes_webhook_id or ""):
                 _logger.warning(
@@ -345,14 +400,19 @@ class ResCompany(models.Model):
                 openmes_webhook_secret=legacy[PARAM_WEBHOOK_SECRET],
                 openmes_webhook_url=legacy[PARAM_WEBHOOK_URL] or False,
             )
-        for param, field in ((PARAM_STATUS_SINCE, "openmes_status_since"), (PARAM_CR_SINCE, "openmes_cr_since")):
+        for param, field in (
+            (PARAM_STATUS_SINCE, "openmes_status_since"),
+            (PARAM_CR_SINCE, "openmes_cr_since"),
+        ):
             since = parse_iso_datetime(legacy[param])
             if since:
                 vals[field] = since
         code = (legacy[PARAM_DEFAULT_LINE] or "").strip()
         if code:
             Line = self.env["openmes.line"].sudo().with_context(active_test=False)
-            line = Line.search([("code", "=", code), ("company_id", "=", company.id)], limit=1)
+            line = Line.search(
+                [("code", "=", code), ("company_id", "=", company.id)], limit=1
+            )
             if not line:
                 line = Line._openmes_adopt_legacy_codes({}, code, company=company)[:1]
             if line:
@@ -364,7 +424,9 @@ class ResCompany(models.Model):
         except ValidationError as exc:
             # Never log the values themselves: one of them is the API key.
             _logger.warning(
-                "OpenMES settings of company %s were imported disabled: %s", company.id, exc.args[0]
+                "OpenMES settings of company %s were imported disabled: %s",
+                company.id,
+                exc.args[0],
             )
             vals.pop("openmes_api_url", None)
             vals.pop("openmes_api_key", None)
@@ -381,13 +443,19 @@ class ResCompany(models.Model):
                     legacy  - dict parameter -> value
         """
         columns = {
-            "openmes_api_url": (legacy[PARAM_API_URL] or "").strip().rstrip("/") or None,
+            "openmes_api_url": (legacy[PARAM_API_URL] or "").strip().rstrip("/")
+            or None,
             "openmes_api_key": (legacy[PARAM_API_KEY] or "").strip() or None,
             "openmes_order_prefix": legacy[PARAM_ORDER_PREFIX] or DEFAULT_ORDER_PREFIX,
         }
         self.env.cr.execute(
             "UPDATE res_company SET openmes_api_url = %s, openmes_api_key = %s, openmes_order_prefix = %s "
             "WHERE id = %s",
-            (columns["openmes_api_url"], columns["openmes_api_key"], columns["openmes_order_prefix"], company.id),
+            (
+                columns["openmes_api_url"],
+                columns["openmes_api_key"],
+                columns["openmes_order_prefix"],
+                company.id,
+            ),
         )
         company.invalidate_recordset(list(columns))

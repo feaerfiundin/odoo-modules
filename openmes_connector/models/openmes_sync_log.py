@@ -60,7 +60,10 @@ class OpenmesSyncLog(models.Model):
         )
         latest = [row[0] for row in self.env.cr.fetchall()]
         self.sudo().search(
-            [("create_date", "<", fields.Datetime.now() - LOG_TTL), ("id", "not in", latest)]
+            [
+                ("create_date", "<", fields.Datetime.now() - LOG_TTL),
+                ("id", "not in", latest),
+            ]
         ).unlink()
 
     @api.model
@@ -83,10 +86,12 @@ class OpenmesSyncLog(models.Model):
                     message   - text of the error
         Return: openmes.sync.log
         """
-        return self.sudo().create({
-            "company_id": self.env.company.id,
-            "operation": operation,
-            "state": "failed",
-            "error_count": 1,
-            "message": message,
-        })
+        return self.sudo().create(
+            {
+                "company_id": self.env.company.id,
+                "operation": operation,
+                "state": "failed",
+                "error_count": 1,
+                "message": message,
+            }
+        )

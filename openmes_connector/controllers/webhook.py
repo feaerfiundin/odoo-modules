@@ -38,9 +38,13 @@ class OpenmesWebhookController(http.Controller):
         # Like the crons: OdooBot authors the chatter messages, not the public user.
         env = request.env(user=SUPERUSER_ID, su=True)
         try:
-            status, payload = env["openmes.webhook"]._openmes_receive(httprequest.headers, raw_body)
+            status, payload = env["openmes.webhook"]._openmes_receive(
+                httprequest.headers, raw_body
+            )
         except WebhookRejected as exc:
             # Only a short reason: never the signature, the secret or the body.
-            _logger.warning("OpenMES webhook from %s rejected: %s", httprequest.remote_addr, exc)
+            _logger.warning(
+                "OpenMES webhook from %s rejected: %s", httprequest.remote_addr, exc
+            )
             return Response(status=401)
         return request.make_json_response(payload, status=status)

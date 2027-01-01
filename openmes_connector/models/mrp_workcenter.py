@@ -37,7 +37,10 @@ class MrpWorkcenter(models.Model):
             # A Python check, not SQL: an upgrade with duplicates must not fail.
             # A work center without a company is used by every company, so it
             # clashes with the same code anywhere.
-            domain = [("id", "!=", workcenter.id), ("openmes_workstation_code", "=", code)]
+            domain = [
+                ("id", "!=", workcenter.id),
+                ("openmes_workstation_code", "=", code),
+            ]
             if workcenter.company_id:
                 domain.append(("company_id", "in", [False, workcenter.company_id.id]))
             clash = self.sudo().with_context(active_test=False).search(domain, limit=1)

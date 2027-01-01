@@ -33,13 +33,22 @@ class ResConfigSettings(models.TransientModel):
     # Every setting belongs to the company of the Settings form (the current
     # company): each company talks to its own OpenMES instance.
     openmes_enabled = fields.Boolean(
-        "OpenMES Integration", related="company_id.openmes_enabled", readonly=False, groups="base.group_system"
+        "OpenMES Integration",
+        related="company_id.openmes_enabled",
+        readonly=False,
+        groups="base.group_system",
     )
     openmes_api_url = fields.Char(
-        "OpenMES URL", related="company_id.openmes_api_url", readonly=False, groups="base.group_system"
+        "OpenMES URL",
+        related="company_id.openmes_api_url",
+        readonly=False,
+        groups="base.group_system",
     )
     openmes_api_key = fields.Char(
-        "OpenMES API Key", related="company_id.openmes_api_key", readonly=False, groups="base.group_system"
+        "OpenMES API Key",
+        related="company_id.openmes_api_key",
+        readonly=False,
+        groups="base.group_system",
     )
     openmes_default_line_id = fields.Many2one(
         "openmes.line",
@@ -51,10 +60,16 @@ class ResConfigSettings(models.TransientModel):
         help="OpenMES line used when a product has no line of its own.",
     )
     openmes_default_line_code = fields.Char(
-        "Default Line Code", related="openmes_default_line_id.code", readonly=True, groups="base.group_system"
+        "Default Line Code",
+        related="openmes_default_line_id.code",
+        readonly=True,
+        groups="base.group_system",
     )
     openmes_order_prefix = fields.Char(
-        "Work Order Prefix", related="company_id.openmes_order_prefix", readonly=False, groups="base.group_system"
+        "Work Order Prefix",
+        related="company_id.openmes_order_prefix",
+        readonly=False,
+        groups="base.group_system",
     )
     openmes_order_source = fields.Selection(
         string="Create OpenMES work orders from",
@@ -69,16 +84,23 @@ class ResConfigSettings(models.TransientModel):
         groups="base.group_system",
     )
     openmes_mo_extra_cost_available = fields.Boolean(
-        "Manufacturing Cost Accounting Installed", compute="_compute_openmes_mo_extra_cost_available"
+        "Manufacturing Cost Accounting Installed",
+        compute="_compute_openmes_mo_extra_cost_available",
     )
-    openmes_webhook_registered = fields.Boolean("Webhook Registered", compute="_compute_openmes_webhook")
-    openmes_webhook_id = fields.Integer("OpenMES Webhook ID", compute="_compute_openmes_webhook")
+    openmes_webhook_registered = fields.Boolean(
+        "Webhook Registered", compute="_compute_openmes_webhook"
+    )
+    openmes_webhook_id = fields.Integer(
+        "OpenMES Webhook ID", compute="_compute_openmes_webhook"
+    )
     openmes_webhook_url = fields.Char(
         "Webhook URL",
         compute="_compute_openmes_webhook",
         help="The address OpenMES sends events to: the registered one, or web.base.url + /openmes/webhook.",
     )
-    openmes_webhook_insecure = fields.Boolean("Webhook URL Not HTTPS", compute="_compute_openmes_webhook")
+    openmes_webhook_insecure = fields.Boolean(
+        "Webhook URL Not HTTPS", compute="_compute_openmes_webhook"
+    )
     openmes_webhook_incomplete = fields.Boolean(
         "Webhook Incomplete",
         compute="_compute_openmes_webhook",
@@ -125,7 +147,11 @@ class ResConfigSettings(models.TransientModel):
         Summary: URL OpenMES must call: web.base.url and the webhook path
         Return: String
         """
-        base = (self.env["ir.config_parameter"].sudo().get_param("web.base.url") or "").strip().rstrip("/")
+        base = (
+            (self.env["ir.config_parameter"].sudo().get_param("web.base.url") or "")
+            .strip()
+            .rstrip("/")
+        )
         return base + WEBHOOK_PATH
 
     @api.model_create_multi
@@ -141,15 +167,25 @@ class ResConfigSettings(models.TransientModel):
         clean, pending = [], []
         for vals in vals_list:
             vals = dict(vals)
-            pending.append({name: vals.pop(name) for name in list(vals) if name in OPENMES_COMPANY_FIELDS})
+            pending.append(
+                {
+                    name: vals.pop(name)
+                    for name in list(vals)
+                    if name in OPENMES_COMPANY_FIELDS
+                }
+            )
             clean.append(vals)
         records = super().create(clean)
-        for settings, company_vals in zip(records, pending):
+        for settings, company_vals in zip(records, pending, strict=False):
             changed = {}
             for name, value in company_vals.items():
                 field = self._fields[name]
-                new = field.convert_to_write(field.convert_to_record(field.convert_to_cache(value, settings), settings),
-                                             settings)
+                new = field.convert_to_write(
+                    field.convert_to_record(
+                        field.convert_to_cache(value, settings), settings
+                    ),
+                    settings,
+                )
                 old = field.convert_to_write(settings[name], settings)
                 if (new or False) != (old or False):
                     changed[name] = new
@@ -194,7 +230,12 @@ class ResConfigSettings(models.TransientModel):
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
-            "params": {"title": title, "message": message, "type": kind, "sticky": kind != "success"},
+            "params": {
+                "title": title,
+                "message": message,
+                "type": kind,
+                "sticky": kind != "success",
+            },
         }
 
     def _openmes_log_summary(self, log):
@@ -203,7 +244,9 @@ class ResConfigSettings(models.TransientModel):
         Parameters: log - openmes.sync.log
         Return: String
         """
-        operation = dict(log._fields["operation"]._description_selection(in_user_lang(log).env))[log.operation]
+        operation = dict(
+            log._fields["operation"]._description_selection(in_user_lang(log).env)
+        )[log.operation]
         if log.state == "failed" and log.message and not log.sent_count:
             return f"{operation}: {log.message}"
         if log.operation == "lines":
@@ -258,7 +301,9 @@ class ResConfigSettings(models.TransientModel):
             "erp:orders:import": _("sending and cancelling work orders"),
             "erp:production:read": _("status pull, change requests and settlement"),
             "erp:masterdata:read": _("production line list"),
-            "erp:masterdata:write": _("products, materials, material lots, BoMs and routings"),
+            "erp:masterdata:write": _(
+                "products, materials, material lots, BoMs and routings"
+            ),
             "erp:stock:read": _("stock documents and stock snapshot"),
             "erp:stock:write": _("stock snapshot and acknowledging stock documents"),
             "erp:webhooks:manage": _("registering webhooks"),
@@ -290,18 +335,32 @@ class ResConfigSettings(models.TransientModel):
         ok = True
         name = info.get("name") if isinstance(info.get("name"), str) else "?"
         tenant = info.get("tenant") if isinstance(info.get("tenant"), dict) else {}
-        version = info.get("app_version") if isinstance(info.get("app_version"), str) else "?"
+        version = (
+            info.get("app_version") if isinstance(info.get("app_version"), str) else "?"
+        )
         lines = []
         if tenant.get("name"):
-            lines.append(_(
-                "Connected as key “%(name)s” (tenant %(tenant)s, OpenMES %(version)s).",
-                name=name, tenant=tenant["name"], version=version,
-            ))
+            lines.append(
+                _(
+                    "Connected as key “%(name)s” (tenant %(tenant)s, OpenMES %(version)s).",
+                    name=name,
+                    tenant=tenant["name"],
+                    version=version,
+                )
+            )
         else:
-            lines.append(_("Connected as key “%(name)s” (OpenMES %(version)s).", name=name, version=version))
+            lines.append(
+                _(
+                    "Connected as key “%(name)s” (OpenMES %(version)s).",
+                    name=name,
+                    version=version,
+                )
+            )
         expires = parse_iso_datetime(info.get("expires_at"))
         if expires:
-            lines.append(_("The key expires on %s.", fields.Datetime.to_string(expires)))
+            lines.append(
+                _("The key expires on %s.", fields.Datetime.to_string(expires))
+            )
 
         missing = self._openmes_missing_scopes(info)
         if missing is None:
@@ -319,11 +378,21 @@ class ResConfigSettings(models.TransientModel):
         if modules.get("warehouse") is True:
             lines.append(_("Warehouses module: enabled."))
         else:
-            lines.append(_(
-                "Warehouses module is disabled in OpenMES: stock snapshots and stock documents are unavailable."
-            ))
-            if self.env["stock.warehouse"].sudo().search_count(
-                [("openmes_code", "!=", False), ("company_id", "=", self.company_id.id)], limit=1
+            lines.append(
+                _(
+                    "Warehouses module is disabled in OpenMES: stock snapshots and stock documents are unavailable."
+                )
+            )
+            if (
+                self.env["stock.warehouse"]
+                .sudo()
+                .search_count(
+                    [
+                        ("openmes_code", "!=", False),
+                        ("company_id", "=", self.company_id.id),
+                    ],
+                    limit=1,
+                )
             ):
                 ok = False
         return "\n".join(lines), ok
@@ -344,18 +413,28 @@ class ResConfigSettings(models.TransientModel):
                 # OpenMES before GET /erp/me: check the ERP API the old way.
                 client._test_connection(url, key)
         except OpenmesApiError as exc:
-            return self._openmes_notify(_("OpenMES connection failed"), str(exc), "danger")
+            return self._openmes_notify(
+                _("OpenMES connection failed"), str(exc), "danger"
+            )
         if info is None:
-            return self._openmes_notify(_("OpenMES"), _(
-                "Connected. This OpenMES version cannot report the key's scopes (GET /api/v1/erp/me); "
-                "update OpenMES to check them."
-            ), "warning")
+            return self._openmes_notify(
+                _("OpenMES"),
+                _(
+                    "Connected. This OpenMES version cannot report the key's scopes (GET /api/v1/erp/me); "
+                    "update OpenMES to check them."
+                ),
+                "warning",
+            )
         if not isinstance(info, dict):
             return self._openmes_notify(
-                _("OpenMES"), _("Connected, but OpenMES did not describe the API key."), "warning"
+                _("OpenMES"),
+                _("Connected, but OpenMES did not describe the API key."),
+                "warning",
             )
         message, ok = self._openmes_key_report(info)
-        return self._openmes_notify(_("OpenMES"), message, "success" if ok else "warning")
+        return self._openmes_notify(
+            _("OpenMES"), message, "success" if ok else "warning"
+        )
 
     def action_openmes_refresh_lines(self):
         """
@@ -363,7 +442,12 @@ class ResConfigSettings(models.TransientModel):
         Return: Dict of the notification
         """
         self._openmes_check_admin()
-        log = self.env["openmes.line"].sudo().with_company(self._openmes_company())._openmes_refresh()
+        log = (
+            self.env["openmes.line"]
+            .sudo()
+            .with_company(self._openmes_company())
+            ._openmes_refresh()
+        )
         return self._openmes_notify_logs(_("OpenMES lines"), log)
 
     def action_openmes_sync_master_data(self):
@@ -372,7 +456,11 @@ class ResConfigSettings(models.TransientModel):
         Return: Dict of the notification
         """
         self._openmes_check_admin()
-        logs = self.env["openmes.sync"].with_company(self._openmes_company())._sync_master_data()
+        logs = (
+            self.env["openmes.sync"]
+            .with_company(self._openmes_company())
+            ._sync_master_data()
+        )
         return self._openmes_notify_logs(_("OpenMES master data"), logs)
 
     def action_openmes_sync_stock(self):
@@ -382,10 +470,16 @@ class ResConfigSettings(models.TransientModel):
         Return: Dict of the notification
         """
         self._openmes_check_admin()
-        logs = self.env["openmes.sync"].with_company(self._openmes_company())._sync_all_stock()
+        logs = (
+            self.env["openmes.sync"]
+            .with_company(self._openmes_company())
+            ._sync_all_stock()
+        )
         if not logs.filtered(lambda log: log.operation == "stock"):
             return self._openmes_notify(
-                _("OpenMES stock"), _("No warehouse has an OpenMES warehouse code."), "info"
+                _("OpenMES stock"),
+                _("No warehouse has an OpenMES warehouse code."),
+                "info",
             )
         return self._openmes_notify_logs(_("OpenMES stock"), logs)
 
@@ -395,9 +489,11 @@ class ResConfigSettings(models.TransientModel):
         Return: Dict of the notification
         """
         self._openmes_check_admin()
-        log, _read = self.env["openmes.stock.document"].with_company(
-            self._openmes_company()
-        )._openmes_sync_documents()
+        log, _read = (
+            self.env["openmes.stock.document"]
+            .with_company(self._openmes_company())
+            ._openmes_sync_documents()
+        )
         return self._openmes_notify_logs(_("OpenMES stock documents"), log)
 
     # ── Webhooks ─────────────────────────────────────────────────────────────
@@ -420,7 +516,11 @@ class ResConfigSettings(models.TransientModel):
         Summary: Forget the webhook of the company (id, secret, URL)
         """
         self._openmes_company().write(
-            {"openmes_webhook_id": 0, "openmes_webhook_secret": False, "openmes_webhook_url": False}
+            {
+                "openmes_webhook_id": 0,
+                "openmes_webhook_secret": False,
+                "openmes_webhook_url": False,
+            }
         )
 
     def action_openmes_register_webhook(self):
@@ -433,38 +533,59 @@ class ResConfigSettings(models.TransientModel):
         self.ensure_one()
         title = _("OpenMES webhook")
         if self.openmes_webhook_registered:
-            return self._openmes_notify_reload(title, _("A webhook is already registered."), "info")
+            return self._openmes_notify_reload(
+                title, _("A webhook is already registered."), "info"
+            )
         if self.openmes_webhook_incomplete:
             return self._openmes_notify_reload(
                 title,
-                _("Odoo has no signing secret for webhook %s: unregister it first, then register again.",
-                  self.openmes_webhook_id),
+                _(
+                    "Odoo has no signing secret for webhook %s: unregister it first, then register again.",
+                    self.openmes_webhook_id,
+                ),
                 "info",
             )
         url = self._openmes_webhook_target_url()
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https") or not parsed.hostname:
             return self._openmes_notify_reload(
-                title, _("Set web.base.url to the address OpenMES can reach Odoo at."), "danger"
+                title,
+                _("Set web.base.url to the address OpenMES can reach Odoo at."),
+                "danger",
             )
         client = self._openmes_client()
         name = f"Odoo ({self.env.cr.dbname}, {self.company_id.name})"
         try:
             answer = client._register_webhook(name, url, WEBHOOK_EVENTS)
         except OpenmesApiError as exc:
-            return self._openmes_notify_reload(_("OpenMES webhook registration failed"), str(exc), "danger")
+            return self._openmes_notify_reload(
+                _("OpenMES webhook registration failed"), str(exc), "danger"
+            )
 
         data = answer.get("data") if isinstance(answer.get("data"), dict) else {}
         secret = answer.get("secret")
         webhook_id = data.get("id")
-        if not isinstance(webhook_id, int) or isinstance(webhook_id, bool) or webhook_id <= 0 \
-                or not isinstance(secret, str) or len(secret) < 16:
-            if isinstance(webhook_id, int) and not isinstance(webhook_id, bool) and webhook_id > 0:
+        if (
+            not isinstance(webhook_id, int)
+            or isinstance(webhook_id, bool)
+            or webhook_id <= 0
+            or not isinstance(secret, str)
+            or len(secret) < 16
+        ):
+            if (
+                isinstance(webhook_id, int)
+                and not isinstance(webhook_id, bool)
+                and webhook_id > 0
+            ):
                 # Without its secret the webhook is useless: remove it again.
                 try:
                     client._delete_webhook(webhook_id)
                 except OpenmesApiError as exc:
-                    _logger.warning("Removing OpenMES webhook %s without a secret failed: %s", webhook_id, exc)
+                    _logger.warning(
+                        "Removing OpenMES webhook %s without a secret failed: %s",
+                        webhook_id,
+                        exc,
+                    )
             return self._openmes_notify_reload(
                 _("OpenMES webhook registration failed"),
                 _("OpenMES did not return the webhook id and signing secret."),
@@ -472,7 +593,11 @@ class ResConfigSettings(models.TransientModel):
             )
 
         self._openmes_company().write(
-            {"openmes_webhook_id": webhook_id, "openmes_webhook_secret": secret, "openmes_webhook_url": url}
+            {
+                "openmes_webhook_id": webhook_id,
+                "openmes_webhook_secret": secret,
+                "openmes_webhook_url": url,
+            }
         )
         if parsed.scheme != "https":
             return self._openmes_notify_reload(
@@ -486,7 +611,9 @@ class ResConfigSettings(models.TransientModel):
                 "warning",
             )
         return self._openmes_notify_reload(
-            title, _("Webhook registered (id %(id)s) for %(url)s.", id=webhook_id, url=url), "success"
+            title,
+            _("Webhook registered (id %(id)s) for %(url)s.", id=webhook_id, url=url),
+            "success",
         )
 
     def action_openmes_unregister_webhook(self):
@@ -500,15 +627,21 @@ class ResConfigSettings(models.TransientModel):
         webhook_id = self._openmes_company().openmes_webhook_id
         if not webhook_id:
             self._openmes_clear_webhook()
-            return self._openmes_notify_reload(title, _("No webhook is registered."), "info")
+            return self._openmes_notify_reload(
+                title, _("No webhook is registered."), "info"
+            )
         if webhook_id > 0:
             try:
                 self._openmes_client()._delete_webhook(webhook_id)
             except OpenmesApiError as exc:
                 # 404: already deleted in OpenMES (or by its administrator).
                 if exc.status_code != 404:
-                    return self._openmes_notify_reload(_("OpenMES webhook removal failed"), str(exc), "danger")
+                    return self._openmes_notify_reload(
+                        _("OpenMES webhook removal failed"), str(exc), "danger"
+                    )
         self._openmes_clear_webhook()
         return self._openmes_notify_reload(
-            title, _("Webhook unregistered. Odoo polls OpenMES every 15 minutes again."), "success"
+            title,
+            _("Webhook unregistered. Odoo polls OpenMES every 15 minutes again."),
+            "success",
         )

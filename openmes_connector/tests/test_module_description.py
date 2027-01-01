@@ -23,7 +23,9 @@ class TestModuleDescription(TransactionCase):
         """
         Summary: Check: module record uses icon
         """
-        module = self.env["ir.module.module"].search([("name", "=", "openmes_connector")])
+        module = self.env["ir.module.module"].search(
+            [("name", "=", "openmes_connector")]
+        )
         self.assertEqual(module.icon, "/openmes_connector/static/description/icon.png")
 
     def test_description_page_is_static(self):
@@ -35,5 +37,7 @@ class TestModuleDescription(TransactionCase):
         for forbidden in ("<script", "<iframe", 'src="http', "<link", "<style"):
             with self.subTest(tag=forbidden):
                 self.assertNotIn(forbidden, html)
-        module = self.env["ir.module.module"].search([("name", "=", "openmes_connector")])
+        module = self.env["ir.module.module"].search(
+            [("name", "=", "openmes_connector")]
+        )
         self.assertIn("OpenMES", module.description_html)

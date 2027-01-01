@@ -23,16 +23,21 @@ class StockWarehouse(models.Model):
             code = warehouse.openmes_code
             if code and (len(code) > 100 or code != code.strip()):
                 raise ValidationError(
-                    _("The OpenMES warehouse code must be at most 100 characters, without leading or trailing spaces.")
+                    _(
+                        "The OpenMES warehouse code must be at most 100 characters, without leading or trailing spaces."
+                    )
                 )
             # A Python check, not SQL: an upgrade with duplicates must not fail.
             # Two warehouses with one code would book every document nowhere
             # and send the snapshot of that OpenMES warehouse twice.
-            if code and self.sudo().with_context(active_test=False).search_count([
-                ("id", "!=", warehouse.id),
-                ("openmes_code", "=", code),
-                ("company_id", "=", warehouse.company_id.id),
-            ], limit=1):
+            if code and self.sudo().with_context(active_test=False).search_count(
+                [
+                    ("id", "!=", warehouse.id),
+                    ("openmes_code", "=", code),
+                    ("company_id", "=", warehouse.company_id.id),
+                ],
+                limit=1,
+            ):
                 raise ValidationError(
                     _(
                         "Another warehouse of company %(company)s already has the OpenMES warehouse code "

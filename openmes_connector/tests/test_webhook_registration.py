@@ -63,7 +63,9 @@ class TestWebhookRegistration(OpenmesCase):
         Return: Tuple (action, calls)
         """
         settings = settings or self._settings()
-        with self.mock_openmes(FakeResponse(201, {"data": {"id": 12, "is_active": True}, "secret": SECRET})) as calls:
+        with self.mock_openmes(
+            FakeResponse(201, {"data": {"id": 12, "is_active": True}, "secret": SECRET})
+        ) as calls:
             result = settings.action_openmes_register_webhook()
         return result, calls
 
@@ -74,17 +76,26 @@ class TestWebhookRegistration(OpenmesCase):
         Summary: Check: register stores secret and slows the pull
         """
         self.assertFalse(self._settings().openmes_webhook_registered)
-        self.assertEqual(self._settings().openmes_webhook_url, "https://odoo.example.test/openmes/webhook")
+        self.assertEqual(
+            self._settings().openmes_webhook_url,
+            "https://odoo.example.test/openmes/webhook",
+        )
         result, calls = self._register_ok()
         self.assertEqual(result["params"]["type"], "success")
         call = calls[0]
-        self.assertEqual((call["method"], call["url"]), ("POST", f"{API_URL}/api/v1/erp/webhooks"))
-        self.assertEqual(call["json"]["url"], "https://odoo.example.test/openmes/webhook")
+        self.assertEqual(
+            (call["method"], call["url"]), ("POST", f"{API_URL}/api/v1/erp/webhooks")
+        )
+        self.assertEqual(
+            call["json"]["url"], "https://odoo.example.test/openmes/webhook"
+        )
         self.assertEqual(call["json"]["events"], EVENTS)
         self.assertIs(call["json"]["is_active"], True)
         self.assertNotIn("secret", call["json"])
         self.assertTrue(call["json"]["name"].startswith("Odoo ("))
-        self.assertEqual(self._stored(), ("12", SECRET, "https://odoo.example.test/openmes/webhook"))
+        self.assertEqual(
+            self._stored(), ("12", SECRET, "https://odoo.example.test/openmes/webhook")
+        )
         self.assertEqual(self._interval(), (1, "hours"))
         settings = self._settings()
         self.assertTrue(settings.openmes_webhook_registered)
@@ -97,7 +108,10 @@ class TestWebhookRegistration(OpenmesCase):
         """
         self._register_ok()
         self.icp.set_param("web.base.url", "http://localhost:8069")
-        self.assertEqual(self._settings().openmes_webhook_url, "https://odoo.example.test/openmes/webhook")
+        self.assertEqual(
+            self._settings().openmes_webhook_url,
+            "https://odoo.example.test/openmes/webhook",
+        )
 
     def test_http_base_url_is_warned_about(self):
         """
@@ -106,7 +120,9 @@ class TestWebhookRegistration(OpenmesCase):
         self.icp.set_param("web.base.url", "http://192.168.1.50:8069")
         self.assertTrue(self._settings().openmes_webhook_insecure)
         result, calls = self._register_ok()
-        self.assertEqual(calls[0]["json"]["url"], "http://192.168.1.50:8069/openmes/webhook")
+        self.assertEqual(
+            calls[0]["json"]["url"], "http://192.168.1.50:8069/openmes/webhook"
+        )
         self.assertEqual(result["params"]["type"], "warning")
         self.assertIn("https", result["params"]["message"])
         self.assertTrue(self._settings().openmes_webhook_insecure)
@@ -115,6 +131,7 @@ class TestWebhookRegistration(OpenmesCase):
         """
         Summary: Check: register errors store nothing
         """
+
         def timeout(method, url, **kwargs):
             """
             Summary: Fail like a slow OpenMES; raise Timeout
@@ -126,8 +143,15 @@ class TestWebhookRegistration(OpenmesCase):
 
         answers = {
             "no scope": FakeResponse(403, {"message": "Forbidden"}),
-            "private address": FakeResponse(422, {
-                "message": "invalid", "errors": {"url": ["Webhook URL resolves to a private/reserved address."]}}),
+            "private address": FakeResponse(
+                422,
+                {
+                    "message": "invalid",
+                    "errors": {
+                        "url": ["Webhook URL resolves to a private/reserved address."]
+                    },
+                },
+            ),
             "server error": FakeResponse(500, None),
             "timeout": timeout,
         }
@@ -146,10 +170,15 @@ class TestWebhookRegistration(OpenmesCase):
         """
         Summary: Check: answer without secret removes the webhook again
         """
-        with self.mock_openmes(FakeResponse(201, {"data": {"id": 12}}), FakeResponse(204, None)) as calls:
+        with self.mock_openmes(
+            FakeResponse(201, {"data": {"id": 12}}), FakeResponse(204, None)
+        ) as calls:
             result = self._settings().action_openmes_register_webhook()
         self.assertEqual(result["params"]["type"], "danger")
-        self.assertEqual((calls[1]["method"], calls[1]["url"]), ("DELETE", f"{API_URL}/api/v1/erp/webhooks/12"))
+        self.assertEqual(
+            (calls[1]["method"], calls[1]["url"]),
+            ("DELETE", f"{API_URL}/api/v1/erp/webhooks/12"),
+        )
         self.assertEqual(self._stored(), (False, False, False))
         self.assertEqual(self._interval(), (15, "minutes"))
 
@@ -174,8 +203,10 @@ class TestWebhookRegistration(OpenmesCase):
                 self._register_ok()
                 with self.mock_openmes(FakeResponse(status, None)) as calls:
                     result = self._settings().action_openmes_unregister_webhook()
-                self.assertEqual((calls[0]["method"], calls[0]["url"]),
-                                 ("DELETE", f"{API_URL}/api/v1/erp/webhooks/12"))
+                self.assertEqual(
+                    (calls[0]["method"], calls[0]["url"]),
+                    ("DELETE", f"{API_URL}/api/v1/erp/webhooks/12"),
+                )
                 self.assertEqual(result["params"]["type"], "success")
                 self.assertEqual(self._stored(), (False, False, False))
                 self.assertEqual(self._interval(), (15, "minutes"))
@@ -200,14 +231,26 @@ class TestWebhookRegistration(OpenmesCase):
         """
         settings = self._settings()
         users = [
-            new_test_user(self.env, "om_wh_sale_manager", groups="sales_team.group_sale_manager"),
-            new_test_user(self.env, "om_wh_salesman", groups="sales_team.group_sale_salesman"),
-            new_test_user(self.env, "om_wh_mrp_manager", groups="mrp.group_mrp_manager"),
+            new_test_user(
+                self.env, "om_wh_sale_manager", groups="sales_team.group_sale_manager"
+            ),
+            new_test_user(
+                self.env, "om_wh_salesman", groups="sales_team.group_sale_salesman"
+            ),
+            new_test_user(
+                self.env, "om_wh_mrp_manager", groups="mrp.group_mrp_manager"
+            ),
         ]
         for user in users:
-            for method in ("action_openmes_register_webhook", "action_openmes_unregister_webhook"):
-                with self.subTest(user=user.login, method=method), self.mock_openmes(), \
-                        self.assertRaises(AccessError):
+            for method in (
+                "action_openmes_register_webhook",
+                "action_openmes_unregister_webhook",
+            ):
+                with (
+                    self.subTest(user=user.login, method=method),
+                    self.mock_openmes(),
+                    self.assertRaises(AccessError),
+                ):
                     getattr(settings.with_user(user), method)()
         self.assertEqual(self._stored(), (False, False, False))
         # The event log: managers read it, a salesman does not.
@@ -220,8 +263,10 @@ class TestWebhookRegistration(OpenmesCase):
         Summary: Check: secret never logged
         """
         self._register_ok()
-        with self.assertLogs("odoo.addons.openmes_connector", level="WARNING") as logs, \
-                self.mock_openmes(FakeResponse(500, None)):
+        with (
+            self.assertLogs("odoo.addons.openmes_connector", level="WARNING") as logs,
+            self.mock_openmes(FakeResponse(500, None)),
+        ):
             self._settings().action_openmes_unregister_webhook()
         self.assertFalse(any(SECRET in line for line in logs.output))
 
@@ -241,7 +286,9 @@ class TestWebhookSettingsStatus(OpenmesCase):
         Summary: Base URL of the tests and a second company
         """
         super().setUpClass()
-        cls.env["ir.config_parameter"].sudo().set_param("web.base.url", "https://odoo.example.test")
+        cls.env["ir.config_parameter"].sudo().set_param(
+            "web.base.url", "https://odoo.example.test"
+        )
         cls.company_b = cls.env["res.company"].create({"name": "OpenMES Company B"})
         cls.env.user.company_ids |= cls.company_b
         cls.Settings = cls.env["res.config.settings"]
@@ -254,7 +301,9 @@ class TestWebhookSettingsStatus(OpenmesCase):
                     secret     - secret
                     url        - URL
         """
-        self._configure(company, webhook_id=webhook_id, webhook_secret=secret, webhook_url=url)
+        self._configure(
+            company, webhook_id=webhook_id, webhook_secret=secret, webhook_url=url
+        )
 
     def _status(self, settings):
         """
@@ -275,7 +324,10 @@ class TestWebhookSettingsStatus(OpenmesCase):
         """
         self._set_webhook(url="https://odoo-old.example.test/openmes/webhook")
         form = Form(self.Settings)
-        self.assertEqual(self._status(form), (True, False, 12, "https://odoo-old.example.test/openmes/webhook"))
+        self.assertEqual(
+            self._status(form),
+            (True, False, 12, "https://odoo-old.example.test/openmes/webhook"),
+        )
         self.assertFalse(form.openmes_webhook_insecure)
 
     def test_form_shows_not_registered_without_webhook(self):
@@ -290,8 +342,14 @@ class TestWebhookSettingsStatus(OpenmesCase):
         Summary: Check: form follows company switch
         """
         self._set_webhook()
-        self.assertEqual(self._status(Form(self.Settings.with_company(self.company_b)))[:3], (False, False, 0))
-        self.assertEqual(self._status(Form(self.Settings.with_company(self.env.company)))[:3], (True, False, 12))
+        self.assertEqual(
+            self._status(Form(self.Settings.with_company(self.company_b)))[:3],
+            (False, False, 0),
+        )
+        self.assertEqual(
+            self._status(Form(self.Settings.with_company(self.env.company)))[:3],
+            (True, False, 12),
+        )
         # Changing the company of an open form recomputes the status.
         settings = self.Settings.new({"company_id": self.env.company.id})
         self.assertTrue(settings.openmes_webhook_registered)
@@ -309,14 +367,20 @@ class TestWebhookSettingsStatus(OpenmesCase):
         """
         form = Form(self.Settings)
         self.assertFalse(form.openmes_webhook_registered)
-        with self.mock_openmes(FakeResponse(201, {"data": {"id": 12}, "secret": SECRET})):
+        with self.mock_openmes(
+            FakeResponse(201, {"data": {"id": 12}, "secret": SECRET})
+        ):
             result = form.save().action_openmes_register_webhook()
         self.assertEqual(result["params"]["next"], RELOAD)
-        self.assertEqual(self._status(Form(self.Settings)), (True, False, 12, WEBHOOK_URL))
+        self.assertEqual(
+            self._status(Form(self.Settings)), (True, False, 12, WEBHOOK_URL)
+        )
         with self.mock_openmes(FakeResponse(204, None)):
             result = Form(self.Settings).save().action_openmes_unregister_webhook()
         self.assertEqual(result["params"]["next"], RELOAD)
-        self.assertEqual(self._status(Form(self.Settings)), (False, False, 0, WEBHOOK_URL))
+        self.assertEqual(
+            self._status(Form(self.Settings)), (False, False, 0, WEBHOOK_URL)
+        )
 
     def test_id_without_secret_is_incomplete(self):
         """
@@ -333,10 +397,15 @@ class TestWebhookSettingsStatus(OpenmesCase):
         self.assertIn("12", result["params"]["message"])
         with self.mock_openmes(FakeResponse(204, None)) as calls:
             result = settings.action_openmes_unregister_webhook()
-        self.assertEqual((calls[0]["method"], calls[0]["url"]), ("DELETE", f"{API_URL}/api/v1/erp/webhooks/12"))
+        self.assertEqual(
+            (calls[0]["method"], calls[0]["url"]),
+            ("DELETE", f"{API_URL}/api/v1/erp/webhooks/12"),
+        )
         self.assertEqual(result["params"]["type"], "success")
         company = self.env.company.sudo()
-        self.assertEqual((company.openmes_webhook_id, company.openmes_webhook_secret), (0, False))
+        self.assertEqual(
+            (company.openmes_webhook_id, company.openmes_webhook_secret), (0, False)
+        )
         self.assertEqual(self._status(self.Settings.create({}))[:3], (False, False, 0))
 
     # ── Reload after the webhook buttons ─────────────────────────────────────
@@ -345,6 +414,7 @@ class TestWebhookSettingsStatus(OpenmesCase):
         """
         Summary: Check: webhook actions reload settings
         """
+
         def timeout(method, url, **kwargs):
             """
             Summary: Fail like a slow OpenMES; raise Timeout
@@ -359,25 +429,88 @@ class TestWebhookSettingsStatus(OpenmesCase):
         cases = [
             # (name, state before, base url, method, responses)
             ("register success", None, "https://odoo.example.test", "register", [ok]),
-            ("register http warning", None, "http://odoo.example.test", "register", [ok]),
-            ("already registered", (12, SECRET), "https://odoo.example.test", "register", []),
+            (
+                "register http warning",
+                None,
+                "http://odoo.example.test",
+                "register",
+                [ok],
+            ),
+            (
+                "already registered",
+                (12, SECRET),
+                "https://odoo.example.test",
+                "register",
+                [],
+            ),
             ("incomplete", (12, False), "https://odoo.example.test", "register", []),
-            ("register 403", None, "https://odoo.example.test", "register", [FakeResponse(403, {"message": "x"})]),
-            ("register 422", None, "https://odoo.example.test", "register", [FakeResponse(422, {"message": "x"})]),
-            ("register 500", None, "https://odoo.example.test", "register", [FakeResponse(500, None)]),
-            ("register timeout", None, "https://odoo.example.test", "register", [timeout]),
-            ("no secret", None, "https://odoo.example.test", "register",
-             [FakeResponse(201, {"data": {"id": 12}}), FakeResponse(204, None)]),
+            (
+                "register 403",
+                None,
+                "https://odoo.example.test",
+                "register",
+                [FakeResponse(403, {"message": "x"})],
+            ),
+            (
+                "register 422",
+                None,
+                "https://odoo.example.test",
+                "register",
+                [FakeResponse(422, {"message": "x"})],
+            ),
+            (
+                "register 500",
+                None,
+                "https://odoo.example.test",
+                "register",
+                [FakeResponse(500, None)],
+            ),
+            (
+                "register timeout",
+                None,
+                "https://odoo.example.test",
+                "register",
+                [timeout],
+            ),
+            (
+                "no secret",
+                None,
+                "https://odoo.example.test",
+                "register",
+                [FakeResponse(201, {"data": {"id": 12}}), FakeResponse(204, None)],
+            ),
             ("bad base url", None, "", "register", []),
-            ("unregister 204", (12, SECRET), "https://odoo.example.test", "unregister", [FakeResponse(204, None)]),
-            ("unregister 404", (12, SECRET), "https://odoo.example.test", "unregister", [FakeResponse(404, None)]),
-            ("unregister 500", (12, SECRET), "https://odoo.example.test", "unregister", [FakeResponse(500, None)]),
+            (
+                "unregister 204",
+                (12, SECRET),
+                "https://odoo.example.test",
+                "unregister",
+                [FakeResponse(204, None)],
+            ),
+            (
+                "unregister 404",
+                (12, SECRET),
+                "https://odoo.example.test",
+                "unregister",
+                [FakeResponse(404, None)],
+            ),
+            (
+                "unregister 500",
+                (12, SECRET),
+                "https://odoo.example.test",
+                "unregister",
+                [FakeResponse(500, None)],
+            ),
             ("unregister nothing", None, "https://odoo.example.test", "unregister", []),
         ]
         for name, state, base, method, responses in cases:
             with self.subTest(case=name):
                 webhook_id, secret = state or (0, False)
-                self._set_webhook(webhook_id=webhook_id, secret=secret, url=WEBHOOK_URL if state else False)
+                self._set_webhook(
+                    webhook_id=webhook_id,
+                    secret=secret,
+                    url=WEBHOOK_URL if state else False,
+                )
                 icp.set_param("web.base.url", base)
                 settings = self.Settings.create({})
                 with self.mock_openmes(*responses):
@@ -399,8 +532,14 @@ class TestWebhookSettingsStatus(OpenmesCase):
         Summary: Check: webhook fields hidden from non admins
         """
         self._set_webhook()
-        salesman = new_test_user(self.env, "om_wh_status_salesman", groups="sales_team.group_sale_salesman")
+        salesman = new_test_user(
+            self.env, "om_wh_status_salesman", groups="sales_team.group_sale_salesman"
+        )
         company = self.env.company.with_user(salesman)
-        for field in ("openmes_webhook_id", "openmes_webhook_secret", "openmes_webhook_url"):
+        for field in (
+            "openmes_webhook_id",
+            "openmes_webhook_secret",
+            "openmes_webhook_url",
+        ):
             with self.subTest(field=field), self.assertRaises(AccessError):
                 company[field]

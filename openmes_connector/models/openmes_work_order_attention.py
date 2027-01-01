@@ -92,14 +92,25 @@ class OpenmesWorkOrder(models.Model):
                 and record.mes_status not in ("REJECTED", "CANCELLED")
             ):
                 if record.mes_status == "DONE":
-                    if float_compare(record.produced_qty, record.planned_qty, precision_rounding=rounding):
+                    if float_compare(
+                        record.produced_qty,
+                        record.planned_qty,
+                        precision_rounding=rounding,
+                    ):
                         kind = "production"
                 elif (
                     record.state == "sent"
                     and record.change_request_status not in CHANGE_REQUEST_OPEN
                     # 0 = OpenMES never confirmed a plan (e.g. a skipped import).
-                    and float_compare(record.mes_planned_qty, 0.0, precision_rounding=rounding) > 0
-                    and float_compare(record.mes_planned_qty, record.planned_qty, precision_rounding=rounding)
+                    and float_compare(
+                        record.mes_planned_qty, 0.0, precision_rounding=rounding
+                    )
+                    > 0
+                    and float_compare(
+                        record.mes_planned_qty,
+                        record.planned_qty,
+                        precision_rounding=rounding,
+                    )
                 ):
                     kind = "plan"
             record.qty_discrepancy = kind
@@ -117,10 +128,16 @@ class OpenmesWorkOrder(models.Model):
         self.check_access("write")
         todo = self.filtered("qty_discrepancy")
         if not todo:
-            raise UserError(_("These work orders have no quantity difference to accept."))
+            raise UserError(
+                _("These work orders have no quantity difference to accept.")
+            )
         for record in todo:
             old = record.planned_qty
-            new = record.produced_qty if record.qty_discrepancy == "production" else record.mes_planned_qty
+            new = (
+                record.produced_qty
+                if record.qty_discrepancy == "production"
+                else record.mes_planned_qty
+            )
             record.write({"planned_qty": new})
             rounding = record.product_id.uom_id.rounding
             record._post_on_source(
@@ -134,7 +151,10 @@ class OpenmesWorkOrder(models.Model):
                     uom=in_user_lang(record.product_uom_id).name,
                 )
             )
-        return self._notify(_("OpenMES quantity accepted on %(count)s work order(s).", count=len(todo)), "success")
+        return self._notify(
+            _("OpenMES quantity accepted on %(count)s work order(s).", count=len(todo)),
+            "success",
+        )
 
     # ── Activities ───────────────────────────────────────────────────────────
 
@@ -156,7 +176,9 @@ class OpenmesWorkOrder(models.Model):
             if not user or not user.active or user.share or user == root:
                 continue
             readable = (
-                source.with_user(user).with_context(allowed_company_ids=user.company_ids.ids).has_access("read")
+                source.with_user(user)
+                .with_context(allowed_company_ids=user.company_ids.ids)
+                .has_access("read")
             )
             if readable:
                 return user
@@ -175,7 +197,9 @@ class OpenmesWorkOrder(models.Model):
         if not user:
             _logger.info(
                 "No responsible user for %s,%s; no activity for OpenMES work order %s",
-                source._name, source.id, self.id,
+                source._name,
+                source.id,
+                self.id,
             )
             return False
         summary, text = build(self.with_context(lang=user.lang))
@@ -189,7 +213,9 @@ class OpenmesWorkOrder(models.Model):
                     note=Markup("<p>%s</p>") % text,
                 )
         except Exception:
-            _logger.exception("Could not create an activity for OpenMES work order %s", self.id)
+            _logger.exception(
+                "Could not create an activity for OpenMES work order %s", self.id
+            )
             return False
         return True
 
@@ -245,7 +271,9 @@ class OpenmesWorkOrder(models.Model):
         diff = self.produced_qty - self.planned_qty
         over = diff > 0
         summary = (
-            self.env._("OpenMES: over-production") if over else self.env._("OpenMES: under-production")
+            self.env._("OpenMES: over-production")
+            if over
+            else self.env._("OpenMES: under-production")
         )
         text = self.env._(
             "OpenMES finished work order %(order)s with %(produced)s %(uom)s instead of %(planned)s "
@@ -298,7 +326,9 @@ class OpenmesWorkOrder(models.Model):
             # Marked before scheduling: an activity marked done is deleted, so
             # only this field keeps a retry from creating it again.
             self.serial_activity_scheduled = True
-            self._openmes_schedule_attention(lambda record: record._openmes_serial_close_texts())
+            self._openmes_schedule_attention(
+                lambda record: record._openmes_serial_close_texts()
+            )
 
     # ── Hooks into the pull ──────────────────────────────────────────────────
 
@@ -320,7 +350,9 @@ class OpenmesWorkOrder(models.Model):
             # Marked before scheduling: an activity marked done is deleted, so
             # only this field keeps the next pull from creating it again.
             self.attention_change_request_id = self.change_request_id
-            self._openmes_schedule_attention(lambda record: record._openmes_rejection_texts(row))
+            self._openmes_schedule_attention(
+                lambda record: record._openmes_rejection_texts(row)
+            )
         return result
 
     def _openmes_apply_status(self, row):
@@ -338,9 +370,13 @@ class OpenmesWorkOrder(models.Model):
             and self.mes_status == "DONE"
             and not self.done_activity_scheduled
             and float_compare(
-                self.produced_qty, self.planned_qty, precision_rounding=self.product_id.uom_id.rounding or 0.01
+                self.produced_qty,
+                self.planned_qty,
+                precision_rounding=self.product_id.uom_id.rounding or 0.01,
             )
         ):
             self.done_activity_scheduled = True
-            self._openmes_schedule_attention(lambda record: record._openmes_production_texts())
+            self._openmes_schedule_attention(
+                lambda record: record._openmes_production_texts()
+            )
         return result

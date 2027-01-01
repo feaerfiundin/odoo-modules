@@ -25,7 +25,11 @@ from .openmes_client import CONCURRENCY_ERRORS, WEBHOOK_TOLERANCE
 _logger = logging.getLogger(__name__)
 
 DELIVERY_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
-WORK_ORDER_EVENTS = ("work_order.created", "work_order.status_changed", "work_order.progress")
+WORK_ORDER_EVENTS = (
+    "work_order.created",
+    "work_order.status_changed",
+    "work_order.progress",
+)
 # Events this module acts on; every other one is acknowledged and dropped.
 HANDLED_EVENTS = WORK_ORDER_EVENTS + ("stock_document.posted", "quality_issue.created")
 
@@ -92,7 +96,9 @@ class OpenmesWebhookEvent(models.Model):
     attempt_count = fields.Integer("Attempts", readonly=True)
     next_attempt_at = fields.Datetime("Next Attempt", readonly=True)
     last_error = fields.Text(readonly=True)
-    received_at = fields.Datetime(required=True, readonly=True, default=fields.Datetime.now, index=True)
+    received_at = fields.Datetime(
+        required=True, readonly=True, default=fields.Datetime.now, index=True
+    )
     processed_at = fields.Datetime(readonly=True)
 
     _sql_constraints = [
@@ -123,7 +129,10 @@ class OpenmesWebhookEvent(models.Model):
                  ones stay until they are dealt with
         """
         self.sudo().search(
-            [("state", "=", "done"), ("received_at", "<", fields.Datetime.now() - EVENT_DONE_TTL)]
+            [
+                ("state", "=", "done"),
+                ("received_at", "<", fields.Datetime.now() - EVENT_DONE_TTL),
+            ]
         ).unlink()
 
     # ── Actions ──────────────────────────────────────────────────────────────
@@ -135,10 +144,19 @@ class OpenmesWebhookEvent(models.Model):
         Return: True
         """
         if not self.env.user.has_group("base.group_system"):
-            raise AccessError(_("Only an administrator can retry OpenMES webhook events."))
+            raise AccessError(
+                _("Only an administrator can retry OpenMES webhook events.")
+            )
         self.check_access("write")
         failed = self.filtered(lambda r: r.state == "error")
-        failed.write({"state": "pending", "attempt_count": 0, "next_attempt_at": False, "last_error": False})
+        failed.write(
+            {
+                "state": "pending",
+                "attempt_count": 0,
+                "next_attempt_at": False,
+                "last_error": False,
+            }
+        )
         if failed:
             self._openmes_cron()._trigger()
 
@@ -172,7 +190,9 @@ class OpenmesWebhookEvent(models.Model):
                  a slow or failing event never rolls back the ones before it
         """
         Document = self.env["openmes.stock.document"]
-        events = self.sudo().search(self._openmes_due_domain(), order="id", limit=EVENT_BATCH)
+        events = self.sudo().search(
+            self._openmes_due_domain(), order="id", limit=EVENT_BATCH
+        )
         done = 0
         for event in events:
             outcome = event._openmes_process()
@@ -180,15 +200,27 @@ class OpenmesWebhookEvent(models.Model):
             if outcome == "transient":
                 # Stop here: the next events may be about the same order and
                 # must not overtake this one.
-                self._openmes_cron()._trigger(fields.Datetime.now() + TRANSIENT_RETRY_DELAY)
+                self._openmes_cron()._trigger(
+                    fields.Datetime.now() + TRANSIENT_RETRY_DELAY
+                )
                 return
             done += 1
-        retry_at = self.sudo().search(
-            [("state", "=", "pending"), ("next_attempt_at", "!=", False)], order="next_attempt_at", limit=1
-        ).next_attempt_at
+        retry_at = (
+            self.sudo()
+            .search(
+                [("state", "=", "pending"), ("next_attempt_at", "!=", False)],
+                order="next_attempt_at",
+                limit=1,
+            )
+            .next_attempt_at
+        )
         if retry_at:
             self._openmes_cron()._trigger(retry_at)
-        remaining = self.sudo().search_count(self._openmes_due_domain()) if len(events) == EVENT_BATCH else 0
+        remaining = (
+            self.sudo().search_count(self._openmes_due_domain())
+            if len(events) == EVENT_BATCH
+            else 0
+        )
         self.env["ir.cron"]._notify_progress(done=done, remaining=remaining)
 
     def _openmes_process(self):
@@ -204,31 +236,49 @@ class OpenmesWebhookEvent(models.Model):
         now = fields.Datetime.now()
         if not company.openmes_enabled:
             # Disabled after the event was queued: nothing is applied any more.
-            event.write({"state": "done", "result": "ignored", "processed_at": now, "last_error": False})
+            event.write(
+                {
+                    "state": "done",
+                    "result": "ignored",
+                    "processed_at": now,
+                    "last_error": False,
+                }
+            )
             return "ok"
         try:
             with self.env.cr.savepoint():
-                handled = self.env["openmes.webhook"].with_company(company)._openmes_dispatch(
-                    event.event, event.payload or {}, company
+                handled = (
+                    self.env["openmes.webhook"]
+                    .with_company(company)
+                    ._openmes_dispatch(event.event, event.payload or {}, company)
                 )
                 self.env.flush_all()
         except (*CONCURRENCY_ERRORS, WorkOrderBusy):
             self.env.invalidate_all()
             # Ids only: the payload may name a customer.
-            _logger.info("OpenMES webhook event %s waits for another transaction; retried shortly", event.id)
+            _logger.info(
+                "OpenMES webhook event %s waits for another transaction; retried shortly",
+                event.id,
+            )
             return "transient"
         except (ValueError, TypeError, OverflowError):
             # Signed but malformed values (e.g. a non-numeric quantity): the
             # same every time, so no point in trying again.
             self.env.invalidate_all()
-            _logger.warning("OpenMES webhook event %s (%s) carried invalid values", event.id, event.event)
-            event.write({
-                "state": "error",
-                "attempt_count": event.attempt_count + 1,
-                "next_attempt_at": False,
-                "last_error": _("The event carried invalid values."),
-                "processed_at": now,
-            })
+            _logger.warning(
+                "OpenMES webhook event %s (%s) carried invalid values",
+                event.id,
+                event.event,
+            )
+            event.write(
+                {
+                    "state": "error",
+                    "attempt_count": event.attempt_count + 1,
+                    "next_attempt_at": False,
+                    "last_error": _("The event carried invalid values."),
+                    "processed_at": now,
+                }
+            )
             return "ok"
         except Exception as exc:
             self.env.invalidate_all()
@@ -236,25 +286,31 @@ class OpenmesWebhookEvent(models.Model):
                 message = str(exc.args[0]) if exc.args else str(exc)
             else:
                 # Details (never the payload) go to the server log only.
-                _logger.exception("OpenMES webhook event %s (%s) failed", event.id, event.event)
+                _logger.exception(
+                    "OpenMES webhook event %s (%s) failed", event.id, event.event
+                )
                 message = _("Unexpected error; see the server log.")
             attempts = event.attempt_count + 1
             failed = attempts >= MAX_EVENT_ATTEMPTS
-            event.write({
-                "state": "error" if failed else "pending",
-                "attempt_count": attempts,
-                "next_attempt_at": False if failed else now + EVENT_RETRY_DELAY,
-                "last_error": message,
-                "processed_at": now if failed else False,
-            })
+            event.write(
+                {
+                    "state": "error" if failed else "pending",
+                    "attempt_count": attempts,
+                    "next_attempt_at": False if failed else now + EVENT_RETRY_DELAY,
+                    "last_error": message,
+                    "processed_at": now if failed else False,
+                }
+            )
             return "ok"
-        event.write({
-            "state": "done",
-            "result": "processed" if handled else "ignored",
-            "processed_at": now,
-            "next_attempt_at": False,
-            "last_error": False,
-        })
+        event.write(
+            {
+                "state": "done",
+                "result": "processed" if handled else "ignored",
+                "processed_at": now,
+                "next_attempt_at": False,
+                "last_error": False,
+            }
+        )
         return "ok"
 
 
@@ -287,15 +343,24 @@ class OpenmesWebhook(models.AbstractModel):
             raise WebhookRejected("malformed timestamp")
         if abs(time.time() - int(timestamp)) > WEBHOOK_TOLERANCE:
             raise WebhookRejected("timestamp outside the tolerance")
-        companies = self.env["res.company"].sudo().search([("openmes_webhook_secret", "!=", False)], order="id")
+        companies = (
+            self.env["res.company"]
+            .sudo()
+            .search([("openmes_webhook_secret", "!=", False)], order="id")
+        )
         if not companies:
             raise WebhookRejected("no webhook registered")
         signed = signature.encode("utf-8", "replace")
         company = None
         for candidate in companies:
-            expected = "sha256=" + hmac.new(
-                candidate.openmes_webhook_secret.encode(), timestamp.encode() + b"." + raw_body, hashlib.sha256
-            ).hexdigest()
+            expected = (
+                "sha256="
+                + hmac.new(
+                    candidate.openmes_webhook_secret.encode(),
+                    timestamp.encode() + b"." + raw_body,
+                    hashlib.sha256,
+                ).hexdigest()
+            )
             # Every secret is checked, so the time does not tell which matched.
             if hmac.compare_digest(expected.encode(), signed) and company is None:
                 company = candidate
@@ -312,9 +377,14 @@ class OpenmesWebhook(models.AbstractModel):
                     company  - res.company
         Return: Boolean
         """
-        return bool(self.env["openmes.webhook.event"].sudo().search_count(
-            [("delivery_id", "=", delivery), ("company_id", "=", company.id)], limit=1
-        ))
+        return bool(
+            self.env["openmes.webhook.event"]
+            .sudo()
+            .search_count(
+                [("delivery_id", "=", delivery), ("company_id", "=", company.id)],
+                limit=1,
+            )
+        )
 
     # ── Processing ───────────────────────────────────────────────────────────
 
@@ -354,13 +424,17 @@ class OpenmesWebhook(models.AbstractModel):
             with self.env.cr.savepoint():
                 # Two copies at the same moment: the second waits here for the
                 # first one and then fails the unique constraint.
-                self.env["openmes.webhook.event"].sudo().create({
-                    "company_id": company.id,
-                    "event": event,
-                    "delivery_id": delivery,
-                    "order_no": str(order_no)[:255] if order_no not in (None, "") else False,
-                    "payload": data,
-                })
+                self.env["openmes.webhook.event"].sudo().create(
+                    {
+                        "company_id": company.id,
+                        "event": event,
+                        "delivery_id": delivery,
+                        "order_no": str(order_no)[:255]
+                        if order_no not in (None, "")
+                        else False,
+                        "payload": data,
+                    }
+                )
                 self.env["openmes.webhook.event"].flush_model()
         except psycopg2.errors.UniqueViolation:
             return 200, {"status": "duplicate"}
@@ -390,7 +464,9 @@ class OpenmesWebhook(models.AbstractModel):
         if event == "stock_document.posted":
             # Nothing from the payload is booked: the cron fetches the documents
             # from OpenMES itself, books them and acknowledges them.
-            self.env.ref("openmes_connector.ir_cron_openmes_stock_documents").sudo()._trigger()
+            self.env.ref(
+                "openmes_connector.ir_cron_openmes_stock_documents"
+            ).sudo()._trigger()
             return True
         if event == "quality_issue.created":
             return self._openmes_note_quality_issue(data, company)
@@ -408,8 +484,10 @@ class OpenmesWebhook(models.AbstractModel):
         """
         if not isinstance(order_no, str) or not order_no or len(order_no) > 255:
             return self.env["openmes.work.order"]
-        return self.env["openmes.work.order"].sudo().search(
-            [("name", "=", order_no), ("company_id", "=", company.id)], limit=1
+        return (
+            self.env["openmes.work.order"]
+            .sudo()
+            .search([("name", "=", order_no), ("company_id", "=", company.id)], limit=1)
         )
 
     @api.model

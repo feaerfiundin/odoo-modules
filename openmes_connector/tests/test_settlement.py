@@ -32,7 +32,10 @@ def _settlement_data(**overrides):
                 "lots": [{"lot_number": "LOT-2026-0815", "quantity": 250}],
             }
         ],
-        "scrap": {"total_qty": 20, "entries": [{"quantity": 20, "reason": None, "step": None}]},
+        "scrap": {
+            "total_qty": 20,
+            "entries": [{"quantity": 20, "reason": None, "step": None}],
+        },
         "costs": {
             "currency": "PLN",
             "mixed_currency": False,
@@ -65,9 +68,15 @@ class TestSettlement(OpenmesCase):
                  cron
         """
         super().setUpClass()
-        cls.salesman = new_test_user(cls.env, "om_settle_salesman", groups="sales_team.group_sale_salesman")
-        cls.sale_manager = new_test_user(cls.env, "om_settle_sale_manager", groups="sales_team.group_sale_manager")
-        cls.mrp_user = new_test_user(cls.env, "om_settle_mrp_user", groups="mrp.group_mrp_user")
+        cls.salesman = new_test_user(
+            cls.env, "om_settle_salesman", groups="sales_team.group_sale_salesman"
+        )
+        cls.sale_manager = new_test_user(
+            cls.env, "om_settle_sale_manager", groups="sales_team.group_sale_manager"
+        )
+        cls.mrp_user = new_test_user(
+            cls.env, "om_settle_mrp_user", groups="mrp.group_mrp_user"
+        )
         cls.pln = cls.env.ref("base.PLN")
         cls.pln.active = True
         cls.eur = cls.env.ref("base.EUR")
@@ -86,10 +95,15 @@ class TestSettlement(OpenmesCase):
         order.user_id = self.salesman
         order.action_confirm()
         work_order = order.openmes_work_order_ids
-        work_order.write({
-            "state": "sent", "mes_id": 77, "mes_status": "IN_PROGRESS", "mes_planned_qty": qty,
-            "sent_date": "2026-11-01 08:00:00",
-        })
+        work_order.write(
+            {
+                "state": "sent",
+                "mes_id": 77,
+                "mes_status": "IN_PROGRESS",
+                "mes_planned_qty": qty,
+                "sent_date": "2026-11-01 08:00:00",
+            }
+        )
         return work_order
 
     def _done_row(self, work_order, updated="2026-11-02T11:30:00+00:00"):
@@ -99,9 +113,15 @@ class TestSettlement(OpenmesCase):
                     updated    - updated_at
         Return: Dict
         """
-        return {"order_no": work_order.name, "id": work_order.mes_id, "status": "DONE",
-                "produced_qty": work_order.planned_qty, "planned_qty": work_order.planned_qty,
-                "completed_at": "2026-11-02T11:30:00+00:00", "updated_at": updated}
+        return {
+            "order_no": work_order.name,
+            "id": work_order.mes_id,
+            "status": "DONE",
+            "produced_qty": work_order.planned_qty,
+            "planned_qty": work_order.planned_qty,
+            "completed_at": "2026-11-02T11:30:00+00:00",
+            "updated_at": updated,
+        }
 
     def _done(self, work_order):
         """
@@ -127,14 +147,18 @@ class TestSettlement(OpenmesCase):
         Parameters: record - record with a chatter
         Return: mail.message
         """
-        return record.message_ids.filtered(lambda m: "Settlement of OpenMES work order" in (m.body or ""))
+        return record.message_ids.filtered(
+            lambda m: "Settlement of OpenMES work order" in (m.body or "")
+        )
 
     def _triggers(self):
         """
         Summary: Number of triggers of the settlement cron
         Return: Integer
         """
-        return self.env["ir.cron.trigger"].search_count([("cron_id", "=", self.cron.id)])
+        return self.env["ir.cron.trigger"].search_count(
+            [("cron_id", "=", self.cron.id)]
+        )
 
     # ── Marking pending ──────────────────────────────────────────────────────
 
@@ -148,7 +172,9 @@ class TestSettlement(OpenmesCase):
         self.assertEqual(work_order.mes_status, "DONE")
         self.assertEqual(work_order.settlement_state, "pending")
         self.assertEqual(work_order.settlement_attempts, 0)
-        self.assertGreater(self._triggers(), triggers, "the settlement cron is triggered")
+        self.assertGreater(
+            self._triggers(), triggers, "the settlement cron is triggered"
+        )
 
     def test_done_from_webhook_marks_pending_without_http(self):
         """
@@ -168,7 +194,9 @@ class TestSettlement(OpenmesCase):
         """
         work_order = self._work_order()
         with self.mock_openmes():
-            work_order._openmes_apply_status(dict(self._done_row(work_order), status="PAUSED"))
+            work_order._openmes_apply_status(
+                dict(self._done_row(work_order), status="PAUSED")
+            )
         self.assertFalse(work_order.settlement_state)
 
     # ── Fetching ─────────────────────────────────────────────────────────────
@@ -183,8 +211,13 @@ class TestSettlement(OpenmesCase):
         self.assertEqual(len(calls), 1)
         call = calls[0]
         self.assertEqual(call["method"], "GET")
-        self.assertTrue(call["url"].endswith("/api/v1/erp/work-orders/" + work_order.name), call["url"])
-        self.assertEqual(call["params"], {"by": "order_no", "include": "consumption,scrap,costs"})
+        self.assertTrue(
+            call["url"].endswith("/api/v1/erp/work-orders/" + work_order.name),
+            call["url"],
+        )
+        self.assertEqual(
+            call["params"], {"by": "order_no", "include": "consumption,scrap,costs"}
+        )
 
         self.assertEqual(work_order.settlement_state, "done")
         self.assertTrue(work_order.settlement_date)
@@ -197,11 +230,15 @@ class TestSettlement(OpenmesCase):
         self.assertFalse(work_order.settlement_mixed_currency)
         line = work_order.consumption_ids
         self.assertEqual(len(line), 1)
-        self.assertEqual((line.material_code, line.material_name, line.unit_of_measure),
-                         ("FLOUR-01", "Rye flour", "kg"))
+        self.assertEqual(
+            (line.material_code, line.material_name, line.unit_of_measure),
+            ("FLOUR-01", "Rye flour", "kg"),
+        )
         self.assertEqual(line.product_id, self.flour)
         self.assertEqual(line.lot_numbers, "LOT-2026-0815 (250)")
-        self.assertEqual((line.consumed_qty, line.scrap_qty, line.returned_qty), (241.5, 3.5, 5))
+        self.assertEqual(
+            (line.consumed_qty, line.scrap_qty, line.returned_qty), (241.5, 3.5, 5)
+        )
 
         messages = self._settlement_messages(work_order.sale_order_id)
         self.assertEqual(len(messages), 1)
@@ -218,7 +255,9 @@ class TestSettlement(OpenmesCase):
         work_order.name = "ODOO/S00042/1"
         self._done(work_order)
         calls = self._cron(_settlement_body())
-        self.assertTrue(calls[0]["url"].endswith("/work-orders/ODOO%2FS00042%2F1"), calls[0]["url"])
+        self.assertTrue(
+            calls[0]["url"].endswith("/work-orders/ODOO%2FS00042%2F1"), calls[0]["url"]
+        )
         self.assertEqual(work_order.settlement_state, "done")
 
     def test_unknown_material_has_no_product(self):
@@ -227,13 +266,24 @@ class TestSettlement(OpenmesCase):
         """
         work_order = self._work_order()
         self._done(work_order)
-        consumption = [{"material_code": "SALT", "material_name": "Salt", "unit_of_measure": "g",
-                        "consumed_qty": 10, "scrap_qty": None, "returned_qty": None, "lots": []}]
+        consumption = [
+            {
+                "material_code": "SALT",
+                "material_name": "Salt",
+                "unit_of_measure": "g",
+                "consumed_qty": 10,
+                "scrap_qty": None,
+                "returned_qty": None,
+                "lots": [],
+            }
+        ]
         self._cron(_settlement_body(consumption=consumption))
         line = work_order.consumption_ids
         self.assertFalse(line.product_id)
         self.assertFalse(line.lot_numbers)
-        self.assertEqual((line.consumed_qty, line.scrap_qty, line.returned_qty), (10, 0, 0))
+        self.assertEqual(
+            (line.consumed_qty, line.scrap_qty, line.returned_qty), (10, 0, 0)
+        )
 
     def test_materials_are_matched_in_one_search(self):
         # One code names one product, one code two products, one code none.
@@ -241,11 +291,16 @@ class TestSettlement(OpenmesCase):
         Summary: Check: materials are matched in one search
         """
         for name in ("Salt A", "Salt B"):
-            self.env["product.product"].create({"name": name, "default_code": "SALT-01"})
+            self.env["product.product"].create(
+                {"name": name, "default_code": "SALT-01"}
+            )
         work_order = self._work_order()
         self._done(work_order)
         row = {"unit_of_measure": "kg", "consumed_qty": 1, "lots": []}
-        consumption = [dict(row, material_code=code, material_name=code) for code in ("FLOUR-01", "SALT-01", "NOPE")]
+        consumption = [
+            dict(row, material_code=code, material_name=code)
+            for code in ("FLOUR-01", "SALT-01", "NOPE")
+        ]
         Product = type(self.env["product.product"])
         search = Product.search_fetch
         searches = []
@@ -259,35 +314,65 @@ class TestSettlement(OpenmesCase):
                         kwargs  - other arguments
             Return: The result of the original search
             """
-            if any(isinstance(term, (list, tuple)) and term[0] == "default_code" for term in domain):
+            if any(
+                isinstance(term, (list, tuple)) and term[0] == "default_code"
+                for term in domain
+            ):
                 searches.append(domain)
             return search(records, domain, *args, **kwargs)
 
         with patch.object(Product, "search_fetch", spy):
             self._cron(_settlement_body(consumption=consumption))
-        self.assertEqual(len(searches), 1, "one product search for every consumption line")
-        lines = {line.material_code: line.product_id for line in work_order.consumption_ids}
-        self.assertEqual(lines, {"FLOUR-01": self.flour, "SALT-01": self.env["product.product"],
-                                 "NOPE": self.env["product.product"]})
+        self.assertEqual(
+            len(searches), 1, "one product search for every consumption line"
+        )
+        lines = {
+            line.material_code: line.product_id for line in work_order.consumption_ids
+        }
+        self.assertEqual(
+            lines,
+            {
+                "FLOUR-01": self.flour,
+                "SALT-01": self.env["product.product"],
+                "NOPE": self.env["product.product"],
+            },
+        )
 
     def test_summary_is_posted_on_the_manufacturing_order(self):
         """
         Summary: Check: summary is posted on the manufacturing order
         """
         self._configure(order_source="manufacturing_orders")
-        bun = self.env["product.product"].create({
-            "name": "Bun", "default_code": "BUN-01", "is_storable": True, "openmes_manufacture": True,
-        })
-        self.env["mrp.bom"].create({
-            "product_tmpl_id": bun.product_tmpl_id.id,
-            "product_qty": 10,
-            "bom_line_ids": [(0, 0, {"product_id": self.flour.id, "product_qty": 1})],
-        })
-        production = self.env["mrp.production"].create({"product_id": bun.id, "product_qty": 10})
+        bun = self.env["product.product"].create(
+            {
+                "name": "Bun",
+                "default_code": "BUN-01",
+                "is_storable": True,
+                "openmes_manufacture": True,
+            }
+        )
+        self.env["mrp.bom"].create(
+            {
+                "product_tmpl_id": bun.product_tmpl_id.id,
+                "product_qty": 10,
+                "bom_line_ids": [
+                    (0, 0, {"product_id": self.flour.id, "product_qty": 1})
+                ],
+            }
+        )
+        production = self.env["mrp.production"].create(
+            {"product_id": bun.id, "product_qty": 10}
+        )
         production.action_confirm()
         work_order = production.openmes_work_order_ids
-        work_order.write({"state": "sent", "mes_id": 78, "mes_status": "IN_PROGRESS",
-                          "sent_date": "2026-11-01 08:00:00"})
+        work_order.write(
+            {
+                "state": "sent",
+                "mes_id": 78,
+                "mes_status": "IN_PROGRESS",
+                "sent_date": "2026-11-01 08:00:00",
+            }
+        )
         self._done(work_order)
         self.assertEqual(production.state, "done")
         self.assertEqual(work_order.settlement_state, "pending")
@@ -307,9 +392,12 @@ class TestSettlement(OpenmesCase):
         # The cron again, the same DONE from the pull and from a webhook.
         self._cron()
         with self.mock_openmes():
-            work_order._openmes_apply_status(self._done_row(work_order, "2026-11-02T12:00:00+00:00"))
+            work_order._openmes_apply_status(
+                self._done_row(work_order, "2026-11-02T12:00:00+00:00")
+            )
             self.env["openmes.webhook"]._openmes_dispatch(
-                "work_order.status_changed", self._done_row(work_order, "2026-11-02T12:30:00+00:00")
+                "work_order.status_changed",
+                self._done_row(work_order, "2026-11-02T12:30:00+00:00"),
             )
         self.assertEqual(work_order.settlement_state, "done")
         self._cron()
@@ -377,7 +465,9 @@ class TestSettlement(OpenmesCase):
         self._cron()  # no call any more
         self.assertEqual(work_order.settlement_state, "error")
         with self.mock_openmes(_settlement_body()):
-            action = work_order.with_user(self.sale_manager).action_openmes_fetch_settlement()
+            action = work_order.with_user(
+                self.sale_manager
+            ).action_openmes_fetch_settlement()
         self.assertEqual(action["params"]["type"], "success")
         self.assertEqual(work_order.settlement_state, "done")
 
@@ -388,7 +478,9 @@ class TestSettlement(OpenmesCase):
         work_order = self._work_order()
         self._done(work_order)
         with self.mock_openmes(FakeResponse(500, None)):
-            action = work_order.with_user(self.sale_manager).action_openmes_fetch_settlement()
+            action = work_order.with_user(
+                self.sale_manager
+            ).action_openmes_fetch_settlement()
         self.assertEqual(action["params"]["type"], "warning")
         self.assertEqual(work_order.settlement_state, "error")
 
@@ -409,17 +501,26 @@ class TestSettlement(OpenmesCase):
         """
         work_order = self._work_order()
         self._done(work_order)
-        self._cron(_settlement_body(
-            consumption=[],
-            scrap={"total_qty": 0, "entries": []},
-            costs={"currency": "PLN", "mixed_currency": False, "total_cost": 0, "cost_per_unit": None},
-        ))
+        self._cron(
+            _settlement_body(
+                consumption=[],
+                scrap={"total_qty": 0, "entries": []},
+                costs={
+                    "currency": "PLN",
+                    "mixed_currency": False,
+                    "total_cost": 0,
+                    "cost_per_unit": None,
+                },
+            )
+        )
         self.assertEqual(work_order.settlement_state, "done")
         self.assertFalse(work_order.consumption_ids)
         self.assertEqual(work_order.scrap_qty, 0)
         self.assertEqual(work_order.settlement_total_cost, 0)
         self.assertEqual(work_order.settlement_cost_per_unit, 0)
-        self.assertIn("0 material(s)", self._settlement_messages(work_order.sale_order_id).body)
+        self.assertIn(
+            "0 material(s)", self._settlement_messages(work_order.sale_order_id).body
+        )
 
     def test_old_openmes_without_sections(self):
         """
@@ -427,8 +528,11 @@ class TestSettlement(OpenmesCase):
         """
         work_order = self._work_order()
         self._done(work_order)
-        data = {key: value for key, value in _settlement_data().items()
-                if key not in ("consumption", "scrap", "costs")}
+        data = {
+            key: value
+            for key, value in _settlement_data().items()
+            if key not in ("consumption", "scrap", "costs")
+        }
         self._cron(FakeResponse(200, {"data": data}))
         self.assertEqual(work_order.settlement_state, "error")
         self.assertIn("did not return settlement data", work_order.settlement_error)
@@ -528,11 +632,20 @@ class TestSettlement(OpenmesCase):
         self._done(work_order)
         self._cron(_settlement_body())
         company_b = self.env["res.company"].create({"name": "Bakery B"})
-        user_b = new_test_user(self.env, "om_settle_user_b", groups="sales_team.group_sale_salesman",
-                               company_id=company_b.id, company_ids=[(6, 0, company_b.ids)])
+        user_b = new_test_user(
+            self.env,
+            "om_settle_user_b",
+            groups="sales_team.group_sale_salesman",
+            company_id=company_b.id,
+            company_ids=[(6, 0, company_b.ids)],
+        )
         Consumption = self.env["openmes.work.order.consumption"].with_user(user_b)
         self.assertFalse(Consumption.search([("work_order_id", "=", work_order.id)]))
-        self.assertTrue(self.env["openmes.work.order.consumption"].search([("work_order_id", "=", work_order.id)]))
+        self.assertTrue(
+            self.env["openmes.work.order.consumption"].search(
+                [("work_order_id", "=", work_order.id)]
+            )
+        )
 
     def test_disabled_integration_does_nothing(self):
         """

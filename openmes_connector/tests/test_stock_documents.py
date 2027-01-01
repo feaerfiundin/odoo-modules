@@ -20,20 +20,31 @@ class TestStockDocuments(OpenmesCase):
                  and a bun manufactured in OpenMES
         """
         super().setUpClass()
-        cls.warehouse = cls.env["stock.warehouse"].search([("company_id", "=", cls.env.company.id)], limit=1)
+        cls.warehouse = cls.env["stock.warehouse"].search(
+            [("company_id", "=", cls.env.company.id)], limit=1
+        )
         cls.warehouse.openmes_code = "0100"
         cls.stock = cls.warehouse.lot_stock_id
         cls.production_location = cls.flour.property_stock_production
         cls.Document = cls.env["openmes.stock.document"]
         # Flour only: an MO of buns closes without lots.
-        cls.bun = cls.env["product.product"].create({
-            "name": "Bun", "default_code": "BUN-01", "is_storable": True, "openmes_manufacture": True,
-        })
-        cls.env["mrp.bom"].create({
-            "product_tmpl_id": cls.bun.product_tmpl_id.id,
-            "product_qty": 10,
-            "bom_line_ids": [(0, 0, {"product_id": cls.flour.id, "product_qty": 1})],
-        })
+        cls.bun = cls.env["product.product"].create(
+            {
+                "name": "Bun",
+                "default_code": "BUN-01",
+                "is_storable": True,
+                "openmes_manufacture": True,
+            }
+        )
+        cls.env["mrp.bom"].create(
+            {
+                "product_tmpl_id": cls.bun.product_tmpl_id.id,
+                "product_qty": 10,
+                "bom_line_ids": [
+                    (0, 0, {"product_id": cls.flour.id, "product_qty": 1})
+                ],
+            }
+        )
 
     # ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -58,7 +69,9 @@ class TestStockDocuments(OpenmesCase):
         }
 
     @staticmethod
-    def _doc(mes_id, doc_type, lines, wh="RAW-1", erp="0100", work_order_no=None, number=None):
+    def _doc(
+        mes_id, doc_type, lines, wh="RAW-1", erp="0100", work_order_no=None, number=None
+    ):
         """
         Summary: Posted OpenMES stock document
         Parameters: mes_id        - id
@@ -75,7 +88,9 @@ class TestStockDocuments(OpenmesCase):
             "document_no": number or f"DOC/2026/{mes_id:04d}",
             "type": doc_type,
             "status": "posted",
-            "direction": "out" if doc_type in ("material_issue", "product_issue") else "in",
+            "direction": "out"
+            if doc_type in ("material_issue", "product_issue")
+            else "in",
             "warehouse_code": wh,
             "warehouse_erp_code": erp,
             "work_order_no": work_order_no,
@@ -93,7 +108,13 @@ class TestStockDocuments(OpenmesCase):
                     next_cursor - cursor of the next page
         Return: FakeResponse
         """
-        return FakeResponse(200, {"data": docs, "meta": {"next_cursor": next_cursor, "has_more": bool(next_cursor)}})
+        return FakeResponse(
+            200,
+            {
+                "data": docs,
+                "meta": {"next_cursor": next_cursor, "has_more": bool(next_cursor)},
+            },
+        )
 
     @staticmethod
     def _ack(status=200):
@@ -102,7 +123,9 @@ class TestStockDocuments(OpenmesCase):
         Parameters: status - HTTP status
         Return: FakeResponse
         """
-        return FakeResponse(status, {"data": {"id": 1}} if status < 300 else {"message": "error"})
+        return FakeResponse(
+            status, {"data": {"id": 1}} if status < 300 else {"message": "error"}
+        )
 
     def _run(self):
         """
@@ -119,7 +142,10 @@ class TestStockDocuments(OpenmesCase):
                     location - stock.location, the warehouse stock by default
         Return: Float
         """
-        domain = [("product_id", "=", product.id), ("location_id", "child_of", (location or self.stock).id)]
+        domain = [
+            ("product_id", "=", product.id),
+            ("location_id", "child_of", (location or self.stock).id),
+        ]
         if lot is not None:
             domain.append(("lot_id", "=", lot.id))
         return sum(self.env["stock.quant"].search(domain).mapped("quantity"))
@@ -148,14 +174,24 @@ class TestStockDocuments(OpenmesCase):
                     qty  - quantity
         Return: Tuple (mrp.production, openmes.work.order)
         """
-        production = self.env["mrp.production"].create({
-            "product_id": self.bun.id, "product_qty": qty, "product_uom_id": self.bun.uom_id.id,
-        })
+        production = self.env["mrp.production"].create(
+            {
+                "product_id": self.bun.id,
+                "product_qty": qty,
+                "product_uom_id": self.bun.uom_id.id,
+            }
+        )
         production.action_confirm()
-        work_order = self.env["openmes.work.order"].create({
-            "name": name, "source_type": "production", "production_id": production.id,
-            "product_id": self.bun.id, "planned_qty": qty, "state": "sent",
-        })
+        work_order = self.env["openmes.work.order"].create(
+            {
+                "name": name,
+                "source_type": "production",
+                "production_id": production.id,
+                "product_id": self.bun.id,
+                "planned_qty": qty,
+                "state": "sent",
+            }
+        )
         return production, work_order
 
     def _mark_done(self, production):
@@ -175,10 +211,15 @@ class TestStockDocuments(OpenmesCase):
         Summary: Check: material issue with new lot
         """
         self.env["stock.quant"]._update_available_quantity(self.flour, self.stock, 10)
-        doc = self._doc(3, "material_issue", [
-            self._line("YEAST-01", 2, "kg", lot="L-1"),
-            self._line("FLOUR-01", 4, "kg"),
-        ], number="MI/2026/0001")
+        doc = self._doc(
+            3,
+            "material_issue",
+            [
+                self._line("YEAST-01", 2, "kg", lot="L-1"),
+                self._line("FLOUR-01", 4, "kg"),
+            ],
+            number="MI/2026/0001",
+        )
         with self.mock_openmes(self._page([doc]), self._ack()) as calls:
             log, read = self._run()
 
@@ -199,22 +240,53 @@ class TestStockDocuments(OpenmesCase):
         self.assertEqual(set(document.move_ids.mapped("state")), {"done"})
         self.assertEqual(document.move_ids.location_id, self.stock)
         self.assertEqual(document.move_ids.location_dest_id.usage, "production")
-        self.assertEqual(set(document.move_ids.mapped("reference")), {"OpenMES MI/2026/0001"})
-        lot = self.env["stock.lot"].search([("name", "=", "L-1"), ("product_id", "=", self.yeast.id)])
+        self.assertEqual(
+            set(document.move_ids.mapped("reference")), {"OpenMES MI/2026/0001"}
+        )
+        lot = self.env["stock.lot"].search(
+            [("name", "=", "L-1"), ("product_id", "=", self.yeast.id)]
+        )
         self.assertTrue(lot, "the lot is created for a tracked product")
-        self.assertEqual(document.move_ids.move_line_ids.filtered(lambda l: l.product_id == self.yeast).lot_id, lot)
+        self.assertEqual(
+            document.move_ids.move_line_ids.filtered(
+                lambda l: l.product_id == self.yeast
+            ).lot_id,
+            lot,
+        )
         self.assertEqual(self._on_hand(self.flour), 6)
-        self.assertEqual(self._on_hand(self.yeast, lot), -2, "MES consumed it physically; quants may go negative")
-        self.assertEqual((log.operation, log.state, log.sent_count, log.imported_count, log.updated_count),
-                         ("stock_documents", "success", 1, 1, 1))
+        self.assertEqual(
+            self._on_hand(self.yeast, lot),
+            -2,
+            "MES consumed it physically; quants may go negative",
+        )
+        self.assertEqual(
+            (
+                log.operation,
+                log.state,
+                log.sent_count,
+                log.imported_count,
+                log.updated_count,
+            ),
+            ("stock_documents", "success", 1, 1, 1),
+        )
 
     def test_product_receipt_reuses_existing_lot(self):
         """
         Summary: Check: product receipt reuses existing lot
         """
         self.bread.tracking = "lot"
-        lot = self.env["stock.lot"].create({"name": "B-7", "product_id": self.bread.id, "company_id": self.env.company.id})
-        doc = self._doc(4, "product_receipt", [self._line("BREAD-01", 12, "pcs", lot="B-7", product=True)])
+        lot = self.env["stock.lot"].create(
+            {
+                "name": "B-7",
+                "product_id": self.bread.id,
+                "company_id": self.env.company.id,
+            }
+        )
+        doc = self._doc(
+            4,
+            "product_receipt",
+            [self._line("BREAD-01", 12, "pcs", lot="B-7", product=True)],
+        )
         with self.mock_openmes(self._page([doc]), self._ack()):
             self._run()
         document = self._document(4)
@@ -231,16 +303,29 @@ class TestStockDocuments(OpenmesCase):
                     qty     - quantity
         Return: stock.picking
         """
-        picking = self.env["stock.picking"].create({
-            "picking_type_id": self.warehouse.out_type_id.id,
-            "location_id": self.stock.id,
-            "location_dest_id": self.env.ref("stock.stock_location_customers").id,
-            "move_ids": [(0, 0, {
-                "name": product.name, "product_id": product.id, "product_uom_qty": qty,
-                "product_uom": product.uom_id.id, "location_id": self.stock.id,
+        picking = self.env["stock.picking"].create(
+            {
+                "picking_type_id": self.warehouse.out_type_id.id,
+                "location_id": self.stock.id,
                 "location_dest_id": self.env.ref("stock.stock_location_customers").id,
-            })],
-        })
+                "move_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "name": product.name,
+                            "product_id": product.id,
+                            "product_uom_qty": qty,
+                            "product_uom": product.uom_id.id,
+                            "location_id": self.stock.id,
+                            "location_dest_id": self.env.ref(
+                                "stock.stock_location_customers"
+                            ).id,
+                        },
+                    )
+                ],
+            }
+        )
         picking.action_confirm()
         self.assertEqual(picking.state, "confirmed", "nothing on hand yet")
         return picking
@@ -250,7 +335,9 @@ class TestStockDocuments(OpenmesCase):
         Summary: Check: product receipt reserves the waiting delivery
         """
         delivery = self._waiting_delivery(self.bread, 4)
-        doc = self._doc(42, "product_receipt", [self._line("BREAD-01", 4, "pcs", product=True)])
+        doc = self._doc(
+            42, "product_receipt", [self._line("BREAD-01", 4, "pcs", product=True)]
+        )
         with self.mock_openmes(self._page([doc]), self._ack()):
             self._run()
         self.assertEqual(self._document(42).state, "acked")
@@ -260,9 +347,13 @@ class TestStockDocuments(OpenmesCase):
         """
         Summary: Check: receipt respects no auto reserve
         """
-        self.env["ir.config_parameter"].sudo().set_param("stock.picking_no_auto_reserve", True)
+        self.env["ir.config_parameter"].sudo().set_param(
+            "stock.picking_no_auto_reserve", True
+        )
         delivery = self._waiting_delivery(self.bread, 4)
-        doc = self._doc(43, "product_receipt", [self._line("BREAD-01", 4, "pcs", product=True)])
+        doc = self._doc(
+            43, "product_receipt", [self._line("BREAD-01", 4, "pcs", product=True)]
+        )
         with self.mock_openmes(self._page([doc]), self._ack()):
             self._run()
         self.assertEqual(self._document(43).state, "acked")
@@ -275,7 +366,9 @@ class TestStockDocuments(OpenmesCase):
         self.env["stock.quant"]._update_available_quantity(self.bread, self.stock, 5)
         docs = [
             self._doc(5, "material_receipt", [self._line("FLOUR-01", 3, "kg")]),
-            self._doc(6, "product_issue", [self._line("BREAD-01", 2, "Units", product=True)]),
+            self._doc(
+                6, "product_issue", [self._line("BREAD-01", 2, "Units", product=True)]
+            ),
         ]
         with self.mock_openmes(self._page(docs), self._ack(), self._ack()):
             self._run()
@@ -292,7 +385,13 @@ class TestStockDocuments(OpenmesCase):
         Summary: Check: warehouse matched by code
         """
         self.warehouse.openmes_code = "RAW-1"
-        doc = self._doc(7, "material_receipt", [self._line("FLOUR-01", 1, "kg")], wh="RAW-1", erp=None)
+        doc = self._doc(
+            7,
+            "material_receipt",
+            [self._line("FLOUR-01", 1, "kg")],
+            wh="RAW-1",
+            erp=None,
+        )
         with self.mock_openmes(self._page([doc]), self._ack()):
             self._run()
         self.assertEqual(self._document(7).warehouse_id, self.warehouse)
@@ -302,7 +401,9 @@ class TestStockDocuments(OpenmesCase):
         """
         Summary: Check: unit alias is accepted
         """
-        doc = self._doc(8, "product_receipt", [self._line("BREAD-01", 4, "szt.", product=True)])
+        doc = self._doc(
+            8, "product_receipt", [self._line("BREAD-01", 4, "szt.", product=True)]
+        )
         with self.mock_openmes(self._page([doc]), self._ack()):
             self._run()
         self.assertEqual(self._document(8).state, "acked")
@@ -316,7 +417,11 @@ class TestStockDocuments(OpenmesCase):
         """
         self.env["res.lang"]._activate_lang("it_IT")
         self.bread.uom_id.with_context(lang="it_IT").name = "Unità di prova"
-        doc = self._doc(40, "product_receipt", [self._line("BREAD-01", 2, "Unità di prova", product=True)])
+        doc = self._doc(
+            40,
+            "product_receipt",
+            [self._line("BREAD-01", 2, "Unità di prova", product=True)],
+        )
         with self.mock_openmes(self._page([doc]), self._ack()):
             self.Document.with_context(lang="en_US")._openmes_sync_documents()
         self.assertEqual(self._document(40).state, "acked")
@@ -326,7 +431,9 @@ class TestStockDocuments(OpenmesCase):
         """
         Summary: Check: italian piece alias is accepted
         """
-        doc = self._doc(41, "product_receipt", [self._line("BREAD-01", 3, "pz", product=True)])
+        doc = self._doc(
+            41, "product_receipt", [self._line("BREAD-01", 3, "pz", product=True)]
+        )
         with self.mock_openmes(self._page([doc]), self._ack()):
             self._run()
         self.assertEqual(self._document(41).state, "acked")
@@ -338,7 +445,9 @@ class TestStockDocuments(OpenmesCase):
         """
         first = self._doc(9, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
         second = self._doc(10, "material_receipt", [self._line("FLOUR-01", 2, "kg")])
-        with self.mock_openmes(self._page([first], "c2"), self._page([second]), self._ack(), self._ack()) as calls:
+        with self.mock_openmes(
+            self._page([first], "c2"), self._page([second]), self._ack(), self._ack()
+        ) as calls:
             self._run()
         self.assertEqual([c["method"] for c in calls], ["GET", "GET", "POST", "POST"])
         self.assertEqual(calls[1]["params"]["cursor"], "c2")
@@ -365,7 +474,10 @@ class TestStockDocuments(OpenmesCase):
         # OpenMES lost the acknowledgement and returns the document again.
         with self.mock_openmes(self._page([doc]), self._ack()) as calls:
             self._run()
-        self.assertEqual([self._path(c) for c in calls], ["/stock-documents", "/stock-documents/12/ack"])
+        self.assertEqual(
+            [self._path(c) for c in calls],
+            ["/stock-documents", "/stock-documents/12/ack"],
+        )
         self.assertEqual(len(self._document(12).move_ids), 1)
         self.assertEqual(self._on_hand(self.flour), 5)
         # Nothing new: only the GET.
@@ -451,7 +563,9 @@ class TestStockDocuments(OpenmesCase):
         with self.mock_openmes(FakeResponse(200, None)) as calls:
             logs = self.env["openmes.sync"]._sync_all_stock()
         self.assertEqual(len(calls), 1, "no snapshot")
-        self.assertEqual(self._document(36).state, "error", "not given up as acknowledged elsewhere")
+        self.assertEqual(
+            self._document(36).state, "error", "not given up as acknowledged elsewhere"
+        )
         self.assertEqual(logs.mapped("state"), ["failed", "failed"])
 
     def test_backlog_read_failures(self):
@@ -485,32 +599,50 @@ class TestStockDocuments(OpenmesCase):
         Parameters: calls - list the commits are added to
         Return: Patcher
         """
+
         def commit(_model):
             """
             Summary: Record a commit
             Parameters: _model - ignored
             """
             calls.append({"method": "COMMIT", "url": "commit"})
-        return patch.object(type(self.Document), "_openmes_commit", autospec=True, side_effect=commit)
+
+        return patch.object(
+            type(self.Document), "_openmes_commit", autospec=True, side_effect=commit
+        )
 
     def test_bookings_are_committed_before_any_ack(self):
         """
         Summary: Check: bookings are committed before any ack
         """
         doc = self._doc(15, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
-        with self.mock_openmes(self._page([doc]), self._ack(), import_report(updated=4)) as calls, \
-                self._record_commits(calls):
+        with (
+            self.mock_openmes(
+                self._page([doc]), self._ack(), import_report(updated=4)
+            ) as calls,
+            self._record_commits(calls),
+        ):
             self.env["openmes.sync"]._sync_all_stock()
-        self.assertEqual([c["method"] for c in calls], ["GET", "COMMIT", "POST", "POST"])
+        self.assertEqual(
+            [c["method"] for c in calls], ["GET", "COMMIT", "POST", "POST"]
+        )
 
         # The settings button and Retry too, not only the cron.
         doc = self._doc(16, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
-        with self.mock_openmes(self._page([doc]), self._ack()) as calls, self._record_commits(calls):
-            self.env["res.config.settings"].create({}).action_openmes_sync_stock_documents()
+        with (
+            self.mock_openmes(self._page([doc]), self._ack()) as calls,
+            self._record_commits(calls),
+        ):
+            self.env["res.config.settings"].create(
+                {}
+            ).action_openmes_sync_stock_documents()
         self.assertEqual([c["method"] for c in calls], ["GET", "COMMIT", "POST"])
         document = self._error_document()
         self._create_nope()
-        with self.mock_openmes(self._page([self._error_row()]), self._ack()) as calls, self._record_commits(calls):
+        with (
+            self.mock_openmes(self._page([self._error_row()]), self._ack()) as calls,
+            self._record_commits(calls),
+        ):
             document.action_retry()
         self.assertEqual([c["method"] for c in calls], ["GET", "COMMIT", "POST"])
         # Acknowledge Without Booking stores its decision before the ack.
@@ -525,18 +657,29 @@ class TestStockDocuments(OpenmesCase):
         """
         Summary: Check: overlapping run is skipped with its snapshot
         """
-        with patch.object(type(self.Document), "_openmes_try_lock", autospec=True, return_value=False), \
-                self.mock_openmes() as calls:
+        with (
+            patch.object(
+                type(self.Document),
+                "_openmes_try_lock",
+                autospec=True,
+                return_value=False,
+            ),
+            self.mock_openmes() as calls,
+        ):
             logs = self.env["openmes.sync"]._sync_all_stock()
         self.assertFalse(calls)
         self.assertEqual(logs.mapped("state"), ["failed", "failed"])
-        self.assertIn("Another run", logs.filtered(lambda l: l.operation == "stock").message)
+        self.assertIn(
+            "Another run", logs.filtered(lambda l: l.operation == "stock").message
+        )
 
     def test_malformed_rows_do_not_stop_the_backlog(self):
         """
         Summary: Check: malformed rows do not stop the backlog
         """
-        bad_qty = self._doc(17, "material_receipt", [self._line("FLOUR-01", "lots", "kg")])
+        bad_qty = self._doc(
+            17, "material_receipt", [self._line("FLOUR-01", "lots", "kg")]
+        )
         good = self._doc(18, "material_receipt", [self._line("FLOUR-01", 2, "kg")])
         no_id = dict(self._doc(19, "material_receipt", []), id="abc")
         with self.mock_openmes(self._page([bad_qty, no_id, "junk", good]), self._ack()):
@@ -557,8 +700,15 @@ class TestStockDocuments(OpenmesCase):
             self._run()
         document = self._document(29)
         self.assertEqual(document.state, "error")
-        self.env["product.product"].create({"name": "Nope", "default_code": "NOPE-01", "is_storable": True,
-                                            "uom_id": self.uom_kg.id, "uom_po_id": self.uom_kg.id})
+        self.env["product.product"].create(
+            {
+                "name": "Nope",
+                "default_code": "NOPE-01",
+                "is_storable": True,
+                "uom_id": self.uom_kg.id,
+                "uom_po_id": self.uom_kg.id,
+            }
+        )
         # A malformed row: the backlog is incomplete, so nothing is given up.
         with self.mock_openmes(self._page(["junk"])):
             self._run()
@@ -581,7 +731,10 @@ class TestStockDocuments(OpenmesCase):
         good = self._doc(21, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
         with self.mock_openmes(self._page([bad, good]), self._ack()) as calls:
             log, _read = self._run()
-        self.assertEqual([self._path(c) for c in calls], ["/stock-documents", "/stock-documents/21/ack"])
+        self.assertEqual(
+            [self._path(c) for c in calls],
+            ["/stock-documents", "/stock-documents/21/ack"],
+        )
         document = self._document(20)
         self.assertEqual(document.state, "error")
         self.assertIn("NOPE-01", document.error_message)
@@ -594,13 +747,21 @@ class TestStockDocuments(OpenmesCase):
         """
         Summary: Check: unknown warehouse
         """
-        doc = self._doc(22, "material_receipt", [self._line("FLOUR-01", 1, "kg")], wh="X-9", erp="X-9")
+        doc = self._doc(
+            22,
+            "material_receipt",
+            [self._line("FLOUR-01", 1, "kg")],
+            wh="X-9",
+            erp="X-9",
+        )
         with self.mock_openmes(self._page([doc])):
             self._run()
         document = self._document(22)
         self.assertEqual(document.state, "error")
         self.assertIn("X-9", document.error_message)
-        self.assertEqual(document.company_id, self.env.company, "the company whose OpenMES sent it")
+        self.assertEqual(
+            document.company_id, self.env.company, "the company whose OpenMES sent it"
+        )
 
     def test_unit_mismatch(self):
         """
@@ -612,7 +773,11 @@ class TestStockDocuments(OpenmesCase):
         document = self._document(23)
         self.assertEqual(document.state, "error")
         self.assertIn("FLOUR-01", document.error_message)
-        self.assertFalse(self.env["stock.move"].search([("openmes_stock_document_id", "=", document.id)]))
+        self.assertFalse(
+            self.env["stock.move"].search(
+                [("openmes_stock_document_id", "=", document.id)]
+            )
+        )
 
     def test_line_without_unit(self):
         """
@@ -652,14 +817,20 @@ class TestStockDocuments(OpenmesCase):
         """
         Summary: Check: one bad line books nothing
         """
-        doc = self._doc(27, "material_receipt", [
-            self._line("FLOUR-01", 3, "kg"),
-            self._line("NOPE-01", 1, "kg"),
-        ])
+        doc = self._doc(
+            27,
+            "material_receipt",
+            [
+                self._line("FLOUR-01", 3, "kg"),
+                self._line("NOPE-01", 1, "kg"),
+            ],
+        )
         with self.mock_openmes(self._page([doc])):
             self._run()
         self.assertEqual(self._document(27).state, "error")
-        self.assertFalse(self.env["stock.move"].search([("origin", "=", "DOC/2026/0027")]))
+        self.assertFalse(
+            self.env["stock.move"].search([("origin", "=", "DOC/2026/0027")])
+        )
         self.assertEqual(self._on_hand(self.flour), 0)
 
     def test_error_document_is_booked_once_fixed(self):
@@ -670,10 +841,15 @@ class TestStockDocuments(OpenmesCase):
         with self.mock_openmes(self._page([doc])):
             self._run()
         self.assertEqual(self._document(28).state, "error")
-        sugar = self.env["product.product"].create({
-            "name": "Sugar", "default_code": "SUGAR-01", "is_storable": True,
-            "uom_id": self.uom_kg.id, "uom_po_id": self.uom_kg.id,
-        })
+        sugar = self.env["product.product"].create(
+            {
+                "name": "Sugar",
+                "default_code": "SUGAR-01",
+                "is_storable": True,
+                "uom_id": self.uom_kg.id,
+                "uom_po_id": self.uom_kg.id,
+            }
+        )
         with self.mock_openmes(self._page([doc]), self._ack()):
             self._run()
         document = self._document(28)
@@ -690,7 +866,12 @@ class TestStockDocuments(OpenmesCase):
         production, work_order = self._mo_work_order()
         self._mark_done(production)
         flour_after_mo = self._on_hand(self.flour)
-        doc = self._doc(30, "material_issue", [self._line("FLOUR-01", 1, "kg")], work_order_no=work_order.name)
+        doc = self._doc(
+            30,
+            "material_issue",
+            [self._line("FLOUR-01", 1, "kg")],
+            work_order_no=work_order.name,
+        )
         with self.mock_openmes(self._page([doc]), self._ack()) as calls:
             self._run()
         document = self._document(30)
@@ -699,15 +880,21 @@ class TestStockDocuments(OpenmesCase):
         self.assertEqual(document.production_id, production)
         self.assertFalse(document.move_ids)
         self.assertEqual(calls[1]["json"], {"erp_reference": production.name})
-        self.assertEqual(self._on_hand(self.flour), flour_after_mo, "not consumed twice")
+        self.assertEqual(
+            self._on_hand(self.flour), flour_after_mo, "not consumed twice"
+        )
 
     def test_open_mo_waits_then_acknowledges(self):
         """
         Summary: Check: open mo waits then acknowledges
         """
         production, work_order = self._mo_work_order()
-        doc = self._doc(31, "product_receipt", [self._line("BUN-01", 10, "Units", product=True)],
-                        work_order_no=work_order.name)
+        doc = self._doc(
+            31,
+            "product_receipt",
+            [self._line("BUN-01", 10, "Units", product=True)],
+            work_order_no=work_order.name,
+        )
         with self.mock_openmes(self._page([doc])):
             self._run()
         document = self._document(31)
@@ -728,7 +915,12 @@ class TestStockDocuments(OpenmesCase):
         production, work_order = self._mo_work_order()
         with patch(REQUEST_PATH, side_effect=FakeMes(work_order)):
             production.action_cancel()
-        doc = self._doc(32, "material_issue", [self._line("FLOUR-01", 1, "kg")], work_order_no=work_order.name)
+        doc = self._doc(
+            32,
+            "material_issue",
+            [self._line("FLOUR-01", 1, "kg")],
+            work_order_no=work_order.name,
+        )
         with self.mock_openmes(self._page([doc]), self._ack()):
             self._run()
         document = self._document(32)
@@ -741,12 +933,22 @@ class TestStockDocuments(OpenmesCase):
         """
         self._configure(order_source="manufacturing_orders")
         order = self._create_order([(self.bread, 3, {})])
-        work_order = self.env["openmes.work.order"].create({
-            "name": "ODOO-SO-1", "source_type": "sale_line", "sale_order_id": order.id,
-            "sale_line_id": order.order_line.id, "product_id": self.bread.id, "planned_qty": 3,
-        })
-        doc = self._doc(33, "product_receipt", [self._line("BREAD-01", 3, "pcs", product=True)],
-                        work_order_no=work_order.name)
+        work_order = self.env["openmes.work.order"].create(
+            {
+                "name": "ODOO-SO-1",
+                "source_type": "sale_line",
+                "sale_order_id": order.id,
+                "sale_line_id": order.order_line.id,
+                "product_id": self.bread.id,
+                "planned_qty": 3,
+            }
+        )
+        doc = self._doc(
+            33,
+            "product_receipt",
+            [self._line("BREAD-01", 3, "pcs", product=True)],
+            work_order_no=work_order.name,
+        )
         with self.mock_openmes(self._page([doc]), self._ack()):
             self._run()
         self.assertEqual(self._document(33).handling, "moves")
@@ -760,10 +962,14 @@ class TestStockDocuments(OpenmesCase):
         """
         self.env["stock.quant"]._update_available_quantity(self.flour, self.stock, 100)
         doc = self._doc(40, "material_issue", [self._line("FLOUR-01", 30, "kg")])
-        with self.mock_openmes(self._page([doc]), self._ack(), import_report(updated=4)) as calls:
+        with self.mock_openmes(
+            self._page([doc]), self._ack(), import_report(updated=4)
+        ) as calls:
             logs = self.env["openmes.sync"]._sync_all_stock()
-        self.assertEqual([self._path(c) for c in calls],
-                         ["/stock-documents", "/stock-documents/40/ack", "/stock/import"])
+        self.assertEqual(
+            [self._path(c) for c in calls],
+            ["/stock-documents", "/stock-documents/40/ack", "/stock/import"],
+        )
         rows = {r.get("material_code"): r for r in calls[2]["json"]["balances"]}
         self.assertEqual(rows["FLOUR-01"]["quantity"], 70)
         self.assertEqual(set(logs.mapped("operation")), {"stock_documents", "stock"})
@@ -772,13 +978,19 @@ class TestStockDocuments(OpenmesCase):
         """
         Summary: Check: unbooked document blocks only its warehouse
         """
-        other = self.env["stock.warehouse"].create({"name": "Second", "code": "WH2", "openmes_code": "0200"})
+        other = self.env["stock.warehouse"].create(
+            {"name": "Second", "code": "WH2", "openmes_code": "0200"}
+        )
         doc = self._doc(41, "material_issue", [self._line("NOPE-01", 1, "kg")])
         with self.mock_openmes(self._page([doc]), import_report(updated=4)) as calls:
             logs = self.env["openmes.sync"]._sync_all_stock()
         imports = [c for c in calls if self._path(c) == "/stock/import"]
-        self.assertEqual([c["json"]["warehouse_code"] for c in imports], [other.openmes_code])
-        blocked = logs.filtered(lambda l: l.operation == "stock" and l.state == "failed")
+        self.assertEqual(
+            [c["json"]["warehouse_code"] for c in imports], [other.openmes_code]
+        )
+        blocked = logs.filtered(
+            lambda l: l.operation == "stock" and l.state == "failed"
+        )
         self.assertEqual(len(blocked), 1)
         self.assertIn("DOC/2026/0041", blocked.message)
         self.assertIn("0100", blocked.message)
@@ -788,7 +1000,12 @@ class TestStockDocuments(OpenmesCase):
         Summary: Check: waiting mo blocks but booked does not
         """
         production, work_order = self._mo_work_order()
-        doc = self._doc(42, "material_issue", [self._line("FLOUR-01", 1, "kg")], work_order_no=work_order.name)
+        doc = self._doc(
+            42,
+            "material_issue",
+            [self._line("FLOUR-01", 1, "kg")],
+            work_order_no=work_order.name,
+        )
         with self.mock_openmes(self._page([doc])) as calls:
             self.env["openmes.sync"]._sync_all_stock()
         self.assertNotIn("/stock/import", [self._path(c) for c in calls])
@@ -796,7 +1013,9 @@ class TestStockDocuments(OpenmesCase):
         # Booked but the acknowledgement failed: Odoo's stock has it, so no block.
         self._document(42).unlink()
         doc = self._doc(43, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
-        with self.mock_openmes(self._page([doc]), self._ack(500), import_report(updated=4)) as calls:
+        with self.mock_openmes(
+            self._page([doc]), self._ack(500), import_report(updated=4)
+        ) as calls:
             self.env["openmes.sync"]._sync_all_stock()
         self.assertEqual(self._document(43).state, "booked")
         self.assertEqual(self._path(calls[-1]), "/stock/import")
@@ -854,17 +1073,24 @@ class TestStockDocuments(OpenmesCase):
         Summary: Create the product the error document names
         Return: product.product
         """
-        return self.env["product.product"].create({
-            "name": "Nope", "default_code": "NOPE-01", "is_storable": True,
-            "uom_id": self.uom_kg.id, "uom_po_id": self.uom_kg.id,
-        })
+        return self.env["product.product"].create(
+            {
+                "name": "Nope",
+                "default_code": "NOPE-01",
+                "is_storable": True,
+                "uom_id": self.uom_kg.id,
+                "uom_po_id": self.uom_kg.id,
+            }
+        )
 
     def test_salesman_cannot_read(self):
         """
         Summary: Check: salesman cannot read
         """
         document = self._error_document()
-        salesman = new_test_user(self.env, "sd_salesman", groups="sales_team.group_sale_salesman")
+        salesman = new_test_user(
+            self.env, "sd_salesman", groups="sales_team.group_sale_salesman"
+        )
         with self.assertRaises(AccessError):
             document.with_user(salesman).read(["name"])
 
@@ -885,7 +1111,11 @@ class TestStockDocuments(OpenmesCase):
         Summary: Check: managers cannot write documents directly
         """
         document = self._error_document()
-        manager = new_test_user(self.env, "sd_writer", groups="stock.group_stock_manager,mrp.group_mrp_manager")
+        manager = new_test_user(
+            self.env,
+            "sd_writer",
+            groups="stock.group_stock_manager,mrp.group_mrp_manager",
+        )
         with self.assertRaises(AccessError):
             document.with_user(manager).write({"state": "acked"})
 
@@ -894,12 +1124,21 @@ class TestStockDocuments(OpenmesCase):
         Summary: Check: managers can retry
         """
         document = self._error_document()
-        self.env["product.product"].create({
-            "name": "Nope", "default_code": "NOPE-01", "is_storable": True,
-            "uom_id": self.uom_kg.id, "uom_po_id": self.uom_kg.id,
-        })
-        stock_manager = new_test_user(self.env, "sd_stock_mgr", groups="stock.group_stock_manager")
-        mrp_manager = new_test_user(self.env, "sd_mrp_mgr", groups="mrp.group_mrp_manager")
+        self.env["product.product"].create(
+            {
+                "name": "Nope",
+                "default_code": "NOPE-01",
+                "is_storable": True,
+                "uom_id": self.uom_kg.id,
+                "uom_po_id": self.uom_kg.id,
+            }
+        )
+        stock_manager = new_test_user(
+            self.env, "sd_stock_mgr", groups="stock.group_stock_manager"
+        )
+        mrp_manager = new_test_user(
+            self.env, "sd_mrp_mgr", groups="mrp.group_mrp_manager"
+        )
         with self.mock_openmes(self._page([self._error_row()]), self._ack(500)):
             document.with_user(stock_manager).action_retry()
         self.assertEqual(document.state, "booked")
@@ -916,7 +1155,9 @@ class TestStockDocuments(OpenmesCase):
         document = self._error_document()
         with self.mock_openmes(self._page([self._error_row()])) as calls:
             result = document.action_retry()
-        self.assertEqual([c["method"] for c in calls], ["GET"], "only the backlog read, no ack")
+        self.assertEqual(
+            [c["method"] for c in calls], ["GET"], "only the backlog read, no ack"
+        )
         self.assertEqual(document.state, "error")
         self.assertEqual(result["params"]["type"], "warning")
 
@@ -924,13 +1165,28 @@ class TestStockDocuments(OpenmesCase):
         """
         Summary: Check: settings button is admin only
         """
-        user = new_test_user(self.env, "sd_mrp_admin", groups="mrp.group_mrp_manager,stock.group_stock_manager")
-        settings = self.env["res.config.settings"].with_user(user).sudo().create({}).with_user(user).sudo(False)
+        user = new_test_user(
+            self.env,
+            "sd_mrp_admin",
+            groups="mrp.group_mrp_manager,stock.group_stock_manager",
+        )
+        settings = (
+            self.env["res.config.settings"]
+            .with_user(user)
+            .sudo()
+            .create({})
+            .with_user(user)
+            .sudo(False)
+        )
         with self.assertRaises(AccessError):
             settings.action_openmes_sync_stock_documents()
         doc = self._doc(51, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
         with self.mock_openmes(self._page([doc]), self._ack()):
-            action = self.env["res.config.settings"].create({}).action_openmes_sync_stock_documents()
+            action = (
+                self.env["res.config.settings"]
+                .create({})
+                .action_openmes_sync_stock_documents()
+            )
         self.assertEqual(action["params"]["type"], "success")
 
     def test_multi_company_rule_and_company_moves(self):
@@ -938,21 +1194,45 @@ class TestStockDocuments(OpenmesCase):
         Summary: Check: multi company rule and company moves
         """
         company_b = self.env["res.company"].create({"name": "Bakery B"})
-        self._configure(company_b, enabled=True, api_url="https://mes-b.example.test", api_key="omk_" + "b" * 40)
-        warehouse_b = self.env["stock.warehouse"].search([("company_id", "=", company_b.id)], limit=1)
+        self._configure(
+            company_b,
+            enabled=True,
+            api_url="https://mes-b.example.test",
+            api_key="omk_" + "b" * 40,
+        )
+        warehouse_b = self.env["stock.warehouse"].search(
+            [("company_id", "=", company_b.id)], limit=1
+        )
         warehouse_b.openmes_code = "0900"
-        doc = self._doc(52, "material_receipt", [self._line("FLOUR-01", 2, "kg")], wh="B-1", erp="0900")
+        doc = self._doc(
+            52,
+            "material_receipt",
+            [self._line("FLOUR-01", 2, "kg")],
+            wh="B-1",
+            erp="0900",
+        )
         with self.mock_openmes(self._page([doc]), self._ack()) as calls:
             self.Document.with_company(company_b)._openmes_sync_documents()
-        self.assertTrue(all(call["url"].startswith("https://mes-b.example.test/") for call in calls))
+        self.assertTrue(
+            all(call["url"].startswith("https://mes-b.example.test/") for call in calls)
+        )
         document = self._document(52)
         self.assertEqual(document.company_id, company_b)
         self.assertEqual(document.move_ids.company_id, company_b)
-        self.assertEqual(self._on_hand(self.flour, location=warehouse_b.lot_stock_id), 2)
+        self.assertEqual(
+            self._on_hand(self.flour, location=warehouse_b.lot_stock_id), 2
+        )
 
-        user = new_test_user(self.env, "sd_stock_a", groups="stock.group_stock_user",
-                             company_id=self.env.company.id, company_ids=[(6, 0, [self.env.company.id])])
-        self.assertFalse(self.Document.with_user(user).search([("id", "=", document.id)]))
+        user = new_test_user(
+            self.env,
+            "sd_stock_a",
+            groups="stock.group_stock_user",
+            company_id=self.env.company.id,
+            company_ids=[(6, 0, [self.env.company.id])],
+        )
+        self.assertFalse(
+            self.Document.with_user(user).search([("id", "=", document.id)])
+        )
 
     def test_mes_id_is_unique(self):
         """
@@ -983,10 +1263,14 @@ class TestStockDocuments(OpenmesCase):
 
         # Still on the backlog: the next run only re-sends the ack, and the
         # snapshot of its warehouse is no longer blocked.
-        with self.mock_openmes(self._page([self._error_row()]), self._ack(500), import_report(updated=4)) as calls:
+        with self.mock_openmes(
+            self._page([self._error_row()]), self._ack(500), import_report(updated=4)
+        ) as calls:
             self.env["openmes.sync"]._sync_all_stock()
-        self.assertEqual([self._path(c) for c in calls],
-                         ["/stock-documents", "/stock-documents/50/ack", "/stock/import"])
+        self.assertEqual(
+            [self._path(c) for c in calls],
+            ["/stock-documents", "/stock-documents/50/ack", "/stock/import"],
+        )
         with self.mock_openmes(self._page([self._error_row()]), self._ack()) as calls:
             self._run()
         self.assertEqual(calls[1]["json"], {"erp_reference": "Not booked in Odoo"})
@@ -1019,7 +1303,10 @@ class TestStockDocuments(OpenmesCase):
 
         with self.mock_openmes(timeout):
             document.action_acknowledge_without_booking()
-        self.assertEqual((document.state, document.handling, document.attempt_count), ("booked", "manual", 1))
+        self.assertEqual(
+            (document.state, document.handling, document.attempt_count),
+            ("booked", "manual", 1),
+        )
         # Retry re-sends the ack only: no backlog read, no booking.
         with self.mock_openmes(self._ack()) as calls:
             document.action_retry()
@@ -1036,7 +1323,10 @@ class TestStockDocuments(OpenmesCase):
         self._create_nope()
         with self.mock_openmes(self._ack(404)):
             document.action_acknowledge_without_booking()
-        self.assertEqual((document.state, document.handling, document.attempt_count), ("booked", "manual", 5))
+        self.assertEqual(
+            (document.state, document.handling, document.attempt_count),
+            ("booked", "manual", 5),
+        )
         with self.mock_openmes(self._page([self._error_row()])) as calls:
             self._run()
         self.assertEqual(len(calls), 1, "not re-sent by the cron")
@@ -1063,8 +1353,12 @@ class TestStockDocuments(OpenmesCase):
         document = self._error_document()
         nope = self._create_nope()
         # The server corrected the quantity meanwhile: the refreshed lines are booked.
-        with self.mock_openmes(self._page([self._error_row(qty=3)]), self._ack()) as calls, \
-                self._record_commits(calls):
+        with (
+            self.mock_openmes(
+                self._page([self._error_row(qty=3)]), self._ack()
+            ) as calls,
+            self._record_commits(calls),
+        ):
             result = document.action_retry()
         self.assertEqual([c["method"] for c in calls], ["GET", "COMMIT", "POST"])
         self.assertEqual((document.state, document.handling), ("acked", "moves"))
@@ -1077,6 +1371,7 @@ class TestStockDocuments(OpenmesCase):
         """
         Summary: Check: retry backlog unreadable books nothing
         """
+
         def timeout(method, url, **kwargs):
             """
             Summary: Fail like a slow OpenMES; raise Timeout
@@ -1086,26 +1381,41 @@ class TestStockDocuments(OpenmesCase):
             """
             raise requests.Timeout("slow")
 
-        booked_row = self._doc(53, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
-        with self.mock_openmes(self._page([self._error_row(), booked_row]), self._ack(500)):
+        booked_row = self._doc(
+            53, "material_receipt", [self._line("FLOUR-01", 1, "kg")]
+        )
+        with self.mock_openmes(
+            self._page([self._error_row(), booked_row]), self._ack(500)
+        ):
             self._run()
         document, booked = self._document(50), self._document(53)
         self.assertEqual((document.state, booked.state), ("error", "booked"))
         self._create_nope()
-        for answer in (FakeResponse(500, {"message": "down"}), FakeResponse(403, {"message": "scope"}), timeout):
+        for answer in (
+            FakeResponse(500, {"message": "down"}),
+            FakeResponse(403, {"message": "scope"}),
+            timeout,
+        ):
             with self.mock_openmes(answer) as calls:
                 result = document.action_retry()
             self.assertEqual(len(calls), 1)
             self.assertEqual(document.state, "error")
-            self.assertIn("NOPE-01", document.error_message, "the booking error is kept")
+            self.assertIn(
+                "NOPE-01", document.error_message, "the booking error is kept"
+            )
             self.assertFalse(document.move_ids)
             self.assertEqual(result["params"]["type"], "warning")
             self.assertIn("could not be read", result["params"]["message"])
 
         # A booked document in the same selection still gets its ack.
-        with self.mock_openmes(FakeResponse(500, {"message": "down"}), self._ack()) as calls:
+        with self.mock_openmes(
+            FakeResponse(500, {"message": "down"}), self._ack()
+        ) as calls:
             (document | booked).action_retry()
-        self.assertEqual([self._path(c) for c in calls], ["/stock-documents", "/stock-documents/53/ack"])
+        self.assertEqual(
+            [self._path(c) for c in calls],
+            ["/stock-documents", "/stock-documents/53/ack"],
+        )
         self.assertEqual(booked.state, "acked")
         self.assertEqual(document.state, "error")
         self.assertFalse(document.move_ids)
@@ -1119,7 +1429,11 @@ class TestStockDocuments(OpenmesCase):
         with self.mock_openmes(self._page(["junk"])) as calls:
             result = document.action_retry()
         self.assertEqual(len(calls), 1)
-        self.assertEqual(document.state, "error", "not booked and not given up as acknowledged elsewhere")
+        self.assertEqual(
+            document.state,
+            "error",
+            "not booked and not given up as acknowledged elsewhere",
+        )
         self.assertFalse(document.move_ids)
         self.assertEqual(result["params"]["type"], "warning")
 
@@ -1128,10 +1442,19 @@ class TestStockDocuments(OpenmesCase):
         Summary: Check: retry multi company
         """
         company_b = self.env["res.company"].create({"name": "Bakery B"})
-        self._configure(company_b, enabled=True, api_url="https://mes-b.example.test", api_key="omk_" + "b" * 40)
-        warehouse_b = self.env["stock.warehouse"].search([("company_id", "=", company_b.id)], limit=1)
+        self._configure(
+            company_b,
+            enabled=True,
+            api_url="https://mes-b.example.test",
+            api_key="omk_" + "b" * 40,
+        )
+        warehouse_b = self.env["stock.warehouse"].search(
+            [("company_id", "=", company_b.id)], limit=1
+        )
         warehouse_b.openmes_code = "0900"
-        doc = self._doc(54, "material_issue", [self._line("NOPE-01", 2, "kg")], wh="B-1", erp="0900")
+        doc = self._doc(
+            54, "material_issue", [self._line("NOPE-01", 2, "kg")], wh="B-1", erp="0900"
+        )
         with self.mock_openmes(self._page([doc])):
             self.Document.with_company(company_b)._openmes_sync_documents()
         document = self._document(54)
@@ -1140,10 +1463,14 @@ class TestStockDocuments(OpenmesCase):
         with self.mock_openmes(self._page([doc]), self._ack()) as calls:
             document.action_retry()
         self.assertEqual(len(calls), 2)
-        self.assertTrue(all(call["url"].startswith("https://mes-b.example.test/") for call in calls))
+        self.assertTrue(
+            all(call["url"].startswith("https://mes-b.example.test/") for call in calls)
+        )
         self.assertEqual(document.state, "acked")
         self.assertEqual(document.move_ids.company_id, company_b)
-        self.assertEqual(self.Document.search_count([("mes_id", "=", 54)]), 1, "no copy in company A")
+        self.assertEqual(
+            self.Document.search_count([("mes_id", "=", 54)]), 1, "no copy in company A"
+        )
 
     def test_booked_and_acked_documents_cannot_be_deleted(self):
         """
@@ -1151,6 +1478,7 @@ class TestStockDocuments(OpenmesCase):
         """
         booked = self._doc(55, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
         acked = self._doc(56, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
+
         def ack(method, url, **kwargs):
             """
             Summary: Acknowledgements: document 55 fails with 500, the others succeed
@@ -1165,8 +1493,12 @@ class TestStockDocuments(OpenmesCase):
             self._run()
         booked, acked = self._document(55), self._document(56)
         self.assertEqual((booked.state, acked.state), ("booked", "acked"))
-        admin = new_test_user(self.env, "sd_admin", groups="base.group_system,stock.group_stock_manager")
-        stock_manager = new_test_user(self.env, "sd_unlink_mgr", groups="stock.group_stock_manager")
+        admin = new_test_user(
+            self.env, "sd_admin", groups="base.group_system,stock.group_stock_manager"
+        )
+        stock_manager = new_test_user(
+            self.env, "sd_unlink_mgr", groups="stock.group_stock_manager"
+        )
         for document in (booked, acked):
             for env_document in (document, document.sudo(), document.with_user(admin)):
                 with self.assertRaises(UserError):
@@ -1176,8 +1508,12 @@ class TestStockDocuments(OpenmesCase):
         self.assertEqual(len(booked.exists() | acked.exists()), 2)
 
         # Still on the backlog: not imported and booked a second time.
-        with self.mock_openmes(self._page([self._doc(55, "material_receipt", [self._line("FLOUR-01", 1, "kg")])]),
-                               self._ack()):
+        with self.mock_openmes(
+            self._page(
+                [self._doc(55, "material_receipt", [self._line("FLOUR-01", 1, "kg")])]
+            ),
+            self._ack(),
+        ):
             self._run()
         self.assertEqual(len(booked.move_ids), 1)
         self.assertEqual(self._on_hand(self.flour), 2)

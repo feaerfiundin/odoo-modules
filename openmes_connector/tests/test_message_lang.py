@@ -11,7 +11,9 @@ class TestMessageLanguage(OpenmesCase):
                  text.
         """
         self.env["res.lang"]._activate_lang("it_IT")
-        self.env["ir.module.module"]._load_module_terms(["uom", "openmes_connector"], ["it_IT"])
+        self.env["ir.module.module"]._load_module_terms(
+            ["uom", "openmes_connector"], ["it_IT"]
+        )
         self.env.user.lang = "it_IT"
         order = self._create_order([(self.bread, 3, {})])
         order.action_confirm()

@@ -84,10 +84,15 @@ class ProductTemplate(models.Model):
                 template.openmes_line_id = False
                 continue
             company = template.company_id or self.env.company
-            line = Line.search([("code", "=", code), ("company_id", "=", company.id)], limit=1)
+            line = Line.search(
+                [("code", "=", code), ("company_id", "=", company.id)], limit=1
+            )
             if not line:
                 raise ValidationError(
-                    _("Unknown OpenMES line “%s”. Refresh the line list in Settings → OpenMES.", code)
+                    _(
+                        "Unknown OpenMES line “%s”. Refresh the line list in Settings → OpenMES.",
+                        code,
+                    )
                 )
             template.openmes_line_id = line
 

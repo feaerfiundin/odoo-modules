@@ -36,7 +36,9 @@ def migrate(cr, version):
     if not main:
         return
     if column_exists(cr, "openmes_line", "company_id"):
-        cr.execute("UPDATE openmes_line SET company_id = %s WHERE company_id IS NULL", (main,))
+        cr.execute(
+            "UPDATE openmes_line SET company_id = %s WHERE company_id IS NULL", (main,)
+        )
     if column_exists(cr, "openmes_stock_document", "company_id"):
         cr.execute(
             """
@@ -46,4 +48,7 @@ def migrate(cr, version):
              WHERE d.company_id IS NULL AND d.warehouse_id = w.id
             """
         )
-        cr.execute("UPDATE openmes_stock_document SET company_id = %s WHERE company_id IS NULL", (main,))
+        cr.execute(
+            "UPDATE openmes_stock_document SET company_id = %s WHERE company_id IS NULL",
+            (main,),
+        )

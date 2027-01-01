@@ -102,9 +102,13 @@ def validate_api_url(env, url):
     """
     parsed = urlparse(url or "")
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        return env._("The OpenMES URL must start with http:// or https:// and name a host.")
+        return env._(
+            "The OpenMES URL must start with http:// or https:// and name a host."
+        )
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
-        return env._("The OpenMES URL must not contain credentials, a query string or a fragment.")
+        return env._(
+            "The OpenMES URL must not contain credentials, a query string or a fragment."
+        )
     return None
 
 
@@ -173,17 +177,28 @@ class OpenmesClient(models.AbstractModel):
         api_url = api_url.strip().rstrip("/")
         api_key = api_key.strip()
         if not api_url or not api_key:
-            raise OpenmesApiError(_(
-                "OpenMES is not configured for company %s: set the API URL and API key in Settings.",
-                company.name,
-            ))
+            raise OpenmesApiError(
+                _(
+                    "OpenMES is not configured for company %s: set the API URL and API key in Settings.",
+                    company.name,
+                )
+            )
         error = validate_api_url(self.env, api_url)
         if error:
             raise OpenmesApiError(error)
         return api_url, api_key
 
     @api.model
-    def _request(self, method, path, payload=None, params=None, api_url=None, api_key=None, allow_empty=False):
+    def _request(
+        self,
+        method,
+        path,
+        payload=None,
+        params=None,
+        api_url=None,
+        api_key=None,
+        allow_empty=False,
+    ):
         """
         Summary: Call the ERP API of OpenMES; errors are raised as OpenmesApiError
         Parameters: method      - HTTP method
@@ -215,7 +230,9 @@ class OpenmesClient(models.AbstractModel):
         except requests.RequestException as exc:
             # The exception text can carry the URL but never the key (sent as a header).
             _logger.warning("OpenMES request %s %s failed: %s", method, path, exc)
-            raise OpenmesApiError(_("Cannot reach OpenMES (%s).", type(exc).__name__)) from exc
+            raise OpenmesApiError(
+                _("Cannot reach OpenMES (%s).", type(exc).__name__)
+            ) from exc
 
         return self._handle_response(method, path, response, allow_empty=allow_empty)
 
@@ -259,7 +276,10 @@ class OpenmesClient(models.AbstractModel):
         if status == 409:
             # A state conflict the caller handles (e.g. cancelling a finished order).
             detail = body.get("message") if isinstance(body, dict) else None
-            raise OpenmesApiError(detail or _("OpenMES refused the change in the order's current state."), status)
+            raise OpenmesApiError(
+                detail or _("OpenMES refused the change in the order's current state."),
+                status,
+            )
         if status == 422 and isinstance(body, dict):
             details = []
             for field, errors in (body.get("errors") or {}).items():
@@ -268,10 +288,15 @@ class OpenmesClient(models.AbstractModel):
             raise OpenmesApiError(_("OpenMES rejected the payload: %s", detail), status)
         if 300 <= status < 400:
             raise OpenmesApiError(
-                _("OpenMES answered with a redirect (HTTP %s). Check the URL (http vs https).", status),
+                _(
+                    "OpenMES answered with a redirect (HTTP %s). Check the URL (http vs https).",
+                    status,
+                ),
                 status,
             )
-        raise OpenmesApiError(_("Unexpected response from OpenMES (HTTP %s).", status), status)
+        raise OpenmesApiError(
+            _("Unexpected response from OpenMES (HTTP %s).", status), status
+        )
 
     # ── Endpoints ────────────────────────────────────────────────────────────
 
@@ -289,12 +314,18 @@ class OpenmesClient(models.AbstractModel):
             "imported": int(data.get("imported") or 0),
             "updated": int(data.get("updated") or 0),
             "skipped": int(data.get("skipped") or 0),
-            "errors": [err for err in (data.get("errors") or []) if isinstance(err, dict)],
+            "errors": [
+                err for err in (data.get("errors") or []) if isinstance(err, dict)
+            ],
             # Per-row outcome (work orders) and per-row notes (master data);
             # absent on older OpenMES versions.
-            "results": [res for res in (data.get("results") or []) if isinstance(res, dict)],
+            "results": [
+                res for res in (data.get("results") or []) if isinstance(res, dict)
+            ],
             "rows": [row for row in (data.get("rows") or []) if isinstance(row, dict)],
-            "warnings": [w for w in (data.get("warnings") or []) if isinstance(w, dict)],
+            "warnings": [
+                w for w in (data.get("warnings") or []) if isinstance(w, dict)
+            ],
         }
 
     @api.model
@@ -340,7 +371,12 @@ class OpenmesClient(models.AbstractModel):
         Return: Dict, the answer (may be empty)
         """
         body = {"erp_reference": erp_reference[:255]} if erp_reference else {}
-        return self._request("POST", f"/stock-documents/{int(mes_id)}/ack", payload=body, allow_empty=True)
+        return self._request(
+            "POST",
+            f"/stock-documents/{int(mes_id)}/ack",
+            payload=body,
+            allow_empty=True,
+        )
 
     @api.model
     def _register_webhook(self, name, url, events):
@@ -355,7 +391,12 @@ class OpenmesClient(models.AbstractModel):
         return self._request(
             "POST",
             "/webhooks",
-            payload={"name": name[:255], "url": url, "events": list(events), "is_active": True},
+            payload={
+                "name": name[:255],
+                "url": url,
+                "events": list(events),
+                "is_active": True,
+            },
         )
 
     @api.model

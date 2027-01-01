@@ -14,19 +14,30 @@ class OpenmesMaterialLotSent(models.Model):
     _description = "OpenMES Material Lot Sent"
     _order = "id"
 
-    company_id = fields.Many2one("res.company", "Company", required=True, readonly=True, index=True)
+    company_id = fields.Many2one(
+        "res.company", "Company", required=True, readonly=True, index=True
+    )
     warehouse_id = fields.Many2one(
-        "stock.warehouse", "Warehouse", required=True, readonly=True, index=True, ondelete="cascade"
+        "stock.warehouse",
+        "Warehouse",
+        required=True,
+        readonly=True,
+        index=True,
+        ondelete="cascade",
     )
     # Kept as text: the lot and the product may be renamed or deleted in Odoo,
     # the 0 must still name what OpenMES knows.
     material_code = fields.Char("Material Code", required=True, readonly=True)
     lot_number = fields.Char("Lot Number", required=True, readonly=True)
     unit_of_measure = fields.Char("Unit", readonly=True)
-    product_id = fields.Many2one("product.product", "Product", readonly=True, ondelete="set null")
+    product_id = fields.Many2one(
+        "product.product", "Product", readonly=True, ondelete="set null"
+    )
     lot_id = fields.Many2one("stock.lot", "Lot", readonly=True, ondelete="set null")
     zero_refusals = fields.Integer(
-        "Refused Zeros", readonly=True, help="Runs in a row in which OpenMES refused this lot's 0."
+        "Refused Zeros",
+        readonly=True,
+        help="Runs in a row in which OpenMES refused this lot's 0.",
     )
 
     _sql_constraints = [

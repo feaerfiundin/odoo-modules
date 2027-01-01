@@ -25,7 +25,9 @@ class TestAlerts(OpenmesCase):
         # Start from a clean slate: no leftovers from other tests' runs.
         self.Log.search([]).unlink()
         self.Document.search([("state", "=", "error")]).write({"state": "pending"})
-        self.env["ir.config_parameter"].sudo().set_param("openmes_connector.alert_fingerprint", "")
+        self.env["ir.config_parameter"].sudo().set_param(
+            "openmes_connector.alert_fingerprint", ""
+        )
 
     def _messages(self):
         """
@@ -41,14 +43,16 @@ class TestAlerts(OpenmesCase):
                     error - text of the error
         Return: openmes.stock.document
         """
-        return self.Document.create({
-            "mes_id": 9099,
-            "name": name,
-            "document_type": "material_issue",
-            "state": "error",
-            "error_message": error,
-            "company_id": self.env.company.id,
-        })
+        return self.Document.create(
+            {
+                "mes_id": 9099,
+                "name": name,
+                "document_type": "material_issue",
+                "state": "error",
+                "error_message": error,
+                "company_id": self.env.company.id,
+            }
+        )
 
     def test_nothing_is_posted_without_problems(self):
         """
@@ -90,16 +94,27 @@ class TestAlerts(OpenmesCase):
         """
         Summary: Check: failed sync is reported until a later run succeeds
         """
-        self.Log.create({
-            "company_id": self.env.company.id, "operation": "stock", "state": "failed",
-            "error_count": 1, "message": "Stock snapshot of warehouse 0100 not sent",
-        })
+        self.Log.create(
+            {
+                "company_id": self.env.company.id,
+                "operation": "stock",
+                "state": "failed",
+                "error_count": 1,
+                "message": "Stock snapshot of warehouse 0100 not sent",
+            }
+        )
         before = len(self._messages())
         self.Alert._cron_report_problems()
         self.assertEqual(len(self._messages()), before + 1)
         self.assertIn("0100", self._messages()[0].body)
 
-        self.Log.create({"company_id": self.env.company.id, "operation": "stock", "state": "success"})
+        self.Log.create(
+            {
+                "company_id": self.env.company.id,
+                "operation": "stock",
+                "state": "success",
+            }
+        )
         self.Alert._cron_report_problems()
         self.assertEqual(len(self._messages()), before + 2)
         self.assertIn("resolved", self._messages()[0].body)

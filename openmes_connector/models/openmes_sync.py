@@ -55,10 +55,12 @@ class OpenmesSync(models.AbstractModel):
         Summary: Products manufactured in OpenMES, of the current company or shared
         Return: product.product
         """
-        return self.env["product.product"].search([
-            ("product_tmpl_id.openmes_manufacture", "=", True),
-            ("company_id", "in", [False, self.env.company.id]),
-        ])
+        return self.env["product.product"].search(
+            [
+                ("product_tmpl_id.openmes_manufacture", "=", True),
+                ("company_id", "in", [False, self.env.company.id]),
+            ]
+        )
 
     @api.model
     def _boms_by_product(self, products):
@@ -67,7 +69,9 @@ class OpenmesSync(models.AbstractModel):
         Parameters: products - product.product
         Return: Dict product -> mrp.bom, products without BoM left out
         """
-        boms = self.env["mrp.bom"]._bom_find(products, company_id=self.env.company.id, bom_type="normal")
+        boms = self.env["mrp.bom"]._bom_find(
+            products, company_id=self.env.company.id, bom_type="normal"
+        )
         return {product: bom for product, bom in boms.items() if bom}
 
     @api.model
@@ -78,7 +82,9 @@ class OpenmesSync(models.AbstractModel):
                     bom     - mrp.bom
         Return: OrderedDict product -> quantity
         """
-        bom_qty = bom.product_uom_id._compute_quantity(bom.product_qty, product.uom_id, round=False)
+        bom_qty = bom.product_uom_id._compute_quantity(
+            bom.product_qty, product.uom_id, round=False
+        )
         components = OrderedDict()
         if not bom_qty:
             return components
@@ -86,7 +92,9 @@ class OpenmesSync(models.AbstractModel):
             if line._skip_bom_line(product):
                 continue
             component = line.product_id
-            qty = line.product_uom_id._compute_quantity(line.product_qty, component.uom_id, round=False)
+            qty = line.product_uom_id._compute_quantity(
+                line.product_qty, component.uom_id, round=False
+            )
             components[component] = components.get(component, 0.0) + qty / bom_qty
         return components
 
@@ -112,7 +120,9 @@ class OpenmesSync(models.AbstractModel):
         Parameters: product - product.product
         Return: String, at most 255 characters
         """
-        return product.with_context(display_default_code=False, lang=self._export_lang()).display_name[:255]
+        return product.with_context(
+            display_default_code=False, lang=self._export_lang()
+        ).display_name[:255]
 
     @api.model
     def _export_lang(self):
@@ -164,7 +174,9 @@ class OpenmesSync(models.AbstractModel):
         Parameters: product - product.product
         Return: Dict
         """
-        product = product.with_company(self.env.company).with_context(lang=self._export_lang())
+        product = product.with_company(self.env.company).with_context(
+            lang=self._export_lang()
+        )
         row = {
             "code": product.default_code,
             "name": self._item_name(product),
@@ -176,8 +188,12 @@ class OpenmesSync(models.AbstractModel):
             "is_active": bool(product.active),
         }
         if product.standard_price:
-            row["unit_price"] = max(0.0, float_round(product.standard_price, precision_digits=4))
-            row["price_currency"] = (product.cost_currency_id or self.env.company.currency_id).name
+            row["unit_price"] = max(
+                0.0, float_round(product.standard_price, precision_digits=4)
+            )
+            row["price_currency"] = (
+                product.cost_currency_id or self.env.company.currency_id
+            ).name
         return row
 
     @api.model
@@ -190,7 +206,11 @@ class OpenmesSync(models.AbstractModel):
         """
         coded = products.filtered("default_code")
         errors = [
-            _("%(kind)s %(product)s skipped: no Internal Reference.", kind=label, product=p.display_name)
+            _(
+                "%(kind)s %(product)s skipped: no Internal Reference.",
+                kind=label,
+                product=p.display_name,
+            )
             for p in products - coded
         ]
         return coded, errors
@@ -262,14 +282,22 @@ class OpenmesSync(models.AbstractModel):
                     label = row_label(source)
                 else:
                     label = (
-                        source.get("code") or source.get("product_type_code") or source.get("material_code") or "?"
+                        source.get("code")
+                        or source.get("product_type_code")
+                        or source.get("material_code")
+                        or "?"
                     )
                 field = error.get("field")
                 message = error.get("message") or _("Unknown error")
                 hint = explain_error(source, error) if explain_error else None
-                errors.append(f"{error_prefix}{label}: {field + ': ' if field else ''}{message}{hint or ''}")
+                errors.append(
+                    f"{error_prefix}{label}: {field + ': ' if field else ''}{message}{hint or ''}"
+                )
             if on_report:
-                if any(not isinstance(e.get("row"), int) or not 0 < e["row"] <= len(part) for e in report["errors"]):
+                if any(
+                    not isinstance(e.get("row"), int) or not 0 < e["row"] <= len(part)
+                    for e in report["errors"]
+                ):
                     failed_rows = None
                 errors.extend(on_report(part, failed_rows) or [])
 
@@ -281,18 +309,22 @@ class OpenmesSync(models.AbstractModel):
             state = "success"
         message = self.env["openmes.sync.log"]._errors_message(errors)
 
-        return self.env["openmes.sync.log"].sudo().create(
-            {
-                "company_id": self.env.company.id,
-                "operation": operation,
-                "state": state,
-                "sent_count": len(rows),
-                "imported_count": totals["imported"],
-                "updated_count": totals["updated"],
-                "skipped_count": totals["skipped"],
-                "error_count": len(errors),
-                "message": message or False,
-            }
+        return (
+            self.env["openmes.sync.log"]
+            .sudo()
+            .create(
+                {
+                    "company_id": self.env.company.id,
+                    "operation": operation,
+                    "state": state,
+                    "sent_count": len(rows),
+                    "imported_count": totals["imported"],
+                    "updated_count": totals["updated"],
+                    "skipped_count": totals["skipped"],
+                    "error_count": len(errors),
+                    "message": message or False,
+                }
+            )
         )
 
     # ── Operations ───────────────────────────────────────────────────────────
@@ -330,9 +362,9 @@ class OpenmesSync(models.AbstractModel):
                     bom     - mrp.bom
         Return: mrp.routing.workcenter
         """
-        return bom.operation_ids.filtered(lambda op: not op._skip_operation_line(product)).sorted(
-            lambda op: (op.sequence, op.id)
-        )
+        return bom.operation_ids.filtered(
+            lambda op: not op._skip_operation_line(product)
+        ).sorted(lambda op: (op.sequence, op.id))
 
     @api.model
     def _openmes_workstation_code(self, workcenter):
@@ -361,7 +393,9 @@ class OpenmesSync(models.AbstractModel):
         if line_code and len(line_code) > MAX_STEP_CODE:
             line_code = False
         steps = []
-        for index, operation in enumerate(self._routing_operations(product, bom)[:MAX_ROUTING_STEPS], start=1):
+        for index, operation in enumerate(
+            self._routing_operations(product, bom)[:MAX_ROUTING_STEPS], start=1
+        ):
             capacity = operation.workcenter_id.default_capacity or 1.0
             step = {
                 "step_number": index * 10,
@@ -429,14 +463,22 @@ class OpenmesSync(models.AbstractModel):
             # not say, so a line error could name the next step's work center
             # if OpenMES ever counted from 1.
             code = next(
-                (c for c in QUOTED_RE.findall(error.get("message") or "") if c in row_codes), None
+                (
+                    c
+                    for c in QUOTED_RE.findall(error.get("message") or "")
+                    if c in row_codes
+                ),
+                None,
             )
             index = int(match.group(1))
             if not code and index < len(steps):
                 code = steps[index].get("workstation_code")
             if not code or code not in names_by_code:
                 return None
-            return self.env._(" (Odoo work center: %(names)s)", names=", ".join(sorted(names_by_code[code])))
+            return self.env._(
+                " (Odoo work center: %(names)s)",
+                names=", ".join(sorted(names_by_code[code])),
+            )
 
         return self._run_import(
             "routings",
@@ -465,7 +507,10 @@ class OpenmesSync(models.AbstractModel):
             "materials",
             rows,
             CHUNK_MATERIALS,
-            envelope={"strategy": "update_or_create", "external_system": EXTERNAL_SYSTEM},
+            envelope={
+                "strategy": "update_or_create",
+                "external_system": EXTERNAL_SYSTEM,
+            },
             local_errors=local_errors,
         )
 
@@ -493,7 +538,10 @@ class OpenmesSync(models.AbstractModel):
                 )
                 continue
             lines = [
-                {"material_code": c.default_code, "quantity_per_unit": float_round(qty, precision_digits=6)}
+                {
+                    "material_code": c.default_code,
+                    "quantity_per_unit": float_round(qty, precision_digits=6),
+                }
                 for c, qty in components.items()
                 if qty > 0
             ]
@@ -508,7 +556,9 @@ class OpenmesSync(models.AbstractModel):
                     )
                 )
                 continue
-            rows.append({"product_type_code": product.default_code, "components": lines})
+            rows.append(
+                {"product_type_code": product.default_code, "components": lines}
+            )
         return self._run_import(
             "boms",
             "/boms/import",
@@ -531,7 +581,10 @@ class OpenmesSync(models.AbstractModel):
         """
         items = (products | materials).filtered("default_code")
         groups = self.env["stock.quant"]._read_group(
-            [("location_id", "child_of", warehouse.lot_stock_id.id), ("product_id", "in", items.ids)],
+            [
+                ("location_id", "child_of", warehouse.lot_stock_id.id),
+                ("product_id", "in", items.ids),
+            ],
             ["product_id"],
             ["quantity:sum"],
         )
@@ -539,12 +592,18 @@ class OpenmesSync(models.AbstractModel):
         rows = []
         # Zero rows are sent on purpose: the import is a snapshot, so an item
         # that ran out in Odoo must also drop to zero in OpenMES.
-        for kind, records in (("product_type_code", products), ("material_code", materials)):
+        for kind, records in (
+            ("product_type_code", products),
+            ("material_code", materials),
+        ):
             for product in records.filtered("default_code"):
                 rows.append(
                     {
                         kind: product.default_code,
-                        "quantity": max(0.0, float_round(on_hand.get(product, 0.0), precision_digits=4)),
+                        "quantity": max(
+                            0.0,
+                            float_round(on_hand.get(product, 0.0), precision_digits=4),
+                        ),
                         "unit_of_measure": self._unit_name(product),
                     }
                 )
@@ -603,7 +662,9 @@ class OpenmesSync(models.AbstractModel):
                 ["product_id", "lot_id"],
                 ["quantity:sum"],
             )
-            for product, lot, qty in sorted(groups, key=lambda g: (g[0].default_code, g[1].name)):
+            for product, lot, qty in sorted(
+                groups, key=lambda g: (g[0].default_code, g[1].name)
+            ):
                 qty = float_round(qty, precision_digits=4)
                 key = (product.default_code, lot.name)
                 if qty <= 0 or key in lots_by_key:
@@ -628,7 +689,11 @@ class OpenmesSync(models.AbstractModel):
                 # No unit: a 0 is a 0 in any unit, and a unit changed in
                 # OpenMES meanwhile must not make it fail.
                 rows.append(
-                    {"material_code": sent.material_code, "lot_number": sent.lot_number, "quantity_available": 0.0}
+                    {
+                        "material_code": sent.material_code,
+                        "lot_number": sent.lot_number,
+                        "quantity_available": 0.0,
+                    }
                 )
         return rows, lots_by_key
 
@@ -639,8 +704,15 @@ class OpenmesSync(models.AbstractModel):
         Parameters: warehouse - stock.warehouse
         Return: openmes.material.lot.sent
         """
-        return self.env["openmes.material.lot.sent"].sudo().search(
-            [("warehouse_id", "=", warehouse.id), ("company_id", "=", self.env.company.id)]
+        return (
+            self.env["openmes.material.lot.sent"]
+            .sudo()
+            .search(
+                [
+                    ("warehouse_id", "=", warehouse.id),
+                    ("company_id", "=", self.env.company.id),
+                ]
+            )
         )
 
     @api.model
@@ -659,7 +731,9 @@ class OpenmesSync(models.AbstractModel):
         if not rows:
             return None
         Sent = self.env["openmes.material.lot.sent"].sudo()
-        sent_by_key = {(s.material_code, s.lot_number): s for s in self._lots_sent(warehouse)}
+        sent_by_key = {
+            (s.material_code, s.lot_number): s for s in self._lots_sent(warehouse)
+        }
         new_keys = set()
         for row in rows:
             key = (row["material_code"], row["lot_number"])
@@ -746,7 +820,11 @@ class OpenmesSync(models.AbstractModel):
                     message   - reason
         Return: openmes.sync.log
         """
-        _logger.info("OpenMES stock snapshot of warehouse %s not sent: %s", warehouse.openmes_code, message)
+        _logger.info(
+            "OpenMES stock snapshot of warehouse %s not sent: %s",
+            warehouse.openmes_code,
+            message,
+        )
         return self.env["openmes.sync.log"]._failed("stock", message)
 
     @api.model
@@ -818,7 +896,9 @@ class OpenmesSync(models.AbstractModel):
         )
         product_logs = self.env["openmes.sync.log"]
         if products - routed:
-            product_logs |= self._sync_products(products - routed, create_default_template=True)
+            product_logs |= self._sync_products(
+                products - routed, create_default_template=True
+            )
         if routed:
             product_logs |= self._sync_products(routed)
         logs |= self._merge_logs(product_logs)
@@ -843,7 +923,9 @@ class OpenmesSync(models.AbstractModel):
         merged = logs[0]
         merged.write(
             {
-                "state": "success" if states == {"success"} else ("failed" if states == {"failed"} else "partial"),
+                "state": "success"
+                if states == {"success"}
+                else ("failed" if states == {"failed"} else "partial"),
                 "sent_count": sum(logs.mapped("sent_count")),
                 "imported_count": sum(logs.mapped("imported_count")),
                 "updated_count": sum(logs.mapped("updated_count")),
@@ -861,8 +943,15 @@ class OpenmesSync(models.AbstractModel):
         Summary: Warehouses of the current company with an OpenMES code
         Return: stock.warehouse
         """
-        return self.env["stock.warehouse"].sudo().search(
-            [("openmes_code", "!=", False), ("company_id", "=", self.env.company.id)]
+        return (
+            self.env["stock.warehouse"]
+            .sudo()
+            .search(
+                [
+                    ("openmes_code", "!=", False),
+                    ("company_id", "=", self.env.company.id),
+                ]
+            )
         )
 
     @api.model
@@ -872,7 +961,9 @@ class OpenmesSync(models.AbstractModel):
                  warehouse that has nothing left to book.
         Return: openmes.sync.log
         """
-        document_log, backlog_read = self.env["openmes.stock.document"]._openmes_sync_documents()
+        document_log, backlog_read = self.env[
+            "openmes.stock.document"
+        ]._openmes_sync_documents()
         if not backlog_read:
             # Unknown backlog: any snapshot could overwrite unbooked consumption.
             logs = document_log
@@ -882,7 +973,9 @@ class OpenmesSync(models.AbstractModel):
                     "unbooked consumption could be overwritten (%s). Check the scope erp:stock:read.",
                     document_log.message,
                 )
-                _logger.info("OpenMES stock snapshot not sent: stock documents could not be read")
+                _logger.info(
+                    "OpenMES stock snapshot not sent: stock documents could not be read"
+                )
                 logs |= self.env["openmes.sync.log"]._failed("stock", message)
             return logs
         products = self._manufactured_products()
@@ -897,7 +990,8 @@ class OpenmesSync(models.AbstractModel):
         Summary: Cron: push the master data of every enabled company
         """
         self.env["res.company"]._openmes_cron_each(
-            "master data sync", lambda company: self.sudo().with_company(company)._sync_master_data()
+            "master data sync",
+            lambda company: self.sudo().with_company(company)._sync_master_data(),
         )
 
     @api.model
@@ -908,5 +1002,7 @@ class OpenmesSync(models.AbstractModel):
                  each one committed on its own
         """
         self.env["res.company"]._openmes_cron_each(
-            "stock sync", lambda company: self.sudo().with_company(company)._sync_all_stock(), commit=True
+            "stock sync",
+            lambda company: self.sudo().with_company(company)._sync_all_stock(),
+            commit=True,
         )

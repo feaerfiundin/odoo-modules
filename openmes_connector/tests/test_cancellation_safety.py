@@ -19,8 +19,18 @@ class TestCancellationSafety(CancellationCase):
         Parameters: group - XML id of the group, also its login
         Return: res.users
         """
-        return self.env["res.users"].with_context(no_reset_password=True).create({
-            "name": group, "login": group, "email": f"{group}@example.com", "groups_id": [Command.set([self.env.ref(group).id])]})
+        return (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": group,
+                    "login": group,
+                    "email": f"{group}@example.com",
+                    "groups_id": [Command.set([self.env.ref(group).id])],
+                }
+            )
+        )
 
     def _sale_lines(self, status="PENDING"):
         """
@@ -51,7 +61,9 @@ class TestCancellationSafety(CancellationCase):
         """
         desks = self.env["mrp.production"]
         for _number in range(2):
-            desk = self.env["mrp.production"].create({"product_id": self.desk.id, "product_qty": 1})
+            desk = self.env["mrp.production"].create(
+                {"product_id": self.desk.id, "product_qty": 1}
+            )
             desk.action_confirm()
             desks |= desk
         frames = self.env["mrp.production"]
@@ -59,7 +71,9 @@ class TestCancellationSafety(CancellationCase):
             frames |= desk._openmes_generated_productions()
         work_orders = (desks | frames).openmes_work_order_ids
         for number, work_order in enumerate(work_orders, 21):
-            work_order.write({"state": "sent", "mes_id": number, "mes_status": "PENDING"})
+            work_order.write(
+                {"state": "sent", "mes_id": number, "mes_status": "PENDING"}
+            )
         return desks, FakeMes(work_orders)
 
     # ── Who may cancel ───────────────────────────────────────────────────────
@@ -98,7 +112,9 @@ class TestCancellationSafety(CancellationCase):
         """
         orders, mes = self._sale_lines()
         salesman = self._user("sales_team.group_sale_manager")
-        record = orders[0].with_user(salesman).with_context(openmes_cancel_confirmed=True)
+        record = (
+            orders[0].with_user(salesman).with_context(openmes_cancel_confirmed=True)
+        )
         self._run(mes, record._action_cancel)
         self.assertIn(("hold", orders[0].openmes_work_order_ids.name), mes.calls)
 
@@ -171,12 +187,20 @@ class TestCancellationSafety(CancellationCase):
 
         with patch.object(target, "_action_cancel", failing):
             self._run(mes, desk.action_cancel)
-        self.assertEqual(desk.openmes_work_order_ids.state, "cancelled", "what OpenMES did is kept")
+        self.assertEqual(
+            desk.openmes_work_order_ids.state, "cancelled", "what OpenMES did is kept"
+        )
         self.assertTrue(desk.openmes_cancelling)
-        self.assertIn("Blocked by something else", "".join(self.env["openmes.alert"]._open_problems()))
+        self.assertIn(
+            "Blocked by something else",
+            "".join(self.env["openmes.alert"]._open_problems()),
+        )
         self._advance(mes)
         self.assertEqual(desk.state, "cancel")
-        self.assertNotIn("Blocked by something else", "".join(self.env["openmes.alert"]._open_problems()))
+        self.assertNotIn(
+            "Blocked by something else",
+            "".join(self.env["openmes.alert"]._open_problems()),
+        )
 
     def test_refusal_of_one_order_keeps_the_ones_already_cancelled(self):
         """
@@ -212,7 +236,8 @@ class TestCancellationSafety(CancellationCase):
         Log = self.env["openmes.sync.log"]
         Log.search([]).unlink()
         old, latest_stock, recent = (
-            Log.create({"operation": operation, "state": "success"}) for operation in ("stock", "stock", "lines")
+            Log.create({"operation": operation, "state": "success"})
+            for operation in ("stock", "stock", "lines")
         )
         newer_lines = Log.create({"operation": "lines", "state": "success"})
         self.env.cr.execute(

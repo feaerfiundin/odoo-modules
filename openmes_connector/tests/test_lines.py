@@ -20,8 +20,16 @@ def row(code, name=None, active=True, **extra):
                 extra  - other keys
     Return: Dict
     """
-    return dict({"code": code, "name": name or code, "description": None, "is_active": active,
-                 "updated_at": "2026-11-02T08:15:00+00:00"}, **extra)
+    return dict(
+        {
+            "code": code,
+            "name": name or code,
+            "description": None,
+            "is_active": active,
+            "updated_at": "2026-11-02T08:15:00+00:00",
+        },
+        **extra,
+    )
 
 
 @tagged("post_install", "-at_install")
@@ -59,17 +67,23 @@ class TestLines(OpenmesCase):
         Summary: Check: refresh creates updates and deactivates
         """
         log, calls = self._refresh(
-            lines_page([row("L1", "Oven line"), row("L3", active=False)], next_cursor="c2"),
+            lines_page(
+                [row("L1", "Oven line"), row("L3", active=False)], next_cursor="c2"
+            ),
             lines_page([row("L4", "Packing", description="Hall B")]),
         )
         self.assertEqual(self._line("L1").name, "Oven line")
         self.assertTrue(self._line("L1").active)
-        self.assertEqual(str(self._line("L1").openmes_updated_at), "2026-11-02 08:15:00")
+        self.assertEqual(
+            str(self._line("L1").openmes_updated_at), "2026-11-02 08:15:00"
+        )
         self.assertTrue(self._line("L3"))
         self.assertFalse(self._line("L3").active)
         self.assertEqual(self._line("L4").name, "Packing")
         self.assertEqual(self._line("L4").description, "Hall B")
-        self.assertFalse(self._line("L2").active, "missing from the list = deleted in OpenMES")
+        self.assertFalse(
+            self._line("L2").active, "missing from the list = deleted in OpenMES"
+        )
 
         self.assertEqual(calls[0]["method"], "GET")
         self.assertEqual(calls[0]["url"], f"{API_URL}/api/v1/erp/lines")
@@ -80,7 +94,13 @@ class TestLines(OpenmesCase):
         self.assertEqual(log.operation, "lines")
         self.assertEqual(log.state, "success")
         self.assertEqual(
-            (log.sent_count, log.imported_count, log.updated_count, log.skipped_count, log.error_count),
+            (
+                log.sent_count,
+                log.imported_count,
+                log.updated_count,
+                log.skipped_count,
+                log.error_count,
+            ),
             (3, 2, 1, 1, 0),
         )
 
@@ -103,7 +123,9 @@ class TestLines(OpenmesCase):
         page = [row("L1", "Line one"), row("L2", "Line two"), row("L5")]
         self._refresh(lines_page(page))
         log, _calls = self._refresh(lines_page(page))
-        self.assertEqual((log.imported_count, log.updated_count, log.skipped_count), (0, 0, 0))
+        self.assertEqual(
+            (log.imported_count, log.updated_count, log.skipped_count), (0, 0, 0)
+        )
         self.assertEqual(len(self._line("L5")), 1)
 
     def test_refresh_errors_change_nothing(self):
@@ -113,9 +135,14 @@ class TestLines(OpenmesCase):
         cases = {
             "403": [FakeResponse(403, {"message": "Forbidden"})],
             "500": [FakeResponse(500, None)],
-            "timeout": [lambda *a, **k: (_ for _ in ()).throw(requests.Timeout("slow"))],
+            "timeout": [
+                lambda *a, **k: (_ for _ in ()).throw(requests.Timeout("slow"))
+            ],
             "html": [FakeResponse(200, None)],
-            "page 2": [lines_page([row("L1", "Renamed"), row("L9")], next_cursor="c2"), FakeResponse(500, None)],
+            "page 2": [
+                lines_page([row("L1", "Renamed"), row("L9")], next_cursor="c2"),
+                FakeResponse(500, None),
+            ],
         }
         for case, responses in cases.items():
             with self.subTest(case=case), mute_logger(CLIENT_LOGGER, LINE_LOGGER):
@@ -130,19 +157,25 @@ class TestLines(OpenmesCase):
         """
         Summary: Check: refresh skips bad rows
         """
-        log, _calls = self._refresh(lines_page([
-            {"name": "no code"},
-            row(" L7"),
-            row("X" * 101),
-            row(17),
-            "not a row",
-            row("L6", name=["not", "a", "string"], active="yes"),
-            row("L1", "Line one"),
-            row("L2", "Line two"),
-        ]))
+        log, _calls = self._refresh(
+            lines_page(
+                [
+                    {"name": "no code"},
+                    row(" L7"),
+                    row("X" * 101),
+                    row(17),
+                    "not a row",
+                    row("L6", name=["not", "a", "string"], active="yes"),
+                    row("L1", "Line one"),
+                    row("L2", "Line two"),
+                ]
+            )
+        )
         self.assertEqual(log.state, "partial")
         self.assertEqual(log.error_count, 5)
-        self.assertEqual(self._line("L6").name, "L6", "a bad name falls back to the code")
+        self.assertEqual(
+            self._line("L6").name, "L6", "a bad name falls back to the code"
+        )
         self.assertTrue(self._line("L6").active)
         self.assertFalse(self.Line.search([("code", "in", ["L7", " L7", "X" * 101])]))
         self.assertTrue(self.line_l1.active and self.line_l2.active)
@@ -190,7 +223,10 @@ class TestLines(OpenmesCase):
         Summary: Check: display name
         """
         self.assertEqual(self.line_l1.display_name, "[L1] Line one")
-        self.assertEqual(self.env["openmes.line"].create({"code": "L5", "name": "L5"}).display_name, "L5")
+        self.assertEqual(
+            self.env["openmes.line"].create({"code": "L5", "name": "L5"}).display_name,
+            "L5",
+        )
         found = self.env["openmes.line"].name_search("Line two")
         self.assertEqual([r[0] for r in found], [self.line_l2.id])
 
@@ -200,7 +236,11 @@ class TestLines(OpenmesCase):
         """
         with self.assertRaises(UserError):
             self.line_l1.unlink()
-        with self.assertRaises(Exception), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
+        with (
+            self.assertRaises(Exception),
+            mute_logger("odoo.sql_db"),
+            self.env.cr.savepoint(),
+        ):
             self.line_l2.unlink()
         spare = self.env["openmes.line"].create({"code": "L5", "name": "Spare"})
         spare.unlink()
@@ -212,7 +252,9 @@ class TestLines(OpenmesCase):
         """
         Summary: Check: access rights
         """
-        salesman = new_test_user(self.env, "om_line_salesman", groups="sales_team.group_sale_salesman")
+        salesman = new_test_user(
+            self.env, "om_line_salesman", groups="sales_team.group_sale_salesman"
+        )
         lines = self.env["openmes.line"].with_user(salesman)
         self.assertEqual(lines.browse(self.line_l1.id).name, "Line one")
         with self.assertRaises(AccessError):
@@ -222,12 +264,16 @@ class TestLines(OpenmesCase):
         with self.assertRaises(AccessError):
             lines.browse(self.line_l2.id).unlink()
 
-        manager = new_test_user(self.env, "om_line_manager", groups="sales_team.group_sale_manager")
+        manager = new_test_user(
+            self.env, "om_line_manager", groups="sales_team.group_sale_manager"
+        )
         settings = self.env["res.config.settings"].create({})
         with self.assertRaises(AccessError):
             settings.with_user(manager).action_openmes_refresh_lines()
 
-        with self.mock_openmes(lines_page([row("L1", "Line one"), row("L2", "Line two")])):
+        with self.mock_openmes(
+            lines_page([row("L1", "Line one"), row("L2", "Line two")])
+        ):
             result = settings.action_openmes_refresh_lines()
         self.assertEqual(result["params"]["type"], "success")
         self.assertIn("2 fetched", result["params"]["message"])
@@ -238,17 +284,31 @@ class TestLines(OpenmesCase):
         """
         company_a = self.env.company
         company_b = self.env["res.company"].create({"name": "Plant B"})
-        line_b = self.env["openmes.line"].create({"code": "LB", "name": "Plant B line", "company_id": company_b.id})
-        user_a = new_test_user(self.env, "om_line_user_a", groups="base.group_user",
-                               company_id=company_a.id, company_ids=[(6, 0, company_a.ids)])
-        user_b = new_test_user(self.env, "om_line_user_b", groups="base.group_user",
-                               company_id=company_b.id, company_ids=[(6, 0, company_b.ids)])
+        line_b = self.env["openmes.line"].create(
+            {"code": "LB", "name": "Plant B line", "company_id": company_b.id}
+        )
+        user_a = new_test_user(
+            self.env,
+            "om_line_user_a",
+            groups="base.group_user",
+            company_id=company_a.id,
+            company_ids=[(6, 0, company_a.ids)],
+        )
+        user_b = new_test_user(
+            self.env,
+            "om_line_user_b",
+            groups="base.group_user",
+            company_id=company_b.id,
+            company_ids=[(6, 0, company_b.ids)],
+        )
         seen_a = self.env["openmes.line"].with_user(user_a).search([]).mapped("code")
         seen_b = self.env["openmes.line"].with_user(user_b).search([]).mapped("code")
         self.assertNotIn("LB", seen_a)
         self.assertIn("L1", seen_a)
         self.assertIn("LB", seen_b)
-        self.assertNotIn("L1", seen_b, "a line belongs to the OpenMES instance of one company")
+        self.assertNotIn(
+            "L1", seen_b, "a line belongs to the OpenMES instance of one company"
+        )
         tmpl = self.bread.product_tmpl_id
         tmpl.company_id = company_a
         with self.assertRaises(UserError):
@@ -260,7 +320,9 @@ class TestLines(OpenmesCase):
         """
         Summary: Check: adopt legacy codes
         """
-        bread, flour, yeast = (p.product_tmpl_id for p in (self.bread, self.flour, self.yeast))
+        bread, flour, yeast = (
+            p.product_tmpl_id for p in (self.bread, self.flour, self.yeast)
+        )
         service = self.service.product_tmpl_id
         count = self.Line.search_count([])
         Line = self.env["openmes.line"]
@@ -273,14 +335,20 @@ class TestLines(OpenmesCase):
         self.assertEqual(bread.openmes_line_id, line_l9)
         self.assertEqual(flour.openmes_line_id, line_l9)
         self.assertFalse(yeast.openmes_line_id, "a blank code is ignored")
-        self.assertEqual(service.openmes_line_id, self.line_l1, "an existing line is reused")
+        self.assertEqual(
+            service.openmes_line_id, self.line_l1, "an existing line is reused"
+        )
         self.assertTrue(self._line("LD"))
         self.assertEqual(self.Line.search_count([]), count + 2)
 
         Line._openmes_adopt_legacy_codes({bread.id: "L9", service.id: "L1"}, "LD")
-        self.assertEqual(self.Line.search_count([]), count + 2, "running it twice adds nothing")
+        self.assertEqual(
+            self.Line.search_count([]), count + 2, "running it twice adds nothing"
+        )
         Line._openmes_adopt_legacy_codes({bread.id: "X" * 101}, False)
-        self.assertEqual(bread.openmes_line_id, line_l9, "a too long code is not migrated")
+        self.assertEqual(
+            bread.openmes_line_id, line_l9, "a too long code is not migrated"
+        )
 
     # ── Product line code (compatibility) ────────────────────────────────────
 

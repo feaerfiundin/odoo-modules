@@ -14,7 +14,14 @@ from odoo.tests import tagged
 from odoo.tests.common import new_test_user
 from odoo.tools import mute_logger
 
-from .common import API_KEY, API_URL, REQUEST_PATH, FakeResponse, OpenmesCase, import_report
+from .common import (
+    API_KEY,
+    API_URL,
+    REQUEST_PATH,
+    FakeResponse,
+    OpenmesCase,
+    import_report,
+)
 
 URL_B = "https://mes-b.example.test"
 KEY_B = "omk_" + "b" * 40
@@ -43,33 +50,55 @@ class TestMultiCompany(OpenmesCase):
         super().setUpClass()
         cls.company_a = cls.env.company
         cls.env.ref("base.EUR").active = True
-        cls.company_b = cls.env["res.company"].create({
-            "name": "Plant B",
-            "currency_id": cls.env.ref("base.EUR").id,
-        })
+        cls.company_b = cls.env["res.company"].create(
+            {
+                "name": "Plant B",
+                "currency_id": cls.env.ref("base.EUR").id,
+            }
+        )
         cls.env.user.company_ids |= cls.company_b
         # Same code as company A's line: two OpenMES instances, two "L1".
-        cls.line_b1 = cls.env["openmes.line"].create({"code": "L1", "name": "B one", "company_id": cls.company_b.id})
-        cls.company_b.write({
-            "openmes_enabled": True,
-            "openmes_api_url": URL_B,
-            "openmes_api_key": KEY_B,
-            "openmes_order_prefix": "BBB",
-            "openmes_default_line_id": cls.line_b1.id,
-        })
-        cls.wh_a = cls.env["stock.warehouse"].search([("company_id", "=", cls.company_a.id)], limit=1)
-        cls.wh_b = cls.env["stock.warehouse"].search([("company_id", "=", cls.company_b.id)], limit=1)
+        cls.line_b1 = cls.env["openmes.line"].create(
+            {"code": "L1", "name": "B one", "company_id": cls.company_b.id}
+        )
+        cls.company_b.write(
+            {
+                "openmes_enabled": True,
+                "openmes_api_url": URL_B,
+                "openmes_api_key": KEY_B,
+                "openmes_order_prefix": "BBB",
+                "openmes_default_line_id": cls.line_b1.id,
+            }
+        )
+        cls.wh_a = cls.env["stock.warehouse"].search(
+            [("company_id", "=", cls.company_a.id)], limit=1
+        )
+        cls.wh_b = cls.env["stock.warehouse"].search(
+            [("company_id", "=", cls.company_b.id)], limit=1
+        )
         cls.wh_a.openmes_code = "WA"
         cls.wh_b.openmes_code = "WB"
         # The bread BoM is shared, like the bread itself.
-        cls.env["mrp.bom"].search([("product_tmpl_id", "=", cls.bread.product_tmpl_id.id)]).company_id = False
-        cls.bagel_a = cls.env["product.product"].create({
-            "name": "Bagel", "default_code": "BAGEL-A", "openmes_manufacture": True, "company_id": cls.company_a.id,
-        })
-        cls.bun_b = cls.env["product.product"].create({
-            "name": "Bun", "default_code": "BUN-B", "openmes_manufacture": True, "is_storable": True,
-            "company_id": cls.company_b.id,
-        })
+        cls.env["mrp.bom"].search(
+            [("product_tmpl_id", "=", cls.bread.product_tmpl_id.id)]
+        ).company_id = False
+        cls.bagel_a = cls.env["product.product"].create(
+            {
+                "name": "Bagel",
+                "default_code": "BAGEL-A",
+                "openmes_manufacture": True,
+                "company_id": cls.company_a.id,
+            }
+        )
+        cls.bun_b = cls.env["product.product"].create(
+            {
+                "name": "Bun",
+                "default_code": "BUN-B",
+                "openmes_manufacture": True,
+                "is_storable": True,
+                "company_id": cls.company_b.id,
+            }
+        )
 
     # ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -128,11 +157,26 @@ class TestMultiCompany(OpenmesCase):
                     qty     - quantity
         Return: sale.order
         """
-        order = self.env["sale.order"].with_company(company).create({
-            "partner_id": self.partner.id,
-            "company_id": company.id,
-            "order_line": [(0, 0, {"product_id": (product or self.bread).id, "product_uom_qty": qty})],
-        })
+        order = (
+            self.env["sale.order"]
+            .with_company(company)
+            .create(
+                {
+                    "partner_id": self.partner.id,
+                    "company_id": company.id,
+                    "order_line": [
+                        (
+                            0,
+                            0,
+                            {
+                                "product_id": (product or self.bread).id,
+                                "product_uom_qty": qty,
+                            },
+                        )
+                    ],
+                }
+            )
+        )
         order.action_confirm()
         return order
 
@@ -156,9 +200,17 @@ class TestMultiCompany(OpenmesCase):
                     vals    - other values
         Return: openmes.work.order
         """
-        return self._work_order(company, **dict(
-            {"state": "sent", "mes_status": "PENDING", "sent_date": "2026-11-01 08:00:00"}, **vals
-        ))
+        return self._work_order(
+            company,
+            **dict(
+                {
+                    "state": "sent",
+                    "mes_status": "PENDING",
+                    "sent_date": "2026-11-01 08:00:00",
+                },
+                **vals,
+            ),
+        )
 
     @staticmethod
     def _by_company(calls, path=None):
@@ -193,8 +245,12 @@ class TestMultiCompany(OpenmesCase):
         self.assertEqual(len(sent["B"]), 1)
         self.assertEqual(sent["A"][0]["headers"]["X-Api-Key"], API_KEY)
         self.assertEqual(sent["B"][0]["headers"]["X-Api-Key"], KEY_B)
-        self.assertEqual([o["order_no"] for o in sent["A"][0]["json"]["orders"]], [wo_a.name])
-        self.assertEqual([o["order_no"] for o in sent["B"][0]["json"]["orders"]], [wo_b.name])
+        self.assertEqual(
+            [o["order_no"] for o in sent["A"][0]["json"]["orders"]], [wo_a.name]
+        )
+        self.assertEqual(
+            [o["order_no"] for o in sent["B"][0]["json"]["orders"]], [wo_b.name]
+        )
         self.assertEqual((wo_a.state, wo_b.state), ("sent", "sent"))
 
     def test_order_source_per_company(self):
@@ -202,16 +258,32 @@ class TestMultiCompany(OpenmesCase):
         Summary: Check: order source per company
         """
         self._configure(self.company_b, order_source="manufacturing_orders")
-        self.assertTrue(self._order(self.company_a).openmes_work_order_ids, "A: sale lines")
-        self.assertFalse(self._order(self.company_b).openmes_work_order_ids, "B: not from sale lines")
-        production = self.env["mrp.production"].with_company(self.company_b).create({
-            "product_id": self.bun_b.id, "product_qty": 3, "company_id": self.company_b.id,
-        })
+        self.assertTrue(
+            self._order(self.company_a).openmes_work_order_ids, "A: sale lines"
+        )
+        self.assertFalse(
+            self._order(self.company_b).openmes_work_order_ids, "B: not from sale lines"
+        )
+        production = (
+            self.env["mrp.production"]
+            .with_company(self.company_b)
+            .create(
+                {
+                    "product_id": self.bun_b.id,
+                    "product_qty": 3,
+                    "company_id": self.company_b.id,
+                }
+            )
+        )
         production.action_confirm()
-        work_order = self.env["openmes.work.order"].search([("production_id", "=", production.id)])
+        work_order = self.env["openmes.work.order"].search(
+            [("production_id", "=", production.id)]
+        )
         self.assertEqual(len(work_order), 1)
         self.assertTrue(work_order.name.startswith("BBB-"))
-        self.assertEqual((work_order.company_id, work_order.line_code), (self.company_b, "L1"))
+        self.assertEqual(
+            (work_order.company_id, work_order.line_code), (self.company_b, "L1")
+        )
 
     def test_disabled_company_creates_and_sends_nothing(self):
         """
@@ -239,7 +311,9 @@ class TestMultiCompany(OpenmesCase):
             with self.subTest(case=name):
                 wo_a = self._work_order(self.company_a)
                 wo_b = self._work_order(self.company_b)
-                with self.route(lambda call: failure(call) if call["company"] == "B" else None):
+                with self.route(
+                    lambda call: failure(call) if call["company"] == "B" else None
+                ):
                     self.env["openmes.work.order"]._cron_openmes_send()
                 self.assertEqual(wo_a.state, "sent")
                 self.assertEqual(wo_b.state, "error")
@@ -274,10 +348,15 @@ class TestMultiCompany(OpenmesCase):
         wo_b = self._sent(self.company_b, mes_id=5)
         wo_b._openmes_queue_cancellation()
         self.assertTrue(wo_b.pending_cancel)
-        answer = FakeResponse(200, {"data": {"result": "cancelled", "work_order": {"id": 5}}})
+        answer = FakeResponse(
+            200, {"data": {"result": "cancelled", "work_order": {"id": 5}}}
+        )
         with self.route(lambda call: answer) as calls:
             self.env["openmes.work.order"]._cron_openmes_send()
-        self.assertEqual([(c["company"], c["path"]) for c in calls], [("B", f"/work-orders/{wo_b.name}/cancel")])
+        self.assertEqual(
+            [(c["company"], c["path"]) for c in calls],
+            [("B", f"/work-orders/{wo_b.name}/cancel")],
+        )
         self.assertEqual(wo_b.state, "cancelled")
 
     # ── Pulling state back, per company ──────────────────────────────────────
@@ -298,40 +377,85 @@ class TestMultiCompany(OpenmesCase):
             if not call["path"].startswith("/production/completions"):
                 return None
             if call["company"] == "A":
-                return page([{"order_no": wo_a.name, "id": 1, "status": "IN_PROGRESS",
-                              "updated_at": "2026-11-02T10:00:00+00:00"}])
+                return page(
+                    [
+                        {
+                            "order_no": wo_a.name,
+                            "id": 1,
+                            "status": "IN_PROGRESS",
+                            "updated_at": "2026-11-02T10:00:00+00:00",
+                        }
+                    ]
+                )
             # B's instance names an order of A: it must not touch it.
-            return page([
-                {"order_no": wo_b.name, "id": 2, "status": "DONE", "produced_qty": 2,
-                 "updated_at": "2026-11-03T10:00:00+00:00"},
-                {"order_no": wo_a.name, "id": 99, "status": "CANCELLED",
-                 "updated_at": "2026-11-03T11:00:00+00:00"},
-            ])
+            return page(
+                [
+                    {
+                        "order_no": wo_b.name,
+                        "id": 2,
+                        "status": "DONE",
+                        "produced_qty": 2,
+                        "updated_at": "2026-11-03T10:00:00+00:00",
+                    },
+                    {
+                        "order_no": wo_a.name,
+                        "id": 99,
+                        "status": "CANCELLED",
+                        "updated_at": "2026-11-03T11:00:00+00:00",
+                    },
+                ]
+            )
 
         with self.route(answer) as calls:
             self.env["openmes.work.order"]._cron_openmes_pull_status()
         pulls = self._by_company(calls, "/production/completions")
         self.assertEqual((len(pulls["A"]), len(pulls["B"])), (1, 1))
-        self.assertEqual((wo_a.mes_status, wo_a.mes_id, wo_a.state), ("IN_PROGRESS", 1, "sent"))
+        self.assertEqual(
+            (wo_a.mes_status, wo_a.mes_id, wo_a.state), ("IN_PROGRESS", 1, "sent")
+        )
         self.assertEqual((wo_b.mes_status, wo_b.mes_id), ("DONE", 2))
-        self.assertEqual(str(self.company_a.openmes_status_since), "2026-11-02 10:00:00")
-        self.assertEqual(str(self.company_b.openmes_status_since), "2026-11-03 11:00:00")
+        self.assertEqual(
+            str(self.company_a.openmes_status_since), "2026-11-02 10:00:00"
+        )
+        self.assertEqual(
+            str(self.company_b.openmes_status_since), "2026-11-03 11:00:00"
+        )
 
     def test_lot_of_finished_product_in_the_mo_company(self):
         """
         Summary: Check: lot of finished product in the mo company
         """
         self._configure(self.company_b, order_source="manufacturing_orders")
-        loaf_b = self.env["product.product"].create({
-            "name": "Loaf B", "default_code": "LOAF-B", "openmes_manufacture": True, "is_storable": True,
-            "tracking": "lot", "company_id": self.company_b.id,
-        })
-        production = self.env["mrp.production"].with_company(self.company_b).create({
-            "product_id": loaf_b.id, "product_qty": 2, "company_id": self.company_b.id,
-        })
+        loaf_b = self.env["product.product"].create(
+            {
+                "name": "Loaf B",
+                "default_code": "LOAF-B",
+                "openmes_manufacture": True,
+                "is_storable": True,
+                "tracking": "lot",
+                "company_id": self.company_b.id,
+            }
+        )
+        production = (
+            self.env["mrp.production"]
+            .with_company(self.company_b)
+            .create(
+                {
+                    "product_id": loaf_b.id,
+                    "product_qty": 2,
+                    "company_id": self.company_b.id,
+                }
+            )
+        )
         production.action_confirm()
         work_order = production.openmes_work_order_ids
-        work_order.write({"state": "sent", "mes_status": "PENDING", "sent_date": "2026-11-01 08:00:00"})
+        work_order.write(
+            {
+                "state": "sent",
+                "mes_status": "PENDING",
+                "sent_date": "2026-11-01 08:00:00",
+            }
+        )
 
         def answer(call):
             """
@@ -339,9 +463,21 @@ class TestMultiCompany(OpenmesCase):
             Parameters: call - call recorded by route (method, url, path, company...)
             Return: FakeResponse, None for the default answer
             """
-            if call["company"] == "B" and call["path"].startswith("/production/completions"):
-                return page([{"order_no": work_order.name, "id": 3, "status": "DONE", "produced_qty": 2,
-                              "planned_qty": 2, "updated_at": "2026-11-03T10:00:00+00:00"}])
+            if call["company"] == "B" and call["path"].startswith(
+                "/production/completions"
+            ):
+                return page(
+                    [
+                        {
+                            "order_no": work_order.name,
+                            "id": 3,
+                            "status": "DONE",
+                            "produced_qty": 2,
+                            "planned_qty": 2,
+                            "updated_at": "2026-11-03T10:00:00+00:00",
+                        }
+                    ]
+                )
             return None
 
         with self.route(answer):
@@ -353,10 +489,18 @@ class TestMultiCompany(OpenmesCase):
         """
         Summary: Check: change requests and settlement per company
         """
-        wo_a = self._sent(self.company_a, change_request_id=11, change_request_type="CHANGE",
-                          change_request_status="SUBMITTED")
-        wo_b = self._sent(self.company_b, change_request_id=11, change_request_type="CHANGE",
-                          change_request_status="SUBMITTED")
+        wo_a = self._sent(
+            self.company_a,
+            change_request_id=11,
+            change_request_type="CHANGE",
+            change_request_status="SUBMITTED",
+        )
+        wo_b = self._sent(
+            self.company_b,
+            change_request_id=11,
+            change_request_type="CHANGE",
+            change_request_status="SUBMITTED",
+        )
 
         def answer(call):
             """
@@ -367,24 +511,49 @@ class TestMultiCompany(OpenmesCase):
             if call["path"].startswith("/change-requests"):
                 if call["company"] == "A":
                     return FakeResponse(404, {"message": "Not Found"})
-                return page([{"id": 11, "status": "APPLIED", "updated_at": "2026-11-03T10:00:00+00:00"}])
+                return page(
+                    [
+                        {
+                            "id": 11,
+                            "status": "APPLIED",
+                            "updated_at": "2026-11-03T10:00:00+00:00",
+                        }
+                    ]
+                )
             return None
 
         with self.route(answer) as calls:
             self.env["openmes.work.order"]._cron_openmes_pull_status()
         self.assertEqual(len(self._by_company(calls, "/change-requests")["B"]), 1)
-        self.assertEqual(wo_a.change_request_status, "SUBMITTED", "A's 404 affects only A")
-        self.assertEqual(wo_b.change_request_status, "APPLIED", "same id in A is not touched by B")
+        self.assertEqual(
+            wo_a.change_request_status, "SUBMITTED", "A's 404 affects only A"
+        )
+        self.assertEqual(
+            wo_b.change_request_status, "APPLIED", "same id in A is not touched by B"
+        )
         self.assertFalse(self.company_a.openmes_cr_since)
 
         (wo_a | wo_b).write({"mes_status": "DONE", "settlement_state": "pending"})
-        settlement = FakeResponse(200, {"data": {"status": "DONE", "consumption": [], "scrap": {"total_qty": 0},
-                                                 "costs": {"total_cost": 1, "currency": "EUR"}}})
+        settlement = FakeResponse(
+            200,
+            {
+                "data": {
+                    "status": "DONE",
+                    "consumption": [],
+                    "scrap": {"total_qty": 0},
+                    "costs": {"total_cost": 1, "currency": "EUR"},
+                }
+            },
+        )
         with self.route(lambda call: settlement) as calls:
             self.env["openmes.work.order"]._cron_openmes_fetch_settlements()
-        self.assertEqual(sorted((c["company"], c["path"].split("?")[0]) for c in calls),
-                         [("A", f"/work-orders/{wo_a.name}"), ("B", f"/work-orders/{wo_b.name}")])
-        self.assertEqual((wo_a.settlement_state, wo_b.settlement_state), ("done", "done"))
+        self.assertEqual(
+            sorted((c["company"], c["path"].split("?")[0]) for c in calls),
+            [("A", f"/work-orders/{wo_a.name}"), ("B", f"/work-orders/{wo_b.name}")],
+        )
+        self.assertEqual(
+            (wo_a.settlement_state, wo_b.settlement_state), ("done", "done")
+        )
 
     # ── Master data and stock ────────────────────────────────────────────────
 
@@ -397,7 +566,11 @@ class TestMultiCompany(OpenmesCase):
             self.env["openmes.sync"]._cron_sync_master_data()
         products = self._by_company(calls, "/products/import")
         codes = {
-            company: sorted(row["code"] for call in company_calls for row in call["json"]["products"])
+            company: sorted(
+                row["code"]
+                for call in company_calls
+                for row in call["json"]["products"]
+            )
             for company, company_calls in products.items()
         }
         self.assertIn("BAGEL-A", codes["A"])
@@ -409,50 +582,103 @@ class TestMultiCompany(OpenmesCase):
 
         materials = self._by_company(calls, "/materials/import")
         flour = {
-            company: next(row for row in company_calls[0]["json"]["materials"] if row["code"] == "FLOUR-01")
+            company: next(
+                row
+                for row in company_calls[0]["json"]["materials"]
+                if row["code"] == "FLOUR-01"
+            )
             for company, company_calls in materials.items()
         }
-        self.assertEqual((flour["A"]["unit_price"], flour["A"]["price_currency"]),
-                         (2.5, self.company_a.currency_id.name))
-        self.assertEqual((flour["B"]["unit_price"], flour["B"]["price_currency"]), (3.0, "EUR"))
-        logs = self.env["openmes.sync.log"].search([("operation", "=", "products")], limit=2)
-        self.assertEqual(set(logs.company_id.ids), {self.company_a.id, self.company_b.id})
+        self.assertEqual(
+            (flour["A"]["unit_price"], flour["A"]["price_currency"]),
+            (2.5, self.company_a.currency_id.name),
+        )
+        self.assertEqual(
+            (flour["B"]["unit_price"], flour["B"]["price_currency"]), (3.0, "EUR")
+        )
+        logs = self.env["openmes.sync.log"].search(
+            [("operation", "=", "products")], limit=2
+        )
+        self.assertEqual(
+            set(logs.company_id.ids), {self.company_a.id, self.company_b.id}
+        )
 
     def test_workstation_codes_per_company(self):
         """
         Summary: Check: workstation codes per company
         """
         Workcenter = self.env["mrp.workcenter"]
-        wc_a = Workcenter.create({"name": "Oven A", "company_id": self.company_a.id, "openmes_workstation_code": "WS-1"})
-        wc_b = Workcenter.with_company(self.company_b).create(
-            {"name": "Oven B", "company_id": self.company_b.id, "openmes_workstation_code": "WS-1"}
+        wc_a = Workcenter.create(
+            {
+                "name": "Oven A",
+                "company_id": self.company_a.id,
+                "openmes_workstation_code": "WS-1",
+            }
         )
-        self.assertEqual(wc_b.openmes_workstation_code, "WS-1", "the same code in two OpenMES instances")
+        wc_b = Workcenter.with_company(self.company_b).create(
+            {
+                "name": "Oven B",
+                "company_id": self.company_b.id,
+                "openmes_workstation_code": "WS-1",
+            }
+        )
+        self.assertEqual(
+            wc_b.openmes_workstation_code,
+            "WS-1",
+            "the same code in two OpenMES instances",
+        )
         with self.assertRaises(ValidationError):
             Workcenter.with_company(self.company_b).create(
-                {"name": "Oven B2", "company_id": self.company_b.id, "openmes_workstation_code": "WS-1"}
+                {
+                    "name": "Oven B2",
+                    "company_id": self.company_b.id,
+                    "openmes_workstation_code": "WS-1",
+                }
             )
-        for product, company, workcenter in ((self.bagel_a, self.company_a, wc_a), (self.bun_b, self.company_b, wc_b)):
-            self.env["mrp.bom"].with_company(company).create({
-                "product_tmpl_id": product.product_tmpl_id.id,
-                "company_id": company.id,
-                "bom_line_ids": [(0, 0, {"product_id": self.flour.id, "product_qty": 1})],
-                "operation_ids": [(0, 0, {"name": "Baking", "workcenter_id": workcenter.id})],
-            })
+        for product, company, workcenter in (
+            (self.bagel_a, self.company_a, wc_a),
+            (self.bun_b, self.company_b, wc_b),
+        ):
+            self.env["mrp.bom"].with_company(company).create(
+                {
+                    "product_tmpl_id": product.product_tmpl_id.id,
+                    "company_id": company.id,
+                    "bom_line_ids": [
+                        (0, 0, {"product_id": self.flour.id, "product_qty": 1})
+                    ],
+                    "operation_ids": [
+                        (0, 0, {"name": "Baking", "workcenter_id": workcenter.id})
+                    ],
+                }
+            )
 
         with self.route() as calls:
             self.env["openmes.sync"]._cron_sync_master_data()
         routings = self._by_company(calls, "/process-templates/import")
         templates = {
-            company: {t["product_type_code"]: t["steps"] for call in company_calls for t in call["json"]["templates"]}
+            company: {
+                t["product_type_code"]: t["steps"]
+                for call in company_calls
+                for t in call["json"]["templates"]
+            }
             for company, company_calls in routings.items()
         }
         self.assertEqual(list(templates["A"]), ["BAGEL-A"])
         self.assertEqual(list(templates["B"]), ["BUN-B"])
-        self.assertEqual((templates["A"]["BAGEL-A"][0]["workstation_code"], templates["A"]["BAGEL-A"][0]["line_code"]),
-                         ("WS-1", "L1"))
-        self.assertEqual((templates["B"]["BUN-B"][0]["workstation_code"], templates["B"]["BUN-B"][0]["line_code"]),
-                         ("WS-1", self.line_b1.code))
+        self.assertEqual(
+            (
+                templates["A"]["BAGEL-A"][0]["workstation_code"],
+                templates["A"]["BAGEL-A"][0]["line_code"],
+            ),
+            ("WS-1", "L1"),
+        )
+        self.assertEqual(
+            (
+                templates["B"]["BUN-B"][0]["workstation_code"],
+                templates["B"]["BUN-B"][0]["line_code"],
+            ),
+            ("WS-1", self.line_b1.code),
+        )
 
     def test_shared_bom_sends_only_own_or_shared_work_centers(self):
         """
@@ -461,29 +687,65 @@ class TestMultiCompany(OpenmesCase):
         Workcenter = self.env["mrp.workcenter"]
         # Odoo refuses a company work center on a shared BoM, but a shared
         # work center moved into a company later stays on the BoMs using it.
-        wc_a = Workcenter.create({"name": "Oven A", "company_id": False, "resource_calendar_id": False,
-                                  "openmes_workstation_code": "WS-A"})
-        wc_shared = Workcenter.create({"name": "Mixer", "company_id": False, "resource_calendar_id": False,
-                                       "openmes_workstation_code": "WS-MIX"})
-        bom = self.env["mrp.bom"].search([("product_tmpl_id", "=", self.bread.product_tmpl_id.id)])
+        wc_a = Workcenter.create(
+            {
+                "name": "Oven A",
+                "company_id": False,
+                "resource_calendar_id": False,
+                "openmes_workstation_code": "WS-A",
+            }
+        )
+        wc_shared = Workcenter.create(
+            {
+                "name": "Mixer",
+                "company_id": False,
+                "resource_calendar_id": False,
+                "openmes_workstation_code": "WS-MIX",
+            }
+        )
+        bom = self.env["mrp.bom"].search(
+            [("product_tmpl_id", "=", self.bread.product_tmpl_id.id)]
+        )
         self.assertFalse(bom.company_id, "the bread BoM is shared")
-        bom.write({"operation_ids": [
-            (0, 0, {"name": "Mixing", "workcenter_id": wc_shared.id, "sequence": 1}),
-            (0, 0, {"name": "Baking", "workcenter_id": wc_a.id, "sequence": 2}),
-        ]})
+        bom.write(
+            {
+                "operation_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "name": "Mixing",
+                            "workcenter_id": wc_shared.id,
+                            "sequence": 1,
+                        },
+                    ),
+                    (0, 0, {"name": "Baking", "workcenter_id": wc_a.id, "sequence": 2}),
+                ]
+            }
+        )
         wc_a.company_id = self.company_a
         self.assertEqual(bom.operation_ids[1].workcenter_id.company_id, self.company_a)
 
         with self.route() as calls:
             self.env["openmes.sync"]._cron_sync_master_data()
         steps = {
-            company: next(t["steps"] for call in company_calls for t in call["json"]["templates"]
-                          if t["product_type_code"] == "BREAD-01")
-            for company, company_calls in self._by_company(calls, "/process-templates/import").items()
+            company: next(
+                t["steps"]
+                for call in company_calls
+                for t in call["json"]["templates"]
+                if t["product_type_code"] == "BREAD-01"
+            )
+            for company, company_calls in self._by_company(
+                calls, "/process-templates/import"
+            ).items()
         }
-        self.assertEqual([s.get("workstation_code") for s in steps["A"]], ["WS-MIX", "WS-A"])
+        self.assertEqual(
+            [s.get("workstation_code") for s in steps["A"]], ["WS-MIX", "WS-A"]
+        )
         # Company B's OpenMES does not get company A's workstation.
-        self.assertEqual([s.get("workstation_code") for s in steps["B"]], ["WS-MIX", None])
+        self.assertEqual(
+            [s.get("workstation_code") for s in steps["B"]], ["WS-MIX", None]
+        )
         self.assertNotIn("line_code", steps["B"][1])
         self.assertEqual(steps["B"][0]["line_code"], self.line_b1.code)
 
@@ -504,9 +766,23 @@ class TestMultiCompany(OpenmesCase):
         Summary: Check: material lots per company
         """
         Quant = self.env["stock.quant"]
-        lot_a = self.env["stock.lot"].create({"name": "YA-1", "product_id": self.yeast.id, "company_id": self.company_a.id})
-        lot_b = self.env["stock.lot"].create({"name": "YB-1", "product_id": self.yeast.id, "company_id": self.company_b.id})
-        Quant._update_available_quantity(self.yeast, self.wh_a.lot_stock_id, 3, lot_id=lot_a)
+        lot_a = self.env["stock.lot"].create(
+            {
+                "name": "YA-1",
+                "product_id": self.yeast.id,
+                "company_id": self.company_a.id,
+            }
+        )
+        lot_b = self.env["stock.lot"].create(
+            {
+                "name": "YB-1",
+                "product_id": self.yeast.id,
+                "company_id": self.company_b.id,
+            }
+        )
+        Quant._update_available_quantity(
+            self.yeast, self.wh_a.lot_stock_id, 3, lot_id=lot_a
+        )
         Quant.with_company(self.company_b)._update_available_quantity(
             self.yeast, self.wh_b.lot_stock_id, 5, lot_id=lot_b
         )
@@ -515,26 +791,44 @@ class TestMultiCompany(OpenmesCase):
         lots = self._by_company(calls, "/material-lots/import")
         self.assertEqual([c["json"]["warehouse_code"] for c in lots["A"]], ["WA"])
         self.assertEqual([c["json"]["warehouse_code"] for c in lots["B"]], ["WB"])
-        self.assertEqual([r["lot_number"] for r in lots["A"][0]["json"]["lots"]], ["YA-1"])
-        self.assertEqual([r["lot_number"] for r in lots["B"][0]["json"]["lots"]], ["YB-1"])
+        self.assertEqual(
+            [r["lot_number"] for r in lots["A"][0]["json"]["lots"]], ["YA-1"]
+        )
+        self.assertEqual(
+            [r["lot_number"] for r in lots["B"][0]["json"]["lots"]], ["YB-1"]
+        )
         Sent = self.env["openmes.material.lot.sent"]
         sent = Sent.search([])
         self.assertEqual(
             {(s.lot_number, s.company_id, s.warehouse_id) for s in sent},
             {("YA-1", self.company_a, self.wh_a), ("YB-1", self.company_b, self.wh_b)},
         )
-        admin_a = Sent.with_user(self.env.ref("base.user_admin")).with_context(allowed_company_ids=self.company_a.ids)
-        self.assertEqual(admin_a.search([]).mapped("lot_number"), ["YA-1"],
-                         "the multi-company rule hides company B's lots")
+        admin_a = Sent.with_user(self.env.ref("base.user_admin")).with_context(
+            allowed_company_ids=self.company_a.ids
+        )
+        self.assertEqual(
+            admin_a.search([]).mapped("lot_number"),
+            ["YA-1"],
+            "the multi-company rule hides company B's lots",
+        )
 
         # Company A's lot runs out: only A's OpenMES gets a 0, B's lot is untouched.
-        Quant._update_available_quantity(self.yeast, self.wh_a.lot_stock_id, -3, lot_id=lot_a)
+        Quant._update_available_quantity(
+            self.yeast, self.wh_a.lot_stock_id, -3, lot_id=lot_a
+        )
         with self.route() as calls:
             self.env["openmes.sync"]._cron_sync_stock()
         lots = self._by_company(calls, "/material-lots/import")
-        self.assertEqual(lots["A"][0]["json"]["lots"], [
-            {"material_code": "YEAST-01", "lot_number": "YA-1", "quantity_available": 0.0},
-        ])
+        self.assertEqual(
+            lots["A"][0]["json"]["lots"],
+            [
+                {
+                    "material_code": "YEAST-01",
+                    "lot_number": "YA-1",
+                    "quantity_available": 0.0,
+                },
+            ],
+        )
         self.assertEqual(lots["B"][0]["json"]["lots"][0]["quantity_available"], 5)
         self.assertEqual(Sent.search([]).mapped("lot_number"), ["YB-1"])
 
@@ -542,6 +836,7 @@ class TestMultiCompany(OpenmesCase):
         """
         Summary: Check: stock documents per company
         """
+
         def doc(mes_id, warehouse):
             """
             Summary: Stock document row of OpenMES
@@ -549,10 +844,22 @@ class TestMultiCompany(OpenmesCase):
                         warehouse - OpenMES warehouse code
             Return: Dict
             """
-            return {"id": mes_id, "document_no": f"DOC-{warehouse}-{mes_id}", "type": "material_receipt",
-                    "direction": "in", "warehouse_code": warehouse, "warehouse_erp_code": None,
-                    "posted_at": "2026-11-03T18:37:13+00:00",
-                    "lines": [{"material_code": "FLOUR-01", "quantity": 1, "unit_of_measure": "kg"}]}
+            return {
+                "id": mes_id,
+                "document_no": f"DOC-{warehouse}-{mes_id}",
+                "type": "material_receipt",
+                "direction": "in",
+                "warehouse_code": warehouse,
+                "warehouse_erp_code": None,
+                "posted_at": "2026-11-03T18:37:13+00:00",
+                "lines": [
+                    {
+                        "material_code": "FLOUR-01",
+                        "quantity": 1,
+                        "unit_of_measure": "kg",
+                    }
+                ],
+            }
 
         def answer(call):
             """
@@ -563,32 +870,53 @@ class TestMultiCompany(OpenmesCase):
             """
             if call["path"].startswith("/stock-documents") and call["method"] == "GET":
                 # The same id in both instances; A also names B's warehouse.
-                rows = [doc(7, "WA"), doc(8, "WB")] if call["company"] == "A" else [doc(7, "WB")]
+                rows = (
+                    [doc(7, "WA"), doc(8, "WB")]
+                    if call["company"] == "A"
+                    else [doc(7, "WB")]
+                )
                 return page(rows)
             return None
 
         with self.route(answer) as calls:
             self.env["openmes.stock.document"]._cron_openmes_stock_documents()
         Document = self.env["openmes.stock.document"]
-        doc_a = Document.search([("mes_id", "=", 7), ("company_id", "=", self.company_a.id)])
-        doc_b = Document.search([("mes_id", "=", 7), ("company_id", "=", self.company_b.id)])
+        doc_a = Document.search(
+            [("mes_id", "=", 7), ("company_id", "=", self.company_a.id)]
+        )
+        doc_b = Document.search(
+            [("mes_id", "=", 7), ("company_id", "=", self.company_b.id)]
+        )
         self.assertEqual((doc_a.state, doc_a.warehouse_id), ("acked", self.wh_a))
         self.assertEqual((doc_b.state, doc_b.warehouse_id), ("acked", self.wh_b))
         self.assertEqual(doc_b.move_ids.company_id, self.company_b)
         foreign = Document.search([("mes_id", "=", 8)])
         self.assertEqual((foreign.company_id, foreign.state), (self.company_a, "error"))
         self.assertIn("Unknown OpenMES warehouse", foreign.error_message)
-        acks = sorted((c["company"], c["path"]) for c in calls if c["path"].endswith("/ack"))
-        self.assertEqual(acks, [("A", "/stock-documents/7/ack"), ("B", "/stock-documents/7/ack")])
+        acks = sorted(
+            (c["company"], c["path"]) for c in calls if c["path"].endswith("/ack")
+        )
+        self.assertEqual(
+            acks, [("A", "/stock-documents/7/ack"), ("B", "/stock-documents/7/ack")]
+        )
 
         # A's backlog is empty now: only A's unbooked document leaves it.
         doc_b2 = Document.create(
-            {"name": "B-9", "mes_id": 9, "company_id": self.company_b.id, "warehouse_code": "WB"}
+            {
+                "name": "B-9",
+                "mes_id": 9,
+                "company_id": self.company_b.id,
+                "warehouse_code": "WB",
+            }
         )
         with self.route(lambda call: page() if call["company"] == "A" else None):
-            self.env["openmes.stock.document"].with_company(self.company_a)._openmes_sync_documents()
+            self.env["openmes.stock.document"].with_company(
+                self.company_a
+            )._openmes_sync_documents()
         self.assertEqual(foreign.handling, "external")
-        self.assertEqual(doc_b2.state, "pending", "B's documents are not touched by A's run")
+        self.assertEqual(
+            doc_b2.state, "pending", "B's documents are not touched by A's run"
+        )
         self.assertEqual(Document._openmes_blocking(self.wh_b), doc_b2)
         self.assertFalse(Document._openmes_blocking(self.wh_a))
 
@@ -598,13 +926,16 @@ class TestMultiCompany(OpenmesCase):
         """
         Summary: Check: lines per company
         """
+
         def answer(call):
             """
             Summary: Line export: a different line list in each company
             Parameters: call - call recorded by route (method, url, path, company...)
             Return: FakeResponse, None for the default answer
             """
-            rows = [{"code": "L1", "name": f"Line one {call['company']}", "is_active": True}]
+            rows = [
+                {"code": "L1", "name": f"Line one {call['company']}", "is_active": True}
+            ]
             if call["company"] == "A":
                 rows.append({"code": "L2", "name": "Line two", "is_active": True})
             else:
@@ -651,7 +982,12 @@ class TestMultiCompany(OpenmesCase):
         """
         raw = json.dumps({"event": event, "data": data}).encode()
         ts = str(int(time.time()))
-        signature = "sha256=" + hmac.new(secret.encode(), f"{ts}.".encode() + raw, hashlib.sha256).hexdigest()
+        signature = (
+            "sha256="
+            + hmac.new(
+                secret.encode(), f"{ts}.".encode() + raw, hashlib.sha256
+            ).hexdigest()
+        )
         headers = {
             "X-OpenMES-Event": event,
             "X-OpenMES-Delivery": delivery,
@@ -685,33 +1021,57 @@ class TestMultiCompany(OpenmesCase):
                         status     - OpenMES status
             Return: Dict
             """
-            return {"order_no": work_order.name, "status": status, "updated_at": "2026-11-06T09:15:01+00:00"}
+            return {
+                "order_no": work_order.name,
+                "status": status,
+                "updated_at": "2026-11-06T09:15:01+00:00",
+            }
 
         event = "work_order.status_changed"
-        self.assertEqual(self._deliver(SECRET_B, event, row(wo_b)), (200, {"status": "queued"}))
+        self.assertEqual(
+            self._deliver(SECRET_B, event, row(wo_b)), (200, {"status": "queued"})
+        )
         self._process()
         self.assertEqual((wo_a.mes_status, wo_b.mes_status), ("PENDING", "IN_PROGRESS"))
         # The same delivery id from A's instance is another delivery.
-        self.assertEqual(self._deliver(SECRET_A, event, row(wo_a)), (200, {"status": "queued"}))
+        self.assertEqual(
+            self._deliver(SECRET_A, event, row(wo_a)), (200, {"status": "queued"})
+        )
         self._process()
         self.assertEqual(wo_a.mes_status, "IN_PROGRESS")
         events = self.env["openmes.webhook.event"].search([("delivery_id", "=", "d-1")])
-        self.assertEqual(set(events.company_id.ids), {self.company_a.id, self.company_b.id})
+        self.assertEqual(
+            set(events.company_id.ids), {self.company_a.id, self.company_b.id}
+        )
         self.assertEqual(set(events.mapped("result")), {"processed"})
         # A repeat of A's delivery is acknowledged and changes nothing.
-        self.assertEqual(self._deliver(SECRET_A, event, row(wo_a, "DONE")), (200, {"status": "duplicate"}))
+        self.assertEqual(
+            self._deliver(SECRET_A, event, row(wo_a, "DONE")),
+            (200, {"status": "duplicate"}),
+        )
         self._process()
         self.assertEqual(wo_a.mes_status, "IN_PROGRESS")
         # A's instance naming B's order changes nothing.
-        self.assertEqual(self._deliver(SECRET_A, event, row(wo_b, "DONE"), "d-2"), (200, {"status": "queued"}))
+        self.assertEqual(
+            self._deliver(SECRET_A, event, row(wo_b, "DONE"), "d-2"),
+            (200, {"status": "queued"}),
+        )
         self._process()
         self.assertEqual(wo_b.mes_status, "IN_PROGRESS")
-        foreign = self.env["openmes.webhook.event"].search([("delivery_id", "=", "d-2")])
-        self.assertEqual((foreign.company_id, foreign.state, foreign.result), (self.company_a, "done", "ignored"))
+        foreign = self.env["openmes.webhook.event"].search(
+            [("delivery_id", "=", "d-2")]
+        )
+        self.assertEqual(
+            (foreign.company_id, foreign.state, foreign.result),
+            (self.company_a, "done", "ignored"),
+        )
         with self.assertRaises(WebhookRejected):
             self._deliver("Cc3" + "c" * 37, event, row(wo_b, "DONE"), "d-3")
         self._configure(self.company_b, enabled=False)
-        self.assertEqual(self._deliver(SECRET_B, event, row(wo_b, "DONE"), "d-4"), (200, {"status": "ignored"}))
+        self.assertEqual(
+            self._deliver(SECRET_B, event, row(wo_b, "DONE"), "d-4"),
+            (200, {"status": "ignored"}),
+        )
         self._process()
         self.assertEqual(wo_b.mes_status, "IN_PROGRESS")
 
@@ -724,11 +1084,18 @@ class TestMultiCompany(OpenmesCase):
         wo_a = self._sent(self.company_a)
         wo_b = self._sent(self.company_b)
         data = {"status": "IN_PROGRESS", "updated_at": "2026-11-06T09:15:01+00:00"}
-        self._deliver(SECRET_A, "work_order.status_changed", dict(data, order_no=wo_a.name), "a-1")
-        self._deliver(SECRET_B, "work_order.status_changed", dict(data, order_no=wo_b.name), "b-1")
+        self._deliver(
+            SECRET_A, "work_order.status_changed", dict(data, order_no=wo_a.name), "a-1"
+        )
+        self._deliver(
+            SECRET_B, "work_order.status_changed", dict(data, order_no=wo_b.name), "b-1"
+        )
         manager = new_test_user(
-            self.env, "om_mc_event_manager", groups="sales_team.group_sale_manager",
-            company_id=self.company_a.id, company_ids=[(6, 0, self.company_a.ids)],
+            self.env,
+            "om_mc_event_manager",
+            groups="sales_team.group_sale_manager",
+            company_id=self.company_a.id,
+            company_ids=[(6, 0, self.company_a.ids)],
         )
         seen = self.env["openmes.webhook.event"].with_user(manager).search([])
         self.assertEqual(seen.mapped("delivery_id"), ["a-1"])
@@ -739,14 +1106,33 @@ class TestMultiCompany(OpenmesCase):
                  B's secret closes B's MO, and the backorder and its work order belong
                  to B.
         """
-        self._configure(self.company_b, webhook_id=2, webhook_secret=SECRET_B, order_source="manufacturing_orders")
-        self.env["mrp.bom"].create({
-            "product_tmpl_id": self.bun_b.product_tmpl_id.id, "product_qty": 10, "company_id": self.company_b.id,
-            "bom_line_ids": [(0, 0, {"product_id": self.flour.id, "product_qty": 1})],
-        })
-        production = self.env["mrp.production"].with_company(self.company_b).create({
-            "product_id": self.bun_b.id, "product_qty": 10, "company_id": self.company_b.id,
-        })
+        self._configure(
+            self.company_b,
+            webhook_id=2,
+            webhook_secret=SECRET_B,
+            order_source="manufacturing_orders",
+        )
+        self.env["mrp.bom"].create(
+            {
+                "product_tmpl_id": self.bun_b.product_tmpl_id.id,
+                "product_qty": 10,
+                "company_id": self.company_b.id,
+                "bom_line_ids": [
+                    (0, 0, {"product_id": self.flour.id, "product_qty": 1})
+                ],
+            }
+        )
+        production = (
+            self.env["mrp.production"]
+            .with_company(self.company_b)
+            .create(
+                {
+                    "product_id": self.bun_b.id,
+                    "product_qty": 10,
+                    "company_id": self.company_b.id,
+                }
+            )
+        )
         production.action_confirm()
         work_order = production.openmes_work_order_ids
         work_order.write({"state": "sent", "mes_id": 5, "mes_status": "IN_PROGRESS"})
@@ -766,8 +1152,14 @@ class TestMultiCompany(OpenmesCase):
             seen.append(records.env.company)
             return apply_status(records, row)
 
-        data = {"order_no": work_order.name, "id": 5, "status": "DONE", "produced_qty": 6, "planned_qty": 10,
-                "updated_at": "2026-11-06T09:15:01+00:00"}
+        data = {
+            "order_no": work_order.name,
+            "id": 5,
+            "status": "DONE",
+            "produced_qty": 6,
+            "planned_qty": 10,
+            "updated_at": "2026-11-06T09:15:01+00:00",
+        }
         with patch.object(WorkOrder, "_openmes_apply_status", spy):
             result = self._deliver(SECRET_B, "work_order.status_changed", data)
             self.assertEqual(result, (200, {"status": "queued"}))
@@ -788,11 +1180,17 @@ class TestMultiCompany(OpenmesCase):
         Return: ir.cron of the status pull
         """
         cron = self.env.ref("openmes_connector.ir_cron_openmes_pull_status")
-        for company, webhook_id, secret in ((self.company_a, 1, SECRET_A), (self.company_b, 2, SECRET_B)):
+        for company, webhook_id, secret in (
+            (self.company_a, 1, SECRET_A),
+            (self.company_b, 2, SECRET_B),
+        ):
             self._configure(
-                company, webhook_id=webhook_id, webhook_secret=secret,
+                company,
+                webhook_id=webhook_id,
+                webhook_secret=secret,
                 webhook_url="https://odoo.example.test/openmes/webhook",
-                status_since="2026-11-01 08:00:00", cr_since="2026-11-01 09:00:00",
+                status_since="2026-11-01 08:00:00",
+                cr_since="2026-11-01 09:00:00",
             )
         self.assertEqual((cron.interval_number, cron.interval_type), (1, "hours"))
         return cron
@@ -803,27 +1201,46 @@ class TestMultiCompany(OpenmesCase):
         Parameters: company - res.company
         Return: Tuple (status since, change request since, webhook id, secret, URL)
         """
-        return (company.openmes_status_since, company.openmes_cr_since, company.openmes_webhook_id,
-                company.openmes_webhook_secret, company.openmes_webhook_url)
+        return (
+            company.openmes_status_since,
+            company.openmes_cr_since,
+            company.openmes_webhook_id,
+            company.openmes_webhook_secret,
+            company.openmes_webhook_url,
+        )
 
     def test_new_url_or_key_forgets_the_former_instance(self):
         """
         Summary: Check: new url or key forgets the former instance
         """
-        for vals in ({"openmes_api_url": "https://mes-new.example.test"}, {"openmes_api_key": "omk_" + "n" * 40}):
+        for vals in (
+            {"openmes_api_url": "https://mes-new.example.test"},
+            {"openmes_api_key": "omk_" + "n" * 40},
+        ):
             with self.subTest(vals=vals):
                 cron = self._connected()
                 before_b = self._connection_state(self.company_b)
-                with self.assertLogs("odoo.addons.openmes_connector.models.res_company", "WARNING") as logs:
+                with self.assertLogs(
+                    "odoo.addons.openmes_connector.models.res_company", "WARNING"
+                ) as logs:
                     self.company_a.write(vals)
-                self.assertEqual(self._connection_state(self.company_a), (False, False, 0, False, False))
-                self.assertEqual((cron.interval_number, cron.interval_type), (15, "minutes"))
-                self.assertEqual(self._connection_state(self.company_b), before_b, "B is untouched")
+                self.assertEqual(
+                    self._connection_state(self.company_a),
+                    (False, False, 0, False, False),
+                )
+                self.assertEqual(
+                    (cron.interval_number, cron.interval_type), (15, "minutes")
+                )
+                self.assertEqual(
+                    self._connection_state(self.company_b), before_b, "B is untouched"
+                )
                 output = "\n".join(logs.output)
                 self.assertIn("webhook 1", output)
                 for secret in (SECRET_A, API_KEY, "omk_" + "n" * 40):
                     self.assertNotIn(secret, output)
-                self.company_a.write({"openmes_api_url": API_URL, "openmes_api_key": API_KEY})
+                self.company_a.write(
+                    {"openmes_api_url": API_URL, "openmes_api_key": API_KEY}
+                )
 
     def test_same_connection_keeps_markers_and_webhook(self):
         """
@@ -831,9 +1248,13 @@ class TestMultiCompany(OpenmesCase):
         """
         self._connected()
         before = self._connection_state(self.company_a)
-        self.company_a.write({"openmes_api_url": API_URL + "/ ", "openmes_api_key": " " + API_KEY})
+        self.company_a.write(
+            {"openmes_api_url": API_URL + "/ ", "openmes_api_key": " " + API_KEY}
+        )
         self.company_a.write({"openmes_order_prefix": "NEW"})
-        self.env["res.config.settings"].create({"openmes_order_prefix": "NEW2"}).execute()
+        self.env["res.config.settings"].create(
+            {"openmes_order_prefix": "NEW2"}
+        ).execute()
         self.assertEqual(self._connection_state(self.company_a), before)
 
     def test_new_url_through_settings_forgets_the_webhook(self):
@@ -842,14 +1263,19 @@ class TestMultiCompany(OpenmesCase):
         """
         self._connected()
         with mute_logger("odoo.addons.openmes_connector.models.res_company"):
-            self.env["res.config.settings"].create({"openmes_api_url": "https://mes-new.example.test"}).execute()
+            self.env["res.config.settings"].create(
+                {"openmes_api_url": "https://mes-new.example.test"}
+            ).execute()
         self.assertEqual(self.company_a.openmes_api_url, "https://mes-new.example.test")
-        self.assertEqual(self._connection_state(self.company_a), (False, False, 0, False, False))
+        self.assertEqual(
+            self._connection_state(self.company_a), (False, False, 0, False, False)
+        )
 
     def test_line_refresh_logs_belong_to_the_company(self):
         """
         Summary: Check: line refresh logs belong to the company
         """
+
         def answer(call):
             """
             Summary: Company B's key is refused (401), A answers its lines
@@ -860,9 +1286,14 @@ class TestMultiCompany(OpenmesCase):
                 return FakeResponse(401, {"message": "Unauthenticated."})
             return page([{"code": "L1", "name": "Line one"}])
 
-        with self.route(answer), mute_logger("odoo.addons.openmes_connector.models.openmes_line"):
+        with (
+            self.route(answer),
+            mute_logger("odoo.addons.openmes_connector.models.openmes_line"),
+        ):
             self.env["openmes.line"]._cron_openmes_refresh_lines()
-        logs = self.env["openmes.sync.log"].search([("operation", "=", "lines")], order="id desc", limit=2)
+        logs = self.env["openmes.sync.log"].search(
+            [("operation", "=", "lines")], order="id desc", limit=2
+        )
         self.assertEqual(
             {(log.company_id, log.state) for log in logs},
             {(self.company_a, "success"), (self.company_b, "failed")},
@@ -875,13 +1306,23 @@ class TestMultiCompany(OpenmesCase):
         """
         self.wh_b.openmes_code = "WA"
         with self.assertRaises(ValidationError):
-            self.env["stock.warehouse"].create({
-                "name": "Second A", "code": "WA2", "company_id": self.company_a.id, "openmes_code": "WA",
-            })
-        manager = new_test_user(self.env, "om_stock_manager_wh", groups="stock.group_stock_manager",
-                                company_id=self.company_a.id)
-        second = self.env["stock.warehouse"].create({"name": "Second A", "code": "WA2",
-                                                     "company_id": self.company_a.id})
+            self.env["stock.warehouse"].create(
+                {
+                    "name": "Second A",
+                    "code": "WA2",
+                    "company_id": self.company_a.id,
+                    "openmes_code": "WA",
+                }
+            )
+        manager = new_test_user(
+            self.env,
+            "om_stock_manager_wh",
+            groups="stock.group_stock_manager",
+            company_id=self.company_a.id,
+        )
+        second = self.env["stock.warehouse"].create(
+            {"name": "Second A", "code": "WA2", "company_id": self.company_a.id}
+        )
         with self.assertRaises(ValidationError):
             second.with_user(manager).openmes_code = "WA"
         second.with_user(manager).openmes_code = "WA-2"
@@ -891,7 +1332,9 @@ class TestMultiCompany(OpenmesCase):
         """
         Summary: Check: webhook registration per company
         """
-        self.env["ir.config_parameter"].sudo().set_param("web.base.url", "https://odoo.example.test")
+        self.env["ir.config_parameter"].sudo().set_param(
+            "web.base.url", "https://odoo.example.test"
+        )
         cron = self.env.ref("openmes_connector.ir_cron_openmes_pull_status")
         cron.write({"interval_number": 15, "interval_type": "minutes"})
 
@@ -905,22 +1348,32 @@ class TestMultiCompany(OpenmesCase):
             """
             answer = FakeResponse(201, {"data": {"id": webhook_id}, "secret": secret})
             with self.route(lambda call: answer) as calls:
-                self.env["res.config.settings"].with_company(company).create({}).action_openmes_register_webhook()
+                self.env["res.config.settings"].with_company(company).create(
+                    {}
+                ).action_openmes_register_webhook()
             return calls
 
         calls = register(self.company_b, 21, SECRET_B)
         self.assertEqual(calls[0]["company"], "B")
         self.assertIn("Plant B", calls[0]["json"]["name"])
-        self.assertEqual((self.company_b.openmes_webhook_id, self.company_b.openmes_webhook_secret), (21, SECRET_B))
+        self.assertEqual(
+            (self.company_b.openmes_webhook_id, self.company_b.openmes_webhook_secret),
+            (21, SECRET_B),
+        )
         self.assertFalse(self.company_a.openmes_webhook_secret)
-        self.assertEqual((cron.interval_number, cron.interval_type), (15, "minutes"), "A still polls")
+        self.assertEqual(
+            (cron.interval_number, cron.interval_type), (15, "minutes"), "A still polls"
+        )
         register(self.company_a, 11, SECRET_A)
         self.assertEqual((cron.interval_number, cron.interval_type), (1, "hours"))
 
         with self.route(lambda call: FakeResponse(204, None)) as calls:
-            self.env["res.config.settings"].with_company(self.company_b).create({}) \
-                .action_openmes_unregister_webhook()
-        self.assertEqual([(c["company"], c["path"]) for c in calls], [("B", "/webhooks/21")])
+            self.env["res.config.settings"].with_company(self.company_b).create(
+                {}
+            ).action_openmes_unregister_webhook()
+        self.assertEqual(
+            [(c["company"], c["path"]) for c in calls], [("B", "/webhooks/21")]
+        )
         self.assertFalse(self.company_b.openmes_webhook_secret)
         self.assertEqual(self.company_a.openmes_webhook_secret, SECRET_A)
         self.assertEqual((cron.interval_number, cron.interval_type), (15, "minutes"))
@@ -931,16 +1384,30 @@ class TestMultiCompany(OpenmesCase):
         """
         Summary: Check: settings write the current company
         """
-        settings = self.env["res.config.settings"].with_company(self.company_b).create({
-            "openmes_api_url": "https://mes-b2.example.test/",
-            "openmes_order_prefix": "PLB",
-        })
+        settings = (
+            self.env["res.config.settings"]
+            .with_company(self.company_b)
+            .create(
+                {
+                    "openmes_api_url": "https://mes-b2.example.test/",
+                    "openmes_order_prefix": "PLB",
+                }
+            )
+        )
         settings.execute()
         self.assertEqual(self.company_b.openmes_api_url, "https://mes-b2.example.test")
         self.assertEqual(self.company_b.openmes_order_prefix, "PLB")
-        self.assertEqual((self.company_a.openmes_api_url, self.company_a.openmes_order_prefix), (API_URL, "ODOO"))
-        self.assertEqual(self.env["res.config.settings"].with_company(self.company_b).create({})
-                         .openmes_default_line_id, self.line_b1)
+        self.assertEqual(
+            (self.company_a.openmes_api_url, self.company_a.openmes_order_prefix),
+            (API_URL, "ODOO"),
+        )
+        self.assertEqual(
+            self.env["res.config.settings"]
+            .with_company(self.company_b)
+            .create({})
+            .openmes_default_line_id,
+            self.line_b1,
+        )
 
     def test_constraints_on_the_company(self):
         """
@@ -955,7 +1422,11 @@ class TestMultiCompany(OpenmesCase):
             {"openmes_api_url": API_URL, "openmes_api_key": API_KEY},
         ]
         for vals in invalid:
-            with self.subTest(vals=vals), self.assertRaises(ValidationError), self.env.cr.savepoint():
+            with (
+                self.subTest(vals=vals),
+                self.assertRaises(ValidationError),
+                self.env.cr.savepoint(),
+            ):
                 self.company_b.write(vals)
         # The same instance with another key is allowed.
         self.company_b.write({"openmes_api_url": API_URL})
@@ -971,16 +1442,29 @@ class TestMultiCompany(OpenmesCase):
         wo_a = self._work_order(self.company_a)
         wo_b = self._work_order(self.company_b)
         log_b = self.env["openmes.sync.log"].create(
-            {"operation": "products", "state": "success", "company_id": self.company_b.id}
+            {
+                "operation": "products",
+                "state": "success",
+                "company_id": self.company_b.id,
+            }
         )
         doc_b = self.env["openmes.stock.document"].create(
             {"name": "B-1", "mes_id": 1, "company_id": self.company_b.id}
         )
-        only_a = {"company_id": self.company_a.id, "company_ids": [(6, 0, self.company_a.ids)]}
+        only_a = {
+            "company_id": self.company_a.id,
+            "company_ids": [(6, 0, self.company_a.ids)],
+        }
         users = {
-            "salesman": new_test_user(self.env, "mc_salesman", groups="sales_team.group_sale_salesman_all_leads",
-                                      **only_a),
-            "manager": new_test_user(self.env, "mc_manager", groups="sales_team.group_sale_manager", **only_a),
+            "salesman": new_test_user(
+                self.env,
+                "mc_salesman",
+                groups="sales_team.group_sale_salesman_all_leads",
+                **only_a,
+            ),
+            "manager": new_test_user(
+                self.env, "mc_manager", groups="sales_team.group_sale_manager", **only_a
+            ),
         }
         for name, user in users.items():
             with self.subTest(user=name):
@@ -989,9 +1473,22 @@ class TestMultiCompany(OpenmesCase):
                 self.assertEqual(found, wo_a)
                 with self.assertRaises(AccessError):
                     wo_b.with_user(user).read(["name"])
-        admin_a = new_test_user(self.env, "mc_admin_a", groups="base.group_system,stock.group_stock_user", **only_a)
-        self.assertFalse(self.env["openmes.sync.log"].with_user(admin_a).search([("id", "=", log_b.id)]))
-        self.assertFalse(self.env["openmes.stock.document"].with_user(admin_a).search([("id", "=", doc_b.id)]))
+        admin_a = new_test_user(
+            self.env,
+            "mc_admin_a",
+            groups="base.group_system,stock.group_stock_user",
+            **only_a,
+        )
+        self.assertFalse(
+            self.env["openmes.sync.log"]
+            .with_user(admin_a)
+            .search([("id", "=", log_b.id)])
+        )
+        self.assertFalse(
+            self.env["openmes.stock.document"]
+            .with_user(admin_a)
+            .search([("id", "=", doc_b.id)])
+        )
         with self.assertRaises(AccessError):
             doc_b.with_user(admin_a).read(["name"])
 
@@ -1001,23 +1498,46 @@ class TestMultiCompany(OpenmesCase):
         """
         self._configure(webhook_secret=SECRET_A)
         users = [
-            new_test_user(self.env, "mc_sale_manager", groups="sales_team.group_sale_manager"),
+            new_test_user(
+                self.env, "mc_sale_manager", groups="sales_team.group_sale_manager"
+            ),
             new_test_user(self.env, "mc_erp_manager", groups="base.group_erp_manager"),
         ]
         for user in users:
             company = self.company_a.with_user(user)
-            for field in ("openmes_api_key", "openmes_webhook_secret", "openmes_api_url"):
-                with self.subTest(user=user.login, field=field), self.assertRaises(AccessError):
+            for field in (
+                "openmes_api_key",
+                "openmes_webhook_secret",
+                "openmes_api_url",
+            ):
+                with (
+                    self.subTest(user=user.login, field=field),
+                    self.assertRaises(AccessError),
+                ):
                     company.read([field])
             settings = self.env["res.config.settings"].create({}).with_user(user)
-            for method in ("action_openmes_test_connection", "action_openmes_sync_master_data",
-                           "action_openmes_register_webhook"):
-                with self.subTest(user=user.login, method=method), self.route(), self.assertRaises(AccessError):
+            for method in (
+                "action_openmes_test_connection",
+                "action_openmes_sync_master_data",
+                "action_openmes_register_webhook",
+            ):
+                with (
+                    self.subTest(user=user.login, method=method),
+                    self.route(),
+                    self.assertRaises(AccessError),
+                ):
                     getattr(settings, method)()
             # Nor can they switch the integration or change what is sent.
-            for vals in ({"openmes_enabled": False}, {"openmes_order_source": "manufacturing_orders"},
-                         {"openmes_order_prefix": "X"}, {"openmes_default_line_id": False}):
-                with self.subTest(user=user.login, vals=vals), self.assertRaises(AccessError):
+            for vals in (
+                {"openmes_enabled": False},
+                {"openmes_order_source": "manufacturing_orders"},
+                {"openmes_order_prefix": "X"},
+                {"openmes_default_line_id": False},
+            ):
+                with (
+                    self.subTest(user=user.login, vals=vals),
+                    self.assertRaises(AccessError),
+                ):
                     company.write(vals)
         self.assertTrue(self.company_a.openmes_enabled)
         self.assertEqual(self.company_a.openmes_default_line_id, self.line_l1)
@@ -1031,12 +1551,14 @@ class TestMultiCompany(OpenmesCase):
         company_c = self.env["res.company"].create({"name": "Plant C"})
         self.env.user.company_ids |= company_c
         Settings = self.env["res.config.settings"].with_company(company_c)
-        Settings.create({
-            "openmes_enabled": True,
-            "openmes_api_url": "https://mes-c.example.test/",
-            "openmes_api_key": "omk_" + "c" * 40,
-            "openmes_order_prefix": "CCC",
-        }).execute()
+        Settings.create(
+            {
+                "openmes_enabled": True,
+                "openmes_api_url": "https://mes-c.example.test/",
+                "openmes_api_key": "omk_" + "c" * 40,
+                "openmes_order_prefix": "CCC",
+            }
+        ).execute()
         self.assertTrue(company_c.openmes_enabled)
         self.assertEqual(company_c.openmes_api_url, "https://mes-c.example.test")
         self.assertEqual(company_c.openmes_order_prefix, "CCC")
@@ -1055,7 +1577,11 @@ class TestMultiCompany(OpenmesCase):
         """
         cron = self.env.ref("openmes_connector.ir_cron_openmes_pull_status")
         self._configure(self.company_a, webhook_id=1, webhook_secret=SECRET_A)
-        self.assertEqual((cron.interval_number, cron.interval_type), (15, "minutes"), "B has no webhook")
+        self.assertEqual(
+            (cron.interval_number, cron.interval_type),
+            (15, "minutes"),
+            "B has no webhook",
+        )
         # Changed outside Settings (company form, RPC).
         self.company_b.write({"openmes_enabled": False})
         self.assertEqual((cron.interval_number, cron.interval_type), (1, "hours"))
@@ -1080,19 +1606,48 @@ class TestMultiCompany(OpenmesCase):
             if not call["path"].startswith("/production/completions"):
                 return None
             if call["company"] == "A":
-                return page([{"order_no": wo_a.name, "id": 1, "status": "IN_PROGRESS",
-                              "updated_at": "2026-11-02T10:00:00+00:00"}])
+                return page(
+                    [
+                        {
+                            "order_no": wo_a.name,
+                            "id": 1,
+                            "status": "IN_PROGRESS",
+                            "updated_at": "2026-11-02T10:00:00+00:00",
+                        }
+                    ]
+                )
             # Not an API error: a value that breaks float().
-            return page([{"order_no": wo_b.name, "id": 2, "status": "DONE", "produced_qty": "lots",
-                          "updated_at": "2026-11-03T10:00:00+00:00"}])
+            return page(
+                [
+                    {
+                        "order_no": wo_b.name,
+                        "id": 2,
+                        "status": "DONE",
+                        "produced_qty": "lots",
+                        "updated_at": "2026-11-03T10:00:00+00:00",
+                    }
+                ]
+            )
 
-        with self.route(answer), \
-                self.assertLogs("odoo.addons.openmes_connector.models.res_company", "ERROR") as logs:
+        with (
+            self.route(answer),
+            self.assertLogs(
+                "odoo.addons.openmes_connector.models.res_company", "ERROR"
+            ) as logs,
+        ):
             self.env["openmes.work.order"]._cron_openmes_pull_status()
-        self.assertIn(f"status pull failed for company {self.company_b.id}", logs.output[0])
+        self.assertIn(
+            f"status pull failed for company {self.company_b.id}", logs.output[0]
+        )
         self.assertEqual((wo_a.mes_status, wo_a.mes_id), ("IN_PROGRESS", 1))
-        self.assertEqual(str(self.company_a.openmes_status_since), "2026-11-02 10:00:00")
-        self.assertEqual((wo_b.mes_status, wo_b.mes_id), ("PENDING", 0), "B's partial run is rolled back")
+        self.assertEqual(
+            str(self.company_a.openmes_status_since), "2026-11-02 10:00:00"
+        )
+        self.assertEqual(
+            (wo_b.mes_status, wo_b.mes_id),
+            ("PENDING", 0),
+            "B's partial run is rolled back",
+        )
         self.assertFalse(self.company_b.openmes_status_since)
 
     # ── Crons with nothing enabled ───────────────────────────────────────────
@@ -1144,10 +1699,14 @@ class TestLegacySettingsMigration(OpenmesCase):
         """
         Summary: Main company without OpenMES settings
         """
-        self.main.write({
-            "openmes_enabled": False, "openmes_api_url": False, "openmes_api_key": False,
-            "openmes_default_line_id": False,
-        })
+        self.main.write(
+            {
+                "openmes_enabled": False,
+                "openmes_api_url": False,
+                "openmes_api_key": False,
+                "openmes_default_line_id": False,
+            }
+        )
 
     def _set_params(self, **overrides):
         """
@@ -1176,8 +1735,13 @@ class TestLegacySettingsMigration(OpenmesCase):
         self.assertTrue(main.openmes_enabled)
         self.assertEqual(main.openmes_api_url, "https://legacy.example.test")
         self.assertEqual(main.openmes_api_key, "omk_" + "l" * 40)
-        self.assertEqual((main.openmes_order_prefix, main.openmes_order_source), ("OLD", "manufacturing_orders"))
-        self.assertEqual((main.openmes_webhook_id, main.openmes_webhook_secret), (33, SECRET_A))
+        self.assertEqual(
+            (main.openmes_order_prefix, main.openmes_order_source),
+            ("OLD", "manufacturing_orders"),
+        )
+        self.assertEqual(
+            (main.openmes_webhook_id, main.openmes_webhook_secret), (33, SECRET_A)
+        )
         self.assertEqual(str(main.openmes_status_since), "2026-10-01 08:00:00")
         self.assertEqual(str(main.openmes_cr_since), "2026-10-02 09:00:00")
         # No line record for the code yet: one is created in the main company.
@@ -1185,9 +1749,18 @@ class TestLegacySettingsMigration(OpenmesCase):
         self.assertEqual(main.openmes_default_line_id.company_id, main)
         self.assertEqual(self._params_left(), [])
 
-        before = main.read(["openmes_api_url", "openmes_default_line_id", "openmes_status_since"])
-        self.assertFalse(Company._openmes_adopt_legacy_params(), "a second run finds nothing")
-        self.assertEqual(main.read(["openmes_api_url", "openmes_default_line_id", "openmes_status_since"]), before)
+        before = main.read(
+            ["openmes_api_url", "openmes_default_line_id", "openmes_status_since"]
+        )
+        self.assertFalse(
+            Company._openmes_adopt_legacy_params(), "a second run finds nothing"
+        )
+        self.assertEqual(
+            main.read(
+                ["openmes_api_url", "openmes_default_line_id", "openmes_status_since"]
+            ),
+            before,
+        )
 
     def test_existing_line_is_reused(self):
         """
@@ -1214,7 +1787,9 @@ class TestLegacySettingsMigration(OpenmesCase):
         Summary: Check: dropped legacy webhook is reported
         """
         self._set_params()
-        with self.assertLogs("odoo.addons.openmes_connector.models.res_company", "WARNING") as logs:
+        with self.assertLogs(
+            "odoo.addons.openmes_connector.models.res_company", "WARNING"
+        ) as logs:
             self.env["res.company"]._openmes_adopt_legacy_params()
         self.assertTrue(any("webhook 33" in line for line in logs.output))
         self.assertFalse(any(SECRET_A in line for line in logs.output))
@@ -1228,7 +1803,9 @@ class TestLegacySettingsMigration(OpenmesCase):
         with mute_logger("odoo.addons.openmes_connector.models.res_company"):
             self.env["res.company"]._openmes_adopt_legacy_params()
         self.assertFalse(self.main.openmes_enabled)
-        self.assertEqual(self.main.openmes_api_url, "mes.example.test", "kept so it can be corrected")
+        self.assertEqual(
+            self.main.openmes_api_url, "mes.example.test", "kept so it can be corrected"
+        )
         self.assertEqual(self.main.openmes_api_key, "omk_" + "l" * 40)
         self.assertEqual(self.main.openmes_webhook_secret, SECRET_A)
         self.assertEqual(self._params_left(), [])
@@ -1239,6 +1816,8 @@ class TestLegacySettingsMigration(OpenmesCase):
         """
         self._unconfigure()
         self._set_params(**{"openmes_connector.api_url": "mes.example.test"})
-        with self.assertLogs("odoo.addons.openmes_connector.models.res_company", "WARNING") as logs:
+        with self.assertLogs(
+            "odoo.addons.openmes_connector.models.res_company", "WARNING"
+        ) as logs:
             self.env["res.company"]._openmes_adopt_legacy_params()
         self.assertFalse(any("l" * 40 in line for line in logs.output))
