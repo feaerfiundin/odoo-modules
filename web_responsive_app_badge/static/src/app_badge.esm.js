@@ -17,7 +17,10 @@ export const DISCUSS_XMLID = "mail.menu_root_discuss";
 export function mailCounter(store) {
     return (
         (store.inbox?.counter || 0) +
-        (store.failures || []).reduce((acc, f) => acc + parseInt(f.notifications.length), 0)
+        (store.failures || []).reduce(
+            (acc, f) => acc + parseInt(f.notifications.length),
+            0
+        )
     );
 }
 
@@ -49,7 +52,10 @@ export function channelsCounter(store) {
     // Channel mentions, already in the inbox
     const channelsNeedaction = threads.reduce(
         (acc, thread) =>
-            acc + (thread.model === "discuss.channel" ? thread.message_needaction_counter : 0),
+            acc +
+            (thread.model === "discuss.channel"
+                ? thread.message_needaction_counter
+                : 0),
         0
     );
     return channels - channelsNeedaction;
