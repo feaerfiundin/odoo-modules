@@ -30,8 +30,9 @@ def _slug(text):
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_") or "report"
 
 
-class RsReport(models.Model):
-    _inherit = "rs.report"
+class RsReportExportMixin(models.AbstractModel):
+    _name = "rs.report.export.mixin"
+    _description = "Report Studio - JSON export and import"
 
     # ----- JSON (export / import in Report Studio) -----
 

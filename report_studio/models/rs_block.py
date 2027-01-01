@@ -8,7 +8,7 @@ from odoo.exceptions import UserError
 from ..lib.compiler import CompileError, compile_templates
 
 
-class RsReport(models.Model):
+class RsReportBlockMixin(models.AbstractModel):
     """Reusable blocks (custom content of the editor toolbox).
 
     A reusable block is an rs.report with report_kind "block": same page,
@@ -20,7 +20,8 @@ class RsReport(models.Model):
     the reports. Inactive or archived blocks are not offered.
     """
 
-    _inherit = "rs.report"
+    _name = "rs.report.block.mixin"
+    _description = "Report Studio - Reusable blocks"
 
     def _check_block(self, model_name, block):
         """

@@ -46,7 +46,17 @@ class RsReport(models.Model):
     """
 
     _name = "rs.report"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    # The features of the report kinds live in mixins (one file each). In the
+    # method resolution order the layout overrides come before the template
+    # ones, as when they were extensions loaded in that order.
+    _inherit = [
+        "mail.thread",
+        "mail.activity.mixin",
+        "rs.report.block.mixin",
+        "rs.report.layout.mixin",
+        "rs.report.template.mixin",
+        "rs.report.export.mixin",
+    ]
     _description = "Report Studio - Report"
     _order = "name"
 

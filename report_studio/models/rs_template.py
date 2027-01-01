@@ -27,7 +27,7 @@ def _template_ids(definition):
     }
 
 
-class RsReport(models.Model):
+class RsReportTemplateMixin(models.AbstractModel):
     """Templates: page level reusable content.
 
     A template is an rs.report with report_kind "template": same page as the
@@ -39,7 +39,8 @@ class RsReport(models.Model):
     It is changed only from the template itself.
     """
 
-    _inherit = "rs.report"
+    _name = "rs.report.template.mixin"
+    _description = "Report Studio - Templates"
 
     template_view_id = fields.Many2one(
         "ir.ui.view", string="Template View", readonly=True, copy=False

@@ -3,11 +3,11 @@
 
 from . import ir_actions_report
 from . import ir_model
-from . import rs_report
-from . import rs_report_version
 from . import rs_block
 from . import rs_template
 from . import rs_layout
-from . import base_document_layout
 from . import rs_report_export
+from . import rs_report
+from . import rs_report_version
+from . import base_document_layout
 from . import res_users

@@ -25,7 +25,7 @@ LAYOUT_FIELDS = (
 )
 
 
-class RsReport(models.Model):
+class RsReportLayoutMixin(models.AbstractModel):
     """Document layouts: structures for Configure Document Layout.
 
     A document layout is an rs.report with report_kind "layout", always on
@@ -37,7 +37,8 @@ class RsReport(models.Model):
     layout chosen by a company cannot be deactivated, archived or deleted.
     """
 
-    _inherit = "rs.report"
+    _name = "rs.report.layout.mixin"
+    _description = "Report Studio - Document layouts"
 
     report_layout_id = fields.Many2one(
         "report.layout",
