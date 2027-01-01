@@ -48,6 +48,10 @@ manifest (`18.0.x.y.z`). References in brackets are commits.
   cancellation answer with such ids, or with an unknown result, changes nothing and
   counts an attempt, so the cron stops asking after the usual number of attempts instead
   of asking for ever (**Send** asks again).
+- Status and change-request pull: a row with values of the wrong type (a quantity or an
+  id that is not a number, an order number that is not text) is logged and skipped.
+  Before, it rolled back the whole pull of the company at every run, and the statuses of
+  that company stopped updating until the row left the feed.
 - The override of the sending cron returns the result of `super()`.
 - Translations: no f-strings inside `_()`, which made Odoo's `.pot` export skip the
   whole file.

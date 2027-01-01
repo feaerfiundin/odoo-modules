@@ -154,6 +154,27 @@ class OpenmesWorkOrderPullMixin(models.AbstractModel):
             return
         self._post_on_source(message)
 
+    def _openmes_apply_pulled(self, apply, row, feed):
+        """
+        Summary: Apply one row of a feed in a savepoint. A row with values of the wrong
+                 type (a quantity or an id that is not a number) is logged and skipped,
+                 so it never blocks the feed of the company for good
+        Parameters: apply - method of this record applying the row
+                    row   - dict, the row
+                    feed  - name of the feed, for the log
+        """
+        try:
+            with self.env.cr.savepoint():
+                apply(row)
+        except (ValueError, TypeError, OverflowError):
+            self.env.invalidate_all()
+            # Ids only: the row may name a customer.
+            _logger.warning(
+                "OpenMES %s: row of work order %s skipped, invalid values",
+                feed,
+                self.id,
+            )
+
     @api.model
     def _openmes_since(self, company, field, records, date_field):
         """
@@ -191,15 +212,12 @@ class OpenmesWorkOrderPullMixin(models.AbstractModel):
 
     @api.model
     def _openmes_pull_orders(self, client):
-        # Everything OpenMES knows that is not finished — including orders with
-        # an update queued (to_send) or a cancellation waiting for approval.
-        # Only orders of the client's company: another company's instance
-        # may use the same order numbers.
         """
         Summary: Apply the statuses of the work orders OpenMES knows and that are not
-                 finished, for the client's company only (another company's instance may
-                 use the same numbers). The pull date advances only when every page was
-                 read
+                 finished (also those with an update queued or a cancellation waiting
+                 for approval), for the client's company only (another company's
+                 instance may use the same numbers). The pull date advances only when
+                 every page was read
         Parameters: client - openmes.client of the company
         """
         company = client.env.company
@@ -245,9 +263,12 @@ class OpenmesWorkOrderPullMixin(models.AbstractModel):
                 updated = parse_iso_datetime(row.get("updated_at"))
                 if updated and (not latest or updated > latest):
                     latest = updated
-                record = by_name.get(row.get("order_no"))
+                order_no = row.get("order_no")
+                record = by_name.get(order_no) if isinstance(order_no, str) else None
                 if record:
-                    record._openmes_apply_status(row)
+                    record._openmes_apply_pulled(
+                        record._openmes_apply_status, row, "status pull"
+                    )
         except OpenmesApiError as exc:
             _logger.warning("OpenMES status pull failed: %s", exc)
             return
@@ -284,9 +305,12 @@ class OpenmesWorkOrderPullMixin(models.AbstractModel):
                 updated = parse_iso_datetime(row.get("updated_at"))
                 if updated and (not latest or updated > latest):
                     latest = updated
-                record = by_id.get(row.get("id"))
+                mes_id = row.get("id")
+                record = by_id.get(mes_id) if isinstance(mes_id, int) else None
                 if record:
-                    record._openmes_apply_change_request(row)
+                    record._openmes_apply_pulled(
+                        record._openmes_apply_change_request, row, "change-request pull"
+                    )
         except OpenmesApiError as exc:
             # 404 = OpenMES without the change-request feed; nothing to follow.
             if exc.status_code != 404:

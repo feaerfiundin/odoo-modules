@@ -1621,21 +1621,34 @@ class TestMultiCompany(OpenmesCase):
                         }
                     ]
                 )
-            # Not an API error: a value that breaks float().
             return page(
                 [
                     {
                         "order_no": wo_b.name,
                         "id": 2,
                         "status": "DONE",
-                        "produced_qty": "lots",
+                        "produced_qty": 3,
                         "updated_at": "2026-11-03T10:00:00+00:00",
                     }
                 ]
             )
 
+        WorkOrder = type(self.env["openmes.work.order"])
+        apply_status = WorkOrder._openmes_apply_status
+
+        def broken_for_b(record, row):
+            """
+            Summary: Apply the row, except on B's order: not an API error, a bug
+            Parameters: record - openmes.work.order
+                        row    - status row
+            """
+            if record == wo_b:
+                raise RuntimeError("unexpected")
+            return apply_status(record, row)
+
         with (
             self.route(answer),
+            patch.object(WorkOrder, "_openmes_apply_status", broken_for_b),
             self.assertLogs(
                 "odoo.addons.openmes_connector.models.res_company", "ERROR"
             ) as logs,

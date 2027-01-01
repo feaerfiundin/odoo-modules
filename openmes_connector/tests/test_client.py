@@ -6,6 +6,7 @@ from ..models.openmes_client import OpenmesApiError
 from .common import FakeResponse, OpenmesCase, import_report
 
 CLIENT_LOGGER = "odoo.addons.openmes_connector.models.openmes_client"
+PULL_LOGGER = "odoo.addons.openmes_connector.models.openmes_work_order_pull"
 
 
 @tagged("post_install", "-at_install")
@@ -147,3 +148,66 @@ class TestOpenmesClient(OpenmesCase):
         with self.mock_openmes():
             self.env["openmes.work.order"]._cron_openmes_send()
         self.assertTrue(work_order.pending_cancel)
+
+    @mute_logger(PULL_LOGGER)
+    def test_status_pull_skips_a_malformed_row(self):
+        """
+        Summary: A row of the status feed with values of the wrong type (a quantity that
+                 is not a number, an order number that is a list) is skipped: the other
+                 rows are applied and the pull date advances, so one row never blocks
+                 the statuses of the company for good
+        """
+        order = self._create_order([(self.bread, 5, {}), (self.cake, 2, {})])
+        order.action_confirm()
+        bread, cake = order.openmes_work_order_ids.sorted("id")
+        (bread | cake).write(
+            {"state": "sent", "mes_status": "PENDING", "sent_date": "2026-11-01 08:00"}
+        )
+        rows = [
+            {
+                "order_no": bread.name,
+                "status": "IN_PROGRESS",
+                "produced_qty": "abc",
+                "updated_at": "2026-11-02T09:00:00Z",
+            },
+            {"order_no": [cake.name], "status": "DONE"},
+            {
+                "order_no": cake.name,
+                "status": "IN_PROGRESS",
+                "produced_qty": 1,
+                "updated_at": "2026-11-02T10:00:00Z",
+            },
+        ]
+        page = FakeResponse(200, {"data": rows, "meta": {"next_cursor": None}})
+        with self.mock_openmes(page):
+            self.env["openmes.work.order"]._cron_openmes_pull_status()
+        self.assertEqual(bread.mes_status, "PENDING")
+        self.assertEqual((cake.mes_status, cake.produced_qty), ("IN_PROGRESS", 1.0))
+        self.assertEqual(
+            str(self.env.company.sudo().openmes_status_since), "2026-11-02 10:00:00"
+        )
+
+    @mute_logger(PULL_LOGGER)
+    def test_change_request_pull_skips_a_malformed_row(self):
+        """
+        Summary: A change request whose id is a list is skipped, the next one applied
+        """
+        work_order = self._queued_cancellation()
+        work_order.write(
+            {
+                "pending_cancel": False,
+                "change_request_id": 12,
+                "change_request_type": "CANCEL",
+                "change_request_status": "SUBMITTED",
+            }
+        )
+        rows = [
+            {"id": [12], "status": "REJECTED"},
+            {"id": 12, "status": "APPROVED", "updated_at": "2026-11-02T10:00:00Z"},
+        ]
+        page = FakeResponse(200, {"data": rows, "meta": {"next_cursor": None}})
+        with self.mock_openmes(page):
+            self.env["openmes.work.order"].with_company(
+                self.env.company
+            )._openmes_pull_change_requests(self.client)
+        self.assertEqual(work_order.change_request_status, "APPROVED")
