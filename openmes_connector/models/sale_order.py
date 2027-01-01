@@ -29,8 +29,8 @@ class SaleOrder(models.Model):
     @api.depends("openmes_work_order_ids")
     def _compute_openmes_work_order_count(self):
         """
-        Summary: Number of OpenMES work orders of each sale order (sudo: salespeople only
-                 read them)
+        Summary: Number of OpenMES work orders of each sale order (sudo: salespeople
+                 only read them)
         """
         if not self.ids:
             self.openmes_work_order_count = 0
@@ -43,7 +43,8 @@ class SaleOrder(models.Model):
         for order in self:
             order.openmes_work_order_count = len(
                 work_orders.filtered(
-                    lambda w: order in (w.sale_order_id | w.origin_sale_order_id)
+                    lambda w, order=order: order
+                    in (w.sale_order_id | w.origin_sale_order_id)
                 )
             )
 
@@ -58,8 +59,8 @@ class SaleOrder(models.Model):
 
     def write(self, vals):
         """
-        Summary: Write; a new commitment date updates the work orders of confirmed orders
-                 in OpenMES
+        Summary: Write; a new commitment date updates the work orders of confirmed
+                 orders in OpenMES
         Parameters: vals - values to write
         Return: The result of the core method
         """
@@ -72,15 +73,13 @@ class SaleOrder(models.Model):
 
     def _openmes_create_work_orders(self):
         """
-        Summary: Create the OpenMES work orders of these sale orders, each company with its
-                 own settings (enabled, source, prefix, line)
+        Summary: Create the OpenMES work orders of these sale orders, each company with
+                 its own settings (enabled, source, prefix, line)
         """
         vals_list = []
-        for company in self.company_id:
+        for company, orders in self.grouped("company_id").items():
             # Each company decides for itself (enabled, source, prefix, line).
-            vals_list += self.filtered(
-                lambda o: o.company_id == company
-            )._openmes_work_order_vals(company.sudo())
+            vals_list += orders._openmes_work_order_vals(company.sudo())
         if vals_list:
             self.env["openmes.work.order"].sudo().create(vals_list)
             # Send right after this transaction commits instead of making the
@@ -89,9 +88,10 @@ class SaleOrder(models.Model):
 
     def _openmes_work_order_vals(self, company):
         """
-        Summary: Values of the work orders to create for the lines of a company: lines of
-                 products manufactured in OpenMES, with a positive quantity and no work
-                 order yet. None when the company does not use sale lines as the source
+        Summary: Values of the work orders to create for the lines of a company: lines
+                 of products manufactured in OpenMES, with a positive quantity and no
+                 work order yet. None when the company does not use sale lines as the
+                 source
         Parameters: company - res.company (sudo)
         Return: List of dicts
         """

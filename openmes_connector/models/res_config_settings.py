@@ -96,7 +96,10 @@ class ResConfigSettings(models.TransientModel):
     openmes_webhook_url = fields.Char(
         "Webhook URL",
         compute="_compute_openmes_webhook",
-        help="The address OpenMES sends events to: the registered one, or web.base.url + /openmes/webhook.",
+        help=(
+            "The address OpenMES sends events to: the registered one, or web.base.url "
+            "+ /openmes/webhook."
+        ),
     )
     openmes_webhook_insecure = fields.Boolean(
         "Webhook URL Not HTTPS", compute="_compute_openmes_webhook"
@@ -104,7 +107,10 @@ class ResConfigSettings(models.TransientModel):
     openmes_webhook_incomplete = fields.Boolean(
         "Webhook Incomplete",
         compute="_compute_openmes_webhook",
-        help="Odoo knows a webhook id but not its signing secret: unregister it, then register again.",
+        help=(
+            "Odoo knows a webhook id but not its signing secret: unregister it, then "
+            "register again."
+        ),
     )
 
     # Without these dependencies the settings form (an onchange on a new
@@ -118,8 +124,8 @@ class ResConfigSettings(models.TransientModel):
     )
     def _compute_openmes_webhook(self):
         """
-        Summary: Webhook state shown in Settings: registered, incomplete, its URL (the one
-                 registered, otherwise the one to register)
+        Summary: Webhook state shown in Settings: registered, incomplete, its URL (the
+                 one registered, otherwise the one to register)
         """
         target = self._openmes_webhook_target_url()
         for settings in self:
@@ -251,7 +257,8 @@ class ResConfigSettings(models.TransientModel):
             return f"{operation}: {log.message}"
         if log.operation == "lines":
             return _(
-                "%(operation)s: %(fetched)s fetched, %(created)s created, %(updated)s updated, "
+                "%(operation)s: %(fetched)s fetched, %(created)s created, %(updated)s "
+                "updated, "
                 "%(deactivated)s deactivated, %(errors)s errors",
                 operation=operation,
                 fetched=log.sent_count,
@@ -262,7 +269,8 @@ class ResConfigSettings(models.TransientModel):
             )
         if log.operation == "stock_documents":
             return _(
-                "%(operation)s: %(fetched)s fetched, %(booked)s booked, %(acked)s acknowledged, %(errors)s errors",
+                "%(operation)s: %(fetched)s fetched, %(booked)s booked, %(acked)s "
+                "acknowledged, %(errors)s errors",
                 operation=operation,
                 fetched=log.sent_count,
                 booked=log.imported_count,
@@ -270,7 +278,8 @@ class ResConfigSettings(models.TransientModel):
                 errors=log.error_count,
             )
         return _(
-            "%(operation)s: %(created)s created, %(updated)s updated, %(skipped)s skipped, %(errors)s errors",
+            "%(operation)s: %(created)s created, %(updated)s updated, %(skipped)s "
+            "skipped, %(errors)s errors",
             operation=operation,
             created=log.imported_count,
             updated=log.updated_count,
@@ -280,8 +289,8 @@ class ResConfigSettings(models.TransientModel):
 
     def _openmes_notify_logs(self, title, logs):
         """
-        Summary: Notification summing up some logs: success when all succeeded, otherwise
-                 a warning
+        Summary: Notification summing up some logs: success when all succeeded,
+                 otherwise a warning
         Parameters: title - title
                     logs  - openmes.sync.log
         Return: Dict of the client action
@@ -328,7 +337,8 @@ class ResConfigSettings(models.TransientModel):
 
     def _openmes_key_report(self, info):
         """
-        Summary: What the key of GET /me may do: name, tenant, version and missing scopes
+        Summary: What the key of GET /me may do: name, tenant, version and missing
+                 scopes
         Parameters: info - answer of GET /me
         Return: Tuple (message, ok)
         """
@@ -342,7 +352,8 @@ class ResConfigSettings(models.TransientModel):
         if tenant.get("name"):
             lines.append(
                 _(
-                    "Connected as key “%(name)s” (tenant %(tenant)s, OpenMES %(version)s).",
+                    "Connected as key “%(name)s” (tenant %(tenant)s, OpenMES "
+                    "%(version)s).",
                     name=name,
                     tenant=tenant["name"],
                     version=version,
@@ -380,7 +391,8 @@ class ResConfigSettings(models.TransientModel):
         else:
             lines.append(
                 _(
-                    "Warehouses module is disabled in OpenMES: stock snapshots and stock documents are unavailable."
+                    "Warehouses module is disabled in OpenMES: stock snapshots and "
+                    "stock documents are unavailable."
                 )
             )
             if (
@@ -399,8 +411,8 @@ class ResConfigSettings(models.TransientModel):
 
     def action_openmes_test_connection(self):
         """
-        Summary: Button "Test connection": read the key information from OpenMES with the
-                 URL and key of the form
+        Summary: Button "Test connection": read the key information from OpenMES with
+                 the URL and key of the form
         Return: Dict of the notification
         """
         self._openmes_check_admin()
@@ -420,7 +432,8 @@ class ResConfigSettings(models.TransientModel):
             return self._openmes_notify(
                 _("OpenMES"),
                 _(
-                    "Connected. This OpenMES version cannot report the key's scopes (GET /api/v1/erp/me); "
+                    "Connected. This OpenMES version cannot report the key's scopes "
+                    "(GET /api/v1/erp/me); "
                     "update OpenMES to check them."
                 ),
                 "warning",
@@ -500,8 +513,8 @@ class ResConfigSettings(models.TransientModel):
 
     def _openmes_notify_reload(self, title, message, kind):
         """
-        Summary: A notification that reloads the settings form, so the webhook status shown
-                 matches what was stored (or not) by the button
+        Summary: A notification that reloads the settings form, so the webhook status
+                 shown matches what was stored (or not) by the button
         Parameters: title   - title
                     message - text
                     kind    - notification type
@@ -540,7 +553,8 @@ class ResConfigSettings(models.TransientModel):
             return self._openmes_notify_reload(
                 title,
                 _(
-                    "Odoo has no signing secret for webhook %s: unregister it first, then register again.",
+                    "Odoo has no signing secret for webhook %s: unregister it first, "
+                    "then register again.",
                     self.openmes_webhook_id,
                 ),
                 "info",
@@ -603,7 +617,8 @@ class ResConfigSettings(models.TransientModel):
             return self._openmes_notify_reload(
                 title,
                 _(
-                    "Webhook registered (id %(id)s) for %(url)s. The address is not https: events "
+                    "Webhook registered (id %(id)s) for %(url)s. The address is not "
+                    "https: events "
                     "travel unencrypted. Use https in production.",
                     id=webhook_id,
                     url=url,

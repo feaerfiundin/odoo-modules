@@ -290,9 +290,8 @@ class OpenmesSync(models.AbstractModel):
                 field = error.get("field")
                 message = error.get("message") or _("Unknown error")
                 hint = explain_error(source, error) if explain_error else None
-                errors.append(
-                    f"{error_prefix}{label}: {field + ': ' if field else ''}{message}{hint or ''}"
-                )
+                where = f"{field}: " if field else ""
+                errors.append(f"{error_prefix}{label}: {where}{message}{hint or ''}")
             if on_report:
                 if any(
                     not isinstance(e.get("row"), int) or not 0 < e["row"] <= len(part)
@@ -400,7 +399,8 @@ class OpenmesSync(models.AbstractModel):
             step = {
                 "step_number": index * 10,
                 "name": (operation.name or _("Operation %s", index))[:255],
-                # Odoo times one cycle of the work center; OpenMES wants minutes per unit.
+                # Odoo times one cycle of the work center; OpenMES wants minutes per
+                # unit.
                 "run_time_per_unit_minutes": float_round(
                     (operation.time_cycle_manual or 0.0) / capacity, precision_digits=4
                 ),
@@ -531,7 +531,8 @@ class OpenmesSync(models.AbstractModel):
             if uncoded:
                 local_errors.append(
                     _(
-                        "%(product)s: recipe skipped, components without Internal Reference: %(items)s",
+                        "%(product)s: recipe skipped, components without Internal "
+                        "Reference: %(items)s",
                         product=product.default_code,
                         items=", ".join(uncoded),
                     )
@@ -762,9 +763,9 @@ class OpenmesSync(models.AbstractModel):
 
         def on_report(part, failed_rows):
             """
-            Summary: Update the remembered lots from the report of a chunk: a refused new
-                     lot is forgotten, an accepted 0 is forgotten, a refused 0 counts a
-                     refusal and is given up after MAX_ZERO_REFUSALS
+            Summary: Update the remembered lots from the report of a chunk: a refused
+                     new lot is forgotten, an accepted 0 is forgotten, a refused 0
+                     counts a refusal and is given up after MAX_ZERO_REFUSALS
             Parameters: part        - rows of the chunk
                         failed_rows - indexes of the failed rows, None when unknown
             Return: List of log lines
@@ -787,7 +788,8 @@ class OpenmesSync(models.AbstractModel):
                     done |= sent
                     notes.append(
                         self.env._(
-                            "[%(warehouse)s] %(material)s / %(lot)s: the 0 was refused %(count)s times and is "
+                            "[%(warehouse)s] %(material)s / %(lot)s: the 0 was refused "
+                            "%(count)s times and is "
                             "no longer sent; set the lot to 0 in OpenMES.",
                             warehouse=warehouse.openmes_code,
                             material=key[0],
@@ -831,8 +833,8 @@ class OpenmesSync(models.AbstractModel):
     def _sync_stock(self, products, materials):
         """
         Summary: Push the lot balances and the stock snapshot of each warehouse with an
-                 OpenMES code. A warehouse with OpenMES documents not booked yet is skipped:
-                 its snapshot would erase that consumption
+                 OpenMES code. A warehouse with OpenMES documents not booked yet is
+                 skipped: its snapshot would erase that consumption
         Parameters: products  - product.product
                     materials - product.product
         Return: openmes.sync.log, the lot logs folded into one
@@ -850,8 +852,10 @@ class OpenmesSync(models.AbstractModel):
                 logs |= self._stock_blocked_log(
                     warehouse,
                     _(
-                        "Stock snapshot of warehouse %(warehouse)s not sent: %(count)s OpenMES stock "
-                        "document(s) are not booked in Odoo yet (%(documents)s). Fix them under "
+                        "Stock snapshot of warehouse %(warehouse)s not sent: %(count)s "
+                        "OpenMES stock "
+                        "document(s) are not booked in Odoo yet (%(documents)s). Fix "
+                        "them under "
                         "OpenMES > Stock Documents.",
                         warehouse=warehouse.openmes_code,
                         count=len(names),
@@ -969,8 +973,10 @@ class OpenmesSync(models.AbstractModel):
             logs = document_log
             if self._openmes_warehouses():
                 message = _(
-                    "Stock snapshot not sent: the OpenMES stock documents could not be booked first, so "
-                    "unbooked consumption could be overwritten (%s). Check the scope erp:stock:read.",
+                    "Stock snapshot not sent: the OpenMES stock documents could not be "
+                    "booked first, so "
+                    "unbooked consumption could be overwritten (%s). Check the scope "
+                    "erp:stock:read.",
                     document_log.message,
                 )
                 _logger.info(

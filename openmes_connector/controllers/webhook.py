@@ -22,8 +22,8 @@ class OpenmesWebhookController(http.Controller):
     def openmes_webhook(self, **kwargs):
         """
         Summary: Receive an OpenMES webhook delivery: size checked before reading the
-                 body, then the signature and the event as superuser. A rejected delivery
-                 answers 401 and logs only a short reason
+                 body, then the signature and the event as superuser. A rejected
+                 delivery answers 401 and logs only a short reason
         Parameters: kwargs - ignored, the raw body is read
         Return: HTTP response: 413 for a body too large, 401 when rejected, otherwise
                 the JSON answer of the webhook

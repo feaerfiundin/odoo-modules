@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="res_config_settings_view_form_openmes" model="ir.ui.view">
         <field name="name">res.config.settings.view.form.openmes</field>
@@ -31,8 +31,8 @@
                             <div class="content-group">
                                 <div class="row mt16">
                                     <label
-                                        for="openmes_api_url"
                                         class="col-lg-4 o_light_label"
+                                        for="openmes_api_url"
                                     />
                                     <field
                                         name="openmes_api_url"
@@ -43,8 +43,8 @@
                                 </div>
                                 <div class="row">
                                     <label
-                                        for="openmes_api_key"
                                         class="col-lg-4 o_light_label"
+                                        for="openmes_api_key"
                                     />
                                     <field
                                         name="openmes_api_key"
@@ -55,11 +55,11 @@
                                 </div>
                                 <div class="mt8">
                                     <button
+                                        class="btn-link"
                                         name="action_openmes_test_connection"
                                         type="object"
                                         string="Test Connection"
                                         icon="oi-arrow-right"
-                                        class="btn-link"
                                     />
                                 </div>
                             </div>
@@ -84,20 +84,20 @@
                             />
                             <div class="mt8">
                                 <button
+                                    class="btn-link"
                                     name="action_openmes_refresh_lines"
                                     type="object"
                                     string="Refresh Lines"
                                     icon="oi-arrow-right"
-                                    class="btn-link"
                                 />
                             </div>
                             <div>
                                 <button
+                                    class="btn-link"
                                     name="%(action_openmes_line)d"
                                     type="action"
                                     string="Production Lines"
                                     icon="oi-arrow-right"
-                                    class="btn-link"
                                 />
                             </div>
                         </setting>
@@ -135,29 +135,29 @@
                         >
                             <div class="mt8">
                                 <button
+                                    class="btn-link"
                                     name="action_openmes_sync_master_data"
                                     type="object"
                                     string="Sync Products &amp; BoMs"
                                     icon="oi-arrow-right"
-                                    class="btn-link"
                                 />
                             </div>
                             <div>
                                 <button
+                                    class="btn-link"
                                     name="action_openmes_sync_stock"
                                     type="object"
                                     string="Sync Stock"
                                     icon="oi-arrow-right"
-                                    class="btn-link"
                                 />
                             </div>
                             <div>
                                 <button
+                                    class="btn-link"
                                     name="%(action_openmes_sync_log)d"
                                     type="action"
                                     string="Sync Log"
                                     icon="oi-arrow-right"
-                                    class="btn-link"
                                 />
                             </div>
                         </setting>
@@ -186,8 +186,8 @@
                                     >Not registered</span>
                                     <span invisible="not openmes_webhook_id">
                                         <label
-                                            for="openmes_webhook_id"
                                             class="o_light_label me-1"
+                                            for="openmes_webhook_id"
                                         />
                                         <field
                                             name="openmes_webhook_id"
@@ -214,11 +214,11 @@
                                 </div>
                                 <div class="mt8">
                                     <button
+                                        class="btn-link"
                                         name="action_openmes_register_webhook"
                                         type="object"
                                         string="Register Webhook"
                                         icon="oi-arrow-right"
-                                        class="btn-link"
                                         invisible="openmes_webhook_registered or openmes_webhook_incomplete"
                                     />
                                     <button
@@ -242,20 +242,20 @@
                         >
                             <div class="mt8">
                                 <button
+                                    class="btn-link"
                                     name="action_openmes_sync_stock_documents"
                                     type="object"
                                     string="Book Stock Documents"
                                     icon="oi-arrow-right"
-                                    class="btn-link"
                                 />
                             </div>
                             <div>
                                 <button
+                                    class="btn-link"
                                     name="%(action_openmes_stock_document)d"
                                     type="action"
                                     string="Stock Documents"
                                     icon="oi-arrow-right"
-                                    class="btn-link"
                                 />
                             </div>
                         </setting>

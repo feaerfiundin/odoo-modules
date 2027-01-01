@@ -315,7 +315,7 @@ class TestSettlement(OpenmesCase):
             Return: The result of the original search
             """
             if any(
-                isinstance(term, (list, tuple)) and term[0] == "default_code"
+                isinstance(term, list | tuple) and term[0] == "default_code"
                 for term in domain
             ):
                 searches.append(domain)

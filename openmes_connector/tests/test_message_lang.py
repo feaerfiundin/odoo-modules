@@ -17,7 +17,8 @@ class TestMessageLanguage(OpenmesCase):
         self.env.user.lang = "it_IT"
         order = self._create_order([(self.bread, 3, {})])
         order.action_confirm()
-        work_order = order.openmes_work_order_ids.with_context({})
+        work_orders = order.openmes_work_order_ids
+        work_order = work_orders.with_env(work_orders.env(context={}))
         work_order._openmes_apply_status({"status": "CHANGE_HOLD"})
         body = str(order.message_ids.sorted("id")[-1].body)
         self.assertIn("Blocco per modifica", body)

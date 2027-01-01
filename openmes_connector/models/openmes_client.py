@@ -107,7 +107,8 @@ def validate_api_url(env, url):
         )
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
         return env._(
-            "The OpenMES URL must not contain credentials, a query string or a fragment."
+            "The OpenMES URL must not contain credentials, a query string or a "
+            "fragment."
         )
     return None
 
@@ -179,7 +180,8 @@ class OpenmesClient(models.AbstractModel):
         if not api_url or not api_key:
             raise OpenmesApiError(
                 _(
-                    "OpenMES is not configured for company %s: set the API URL and API key in Settings.",
+                    "OpenMES is not configured for company %s: set the API URL and "
+                    "API key in Settings.",
                     company.name,
                 )
             )
@@ -289,7 +291,8 @@ class OpenmesClient(models.AbstractModel):
         if 300 <= status < 400:
             raise OpenmesApiError(
                 _(
-                    "OpenMES answered with a redirect (HTTP %s). Check the URL (http vs https).",
+                    "OpenMES answered with a redirect (HTTP %s). Check the URL (http "
+                    "vs https).",
                     status,
                 ),
                 status,
@@ -331,8 +334,8 @@ class OpenmesClient(models.AbstractModel):
     @api.model
     def _cancel_work_order(self, order_no, reason=None):
         """
-        Summary: Ask OpenMES to cancel a work order. Raise OpenmesApiError with status 409
-                 when the order is already finished
+        Summary: Ask OpenMES to cancel a work order. Raise OpenmesApiError with status
+                 409 when the order is already finished
         Parameters: order_no - number of the work order
                     reason   - reason, cut to 1000 characters
         Return: Dict, the data of the answer: result is "cancelled" (applied at once)
@@ -381,8 +384,8 @@ class OpenmesClient(models.AbstractModel):
     @api.model
     def _register_webhook(self, name, url, events):
         """
-        Summary: Register a webhook owned by this API key. OpenMES generates the secret and
-                 returns it only in this answer
+        Summary: Register a webhook owned by this API key. OpenMES generates the secret
+                 and returns it only in this answer
         Parameters: name   - name of the webhook
                     url    - URL OpenMES calls
                     events - events to send

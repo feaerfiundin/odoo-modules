@@ -24,7 +24,8 @@ class StockWarehouse(models.Model):
             if code and (len(code) > 100 or code != code.strip()):
                 raise ValidationError(
                     _(
-                        "The OpenMES warehouse code must be at most 100 characters, without leading or trailing spaces."
+                        "The OpenMES warehouse code must be at most 100 characters, "
+                        "without leading or trailing spaces."
                     )
                 )
             # A Python check, not SQL: an upgrade with duplicates must not fail.
@@ -40,7 +41,8 @@ class StockWarehouse(models.Model):
             ):
                 raise ValidationError(
                     _(
-                        "Another warehouse of company %(company)s already has the OpenMES warehouse code "
+                        "Another warehouse of company %(company)s already has the "
+                        "OpenMES warehouse code "
                         "“%(code)s”.",
                         company=warehouse.company_id.name,
                         code=code,

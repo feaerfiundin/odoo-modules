@@ -123,7 +123,7 @@ class OpenmesAlert(models.AbstractModel):
         labels = dict(
             Log._fields["operation"]._description_selection(in_user_lang(Log).env)
         )
-        for log in latest.filtered(lambda l: l.state != "success").sorted("id"):
+        for log in latest.filtered(lambda entry: entry.state != "success").sorted("id"):
             problems.append(
                 _(
                     "Sync %(operation)s (%(company)s): %(message)s",
@@ -137,7 +137,8 @@ class OpenmesAlert(models.AbstractModel):
     @api.model
     def _ensure_admins_are_members(self, channel):
         """
-        Summary: Add the active internal administrators who are not members to the channel
+        Summary: Add the active internal administrators who are not members to the
+                 channel
         Parameters: channel - discuss.channel
         """
         admins = (
@@ -187,7 +188,8 @@ class OpenmesAlert(models.AbstractModel):
                 items,
                 more,
                 _(
-                    "Details under Sales > OpenMES (Stock Documents, Work Orders, Sync Log)."
+                    "Details under Sales > OpenMES (Stock Documents, Work Orders, Sync "
+                    "Log)."
                 ),
             )
         elif previous:

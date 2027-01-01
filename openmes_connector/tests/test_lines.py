@@ -1,3 +1,4 @@
+import psycopg2
 import requests
 
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -237,7 +238,7 @@ class TestLines(OpenmesCase):
         with self.assertRaises(UserError):
             self.line_l1.unlink()
         with (
-            self.assertRaises(Exception),
+            self.assertRaises(psycopg2.IntegrityError),
             mute_logger("odoo.sql_db"),
             self.env.cr.savepoint(),
         ):

@@ -312,7 +312,9 @@ class TestMultiCompany(OpenmesCase):
                 wo_a = self._work_order(self.company_a)
                 wo_b = self._work_order(self.company_b)
                 with self.route(
-                    lambda call: failure(call) if call["company"] == "B" else None
+                    lambda call, failure=failure: failure(call)
+                    if call["company"] == "B"
+                    else None
                 ):
                     self.env["openmes.work.order"]._cron_openmes_send()
                 self.assertEqual(wo_a.state, "sent")
@@ -504,7 +506,8 @@ class TestMultiCompany(OpenmesCase):
 
         def answer(call):
             """
-            Summary: Change requests: company A has no such endpoint (404), B applies one
+            Summary: Change requests: company A has no such endpoint (404), B applies
+                     one
             Parameters: call - call recorded by route (method, url, path, company...)
             Return: FakeResponse, None for the default answer
             """
@@ -863,8 +866,8 @@ class TestMultiCompany(OpenmesCase):
 
         def answer(call):
             """
-            Summary: Stock document backlog: the same id in both instances, A also names B's
-                     warehouse
+            Summary: Stock document backlog: the same id in both instances, A also names
+                     B's warehouse
             Parameters: call - call recorded by route (method, url, path, company...)
             Return: FakeResponse, None for the default answer
             """

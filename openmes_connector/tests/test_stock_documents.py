@@ -249,7 +249,7 @@ class TestStockDocuments(OpenmesCase):
         self.assertTrue(lot, "the lot is created for a tracked product")
         self.assertEqual(
             document.move_ids.move_line_ids.filtered(
-                lambda l: l.product_id == self.yeast
+                lambda line: line.product_id == self.yeast
             ).lot_id,
             lot,
         )
@@ -670,7 +670,7 @@ class TestStockDocuments(OpenmesCase):
         self.assertFalse(calls)
         self.assertEqual(logs.mapped("state"), ["failed", "failed"])
         self.assertIn(
-            "Another run", logs.filtered(lambda l: l.operation == "stock").message
+            "Another run", logs.filtered(lambda log: log.operation == "stock").message
         )
 
     def test_malformed_rows_do_not_stop_the_backlog(self):
@@ -989,7 +989,7 @@ class TestStockDocuments(OpenmesCase):
             [c["json"]["warehouse_code"] for c in imports], [other.openmes_code]
         )
         blocked = logs.filtered(
-            lambda l: l.operation == "stock" and l.state == "failed"
+            lambda log: log.operation == "stock" and log.state == "failed"
         )
         self.assertEqual(len(blocked), 1)
         self.assertIn("DOC/2026/0041", blocked.message)
@@ -1027,7 +1027,7 @@ class TestStockDocuments(OpenmesCase):
         with self.mock_openmes(FakeResponse(403, {"message": "scope"})) as calls:
             logs = self.env["openmes.sync"]._sync_all_stock()
         self.assertEqual(len(calls), 1)
-        stock_log = logs.filtered(lambda l: l.operation == "stock")
+        stock_log = logs.filtered(lambda log: log.operation == "stock")
         self.assertEqual(stock_log.state, "failed")
         self.assertIn("erp:stock:read", stock_log.message)
         self.assertIn("scope", stock_log.message, "the reason is repeated")

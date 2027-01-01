@@ -101,8 +101,8 @@ class MrpProduction(models.Model):
         # that has not reached OpenMES yet, while OpenMES keeps producing.
         """
         Summary: MOs whose work orders are still open in OpenMES (or wait for their
-                 cancellation) cannot be deleted: deleting would cascade to the work orders
-                 and lose a cancellation not sent yet. Raise UserError
+                 cancellation) cannot be deleted: deleting would cascade to the work
+                 orders and lose a cancellation not sent yet. Raise UserError
         """
         live = self.sudo().openmes_work_order_ids.filtered(
             lambda w: w.pending_cancel
@@ -115,8 +115,10 @@ class MrpProduction(models.Model):
         if live:
             raise UserError(
                 _(
-                    "Manufacturing orders with OpenMES work orders that are still open in OpenMES "
-                    "cannot be deleted: %(orders)s. Wait until OpenMES confirms the cancellation.",
+                    "Manufacturing orders with OpenMES work orders that are still open "
+                    "in OpenMES "
+                    "cannot be deleted: %(orders)s. Wait until OpenMES confirms the "
+                    "cancellation.",
                     orders=", ".join(live.mapped("name")),
                 )
             )
@@ -265,8 +267,7 @@ class MrpProduction(models.Model):
         """
         vals_list = []
         names = set()
-        for company in self.company_id:
-            productions = self.filtered(lambda p: p.company_id == company)
+        for company, productions in self.grouped("company_id").items():
             vals_list += productions._openmes_work_order_vals(company.sudo(), names)
         if vals_list:
             self.env["openmes.work.order"].sudo().create(vals_list)
@@ -318,7 +319,8 @@ class MrpProduction(models.Model):
                 # Made in "sale order lines" mode before the switch: already in OpenMES.
                 production.message_post(
                     body=_(
-                        "No OpenMES work order was created: sale order line %(line)s already has one.",
+                        "No OpenMES work order was created: sale order line %(line)s "
+                        "already has one.",
                         line=line.display_name,
                     )
                 )

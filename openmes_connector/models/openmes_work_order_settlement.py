@@ -49,7 +49,7 @@ def _text(value, limit):
                 limit - maximum length
     Return: String, False when empty or not a scalar
     """
-    if value is None or isinstance(value, (dict, list)):
+    if value is None or isinstance(value, dict | list):
         return False
     return str(value).strip()[:limit] or False
 
@@ -70,18 +70,24 @@ class OpenmesWorkOrderConsumption(models.Model):
     company_id = fields.Many2one(
         related="work_order_id.company_id", store=True, index=True
     )
-    material_code = fields.Char("Material Code", readonly=True)
+    material_code = fields.Char(readonly=True)
     material_name = fields.Char("Material", readonly=True)
     product_id = fields.Many2one(
         "product.product",
         "Product",
         readonly=True,
-        help="The Odoo product whose Internal Reference equals the OpenMES material code, if exactly one does.",
+        help=(
+            "The Odoo product whose Internal Reference equals the OpenMES material "
+            "code, if exactly one does."
+        ),
     )
     lot_numbers = fields.Char(
         "Lots",
         readonly=True,
-        help="Lots picked for this material in OpenMES, with the picked quantity in brackets.",
+        help=(
+            "Lots picked for this material in OpenMES, with the picked quantity in "
+            "brackets."
+        ),
     )
     consumed_qty = fields.Float(
         "Consumed", digits="Product Unit of Measure", readonly=True
@@ -108,12 +114,13 @@ class OpenmesWorkOrder(models.Model):
         readonly=True,
         copy=False,
         index=True,
-        help="Whether the settlement (consumption, scrap and cost) of the finished order was fetched from OpenMES.",
+        help=(
+            "Whether the settlement (consumption, scrap and cost) of the finished "
+            "order was fetched from OpenMES."
+        ),
     )
-    settlement_attempts = fields.Integer(
-        "Settlement Attempts", readonly=True, copy=False
-    )
-    settlement_error = fields.Text("Settlement Error", readonly=True, copy=False)
+    settlement_attempts = fields.Integer(readonly=True, copy=False)
+    settlement_error = fields.Text(readonly=True, copy=False)
     settlement_date = fields.Datetime(
         "Settlement Fetched On", readonly=True, copy=False
     )
@@ -122,29 +129,39 @@ class OpenmesWorkOrder(models.Model):
         digits="Product Unit of Measure",
         readonly=True,
         copy=False,
-        help="Total scrap reported in OpenMES, in the unit of measure of the work order's product.",
+        help=(
+            "Total scrap reported in OpenMES, in the unit of measure of the work "
+            "order's product."
+        ),
     )
     settlement_total_cost = fields.Float(
         "Total Cost",
         digits=(16, 4),
         readonly=True,
         copy=False,
-        help="Actual cost from OpenMES: materials, labour and additional costs. No machine cost.",
+        help=(
+            "Actual cost from OpenMES: materials, labour and additional costs. No "
+            "machine cost."
+        ),
     )
     settlement_cost_per_unit = fields.Float(
         "Cost per Unit",
         digits=(16, 4),
         readonly=True,
         copy=False,
-        help="Total cost divided by the produced quantity (0 when nothing was produced).",
+        help=(
+            "Total cost divided by the produced quantity (0 when nothing was produced)."
+        ),
     )
     settlement_material_cost = fields.Float(
         "Material Cost",
         digits=(16, 4),
         readonly=True,
         copy=False,
-        help="Material cost from OpenMES. Never added to the manufacturing order cost: Odoo values the "
-        "components itself.",
+        help=(
+            "Material cost from OpenMES. Never added to the manufacturing order cost: "
+            "Odoo values the components itself."
+        ),
     )
     settlement_labor_cost = fields.Float(
         "Labour Cost", digits=(16, 4), readonly=True, copy=False
@@ -164,13 +181,19 @@ class OpenmesWorkOrder(models.Model):
         "Cost Currency in Odoo",
         readonly=True,
         copy=False,
-        help="The Odoo currency with the OpenMES code; empty when Odoo has none. Amounts are never converted.",
+        help=(
+            "The Odoo currency with the OpenMES code; empty when Odoo has none. "
+            "Amounts are never converted."
+        ),
     )
     settlement_mixed_currency = fields.Boolean(
         "Mixed Currencies",
         readonly=True,
         copy=False,
-        help="Some cost items are in another currency; OpenMES summed them without conversion.",
+        help=(
+            "Some cost items are in another currency; OpenMES summed them without "
+            "conversion."
+        ),
     )
     consumption_ids = fields.One2many(
         "openmes.work.order.consumption",
@@ -184,9 +207,9 @@ class OpenmesWorkOrder(models.Model):
 
     def _openmes_apply_status(self, row):
         """
-        Summary: Apply a status; a newly finished order waits for its settlement, fetched
-                 by the cron (no HTTP here: the webhook answers at once and a failed fetch
-                 never rolls back the status)
+        Summary: Apply a status; a newly finished order waits for its settlement,
+                 fetched by the cron (no HTTP here: the webhook answers at once and a
+                 failed fetch never rolls back the status)
         Parameters: row - status row from OpenMES
         Return: The result of the core method
         """
@@ -248,8 +271,8 @@ class OpenmesWorkOrder(models.Model):
     def action_openmes_fetch_settlement(self):
         """
         Summary: Fetch the settlement now (after failed retries, or for orders finished
-                 before the module could fetch settlements). Raise UserError when no order
-                 is done in OpenMES and not settled
+                 before the module could fetch settlements). Raise UserError when no
+                 order is done in OpenMES and not settled
         Return: Dict of the notification
         """
         self.check_access("write")
@@ -259,7 +282,8 @@ class OpenmesWorkOrder(models.Model):
         if not todo:
             raise UserError(
                 _(
-                    "Only work orders done in OpenMES and not settled yet can fetch a settlement."
+                    "Only work orders done in OpenMES and not settled yet can fetch a "
+                    "settlement."
                 )
             )
         todo.write({"settlement_attempts": 0})
@@ -268,7 +292,8 @@ class OpenmesWorkOrder(models.Model):
         if failed:
             return self._notify(
                 _(
-                    "The settlement of %(count)s work order(s) could not be fetched. See the error on each order.",
+                    "The settlement of %(count)s work order(s) could not be fetched. "
+                    "See the error on each order.",
                     count=len(failed),
                 ),
                 "warning",
@@ -291,8 +316,8 @@ class OpenmesWorkOrder(models.Model):
 
     def _openmes_fetch_settlement(self):
         """
-        Summary: Fetch and store the settlement of each order. Never raises: failures are
-                 stored on the order
+        Summary: Fetch and store the settlement of each order. Never raises: failures
+                 are stored on the order
         """
         for record in self:
             client = (
@@ -308,7 +333,8 @@ class OpenmesWorkOrder(models.Model):
             if not any(key in data for key in SETTLEMENT_SECTIONS):
                 record._openmes_settlement_failed(
                     _(
-                        "OpenMES did not return settlement data; update OpenMES to a version that supports it."
+                        "OpenMES did not return settlement data; update OpenMES to a "
+                        "version that supports it."
                     )
                 )
                 continue
@@ -463,13 +489,15 @@ class OpenmesWorkOrder(models.Model):
         self.ensure_one()
         currency = self.settlement_currency_code or ""
         text = _(
-            "Settlement of OpenMES work order %(order)s: scrap %(scrap)s %(uom)s, total cost %(total)s "
-            "%(currency)s (%(unit)s %(currency)s per unit), %(count)s material(s) consumed.",
+            "Settlement of OpenMES work order %(order)s: scrap %(scrap)s %(uom)s, "
+            "total cost %(total)s "
+            "%(currency)s (%(unit)s %(currency)s per unit), %(count)s material(s) "
+            "consumed.",
             order=self.name,
             scrap=_qty_str(self.scrap_qty, self.product_id.uom_id.rounding),
             uom=in_user_lang(self.product_uom_id).name,
-            total="%.2f" % self.settlement_total_cost,
-            unit="%.4f" % self.settlement_cost_per_unit,
+            total=f"{self.settlement_total_cost:.2f}",
+            unit=f"{self.settlement_cost_per_unit:.4f}",
             currency=currency,
             count=len(self.consumption_ids),
         )

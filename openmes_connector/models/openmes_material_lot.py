@@ -27,8 +27,8 @@ class OpenmesMaterialLotSent(models.Model):
     )
     # Kept as text: the lot and the product may be renamed or deleted in Odoo,
     # the 0 must still name what OpenMES knows.
-    material_code = fields.Char("Material Code", required=True, readonly=True)
-    lot_number = fields.Char("Lot Number", required=True, readonly=True)
+    material_code = fields.Char(required=True, readonly=True)
+    lot_number = fields.Char(required=True, readonly=True)
     unit_of_measure = fields.Char("Unit", readonly=True)
     product_id = fields.Many2one(
         "product.product", "Product", readonly=True, ondelete="set null"

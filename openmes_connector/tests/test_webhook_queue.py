@@ -278,7 +278,8 @@ class TestWebhookQueue(QueueCase):
             self._deliver("work_order.progress", self._row(produced_qty=9), "r-1"),
             (200, {"status": "duplicate"}),
         )
-        # A copy that passed the "seen" check at the same moment: the constraint stops it.
+        # A copy that passed the "seen" check at the same moment: the constraint stops
+        # it.
         with (
             patch.object(OpenmesWebhook, "_openmes_seen", return_value=False),
             mute_logger("odoo.sql_db"),
@@ -295,8 +296,8 @@ class TestWebhookQueue(QueueCase):
     def _assert_transient_then_done(self, patcher):
         """
         Summary: Check that a transient failure keeps both events pending, without
-                 counting an attempt or letting the second overtake, and that the next run
-                 applies them
+                 counting an attempt or letting the second overtake, and that the next
+                 run applies them
         Parameters: patcher - patch making the processing fail once
         """
         self._deliver("work_order.status_changed", self._row(), "t-1")
@@ -568,10 +569,14 @@ class TestWebhookQueue(QueueCase):
         """)
         cr.execute(
             """
-            INSERT INTO openmes_webhook_delivery (delivery_id, event, company_id, received_at) VALUES
-                ('m-recent', 'work_order.progress', %(company)s, (now() AT TIME ZONE 'UTC') - interval '1 hour'),
-                ('m-old', 'work_order.progress', %(company)s, (now() AT TIME ZONE 'UTC') - interval '30 hours'),
-                ('m-none', NULL, NULL, (now() AT TIME ZONE 'UTC') - interval '1 hour')
+            INSERT INTO openmes_webhook_delivery
+                   (delivery_id, event, company_id, received_at)
+            VALUES ('m-recent', 'work_order.progress', %(company)s,
+                    (now() AT TIME ZONE 'UTC') - interval '1 hour'),
+                   ('m-old', 'work_order.progress', %(company)s,
+                    (now() AT TIME ZONE 'UTC') - interval '30 hours'),
+                   ('m-none', NULL, NULL,
+                    (now() AT TIME ZONE 'UTC') - interval '1 hour')
         """,
             {"company": self.env.company.id},
         )

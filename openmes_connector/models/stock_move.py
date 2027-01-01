@@ -19,8 +19,9 @@ class StockMove(models.Model):
         # never through mrp.production.write.
         """
         Summary: Write; a new deadline of the finished moves resends the manufacturing
-                 orders whose OpenMES data changed (the MO deadline is computed from these
-                 moves, so a new commitment date never goes through mrp.production.write)
+                 orders whose OpenMES data changed (the MO deadline is computed from
+                 these moves, so a new commitment date never goes through
+                 mrp.production.write)
         Parameters: vals - values to write
         Return: The result of the core method
         """

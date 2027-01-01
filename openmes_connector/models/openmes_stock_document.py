@@ -180,8 +180,10 @@ class OpenmesStockDocument(models.Model):
         required=True,
         readonly=True,
         index=True,
-        help="Booked: the stock moves are done in Odoo, the acknowledgement to OpenMES is "
-        "still to be sent. Acknowledged: OpenMES knows the document is booked.",
+        help=(
+            "Booked: the stock moves are done in Odoo, the acknowledgement to OpenMES "
+            "is still to be sent. Acknowledged: OpenMES knows the document is booked."
+        ),
     )
     handling = fields.Selection(
         [
@@ -232,8 +234,10 @@ class OpenmesStockDocument(models.Model):
         if booked:
             raise UserError(
                 _(
-                    "Stock document %s is booked or acknowledged and cannot be deleted: the record "
-                    "is what keeps OpenMES from having it booked in Odoo a second time.",
+                    "Stock document %s is booked or acknowledged and cannot be "
+                    "deleted: the record "
+                    "is what keeps OpenMES from having it booked in Odoo a second "
+                    "time.",
                     booked[0].name,
                 )
             )
@@ -243,21 +247,23 @@ class OpenmesStockDocument(models.Model):
     def _openmes_check_manager(self):
         """
         Summary: The model is read-only for everyone but admins (its fields drive the
-                 snapshot block); the two actions below check the manager groups here and
-                 then work as superuser. Raise AccessError for other users, UserError when
-                 another run is booking
+                 snapshot block); the two actions below check the manager groups here
+                 and then work as superuser. Raise AccessError for other users,
+                 UserError when another run is booking
         """
         self.check_access("read")
         if not any(self.env.user.has_group(group) for group in MANAGER_GROUPS):
             raise AccessError(
                 _(
-                    "Only inventory or manufacturing managers can book or acknowledge OpenMES stock documents."
+                    "Only inventory or manufacturing managers can book or acknowledge "
+                    "OpenMES stock documents."
                 )
             )
         if not self._openmes_try_lock():
             raise UserError(
                 _(
-                    "Another run is booking the OpenMES stock documents right now; try again in a minute."
+                    "Another run is booking the OpenMES stock documents right now; try "
+                    "again in a minute."
                 )
             )
 
@@ -274,12 +280,10 @@ class OpenmesStockDocument(models.Model):
         records.write({"attempt_count": 0})
         unbooked = records.filtered(lambda r: r.state in UNBOOKED_STATES)
         to_book, errors = records.browse(), []
-        for company in unbooked.company_id:
-            still_listed, company_errors = (
-                unbooked.filtered(lambda r: r.company_id == company)
-                .with_company(company)
-                ._openmes_refresh()
-            )
+        for company, documents in unbooked.grouped("company_id").items():
+            still_listed, company_errors = documents.with_company(
+                company
+            )._openmes_refresh()
             to_book |= still_listed
             errors += company_errors
         to_book._openmes_book()
@@ -288,7 +292,8 @@ class OpenmesStockDocument(models.Model):
         failed = records.filtered(lambda r: r.state != "acked")
         if failed or errors:
             message = _(
-                "%(count)s stock document(s) are not acknowledged yet. See the message on each document.",
+                "%(count)s stock document(s) are not acknowledged yet. See the "
+                "message on each document.",
                 count=len(failed),
             )
             return self._notify("\n".join([message] + errors), "warning")
@@ -310,7 +315,8 @@ class OpenmesStockDocument(models.Model):
         except OpenmesApiError as exc:
             return self.browse(), [
                 _(
-                    "Stock documents of %(company)s could not be read from OpenMES: %(error)s",
+                    "Stock documents of %(company)s could not be read from OpenMES: "
+                    "%(error)s",
                     company=company.name,
                     error=exc,
                 )
@@ -330,7 +336,8 @@ class OpenmesStockDocument(models.Model):
                 "state": "acked",
                 "handling": "external",
                 "error_message": _(
-                    "Acknowledged in OpenMES before Odoo booked it; nothing was booked in Odoo."
+                    "Acknowledged in OpenMES before Odoo booked it; nothing was booked "
+                    "in Odoo."
                 ),
             }
         )
@@ -361,7 +368,8 @@ class OpenmesStockDocument(models.Model):
         if failed:
             return self._notify(
                 _(
-                    "%(count)s stock document(s) could not be acknowledged. See the message on each document.",
+                    "%(count)s stock document(s) could not be acknowledged. See the "
+                    "message on each document.",
                     count=len(failed),
                 ),
                 "warning",
@@ -529,9 +537,9 @@ class OpenmesStockDocument(models.Model):
     @api.model
     def _openmes_store_row(self, mes_id, row):
         """
-        Summary: Store a backlog row: a booked document waits for its acknowledgement only,
-                 an acknowledged one whose ack OpenMES lost is sent again (never booked
-                 again), any other is updated and pending, a new one is created
+        Summary: Store a backlog row: a booked document waits for its acknowledgement
+                 only, an acknowledged one whose ack OpenMES lost is sent again (never
+                 booked again), any other is updated and pending, a new one is created
         Parameters: mes_id - id of the document in OpenMES
                     row    - document row
         Return: openmes.stock.document
@@ -591,8 +599,8 @@ class OpenmesStockDocument(models.Model):
         Summary: Book one document. A document of a manufacturing order is booked by the
                  MO itself when it is done (waiting until then). Any other becomes done
                  stock moves between the warehouse stock and the production location.
-                 Raise UserError for an unknown type or warehouse, no lines, or moves that
-                 cannot be completed
+                 Raise UserError for an unknown type or warehouse, no lines, or moves
+                 that cannot be completed
         """
         self.ensure_one()
         work_order = self.work_order_id
@@ -625,7 +633,8 @@ class OpenmesStockDocument(models.Model):
                 vals.update(
                     state="waiting_production",
                     error_message=_(
-                        "Waiting for manufacturing order %s to be marked as done; it books this "
+                        "Waiting for manufacturing order %s to be marked as done; it "
+                        "books this "
                         "consumption itself.",
                         production.name,
                     ),
@@ -646,7 +655,8 @@ class OpenmesStockDocument(models.Model):
         if not warehouse:
             raise UserError(
                 _(
-                    "Unknown OpenMES warehouse “%s”: set it as the OpenMES Warehouse Code of an Odoo warehouse.",
+                    "Unknown OpenMES warehouse “%s”: set it as the OpenMES Warehouse "
+                    "Code of an Odoo warehouse.",
                     codes,
                 )
             )
@@ -765,7 +775,8 @@ class OpenmesStockDocument(models.Model):
                     record.write(
                         {
                             "ack_error": _(
-                                "OpenMES does not know this document (HTTP 404); it is not acknowledged "
+                                "OpenMES does not know this document (HTTP 404); it is "
+                                "not acknowledged "
                                 "automatically any more. Check the document in OpenMES."
                             ),
                             "attempt_count": MAX_AUTO_ATTEMPTS,
@@ -848,7 +859,8 @@ class OpenmesStockDocument(models.Model):
         if not self._openmes_try_lock():
             return self._openmes_failed_log(
                 _(
-                    "Another run is booking the OpenMES stock documents right now; skipped."
+                    "Another run is booking the OpenMES stock documents right now; "
+                    "skipped."
                 )
             ), False
         try:
@@ -947,8 +959,8 @@ class OpenmesStockDocument(models.Model):
         # The booking lock is released by the commit of each run, so every
         # company takes it again.
         """
-        Summary: Cron: fetch, book and acknowledge the documents of every enabled company,
-                 each one committed on its own
+        Summary: Cron: fetch, book and acknowledge the documents of every enabled
+                 company, each one committed on its own
         """
         self.env["res.company"]._openmes_cron_each(
             "stock document run",
@@ -968,7 +980,7 @@ class OpenmesStockDocumentLine(models.Model):
     material_code = fields.Char(readonly=True)
     product_type_code = fields.Char(readonly=True)
     product_id = fields.Many2one("product.product", "Product", readonly=True)
-    lot_number = fields.Char("Lot Number", readonly=True)
+    lot_number = fields.Char(readonly=True)
     quantity = fields.Float(digits="Product Unit of Measure", readonly=True)
     invalid_quantity = fields.Char(
         readonly=True,
@@ -1021,7 +1033,8 @@ class OpenmesStockDocumentLine(models.Model):
         if not units_match(self.unit_of_measure, uom_names(uom)):
             raise UserError(
                 _(
-                    "Unit “%(unit)s” does not match the unit of “%(product)s” (%(uom)s); units are not converted.",
+                    "Unit “%(unit)s” does not match the unit of “%(product)s” "
+                    "(%(uom)s); units are not converted.",
                     unit=self.unit_of_measure,
                     product=code,
                     uom=in_user_lang(uom).name,
@@ -1036,7 +1049,8 @@ class OpenmesStockDocumentLine(models.Model):
             if not self.lot_number:
                 raise UserError(
                     _(
-                        "Product “%s” is tracked by lot or serial number, but the line has none.",
+                        "Product “%s” is tracked by lot or serial number, but the "
+                        "line has none.",
                         code,
                     )
                 )
@@ -1045,7 +1059,8 @@ class OpenmesStockDocumentLine(models.Model):
             ):
                 raise UserError(
                     _(
-                        "Serial-tracked product “%s” must come with quantity 1 per line.",
+                        "Serial-tracked product “%s” must come with quantity 1 per "
+                        "line.",
                         code,
                     )
                 )

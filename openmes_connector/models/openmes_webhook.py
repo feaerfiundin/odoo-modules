@@ -76,7 +76,7 @@ class OpenmesWebhookEvent(models.Model):
     company_id = fields.Many2one(
         "res.company", required=True, readonly=True, index=True, ondelete="cascade"
     )
-    event = fields.Char("Event", required=True, readonly=True)
+    event = fields.Char(required=True, readonly=True)
     delivery_id = fields.Char("Delivery ID", required=True, readonly=True, index=True)
     order_no = fields.Char("OpenMES Order No.", readonly=True, index=True)
     payload = fields.Json("Raw Payload", readonly=True)
@@ -91,7 +91,10 @@ class OpenmesWebhookEvent(models.Model):
     result = fields.Selection(
         [("processed", "Processed"), ("ignored", "Nothing to do")],
         readonly=True,
-        help="Whether the event changed anything in Odoo (e.g. an unknown order number changes nothing).",
+        help=(
+            "Whether the event changed anything in Odoo (e.g. an unknown order number "
+            "changes nothing)."
+        ),
     )
     attempt_count = fields.Integer("Attempts", readonly=True)
     next_attempt_at = fields.Datetime("Next Attempt", readonly=True)
@@ -139,8 +142,9 @@ class OpenmesWebhookEvent(models.Model):
 
     def action_retry(self):
         """
-        Summary: Queue failed events again (administrators; raise AccessError otherwise).
-                 Never processed inline, so there is only ever one processor: the cron
+        Summary: Queue failed events again (administrators; raise AccessError
+                 otherwise). Never processed inline, so there is only ever one
+                 processor: the cron
         Return: True
         """
         if not self.env.user.has_group("base.group_system"):
@@ -186,8 +190,8 @@ class OpenmesWebhookEvent(models.Model):
     @api.model
     def _cron_openmes_process_events(self):
         """
-        Summary: Apply the pending events in arrival order, each one committed on its own:
-                 a slow or failing event never rolls back the ones before it
+        Summary: Apply the pending events in arrival order, each one committed on its
+                 own: a slow or failing event never rolls back the ones before it
         """
         Document = self.env["openmes.stock.document"]
         events = self.sudo().search(
@@ -225,8 +229,8 @@ class OpenmesWebhookEvent(models.Model):
 
     def _openmes_process(self):
         """
-        Summary: Apply this event. Events of a disabled company are ignored; failures are
-                 retried up to a limit
+        Summary: Apply this event. Events of a disabled company are ignored; failures
+                 are retried up to a limit
         Return: String, "transient" when it has to wait for another transaction (it
                 stays pending, no attempt counted), else "ok"
         """
@@ -257,7 +261,8 @@ class OpenmesWebhookEvent(models.Model):
             self.env.invalidate_all()
             # Ids only: the payload may name a customer.
             _logger.info(
-                "OpenMES webhook event %s waits for another transaction; retried shortly",
+                "OpenMES webhook event %s waits for another transaction; retried "
+                "shortly",
                 event.id,
             )
             return "transient"
@@ -282,7 +287,7 @@ class OpenmesWebhookEvent(models.Model):
             return "ok"
         except Exception as exc:
             self.env.invalidate_all()
-            if isinstance(exc, (UserError, ValidationError)):
+            if isinstance(exc, UserError | ValidationError):
                 message = str(exc.args[0]) if exc.args else str(exc)
             else:
                 # Details (never the payload) go to the server log only.
@@ -323,9 +328,10 @@ class OpenmesWebhook(models.AbstractModel):
     @api.model
     def _openmes_verify(self, headers, raw_body):
         """
-        Summary: Raise WebhookRejected unless the delivery is authentic: headers present,
-                 timestamp within the tolerance, signature of one company's secret. The
-                 reason in the exception is for the server log only, never for the sender
+        Summary: Raise WebhookRejected unless the delivery is authentic: headers
+                 present, timestamp within the tolerance, signature of one company's
+                 secret. The reason in the exception is for the server log only, never
+                 for the sender
         Parameters: headers  - case-insensitive mapping (werkzeug headers)
                     raw_body - bytes of the body
         Return: Tuple (event, delivery id, company): the company whose webhook secret
@@ -371,8 +377,8 @@ class OpenmesWebhook(models.AbstractModel):
     @api.model
     def _openmes_seen(self, delivery, company):
         """
-        Summary: Whether a company received this delivery id already. Asked only after the
-                 signature: without the secret nobody can probe which ids exist
+        Summary: Whether a company received this delivery id already. Asked only after
+                 the signature: without the secret nobody can probe which ids exist
         Parameters: delivery - delivery id
                     company  - res.company
         Return: Boolean
@@ -392,8 +398,8 @@ class OpenmesWebhook(models.AbstractModel):
     def _openmes_receive(self, headers, raw_body):
         """
         Summary: Verify and queue one delivery; raise WebhookRejected for a 401. Nothing
-                 is applied here: the event is stored and the processing cron triggered, so
-                 the answer never waits for a large MO to close
+                 is applied here: the event is stored and the processing cron triggered,
+                 so the answer never waits for a large MO to close
         Parameters: headers  - case-insensitive mapping of the headers
                     raw_body - bytes of the body
         Return: Tuple (http status, json body)
@@ -517,7 +523,8 @@ class OpenmesWebhook(models.AbstractModel):
 
         message = _(
             "OpenMES reported a quality issue on work order %(order)s: %(title)s "
-            "(type: %(type)s, severity: %(severity)s, non-conforming quantity: %(qty)s).",
+            "(type: %(type)s, severity: %(severity)s, non-conforming quantity: "
+            "%(qty)s).",
             order=work_order.name,
             title=text("title", 255),
             type=text("issue_type"),

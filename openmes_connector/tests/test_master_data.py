@@ -136,7 +136,7 @@ class TestMasterData(OpenmesCase):
         )
         self.assertIn("220", template["steps"][1]["instruction"])
         self.assertIn("routings", logs.mapped("operation"))
-        product_logs = logs.filtered(lambda l: l.operation == "products")
+        product_logs = logs.filtered(lambda log: log.operation == "products")
         self.assertEqual(
             len(product_logs), 1, "both product batches report as one entry"
         )
@@ -169,12 +169,12 @@ class TestMasterData(OpenmesCase):
         ):
             logs = self.env["openmes.sync"]._sync_master_data()
 
-        product_log = logs.filtered(lambda l: l.operation == "products")
+        product_log = logs.filtered(lambda log: log.operation == "products")
         self.assertEqual(product_log.state, "partial")
         self.assertEqual(product_log.error_count, 2)
         self.assertIn("BREAD-01: code: boom", product_log.message)
         self.assertIn("Cake", product_log.message)
-        bom_log = logs.filtered(lambda l: l.operation == "boms")
+        bom_log = logs.filtered(lambda log: log.operation == "boms")
         self.assertIn(
             "BREAD-01: product_type_code: No process template", bom_log.message
         )
@@ -189,7 +189,7 @@ class TestMasterData(OpenmesCase):
             import_report(imported=1),
         ):
             logs = self.env["openmes.sync"]._sync_master_data()
-        product_log = logs.filtered(lambda l: l.operation == "products")
+        product_log = logs.filtered(lambda log: log.operation == "products")
         self.assertEqual(product_log.state, "failed")
         self.assertIn("scope", product_log.message)
 
@@ -203,7 +203,7 @@ class TestMasterData(OpenmesCase):
         ) as calls:
             logs = self.env["openmes.sync"]._sync_master_data()
         self.assertNotIn("/boms/import", self._bodies(calls))
-        bom_log = logs.filtered(lambda l: l.operation == "boms")
+        bom_log = logs.filtered(lambda log: log.operation == "boms")
         self.assertEqual(bom_log.sent_count, 0)
         self.assertIn("Yeast", bom_log.message)
 

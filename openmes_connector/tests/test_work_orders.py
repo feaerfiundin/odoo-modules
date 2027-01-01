@@ -35,7 +35,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(len(work_orders), 2)
         self.assertEqual(set(work_orders.mapped("state")), {"to_send"})
         bread_wo = work_orders.filtered(lambda w: w.product_id == self.bread)
-        bread_line = order.order_line.filtered(lambda l: l.product_id == self.bread)
+        bread_line = order.order_line.filtered(
+            lambda line: line.product_id == self.bread
+        )
         self.assertEqual(bread_wo.name, f"ODOO-{order.name}-{bread_line.id}")
         self.assertEqual(bread_wo.line_code, "L1", "default line from settings")
         self.assertEqual(
@@ -115,7 +117,9 @@ class TestWorkOrders(OpenmesCase):
         self.assertEqual(bread["unit_price"], 4.0)
         self.assertEqual(bread["price_currency"], order.currency_id.name)
         self.assertEqual(bread["external_system"], "odoo")
-        bread_line = order.order_line.filtered(lambda l: l.product_id == self.bread)
+        bread_line = order.order_line.filtered(
+            lambda line: line.product_id == self.bread
+        )
         self.assertEqual(bread["external_ref"], f"sale.order.line,{bread_line.id}")
         self.assertEqual(bread["customer_name"], "Bakery Customer")
         self.assertEqual(bread["extra_data"], {"sale_order": order.name})
@@ -559,8 +563,8 @@ class TestWorkOrders(OpenmesCase):
 
         def old_server(method, url, params=None, **kwargs):
             """
-            Summary: OpenMES before the multi-status export: 422 for status=all, else the
-                     rows of one status
+            Summary: OpenMES before the multi-status export: 422 for status=all, else
+                     the rows of one status
             Parameters: method - HTTP method
                         url    - URL
                         params - query parameters

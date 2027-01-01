@@ -15,7 +15,8 @@ def _main_company(cr):
     Return: Integer, or None
     """
     cr.execute(
-        "SELECT res_id FROM ir_model_data WHERE module = 'base' AND name = 'main_company' AND model = 'res.company'"
+        "SELECT res_id FROM ir_model_data WHERE module = 'base' AND name = "
+        "'main_company' AND model = 'res.company'"
     )
     row = cr.fetchone()
     if row:
@@ -49,6 +50,7 @@ def migrate(cr, version):
             """
         )
         cr.execute(
-            "UPDATE openmes_stock_document SET company_id = %s WHERE company_id IS NULL",
+            "UPDATE openmes_stock_document SET company_id = %s WHERE company_id IS "
+            "NULL",
             (main,),
         )

@@ -35,7 +35,8 @@ from .openmes_client import (
 _logger = logging.getLogger(__name__)
 
 ORDER_PREFIX_RE = re.compile(r"^[A-Za-z0-9_-]{1,20}$")
-# Status pull interval without and with a registered webhook (the pull stays as a fallback).
+# Status pull interval without and with a registered webhook (the pull stays as a
+# fallback).
 PULL_INTERVAL_POLLING = (15, "minutes")
 PULL_INTERVAL_WEBHOOK = (1, "hours")
 PULL_INTERVAL_FIELDS = {
@@ -153,10 +154,10 @@ class ResCompany(models.Model):
 
     def write(self, vals):
         """
-        Summary: Write normalized OpenMES settings. Another URL or key resets the markers
-                 and the webhook of the old instance; the status pull interval follows the
-                 change, wherever it comes from (Settings, the company form, RPC, the
-                 migration)
+        Summary: Write normalized OpenMES settings. Another URL or key resets the
+                 markers and the webhook of the old instance; the status pull interval
+                 follows the change, wherever it comes from (Settings, the company form,
+                 RPC, the migration)
         Parameters: vals - values to write
         Return: The result of the core method
         """
@@ -182,8 +183,8 @@ class ResCompany(models.Model):
         """
         Summary: Another URL or API key is another OpenMES instance (or a key whose
                  webhooks OpenMES deactivated): its since markers and its webhook do not
-                 apply any more. Values written in the same call (the import of the global
-                 settings) are kept
+                 apply any more. Values written in the same call (the import of the
+                 global settings) are kept
         Parameters: before - dict company id -> (old URL, old key)
                     vals   - values just written
         Return: Boolean, True when a company was reset
@@ -209,8 +210,10 @@ class ResCompany(models.Model):
             if company.openmes_webhook_id and "openmes_webhook_id" in clear:
                 # Only ids: never the secret or the key.
                 _logger.warning(
-                    "OpenMES connection of company %s changed: webhook %s of the former connection is "
-                    "forgotten; delete it in that OpenMES (Settings > Webhooks) and register again.",
+                    "OpenMES connection of company %s changed: webhook %s of the "
+                    "former connection is "
+                    "forgotten; delete it in that OpenMES (Settings > Webhooks) and "
+                    "register again.",
                     company.id,
                     company.openmes_webhook_id,
                 )
@@ -234,7 +237,8 @@ class ResCompany(models.Model):
             if company.openmes_enabled and (not url or not key):
                 raise ValidationError(
                     _(
-                        "Enter the OpenMES URL and API key before enabling the integration."
+                        "Enter the OpenMES URL and API key before enabling the "
+                        "integration."
                     )
                 )
             if url:
@@ -248,7 +252,8 @@ class ResCompany(models.Model):
             ):
                 raise ValidationError(
                     _(
-                        "The OpenMES API key must start with “%s” (Settings → API Keys in OpenMES).",
+                        "The OpenMES API key must start with “%s” (Settings → API "
+                        "Keys in OpenMES).",
                         API_KEY_PREFIX,
                     )
                 )
@@ -256,7 +261,8 @@ class ResCompany(models.Model):
             if prefix and not ORDER_PREFIX_RE.match(prefix):
                 raise ValidationError(
                     _(
-                        "The work order prefix may only contain letters, digits, “-” and “_” (max. 20 characters)."
+                        "The work order prefix may only contain letters, digits, “-” "
+                        "and “_” (max. 20 characters)."
                     )
                 )
             if company.openmes_enabled and self.sudo().search_count(
@@ -272,7 +278,8 @@ class ResCompany(models.Model):
                 # stock documents and status rows.
                 raise ValidationError(
                     _(
-                        "Another company already uses this OpenMES URL and API key. Give each company "
+                        "Another company already uses this OpenMES URL and API key. "
+                        "Give each company "
                         "its own API key."
                     )
                 )
@@ -291,8 +298,8 @@ class ResCompany(models.Model):
     def _openmes_cron_each(self, label, callback, commit=False):
         """
         Summary: Run callback(company) for every enabled company, each one isolated:
-                 whatever one company's run raises (bad data, a bug) is logged and rolled
-                 back, and the other companies carry on
+                 whatever one company's run raises (bad data, a bug) is logged and
+                 rolled back, and the other companies carry on
         Parameters: label    - name of the run, for the log
                     callback - function called with each company
                     commit   - True when the run commits by itself (stock documents), so
@@ -348,9 +355,9 @@ class ResCompany(models.Model):
     @api.model
     def _openmes_adopt_legacy_params(self):
         """
-        Summary: Move the global settings (up to 18.0.1.1.6) to the main company and delete
-                 the parameters. Idempotent; never overwrites a company that is configured
-                 already and never raises on bad legacy values
+        Summary: Move the global settings (up to 18.0.1.1.6) to the main company and
+                 delete the parameters. Idempotent; never overwrites a company that is
+                 configured already and never raises on bad legacy values
         Return: Boolean, True when there were legacy parameters
         """
         icp = self.env["ir.config_parameter"].sudo()
@@ -368,8 +375,10 @@ class ResCompany(models.Model):
             webhook_id = legacy[PARAM_WEBHOOK_ID]
             if webhook_id and str(webhook_id) != str(company.openmes_webhook_id or ""):
                 _logger.warning(
-                    "OpenMES webhook %s registered with the former global settings is dropped: delete it in "
-                    "OpenMES (Settings > Webhooks), or its deliveries are rejected with 401.",
+                    "OpenMES webhook %s registered with the former global settings is "
+                    "dropped: delete it in "
+                    "OpenMES (Settings > Webhooks), or its deliveries are rejected "
+                    "with 401.",
                     webhook_id,
                 )
         for key in LEGACY_PARAMS:
@@ -379,8 +388,8 @@ class ResCompany(models.Model):
     @api.model
     def _openmes_import_legacy(self, company, legacy):
         """
-        Summary: Write the legacy settings on a company. Values that do not pass the checks
-                 are kept disabled and visible (never logged: one is the API key)
+        Summary: Write the legacy settings on a company. Values that do not pass the
+                 checks are kept disabled and visible (never logged: one is the API key)
         Parameters: company - res.company
                     legacy  - dict parameter -> value
         """
@@ -437,8 +446,8 @@ class ResCompany(models.Model):
     @api.model
     def _openmes_write_unchecked(self, company, legacy):
         """
-        Summary: Keep an invalid URL / key / prefix visible in Settings (disabled) so the
-                 administrator can correct it, without passing the constraint
+        Summary: Keep an invalid URL / key / prefix visible in Settings (disabled) so
+                 the administrator can correct it, without passing the constraint
         Parameters: company - res.company
                     legacy  - dict parameter -> value
         """
@@ -449,7 +458,8 @@ class ResCompany(models.Model):
             "openmes_order_prefix": legacy[PARAM_ORDER_PREFIX] or DEFAULT_ORDER_PREFIX,
         }
         self.env.cr.execute(
-            "UPDATE res_company SET openmes_api_url = %s, openmes_api_key = %s, openmes_order_prefix = %s "
+            "UPDATE res_company SET openmes_api_url = %s, openmes_api_key = %s, "
+            "openmes_order_prefix = %s "
             "WHERE id = %s",
             (
                 columns["openmes_api_url"],

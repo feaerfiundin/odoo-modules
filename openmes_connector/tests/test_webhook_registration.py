@@ -542,4 +542,4 @@ class TestWebhookSettingsStatus(OpenmesCase):
             "openmes_webhook_url",
         ):
             with self.subTest(field=field), self.assertRaises(AccessError):
-                company[field]
+                getattr(company, field)

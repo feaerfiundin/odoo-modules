@@ -70,7 +70,8 @@ class TestManufacturingOrders(OpenmesCase):
                     ],
                 }
             )
-        # Lot-tracked, with the lot-tracked yeast: its close fails until the yeast has a lot.
+        # Lot-tracked, with the lot-tracked yeast: its close fails until the yeast has a
+        # lot.
         cls.seeded_loaf = cls.env["product.product"].create(
             {
                 "name": "Seeded loaf",
@@ -950,8 +951,8 @@ class TestManufacturingOrders(OpenmesCase):
             "the finished goods are booked on the lot",
         )
         messages = self._messages(production)
-        self.assertIn("Odoo created lot %s" % lot.name, messages)
-        self.assertIn("Finished product lot: %s." % lot.name, messages)
+        self.assertIn(f"Odoo created lot {lot.name}", messages)
+        self.assertIn(f"Finished product lot: {lot.name}.", messages)
         self.assertEqual(work_order.production_lot_name, lot.name)
         self.assertIn(lot.name, self._messages(work_order))
 
@@ -1147,7 +1148,7 @@ class TestManufacturingOrders(OpenmesCase):
         )
         lot = production.lot_producing_id
         self.assertTrue(lot, "the lot stays for the retry")
-        self.assertIn("Odoo created lot %s" % lot.name, self._messages(production))
+        self.assertIn(f"Odoo created lot {lot.name}", self._messages(production))
 
         yeast_lot = self.env["stock.lot"].create(
             {"name": "YEAST-LOT-2", "product_id": self.yeast.id}
@@ -1182,7 +1183,7 @@ class TestManufacturingOrders(OpenmesCase):
             Summary: Fail like a missing lot sequence; raise UserError
             Parameters: production - mrp.production
             """
-            raise UserError("No lot sequence")
+            raise UserError(production.env._("No lot sequence"))
 
         with patch.object(
             type(failing), "action_generate_serial", action_generate_serial

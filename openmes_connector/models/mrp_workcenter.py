@@ -47,7 +47,8 @@ class MrpWorkcenter(models.Model):
             if clash:
                 raise ValidationError(
                     _(
-                        "Work center %(other)s (company %(company)s) already has the OpenMES "
+                        "Work center %(other)s (company %(company)s) already has the "
+                        "OpenMES "
                         "workstation code “%(code)s”.",
                         other=clash.display_name,
                         company=clash.company_id.name or _("all companies"),

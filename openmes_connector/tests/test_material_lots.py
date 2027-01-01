@@ -111,7 +111,7 @@ class TestMaterialLots(OpenmesCase):
         Parameters: logs - openmes.sync.log
         Return: openmes.sync.log
         """
-        log = logs.filtered(lambda l: l.operation == "material_lots")
+        log = logs.filtered(lambda log: log.operation == "material_lots")
         self.assertEqual(len(log), 1)
         return log
 
@@ -187,7 +187,7 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual(
             (log.state, log.sent_count, log.updated_count), ("success", 4, 4)
         )
-        self.assertEqual(len(logs.filtered(lambda l: l.operation == "stock")), 2)
+        self.assertEqual(len(logs.filtered(lambda log: log.operation == "stock")), 2)
         self.assertEqual(
             self._sent_keys(self.wh1), {("FLOUR-01", "F-1"), ("YEAST-01", "Y-1")}
         )
@@ -206,7 +206,7 @@ class TestMaterialLots(OpenmesCase):
             [self._path(c) for c in calls],
             ["/stock-documents", "/stock/import", "/stock/import"],
         )
-        self.assertFalse(logs.filtered(lambda l: l.operation == "material_lots"))
+        self.assertFalse(logs.filtered(lambda log: log.operation == "material_lots"))
 
     def test_untracked_material_is_left_out_of_the_lots(self):
         """
@@ -486,7 +486,8 @@ class TestMaterialLots(OpenmesCase):
         self.assertEqual((log.state, log.error_count), ("partial", 1))
         self.assertEqual(
             log.message,
-            "[0100] FLOUR-01 / L1: unit_of_measure: Unit 'kg' does not match the unit of 'FLOUR-01' (g).",
+            "[0100] FLOUR-01 / L1: unit_of_measure: Unit 'kg' does not match the unit "
+            "of 'FLOUR-01' (g).",
         )
         self.assertEqual(
             self._sent_keys(),
@@ -550,7 +551,7 @@ class TestMaterialLots(OpenmesCase):
         with self.mock_openmes(FakeResponse(403, {"message": "scope"})) as calls:
             logs = self.env["openmes.sync"]._sync_all_stock()
         self.assertEqual(len(calls), 1)
-        self.assertFalse(logs.filtered(lambda l: l.operation == "material_lots"))
+        self.assertFalse(logs.filtered(lambda log: log.operation == "material_lots"))
         self.assertFalse(self.Sent.search([]))
 
     # ── OpenMES errors ───────────────────────────────────────────────────────
@@ -571,7 +572,7 @@ class TestMaterialLots(OpenmesCase):
             ["/material-lots/import", "/stock/import"],
             "the snapshot is still sent",
         )
-        stock = logs.filtered(lambda l: l.operation == "stock")
+        stock = logs.filtered(lambda log: log.operation == "stock")
         self.assertEqual(stock.state, "success")
         log = self._lot_log(logs)
         self.assertEqual(log.state, "failed")

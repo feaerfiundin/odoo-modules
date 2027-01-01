@@ -38,7 +38,8 @@ class OpenmesClient(models.AbstractModel):
         Summary: Call an endpoint of a work order, addressed by its number
         Parameters: method   - HTTP method
                     order_no - number of the work order
-                    action   - path after the order (hold, release...), None for the order
+                    action   - path after the order (hold, release...), None for the
+                               order
                     payload  - JSON body
                     params   - query parameters
         Return: Dict, the data of the answer
@@ -136,7 +137,8 @@ class OpenmesWorkOrder(models.Model):
         if len(self._openmes_try_lock()) < len(self):
             raise UserError(
                 _(
-                    "These OpenMES work orders are being updated right now: try again in a moment."
+                    "These OpenMES work orders are being updated right now: try again "
+                    "in a moment."
                 )
             )
 
@@ -193,8 +195,8 @@ class OpenmesWorkOrder(models.Model):
 
     def write(self, vals):
         """
-        Summary: Write; when the work orders become cancelled, the to-dos of a sale order
-                 whose work orders are all cancelled are closed
+        Summary: Write; when the work orders become cancelled, the to-dos of a sale
+                 order whose work orders are all cancelled are closed
         Parameters: vals - values to write
         Return: The result of the core method
         """
@@ -214,9 +216,11 @@ class OpenmesWorkOrder(models.Model):
     def _cron_openmes_send(self):
         """
         Summary: Cron: send the work orders, then advance the cancellations
+        Return: The result of the sending cron
         """
-        super()._cron_openmes_send()
+        res = super()._cron_openmes_send()
         self.env["openmes.cancellation"].sudo()._cron_advance()
+        return res
 
     def action_openmes_cancel_in_mes(self):
         """
@@ -247,7 +251,8 @@ class OpenmesWorkOrder(models.Model):
             Cancellation._release(held)
             raise UserError(
                 _(
-                    "Nothing was cancelled, because OpenMES could not be asked: %(error)s",
+                    "Nothing was cancelled, because OpenMES could not be asked: "
+                    "%(error)s",
                     error=str(exc),
                 )
             ) from exc
@@ -433,9 +438,9 @@ class OpenmesCancellation(models.Model):
     def _advance(self):
         """
         Summary: Advance one cancellation: release the holds of a turned-down one,
-                 otherwise ask OpenMES to cancel the requested orders, then the generated
-                 ones, and cancel the documents it confirmed. Skipped while the work orders
-                 are being updated elsewhere
+                 otherwise ask OpenMES to cancel the requested orders, then the
+                 generated ones, and cancel the documents it confirmed. Skipped while
+                 the work orders are being updated elsewhere
         """
         self.ensure_one()
         orders = self.root_order_ids | self.child_order_ids
@@ -482,7 +487,7 @@ class OpenmesCancellation(models.Model):
                     problems    - other texts
         """
         errors = [
-            "%s: %s" % (w.name, w.last_error)
+            f"{w.name}: {w.last_error}"
             for w in work_orders
             if w.state != "cancelled" and w.last_error
         ]
@@ -558,7 +563,8 @@ class OpenmesCancellation(models.Model):
             )
             work_order._post_on_source(
                 _(
-                    "OpenMES work order %(order)s is in production: it is on hold until a manager "
+                    "OpenMES work order %(order)s is in production: it is on hold "
+                    "until a manager "
                     "decides on the cancellation.",
                     order=work_order.name,
                 )
@@ -671,13 +677,15 @@ class OpenmesCancellation(models.Model):
             self._cancel_confirmed_documents(self.root_production_ids)
         record = work_order.production_id or work_order._source_document()
         note = _(
-            "OpenMES did not cancel work order %(order)s. Nothing was cancelled and the orders "
+            "OpenMES did not cancel work order %(order)s. Nothing was cancelled and "
+            "the orders "
             "put on hold are released.",
             order=work_order.name,
         )
         if cancelled:
             note = _(
-                "OpenMES did not cancel work order %(order)s. Work orders %(cancelled)s were already "
+                "OpenMES did not cancel work order %(order)s. Work orders "
+                "%(cancelled)s were already "
                 "cancelled; the others put on hold are released.",
                 order=work_order.name,
                 cancelled=", ".join(cancelled.mapped("name")),
@@ -783,12 +791,8 @@ class OpenmesCancellation(models.Model):
                 done=sum(1 for step in operations if step.get("status") == "DONE"),
                 total=len(operations),
                 steps="; ".join(
-                    "%s. %s: %s"
-                    % (
-                        step.get("step_number"),
-                        step.get("name"),
-                        step_statuses.get(step.get("status"), step.get("status")),
-                    )
+                    f"{step.get('step_number')}. {step.get('name')}: "
+                    f"{step_statuses.get(step.get('status'), step.get('status'))}"
                     for step in operations
                 ),
             )
@@ -798,7 +802,7 @@ class OpenmesCancellation(models.Model):
             "%(order)s: %(status)s, produced %(produced)s, %(phases)s",
             order=work_order.name,
             status=statuses.get(data.get("status"), data.get("status")),
-            produced="%g" % float(data.get("produced_qty") or 0.0),
+            produced=f"{float(data.get('produced_qty') or 0.0):g}",
             phases=phases,
         )
 
@@ -817,7 +821,9 @@ class OpenmesCancellation(models.Model):
         while True:
             leaving = leaving_roots | cancel
             more = (idle - cancel).filtered(
-                lambda p: not p._openmes_other_consumer(leaving, sale_order)
+                lambda p, leaving=leaving: not p._openmes_other_consumer(
+                    leaving, sale_order
+                )
             )
             if not more:
                 break
@@ -879,7 +885,8 @@ class MrpProduction(models.Model):
             if live:
                 raise UserError(
                     _(
-                        "OpenMES work orders %(orders)s are open: use Cancel on the manufacturing order, "
+                        "OpenMES work orders %(orders)s are open: use Cancel on the "
+                        "manufacturing order, "
                         "which waits for OpenMES to confirm.",
                         orders=", ".join(live.mapped("name")),
                     )
@@ -921,7 +928,8 @@ class MrpProduction(models.Model):
         if live:
             raise UserError(
                 _(
-                    "Cancel these manufacturing orders and wait for OpenMES to confirm before deleting "
+                    "Cancel these manufacturing orders and wait for OpenMES to confirm "
+                    "before deleting "
                     "them: %(orders)s.",
                     orders=", ".join(live.production_id.mapped("name")),
                 )
@@ -932,8 +940,8 @@ class MrpProduction(models.Model):
         """
         Summary: Merge MOs. Their open OpenMES work orders are held and cancelled first
                  (OpenMES cannot be undone, so every check comes before). When the merge
-                 fails, the holds are released; orders OpenMES already cancelled are named
-                 in a note instead of raising
+                 fails, the holds are released; orders OpenMES already cancelled are
+                 named in a note instead of raising
         Return: The result of the core method, or Dict of the notification
         """
         live = self._openmes_live_orders()
@@ -952,7 +960,8 @@ class MrpProduction(models.Model):
                 if result != "held":
                     raise UserError(
                         _(
-                            "Not merged: production of %(order)s has started or finished in OpenMES.",
+                            "Not merged: production of %(order)s has started or "
+                            "finished in OpenMES.",
                             order=work_order.name,
                         )
                     )
@@ -984,7 +993,8 @@ class MrpProduction(models.Model):
             raise UserError(problem)
         # Raising would make Odoo forget what OpenMES has already cancelled.
         problem += " " + _(
-            "OpenMES had already cancelled work orders %(orders)s: send them again from the work "
+            "OpenMES had already cancelled work orders %(orders)s: send them again "
+            "from the work "
             "order if still needed.",
             orders=", ".join(cancelled.mapped("name")),
         )
@@ -1044,7 +1054,8 @@ class MrpProduction(models.Model):
                 if result == "finished":
                     raise UserError(
                         _(
-                            "Not cancelled: OpenMES has already finished work order %(order)s.",
+                            "Not cancelled: OpenMES has already finished work order "
+                            "%(order)s.",
                             order=work_order.name,
                         )
                     )
@@ -1094,7 +1105,8 @@ class MrpProduction(models.Model):
                 "tag": "display_notification",
                 "params": {
                     "message": _(
-                        "Being cancelled: the orders are on hold in OpenMES and are cancelled in Odoo "
+                        "Being cancelled: the orders are on hold in OpenMES and are "
+                        "cancelled in Odoo "
                         "when OpenMES confirms."
                     ),
                     "type": "warning",
@@ -1115,7 +1127,8 @@ class MrpProduction(models.Model):
         if not failed:
             raise UserError(
                 _(
-                    "Nothing was cancelled, because OpenMES could not be asked: %(error)s",
+                    "Nothing was cancelled, because OpenMES could not be asked: "
+                    "%(error)s",
                     error=str(exc),
                 )
             ) from exc
@@ -1217,11 +1230,10 @@ class MrpProduction(models.Model):
         items, kept = [], []
         for production in self.env["mrp.production"].sudo().browse(ids):
             blocker, details = report.get(production.id, (False, []))
-            label = "%s (%s, %g %s)" % (
-                production.name,
-                production.product_id.display_name,
-                production.product_qty,
-                in_user_lang(production.product_uom_id).name,
+            uom = in_user_lang(production.product_uom_id).name
+            label = (
+                f"{production.name} ({production.product_id.display_name}, "
+                f"{production.product_qty:g} {uom})"
             )
             if production in cancel:
                 outcome = _("not started: cancelled with this order")
@@ -1292,7 +1304,8 @@ class SaleOrder(models.Model):
         if any(self.mapped("openmes_cancelling")):
             raise UserError(
                 _(
-                    "This order is already waiting for OpenMES to confirm its cancellation."
+                    "This order is already waiting for OpenMES to confirm its "
+                    "cancellation."
                 )
             )
         managed = self.filtered(lambda o: o.company_id.sudo().openmes_enabled)
@@ -1366,14 +1379,17 @@ class SaleOrder(models.Model):
             if not Cancellation._release(held):
                 raise UserError(
                     _(
-                        "Nothing was cancelled, because OpenMES could not be asked: %(error)s",
+                        "Nothing was cancelled, because OpenMES could not be asked: "
+                        "%(error)s",
                         error=str(exc),
                     )
                 ) from exc
             raise UserError(
                 _(
-                    "Nothing was cancelled, because OpenMES could not be asked. Some work orders may still "
-                    "be on hold there: cancel again once OpenMES is reachable. %(error)s",
+                    "Nothing was cancelled, because OpenMES could not be asked. Some "
+                    "work orders may still "
+                    "be on hold there: cancel again once OpenMES is reachable. "
+                    "%(error)s",
                     error=str(exc),
                 )
             ) from exc
@@ -1428,7 +1444,8 @@ class SaleOrder(models.Model):
                 summary=_("Sale order cancelled: cancel this production?"),
                 note=Markup("<p>%s</p>")
                 % _(
-                    "Sale order %(order)s was cancelled. This manufacturing order was not cancelled "
+                    "Sale order %(order)s was cancelled. This manufacturing order was "
+                    "not cancelled "
                     "(%(reason)s): cancel it if it is no longer needed.",
                     order=self.name,
                     reason=blocker,
@@ -1436,7 +1453,8 @@ class SaleOrder(models.Model):
             )
             self.message_post(
                 body=_(
-                    "Manufacturing order %(mo)s was not cancelled (%(reason)s): it needs to be cancelled "
+                    "Manufacturing order %(mo)s was not cancelled (%(reason)s): it "
+                    "needs to be cancelled "
                     "by hand if no longer needed.",
                     mo=production.name,
                     reason=blocker,
@@ -1450,7 +1468,8 @@ class SaleOrder(models.Model):
                 summary=_("Production started: it needs to be cancelled"),
                 note=Markup("<p>%s</p>")
                 % _(
-                    "OpenMES work orders %(orders)s are in production. Open each one and press "
+                    "OpenMES work orders %(orders)s are in production. Open each one "
+                    "and press "
                     "Cancel in OpenMES.",
                     orders=", ".join(line_orders.mapped("name")),
                 ),

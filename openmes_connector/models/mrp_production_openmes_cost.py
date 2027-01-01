@@ -67,7 +67,8 @@ class MrpProduction(models.Model):
         self.ensure_one()
         self.sudo().message_post(
             body=_(
-                "OpenMES labour and additional costs were not added to the manufacturing order cost: %(reason)s",
+                "OpenMES labour and additional costs were not added to the "
+                "manufacturing order cost: %(reason)s",
                 reason=reason,
             )
         )
@@ -76,9 +77,9 @@ class MrpProduction(models.Model):
         """
         Summary: Extra unit cost of the MO from its finished work order: (labour +
                  additional) / quantity being produced. Materials are not added (Odoo
-                 values the components). Nothing is added, with a note, when no or several
-                 work orders are finished, the settlement is missing or in another
-                 currency
+                 values the components). Nothing is added, with a note, when no or
+                 several work orders are finished, the settlement is missing or in
+                 another currency
         Parameters: work_orders - openmes.work.order of the MO
         """
         self.ensure_one()
@@ -94,7 +95,8 @@ class MrpProduction(models.Model):
         if len(done) > 1:
             self._openmes_extra_cost_not_added(
                 _(
-                    "several OpenMES work orders (%(orders)s) are finished for this manufacturing order.",
+                    "several OpenMES work orders (%(orders)s) are finished for this "
+                    "manufacturing order.",
                     orders=", ".join(done.mapped("name")),
                 )
             )
@@ -106,7 +108,8 @@ class MrpProduction(models.Model):
         if work_order.settlement_state != "done":
             self._openmes_extra_cost_not_added(
                 _(
-                    "the settlement of OpenMES work order %(order)s could not be fetched (%(error)s). "
+                    "the settlement of OpenMES work order %(order)s could not be "
+                    "fetched (%(error)s). "
                     "The manufacturing order was closed without them.",
                     order=work_order.name,
                     error=work_order.settlement_error or _("unknown error"),
@@ -122,7 +125,8 @@ class MrpProduction(models.Model):
         if work_order.settlement_currency_id != company_currency:
             self._openmes_extra_cost_not_added(
                 _(
-                    "the settlement is in %(currency)s, the company currency is %(company_currency)s. "
+                    "the settlement is in %(currency)s, the company currency is "
+                    "%(company_currency)s. "
                     "Amounts are never converted.",
                     currency=work_order.settlement_currency_code or _("no currency"),
                     company_currency=company_currency.name,
@@ -145,17 +149,20 @@ class MrpProduction(models.Model):
         old = self.extra_cost
         self.extra_cost = unit
         text = _(
-            "OpenMES labour (%(labor)s %(currency)s) and additional costs (%(additional)s %(currency)s) of "
-            "work order %(order)s were added to the manufacturing order cost: %(unit)s %(currency)s per unit "
-            "(Extra Unit Cost). Material costs from OpenMES are not added: Odoo values the components itself.",
-            labor="%.2f" % labor,
-            additional="%.2f" % additional,
+            "OpenMES labour (%(labor)s %(currency)s) and additional costs "
+            "(%(additional)s %(currency)s) of "
+            "work order %(order)s were added to the manufacturing order cost: %(unit)s "
+            "%(currency)s per unit "
+            "(Extra Unit Cost). Material costs from OpenMES are not added: Odoo "
+            "values the components itself.",
+            labor=f"{labor:.2f}",
+            additional=f"{additional:.2f}",
             order=work_order.name,
-            unit="%.4f" % unit,
+            unit=f"{unit:.4f}",
             currency=company_currency.name,
         )
         if old and float_compare(old, unit, precision_digits=6):
             text += " " + _(
-                "It replaces the previous Extra Unit Cost of %(old)s.", old="%.4f" % old
+                "It replaces the previous Extra Unit Cost of %(old)s.", old=f"{old:.4f}"
             )
         self.sudo().message_post(body=text)

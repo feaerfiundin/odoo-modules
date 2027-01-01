@@ -22,8 +22,8 @@ class TestWebhook(OpenmesCase, HttpCase):
     @classmethod
     def setUpClass(cls):
         """
-        Summary: Webhook registered with the test secret, and a confirmed sale order whose
-                 work order is sent and pending
+        Summary: Webhook registered with the test secret, and a confirmed sale order
+                 whose work order is sent and pending
         """
         super().setUpClass()
         cls._configure(webhook_id=12, webhook_secret=SECRET)
@@ -452,7 +452,8 @@ class TestWebhook(OpenmesCase, HttpCase):
         self._process()
         before = self._snapshot()
         # Fresh timestamp, valid signature, other payload: still the same delivery.
-        # OpenMES retries when it missed the first answer; a 401 would show it as failed.
+        # OpenMES retries when it missed the first answer; a 401 would show it as
+        # failed.
         response = self._post(
             "work_order.status_changed",
             self._row(

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="view_openmes_work_order_list" model="ir.ui.view">
         <field name="name">openmes.work.order.list</field>
@@ -72,10 +72,10 @@
             <form create="0">
                 <header>
                     <button
+                        class="btn-primary"
                         name="action_send"
                         type="object"
                         string="Send to OpenMES"
-                        class="btn-primary"
                         invisible="state not in ('to_send', 'error') and not pending_cancel"
                         groups="sales_team.group_sale_manager,mrp.group_mrp_manager"
                     />

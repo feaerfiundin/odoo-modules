@@ -15,13 +15,17 @@ class ProductTemplate(models.Model):
         "openmes.line",
         "OpenMES Line",
         ondelete="restrict",
-        domain="[('company_id', 'in', [company_id] if company_id else allowed_company_ids)]",
+        domain=(
+            "[('company_id', 'in', [company_id] if company_id else "
+            "allowed_company_ids)]"
+        ),
         help="OpenMES production line for this product. Leave empty to use the "
         "default line from Settings. The list is refreshed from OpenMES. A product "
         "shared by several companies uses this line only in the line's company; "
         "the other companies use their default line.",
     )
-    # Kept for compatibility (RPC, imports): reads and writes go through openmes_line_id.
+    # Kept for compatibility (RPC, imports): reads and writes go through
+    # openmes_line_id.
     openmes_line_code = fields.Char(
         "OpenMES Line Code",
         compute="_compute_openmes_line_code",
@@ -42,7 +46,8 @@ class ProductTemplate(models.Model):
             if line and template.company_id and line.company_id != template.company_id:
                 raise ValidationError(
                     _(
-                        "Product %(product)s belongs to %(company)s, but OpenMES line %(line)s belongs to "
+                        "Product %(product)s belongs to %(company)s, but OpenMES line "
+                        "%(line)s belongs to "
                         "another company.",
                         product=template.display_name,
                         company=template.company_id.name,
@@ -74,8 +79,8 @@ class ProductTemplate(models.Model):
 
     def _inverse_openmes_line_code(self):
         """
-        Summary: Line typed as a code: the line of that code in the product's company (or
-                 the current one); raise ValidationError for an unknown code
+        Summary: Line typed as a code: the line of that code in the product's company
+                 (or the current one); raise ValidationError for an unknown code
         """
         Line = self.env["openmes.line"].sudo().with_context(active_test=False)
         for template in self:
@@ -90,7 +95,8 @@ class ProductTemplate(models.Model):
             if not line:
                 raise ValidationError(
                     _(
-                        "Unknown OpenMES line “%s”. Refresh the line list in Settings → OpenMES.",
+                        "Unknown OpenMES line “%s”. Refresh the line list in Settings "
+                        "→ OpenMES.",
                         code,
                     )
                 )

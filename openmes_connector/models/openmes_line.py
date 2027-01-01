@@ -55,7 +55,7 @@ class OpenmesLine(models.Model):
         help="The company whose OpenMES instance has this line.",
     )
     openmes_updated_at = fields.Datetime("Changed in OpenMES", readonly=True)
-    last_refresh = fields.Datetime("Last Refresh", readonly=True)
+    last_refresh = fields.Datetime(readonly=True)
 
     _sql_constraints = [
         # Same name as before: two OpenMES instances may both have a line "L1".
@@ -76,7 +76,8 @@ class OpenmesLine(models.Model):
             if clean_line_code(line.code) is None:
                 raise ValidationError(
                     _(
-                        "The OpenMES line code must be at most 100 characters, without leading or trailing spaces."
+                        "The OpenMES line code must be at most 100 characters, without "
+                        "leading or trailing spaces."
                     )
                 )
 
@@ -105,7 +106,8 @@ class OpenmesLine(models.Model):
         if companies:
             raise UserError(
                 _(
-                    "Line “%s” is the default OpenMES line in Settings; choose another default first.",
+                    "Line “%s” is the default OpenMES line in Settings; choose "
+                    "another default first.",
                     companies.openmes_default_line_id.code,
                 )
             )
@@ -242,9 +244,9 @@ class OpenmesLine(models.Model):
         """
         Summary: Turn typed line codes into line records (upgrade from 18.0.1.1.4).
                  Idempotent. The records get the code as name and belong to the company;
-                 the next refresh corrects the name or deactivates a line OpenMES does not
-                 know. A product of another company keeps no line: it uses the default line
-                 of its company
+                 the next refresh corrects the name or deactivates a line OpenMES does
+                 not know. A product of another company keeps no line: it uses the
+                 default line of its company
         Parameters: codes_by_template - dict product.template id -> code
                     default_code      - default line code
                     company           - res.company, the current one by default
@@ -259,7 +261,8 @@ class OpenmesLine(models.Model):
                 continue
             if len(code) > MAX_CODE_LENGTH:
                 _logger.warning(
-                    "OpenMES line code of product template %s is too long; not migrated.",
+                    "OpenMES line code of product template %s is too long; not "
+                    "migrated.",
                     template_id,
                 )
                 continue

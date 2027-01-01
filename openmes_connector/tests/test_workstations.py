@@ -141,7 +141,7 @@ class TestWorkstations(OpenmesCase):
         )
         self.assertIn("220", baking["instruction"])
         self.assertEqual(
-            logs.filtered(lambda l: l.operation == "routings").state, "success"
+            logs.filtered(lambda log: log.operation == "routings").state, "success"
         )
 
     def test_product_line_is_sent(self):
@@ -228,7 +228,7 @@ class TestWorkstations(OpenmesCase):
         # Unchanged since: OpenMES skips it, which is a success.
         logs, third = self._sync(import_report(skipped=1))
         self.assertEqual(third, second)
-        log = logs.filtered(lambda l: l.operation == "routings")
+        log = logs.filtered(lambda log: log.operation == "routings")
         self.assertEqual(
             (log.state, log.skipped_count, log.error_count), ("success", 1, 0)
         )
@@ -303,7 +303,7 @@ class TestWorkstations(OpenmesCase):
         Return: openmes.sync.log
         """
         logs, _routings = self._sync(import_report(errors=[error]))
-        return logs.filtered(lambda l: l.operation == "routings")
+        return logs.filtered(lambda log: log.operation == "routings")
 
     def test_unknown_workstation_names_the_work_center(self):
         """
@@ -361,16 +361,18 @@ class TestWorkstations(OpenmesCase):
 
                 def answer(method, url, **kwargs):
                     """
-                    Summary: Answer the routing calls with the queued answers, any other import
-                             with success
+                    Summary: Answer the routing calls with the queued answers, any other
+                             import with success
                     Parameters: method - HTTP method
                                 url    - URL
                                 kwargs - other arguments
                     Return: FakeResponse
                     """
-                    calls.append(url)
+                    # Called only inside this iteration, so the loop variables are
+                    # the current ones
+                    calls.append(url)  # noqa: B023
                     if url.endswith(ROUTINGS):
-                        reply = answers.pop(0)
+                        reply = answers.pop(0)  # noqa: B023
                         return (
                             reply(method, url, **kwargs) if callable(reply) else reply
                         )
@@ -378,7 +380,7 @@ class TestWorkstations(OpenmesCase):
 
                 with self.mock_openmes(*[answer] * 5):
                     logs = self.env["openmes.sync"]._sync_master_data()
-                log = logs.filtered(lambda l: l.operation == "routings")
+                log = logs.filtered(lambda log: log.operation == "routings")
                 self.assertEqual(log.state, "failed")
                 self.assertTrue(log.message)
                 paths = [url.rsplit("/api/v1/erp", 1)[1] for url in calls]

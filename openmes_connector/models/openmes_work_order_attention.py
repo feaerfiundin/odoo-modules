@@ -30,7 +30,7 @@ def _qty_str(qty, rounding):
                 rounding - rounding of the unit
     Return: String
     """
-    text = "%f" % float_round(qty or 0.0, precision_rounding=rounding or 0.01)
+    text = f"{float_round(qty or 0.0, precision_rounding=rounding or 0.01):f}"
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
@@ -46,8 +46,11 @@ class OpenmesWorkOrder(models.Model):
         compute="_compute_qty_discrepancy",
         store=True,
         index=True,
-        help="Set when OpenMES plans a different quantity than Odoo once no change request is "
-        "open any more, or when OpenMES finished with a different quantity than planned in Odoo.",
+        help=(
+            "Set when OpenMES plans a different quantity than Odoo once no change "
+            "request is open any more, or when OpenMES finished with a different "
+            "quantity than planned in Odoo."
+        ),
     )
     attention_change_request_id = fields.Integer(
         "Change Request with Activity",
@@ -142,8 +145,10 @@ class OpenmesWorkOrder(models.Model):
             rounding = record.product_id.uom_id.rounding
             record._post_on_source(
                 _(
-                    "Planned quantity of OpenMES work order %(order)s set to the OpenMES quantity "
-                    "%(new)s %(uom)s (was %(old)s %(uom)s). The sale order or manufacturing order "
+                    "Planned quantity of OpenMES work order %(order)s set to the "
+                    "OpenMES quantity "
+                    "%(new)s %(uom)s (was %(old)s %(uom)s). The sale order or "
+                    "manufacturing order "
                     "was not changed.",
                     order=record.name,
                     new=_qty_str(new, rounding),
@@ -160,9 +165,9 @@ class OpenmesWorkOrder(models.Model):
 
     def _openmes_attention_user(self):
         """
-        Summary: Who acts on a difference: the salesperson, or the MO's responsible (then
-                 the salesperson of its sale order); an active internal user who can read
-                 the source document
+        Summary: Who acts on a difference: the salesperson, or the MO's responsible
+                 (then the salesperson of its sale order); an active internal user who
+                 can read the source document
         Return: res.users, empty when nobody
         """
         self.ensure_one()
@@ -186,8 +191,8 @@ class OpenmesWorkOrder(models.Model):
 
     def _openmes_schedule_attention(self, build):
         """
-        Summary: Create a To-Do on the source document for the responsible user. Runs from
-                 the cron, so it never raises
+        Summary: Create a To-Do on the source document for the responsible user. Runs
+                 from the cron, so it never raises
         Parameters: build - function (record) -> (summary, text), called with the
                             assignee's language
         """
@@ -234,8 +239,10 @@ class OpenmesWorkOrder(models.Model):
         if self.change_request_type == "CANCEL":
             summary = self.env._("OpenMES rejected a cancellation")
             text = self.env._(
-                "OpenMES rejected the cancellation of work order %(order)s. Reason: %(reason)s. "
-                "OpenMES keeps producing %(mes_qty)s %(uom)s although the order is cancelled in Odoo.",
+                "OpenMES rejected the cancellation of work order %(order)s. Reason: "
+                "%(reason)s. "
+                "OpenMES keeps producing %(mes_qty)s %(uom)s although the order is "
+                "cancelled in Odoo.",
                 order=self.name,
                 reason=reason,
                 mes_qty=mes_qty,
@@ -250,7 +257,8 @@ class OpenmesWorkOrder(models.Model):
             requested = self.planned_qty
         summary = self.env._("OpenMES rejected a change")
         text = self.env._(
-            "OpenMES rejected the change of work order %(order)s (requested %(requested)s %(uom)s). "
+            "OpenMES rejected the change of work order %(order)s (requested "
+            "%(requested)s %(uom)s). "
             "Reason: %(reason)s. OpenMES keeps planning %(mes_qty)s %(uom)s. "
             "Adjust the order in Odoo or ask again.",
             order=self.name,
@@ -276,7 +284,8 @@ class OpenmesWorkOrder(models.Model):
             else self.env._("OpenMES: under-production")
         )
         text = self.env._(
-            "OpenMES finished work order %(order)s with %(produced)s %(uom)s instead of %(planned)s "
+            "OpenMES finished work order %(order)s with %(produced)s %(uom)s instead "
+            "of %(planned)s "
             "%(uom)s (%(diff)s %(uom)s). Check the delivery and the invoice.",
             order=self.name,
             produced=_qty_str(self.produced_qty, rounding),
@@ -295,8 +304,10 @@ class OpenmesWorkOrder(models.Model):
         production = self.production_id
         summary = self.env._("OpenMES: close the manufacturing order manually")
         text = self.env._(
-            "OpenMES finished work order %(order)s with %(qty)s %(uom)s produced. %(product)s is "
-            "tracked by serial numbers, so Odoo did not close manufacturing order %(production)s: "
+            "OpenMES finished work order %(order)s with %(qty)s %(uom)s produced. "
+            "%(product)s is "
+            "tracked by serial numbers, so Odoo did not close manufacturing order "
+            "%(production)s: "
             "assign the serial numbers and mark it as done.",
             order=self.name,
             qty=_qty_str(self.produced_qty, self.product_id.uom_id.rounding),
@@ -313,8 +324,10 @@ class OpenmesWorkOrder(models.Model):
         """
         self.ensure_one()
         message = _(
-            "The manufacturing order was not closed: serial-tracked products must be closed manually "
-            "(OpenMES does not report serial numbers). OpenMES produced %(qty)s %(uom)s in work order "
+            "The manufacturing order was not closed: serial-tracked products must be "
+            "closed manually "
+            "(OpenMES does not report serial numbers). OpenMES produced %(qty)s "
+            "%(uom)s in work order "
             "%(order)s.",
             qty=_qty_str(self.produced_qty, self.product_id.uom_id.rounding),
             uom=in_user_lang(self.product_uom_id).name,

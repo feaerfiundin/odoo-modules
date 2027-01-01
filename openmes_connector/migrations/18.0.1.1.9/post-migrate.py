@@ -20,9 +20,11 @@ def migrate(cr, version):
     cr.execute(
         """
         INSERT INTO openmes_webhook_event
-               (delivery_id, event, company_id, received_at, processed_at, state, result,
+               (delivery_id, event, company_id, received_at, processed_at, state,
+               result,
                 attempt_count, create_uid, create_date, write_uid, write_date)
-        SELECT delivery_id, COALESCE(event, ''), company_id, received_at, received_at, 'done', 'processed',
+        SELECT delivery_id, COALESCE(event, ''), company_id, received_at, received_at,
+        'done', 'processed',
                0, 1, now() AT TIME ZONE 'UTC', 1, now() AT TIME ZONE 'UTC'
           FROM openmes_webhook_delivery
          WHERE company_id IS NOT NULL
