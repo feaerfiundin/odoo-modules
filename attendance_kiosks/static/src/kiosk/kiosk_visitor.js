@@ -1,6 +1,13 @@
 /* Attendance Kiosk - Visitors: registration, visitor badge and exit.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
+/* The kiosk files are classic scripts sharing the global scope of the kiosk page,
+ * loaded in order outside the Odoo asset bundles (see kiosk_core.js): "use strict"
+ * covers the whole file, the top-level names are global on purpose and the functions
+ * run only after every file has loaded, so these three rules do not apply. */
+/* eslint-disable strict, no-implicit-globals */
+/* global NetworkError, T, closeSearch, el, request, resetTimer, show, showResult, state */
+/* exported openVisitorForm, submitVisitorForm, visitorExit, visitorSignIn */
 "use strict";
 
 // ── Visitors ────────────────────────────────────────────────────────────

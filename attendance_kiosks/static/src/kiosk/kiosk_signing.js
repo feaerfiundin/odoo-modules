@@ -1,6 +1,13 @@
 /* Attendance Kiosk - Questionnaires, and sign in and sign out online and offline.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
+/* The kiosk files are classic scripts sharing the global scope of the kiosk page,
+ * loaded in order outside the Odoo asset bundles (see kiosk_core.js): "use strict"
+ * covers the whole file, the top-level names are global on purpose and the functions
+ * run only after every file has loaded, so these three rules do not apply. */
+/* eslint-disable strict, no-implicit-globals, no-use-before-define */
+/* global HOME_TIMEOUT, NetworkError, T, applyEventLocally, el, eligibility, fmtStamp, fmtTime, mergeEmployee, offlineAllowed, questionnaire, refresh, renderFooter, renderGrid, request, resetTimer, save, show, showResult, signInState, state, storeRoster, syncNow, uuid */
+/* exported doAction, showQuestionnaires, submitQuestionnaires */
 "use strict";
 
 // ── Questionnaires ──────────────────────────────────────────────────────
@@ -47,7 +54,7 @@ function setAnswer(q, question, answer) {
  */
 function renderQuestion(q, question) {
     const name = "q" + question.id;
-    let input;
+    let input = null;
     const choice = (options) =>
         el(
             "div",
@@ -201,7 +208,7 @@ async function doAction(action, answers) {
                 action: action,
                 answers: answers || [],
             });
-            return handleActionResult(response, action);
+            return handleActionResult(response);
         } catch (e) {
             if (!(e instanceof NetworkError)) throw e;
         }
@@ -213,9 +220,8 @@ async function doAction(action, answers) {
 /*
  * Summary: Show the result of a sign in or sign out by the server, and update the grid
  * Parameters: response - answer of request('/action')
- *             action   - 'sign_in' or 'sign_out'
  */
-function handleActionResult(response, action) {
+function handleActionResult(response) {
     const data = response.data || {};
     if (data.employee) mergeEmployee(data.employee);
     const employee = state.current.employee;

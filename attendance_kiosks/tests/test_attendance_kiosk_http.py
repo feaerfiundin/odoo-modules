@@ -33,6 +33,28 @@ class TestKioskRoutes(AttendanceKioskCase, HttpCase):
         """
         return self.url_open(f"/kiosk/{self.kiosk.access_token}{path}")
 
+    def test_kiosk_page_runs_in_browser(self):
+        """
+        Summary: The kiosk scripts start in a real browser: the name grid lists the
+                 workers of the kiosk and the console shows no error (browser_js fails
+                 the test on any console error)
+        """
+        check = """
+            const names = [...document.querySelectorAll("#k-grid > *")]
+                .map((tile) => tile.textContent)
+                .join(" | ");
+            if (names.includes("Alice Able")) {
+                console.log("test successful");
+            } else {
+                console.error("Alice Able is not in the name grid: " + names);
+            }
+        """
+        self.browser_js(
+            f"/kiosk/{self.kiosk.access_token}",
+            check,
+            ready="document.querySelectorAll('#k-grid > *').length > 0",
+        )
+
     def test_app_manifest_and_service_worker(self):
         """
         Summary: Page, manifest and service worker answer for the token, 404 for an

@@ -1,6 +1,13 @@
 /* Attendance Kiosk - Home screen: header, name grid with pages, name search pop up, footer and clock.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
+/* The kiosk files are classic scripts sharing the global scope of the kiosk page,
+ * loaded in order outside the Odoo asset bundles (see kiosk_core.js): "use strict"
+ * covers the whole file, the top-level names are global on purpose and the functions
+ * run only after every file has loaded, so these three rules do not apply. */
+/* eslint-disable strict, no-implicit-globals, no-use-before-define */
+/* global LOCALE, PAGE_SIZE, SEARCH_LIMIT, T, avatar, cameraAvailable, el, fmtDate, fmtTime, selectName, signInState, state */
+/* exported closeSearch, openSearch, renderConfig, renderFooter, renderGrid, renderSearch, setupSwipe, tickClock, turnPage */
 "use strict";
 
 // ── Home ────────────────────────────────────────────────────────────────

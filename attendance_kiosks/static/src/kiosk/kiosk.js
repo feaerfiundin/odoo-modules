@@ -1,6 +1,13 @@
 /* Attendance Kiosk - Entry point: PWA set up and start of the kiosk; loaded last.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
+/* The kiosk files are classic scripts sharing the global scope of the kiosk page,
+ * loaded in order outside the Odoo asset bundles (see kiosk_core.js): "use strict"
+ * covers the whole file, the top-level names are global on purpose and the functions
+ * run only after every file has loaded, so these three rules do not apply. */
+/* eslint-disable strict, no-implicit-globals */
+/* global BASE, SYNC_INTERVAL, T, buildKeypad, closeSearch, goHome, identifyBadge, ignoreError, load, openCamera, openSearch, openVisitorForm, refresh, renderConfig, renderFooter, renderGrid, renderSearch, resetTimer, setupKeyboardWedge, setupSwipe, state, submitQuestionnaires, submitVisitorForm, syncNow, tickClock, turnPage, visitorSignIn */
+/* exported start */
 "use strict";
 
 // ── PWA ─────────────────────────────────────────────────────────────────
@@ -29,7 +36,7 @@ function setupPwa() {
     // Keep the screen on while the kiosk is showing.
     const wake = () => {
         if (navigator.wakeLock && document.visibilityState === "visible") {
-            navigator.wakeLock.request("screen").catch(() => {});
+            navigator.wakeLock.request("screen").catch(ignoreError);
         }
     };
     document.addEventListener("visibilitychange", wake);
@@ -90,7 +97,7 @@ async function start() {
             "This kiosk needs a connection the first time it starts."
         );
     }
-    setInterval(() => syncNow().catch(() => {}), SYNC_INTERVAL);
+    setInterval(() => syncNow().catch(ignoreError), SYNC_INTERVAL);
     setInterval(() => refresh(false), 60 * 1000);
 }
 

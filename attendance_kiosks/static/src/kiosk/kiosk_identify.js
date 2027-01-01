@@ -1,6 +1,13 @@
 /* Attendance Kiosk - Identification by badge or name and PIN, the PIN pad and the employee screen.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
+/* The kiosk files are classic scripts sharing the global scope of the kiosk page,
+ * loaded in order outside the Odoo asset bundles (see kiosk_core.js): "use strict"
+ * covers the whole file, the top-level names are global on purpose and the functions
+ * run only after every file has loaded, so these three rules do not apply. */
+/* eslint-disable strict, no-implicit-globals, no-use-before-define */
+/* global NetworkError, OFFLINE_PIN_ATTEMPTS, T, doAction, dueQuestionnaires, el, eligibility, fmtStamp, isShown, mergeEmployee, personCard, questionnaire, request, resetTimer, sha256, show, showQuestionnaires, showResult, signInState, state, visitorExit */
+/* exported buildKeypad, identifyBadge, offlineAllowed, selectName */
 "use strict";
 
 // ── Identification ──────────────────────────────────────────────────────
@@ -175,7 +182,8 @@ function pinError(message) {
     $("k-pin-message").textContent = message || T("Wrong PIN.");
     const dots = $("k-pin-dots");
     dots.classList.remove("k-shake");
-    void dots.offsetWidth;
+    // Read the layout so the browser starts the shake animation again
+    dots.getBoundingClientRect();
     dots.classList.add("k-shake");
     if (!isShown("pin")) show("pin");
 }
@@ -216,7 +224,7 @@ function showEmployee(employee, ticket, due) {
     $("k-emp-person").replaceChildren(...personCard(employee));
 
     // Where the worker is signed in, and why they may be refused
-    let statusText;
+    let statusText = "";
     if (status.state === "here")
         statusText = T("Signed in here since %s", fmtStamp(status.open.check_in));
     else if (status.state === "elsewhere")

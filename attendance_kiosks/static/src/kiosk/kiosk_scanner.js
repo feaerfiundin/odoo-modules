@@ -1,6 +1,13 @@
 /* Attendance Kiosk - Badge reading with a keyboard wedge scanner or the camera.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
+/* The kiosk files are classic scripts sharing the global scope of the kiosk page,
+ * loaded in order outside the Odoo asset bundles (see kiosk_core.js): "use strict"
+ * covers the whole file, the top-level names are global on purpose and the functions
+ * run only after every file has loaded, so these three rules do not apply. */
+/* eslint-disable strict */
+/* global T, closeSearch, identifyBadge, isShown, showResult, visitorSignIn */
+/* exported cameraAvailable, openCamera, setupKeyboardWedge */
 "use strict";
 
 // ── Badge scanners ──────────────────────────────────────────────────────
@@ -58,12 +65,12 @@ function cameraAvailable() {
 async function openCamera(onCode) {
     const overlay = $("k-camera");
     const video = $("k-camera-video");
-    let stream;
+    let stream = null;
     try {
         stream = await navigator.mediaDevices.getUserMedia({
             video: {facingMode: "environment"},
         });
-    } catch (e) {
+    } catch {
         showResult("error", T("The camera is not available"), []);
         return;
     }
@@ -89,7 +96,7 @@ async function openCamera(onCode) {
                 onCode(codes[0].rawValue);
                 return;
             }
-        } catch (e) {
+        } catch {
             /* Frame not ready */
         }
         setTimeout(scan, 250);

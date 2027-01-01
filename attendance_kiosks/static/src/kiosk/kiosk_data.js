@@ -2,6 +2,13 @@
  * sign in rules mirrored from the server for offline use.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
+/* The kiosk files are classic scripts sharing the global scope of the kiosk page,
+ * loaded in order outside the Odoo asset bundles (see kiosk_core.js): "use strict"
+ * covers the whole file, the top-level names are global on purpose and the functions
+ * run only after every file has loaded, so these three rules do not apply. */
+/* eslint-disable strict, no-implicit-globals, no-use-before-define */
+/* global NetworkError, STORE, isoDate, renderConfig, renderFooter, renderGrid, request, save, state */
+/* exported applyEventLocally, dueQuestionnaires, eligibility, mergeEmployee, questionnaire, refresh, signInState, storeRoster, syncNow */
 "use strict";
 
 // ── Data ────────────────────────────────────────────────────────────────
@@ -25,7 +32,7 @@ function storeRoster() {
     } else {
         try {
             localStorage.removeItem(STORE + "roster");
-        } catch (e) {
+        } catch {
             /* Storage blocked: nothing saved anyway */
         }
     }
@@ -43,8 +50,8 @@ function mergeEmployee(fresh) {
     if (existing) {
         // Identification responses leave out the hashed badge / PIN.
         Object.assign(existing, fresh, {
-            badge: fresh.badge !== undefined ? fresh.badge : existing.badge,
-            pin: fresh.pin !== undefined ? fresh.pin : existing.pin,
+            badge: fresh.badge === undefined ? existing.badge : fresh.badge,
+            pin: fresh.pin === undefined ? existing.pin : fresh.pin,
         });
     } else {
         state.roster.push(fresh);
@@ -104,7 +111,14 @@ async function syncNow() {
         const batch = state.queue.slice();
         const response = await request(
             "/sync",
-            {events: batch.map(({blocked, ...ev}) => ev)},
+            {
+                // The server does not need the local "blocked" flag
+                events: batch.map((event) => {
+                    const sent = {...event};
+                    delete sent.blocked;
+                    return sent;
+                }),
+            },
             30000
         );
         if (!response.ok) return false;

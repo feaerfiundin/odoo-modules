@@ -16,6 +16,14 @@
  *   kiosk_visitor.js   visitors
  *   kiosk.js           PWA set up and start, loaded last
  */
+/* The kiosk files are classic scripts sharing the global scope of the kiosk page,
+ * loaded in order outside the Odoo asset bundles (see kiosk_core.js): "use strict"
+ * covers the whole file, the top-level names are global on purpose and the functions
+ * run only after every file has loaded, so these three rules do not apply. */
+/* eslint-disable strict, no-implicit-globals, no-use-before-define */
+/* global $: off */
+/* global closeSearch, renderFooter, renderGrid, syncNow */
+/* exported $, BASE, HOME_TIMEOUT, LOCALE, NetworkError, OFFLINE_PIN_ATTEMPTS, PAGE_SIZE, SEARCH_LIMIT, STORE, SYNC_INTERVAL, T, avatar, el, fmtDate, fmtStamp, fmtTime, goHome, ignoreError, isShown, isoDate, load, personCard, request, resetTimer, save, sha256, show, showResult, state, uuid */
 "use strict";
 
 const TOKEN = document.body.dataset.token;
@@ -25,7 +33,8 @@ const HOME_TIMEOUT = 45 * 1000;
 const RESULT_TIMEOUT = 6 * 1000;
 const SYNC_INTERVAL = 30 * 1000;
 const OFFLINE_PIN_ATTEMPTS = 5;
-const PAGE_SIZE = 21; // Three rows of seven names on a tablet
+// Three rows of seven names on a tablet
+const PAGE_SIZE = 21;
 const SEARCH_LIMIT = 21;
 const LOCALE = document.documentElement.lang || "en";
 
@@ -35,17 +44,28 @@ const state = {
     queue: [],
     online: null,
     lastRefresh: 0,
-    current: null, // {employee, ticket, due}
+    // {employee, ticket, due}
+    current: null,
     pin: "",
     pinFailures: {},
     homeTimer: null,
     syncing: false,
     installPrompt: null,
-    page: 0, // Page of the name grid on the home screen
-    visitor: null, // Visitor registration waiting for the badge
+    // Page of the name grid on the home screen
+    page: 0,
+    // Visitor registration waiting for the badge
+    visitor: null,
 };
 
 class NetworkError extends Error {}
+
+/*
+ * Summary: Rejection handler for the background calls whose failure needs no action:
+ *          a refused wake lock, or a sync that the next run tries again
+ */
+function ignoreError() {
+    // Nothing to do: the caller retries on its own or can work without it
+}
 
 // ── Helpers ─────────────────────────────────────────────────────────────
 const $ = (id) => document.getElementById(id);
@@ -54,7 +74,7 @@ const $ = (id) => document.getElementById(id);
 const I18N = (() => {
     try {
         return JSON.parse(document.body.dataset.i18n || "{}");
-    } catch (e) {
+    } catch {
         return {};
     }
 })();
@@ -107,7 +127,7 @@ function load(key, fallback) {
     try {
         const raw = localStorage.getItem(STORE + key);
         return raw ? JSON.parse(raw) : fallback;
-    } catch (e) {
+    } catch {
         return fallback;
     }
 }
@@ -120,7 +140,7 @@ function load(key, fallback) {
 function save(key, value) {
     try {
         localStorage.setItem(STORE + key, JSON.stringify(value));
-    } catch (e) {
+    } catch {
         /* Storage full or blocked: keep working in memory */
     }
 }
@@ -233,7 +253,7 @@ async function request(path, body, timeout) {
                   body: JSON.stringify(body),
                   signal: controller.signal,
               };
-    let response;
+    let response = null;
     try {
         response = await fetch(BASE + path, options);
     } catch (e) {
@@ -250,7 +270,7 @@ async function request(path, body, timeout) {
     let data = {};
     try {
         data = await response.json();
-    } catch (e) {
+    } catch {
         /* Not JSON */
     }
     return {ok: response.ok, status: response.status, data: data};
@@ -265,7 +285,7 @@ function setOnline(online) {
     if (state.online === online) return;
     state.online = online;
     renderFooter();
-    if (online) syncNow().catch(() => {});
+    if (online) syncNow().catch(ignoreError);
 }
 
 // ── Screens ─────────────────────────────────────────────────────────────
