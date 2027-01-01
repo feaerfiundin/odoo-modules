@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="view_attendance_tree" model="ir.ui.view">
         <field name="name">hr.attendance.list.anomaly</field>
@@ -52,10 +52,10 @@
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <button
+                    class="btn-primary"
                     string="Mark Anomaly Checked"
                     name="action_mark_anomaly_checked"
                     type="object"
-                    class="btn-primary"
                     invisible="not anomaly_to_check"
                     groups="hr_attendance.group_hr_attendance_officer"
                 />

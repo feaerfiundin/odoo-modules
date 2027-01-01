@@ -85,9 +85,9 @@ class HrAttendance(models.Model):
 
     def _get_pre_post_work_time(self, employee, working_times, attendance_date):
         """
-        Summary: Working days: round each check-in / check-out before Odoo splits the day
-                 into time before, during and after the scheduled shift. The tolerances
-                 apply first, as in Odoo
+        Summary: Working days: round each check-in / check-out before Odoo splits the
+                 day into time before, during and after the scheduled shift. The
+                 tolerances apply first, as in Odoo
         Parameters: employee        - hr.employee
                     working_times   - dict date -> scheduled (start, stop) intervals
                     attendance_date - date
@@ -146,8 +146,8 @@ class HrAttendance(models.Model):
     ):
         """
         Summary: Check-ins are rounded up: an early arrival counts only whole overtime
-                 steps (up to the planned start), a late arrival (also back from a break)
-                 counts whole lateness steps
+                 steps (up to the planned start), a late arrival (also back from a
+                 break) counts whole lateness steps
         Parameters: check_in      - aware check-in
                     planned_start - aware planned start
                     overtime_step - minutes, 0 for no rounding
@@ -169,9 +169,9 @@ class HrAttendance(models.Model):
         self, check_out, planned_end, overtime_step, lateness_step, tz
     ):
         """
-        Summary: Check-outs are rounded down: a late departure counts only whole overtime
-                 steps (down to the planned end), an early departure counts whole lateness
-                 steps
+        Summary: Check-outs are rounded down: a late departure counts only whole
+                 overtime steps (down to the planned end), an early departure counts
+                 whole lateness steps
         Parameters: check_out     - aware check-out
                     planned_end   - aware planned end
                     overtime_step - minutes, 0 for no rounding
@@ -196,7 +196,8 @@ class HrAttendance(models.Model):
     def _update_overtime(self, employee_attendance_dates=None):
         """
         Summary: Overtime of Odoo, then the rounding of the days without scheduled shift
-        Parameters: employee_attendance_dates - dict employee -> set of (day start, date)
+        Parameters: employee_attendance_dates - dict employee -> set of (day start,
+                                                date)
         Return: The result of the core method
         """
         if employee_attendance_dates is None:
@@ -210,7 +211,8 @@ class HrAttendance(models.Model):
         Summary: Days without scheduled shift: every hour is overtime, in whole steps.
                  The overtime record of each such day (all attendances closed) gets the
                  rounded hours, or is deleted when none are left
-        Parameters: employee_attendance_dates - dict employee -> set of (day start, date)
+        Parameters: employee_attendance_dates - dict employee -> set of (day start,
+                                                date)
         """
         Overtime = self.env["hr.attendance.overtime"].sudo()
         to_recompute = self.browse()
@@ -252,7 +254,8 @@ class HrAttendance(models.Model):
 
     def _rounded_hours(self, step, tz):
         """
-        Summary: Hours of these attendances with check-ins rounded up and check-outs down
+        Summary: Hours of these attendances with check-ins rounded up and check-outs
+                 down
         Parameters: step - minutes of the grid
                     tz   - pytz timezone of the employee
         Return: Float, hours

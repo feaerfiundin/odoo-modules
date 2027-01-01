@@ -45,9 +45,17 @@ class TestRounding(AttendanceShiftCase):
                     employee      - hr.employee, the UTC one by default
         """
         employee = employee or self.employee
-        dt = lambda t: datetime.strptime(
-            f"{day} {t}", "%Y-%m-%d %H:%M" + (":%S" if t.count(":") == 2 else "")
-        )
+
+        def dt(t):
+            """
+            Summary: Datetime of the test day at the given time
+            Parameters: t - "HH:MM" or "HH:MM:SS"
+            Return: naive datetime (UTC)
+            """
+            return datetime.strptime(
+                f"{day} {t}", "%Y-%m-%d %H:%M" + (":%S" if t.count(":") == 2 else "")
+            )
+
         self.env["hr.attendance"].create(
             [
                 {

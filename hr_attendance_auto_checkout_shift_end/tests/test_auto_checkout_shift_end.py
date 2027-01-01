@@ -12,8 +12,8 @@ class AttendanceShiftCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         """
-        Summary: Company with automatic check-out (tolerance 1 hour); one employee in UTC
-                 and one in Europe/Rome
+        Summary: Company with automatic check-out (tolerance 1 hour); one employee in
+                 UTC and one in Europe/Rome
         """
         super().setUpClass()
         cls.company = cls.env["res.company"].create(

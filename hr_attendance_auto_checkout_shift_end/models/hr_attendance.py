@@ -59,8 +59,8 @@ class HrAttendance(models.Model):
 
     def _get_check_in_day_intervals(self):
         """
-        Summary: Scheduled work intervals (lunch excluded, leaves deducted) of the day of
-                 the check-in, in the employee's timezone, sorted by start
+        Summary: Scheduled work intervals (lunch excluded, leaves deducted) of the day
+                 of the check-in, in the employee's timezone, sorted by start
         Return: Tuple (list of (start, stop) aware datetimes, aware check-in)
         """
         self.ensure_one()
@@ -93,10 +93,10 @@ class HrAttendance(models.Model):
 
     def _belongs_to_ended_shift(self, shift_end, now):
         """
-        Summary: Whether `now` is closer to `shift_end` than to the start of the employee's
-                 next scheduled shift (within 8 hours when there is none in a week): a
-                 badge at that time still belongs to the shift that ended, e.g. overtime
-                 past midnight
+        Summary: Whether `now` is closer to `shift_end` than to the start of the
+                 employee's next scheduled shift (within 8 hours when there is none in a
+                 week): a badge at that time still belongs to the shift that ended, e.g.
+                 overtime past midnight
         Parameters: shift_end - naive UTC end of the shift
                     now       - naive UTC time of the badge
         Return: Boolean
@@ -114,8 +114,8 @@ class HrAttendance(models.Model):
 
     def _overlaps_other_attendance(self, check_out):
         """
-        Summary: Whether another attendance of the employee starts between the check-in and
-                 a check-out time
+        Summary: Whether another attendance of the employee starts between the check-in
+                 and a check-out time
         Parameters: check_out - naive UTC check-out time
         Return: Boolean
         """
@@ -146,8 +146,8 @@ class HrAttendance(models.Model):
         """
         Summary: Record an anomaly: chatter message always; the anomaly fields unless an
                  anomaly to check is already open. A new anomaly to check also sends the
-                 approved overtime back to approval (validation by manager) and schedules
-                 an activity for the attendance manager, when enabled
+                 approved overtime back to approval (validation by manager) and
+                 schedules an activity for the attendance manager, when enabled
         Parameters: anomaly_type - value of anomaly_type
                     message      - text for the chatter and the activity
         """
@@ -246,9 +246,10 @@ class HrAttendance(models.Model):
 
     def _fix_auto_check_out(self):
         """
-        Summary: Check-out time of the attendances closed by the automatic check-out: the
-                 shift end, no hours without a shift or after its end, the tolerance when
-                 the shift end is not usable (in the future, overlapping, or disabled)
+        Summary: Check-out time of the attendances closed by the automatic check-out:
+                 the shift end, no hours without a shift or after its end, the tolerance
+                 when the shift end is not usable (in the future, overlapping, or
+                 disabled)
         """
         now = fields.Datetime.now()
         for attendance in self:
@@ -306,10 +307,10 @@ class HrAttendance(models.Model):
 
     def _close_forgotten_previous_day(self, now):
         """
-        Summary: Called on the open attendance when the employee badges. If it was opened
-                 on an earlier day, the badge is the check-in of a new day: close the open
-                 attendance at the end of its shift (0 hours without a shift). Night
-                 shifts ending at midnight and overtime past midnight are regular
+        Summary: Called on the open attendance when the employee badges. If it was
+                 opened on an earlier day, the badge is the check-in of a new day: close
+                 the open attendance at the end of its shift (0 hours without a shift).
+                 Night shifts ending at midnight and overtime past midnight are regular
                  check-outs
         Parameters: now - naive UTC time of the badge
         Return: Boolean, True when the badge must become a check-in
@@ -350,10 +351,10 @@ class HrAttendance(models.Model):
 
     def _reopen_for_late_check_out(self, now, mode=None):
         """
-        Summary: Called on the last attendance of an employee who badges while checked out.
-                 If the automatic check-out closed it during real work (overtime beyond
-                 the tolerance, or work on a day without shift) and the badge still
-                 belongs to that shift, the badge is the real check-out: record it
+        Summary: Called on the last attendance of an employee who badges while checked
+                 out. If the automatic check-out closed it during real work (overtime
+                 beyond the tolerance, or work on a day without shift) and the badge
+                 still belongs to that shift, the badge is the real check-out: record it
         Parameters: now  - naive UTC time of the badge
                     mode - check-out mode of the badge (kiosk, manual...)
         Return: Boolean, True when the badge was recorded as the check-out
@@ -407,8 +408,8 @@ class HrAttendance(models.Model):
     def _fix_forgotten_break_check_out(self):
         """
         Summary: Called on the attendance just opened. If the employee checked out a few
-                 minutes ago only to check in again after a break, the previous attendance
-                 was never closed at the break: close it at the break start
+                 minutes ago only to check in again after a break, the previous
+                 attendance was never closed at the break: close it at the break start
         """
         self.ensure_one()
         company = self.employee_id.company_id

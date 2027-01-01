@@ -70,7 +70,8 @@ class ResCompany(models.Model):
     @api.constrains(*STEP_FIELDS)
     def _check_attendance_steps(self):
         """
-        Summary: The rounding steps must be 0 or divide 60; raise ValidationError otherwise
+        Summary: The rounding steps must be 0 or divide 60; raise ValidationError
+                 otherwise
         """
         for company in self:
             for field in STEP_FIELDS:

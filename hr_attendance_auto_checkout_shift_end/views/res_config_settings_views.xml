@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="res_config_settings_view_form" model="ir.ui.view">
         <field
@@ -8,7 +8,7 @@
         <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//field[@name='auto_check_out_tolerance']/.." position="after">
-                <div invisible="not auto_check_out" class="mt-2">
+                <div class="mt-2" invisible="not auto_check_out">
                     <field name="auto_check_out_at_shift_end" class="me-2" />
                     <label for="auto_check_out_at_shift_end" />
                     <div class="text-muted">
@@ -23,7 +23,7 @@
                     help="An employee who forgot to check out at the start of a break checks out and in again when coming back: the check-out is recorded at the start of the break."
                 >
                     <field name="attendance_break_fix" />
-                    <div invisible="not attendance_break_fix" class="mt-2">
+                    <div class="mt-2" invisible="not attendance_break_fix">
                         <div>
                             <span class="me-2">Check-in within</span>
                             <field

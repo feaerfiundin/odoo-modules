@@ -13,11 +13,11 @@ class HrEmployee(models.Model):
 
     def _attendance_action_change(self, geo_information=None):
         """
-        Summary: Badge of the employee, with the fixes of the module: a double badge at the
-                 kiosk is ignored, an attendance left open on an earlier day is closed
-                 first, a badge after the automatic check-out becomes the real check-out,
-                 and a check-in right after a check-out may fix a forgotten break
-                 check-out
+        Summary: Badge of the employee, with the fixes of the module: a double badge at
+                 the kiosk is ignored, an attendance left open on an earlier day is
+                 closed first, a badge after the automatic check-out becomes the real
+                 check-out, and a check-in right after a check-out may fix a forgotten
+                 break check-out
         Parameters: geo_information - badge data (mode, location...)
         Return: The hr.attendance of the badge
         """
