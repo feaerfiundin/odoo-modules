@@ -70,10 +70,17 @@ Security
 Development
 ===========
 
-* ``controllers/main.py``: pages and forms (URLs under ``/magazzino``);
-  ``models/stock_picking.py``: reads, checks and validation on the document;
-  ``models/stock_terminal_line.py``: rows read and inventory counts;
-  ``views/terminal_templates.xml``: lightweight pages without the web client.
+* ``controllers/``: pages and forms (URLs under ``/magazzino``):
+  ``common.py`` the shared base (login check, rendering), ``main.py`` login,
+  menu, inventory and transfers, ``document.py`` the document page and its
+  forms.
+* ``models/stock_picking.py``: reads and validation on the document;
+  ``models/stock_picking_check.py``: the stock check of the rows (mixin
+  ``stl.stock.picking.check.mixin``); ``models/stl_common.py``: shared
+  formatting; ``models/stock_terminal_line.py``: rows read and inventory
+  counts.
+* ``views/terminal_templates.xml``: layout and lightweight pages without the
+  web client; ``views/terminal_document_templates.xml``: the document page.
 * Tests: ``odoo-bin -u stock_terminal_lite --test-tags /stock_terminal_lite``
   (model tests and HTTP flows with real form submissions).
 

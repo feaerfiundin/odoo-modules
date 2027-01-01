@@ -13,6 +13,9 @@ manifest (`18.0.x.y.z`). Fra parentesi i commit.
   l'origine componenti, prima il vincolo impediva di salvare (c500d37).
 - Cambiando l'origine componenti resta il furgone scelto a mano, se ci sta dentro
   (7a536e7).
+- Etichette, aiuti, filtro Furgoni e i due messaggi di errore erano in italiano nel
+  codice: ora sono in inglese, con l'italiano di prima in `i18n/it.po`; aggiunto
+  `repair_van_stock.pot` (95fccac).
 
 ### Modificato
 

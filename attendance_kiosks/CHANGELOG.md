@@ -72,6 +72,10 @@ First Odoo 18 version, forked from `attendance_kiosks` 19.0.1.1.0
 
 ### Fixed
 
+- "requirements not met" and the connection indicator of the kiosk page were shown in
+  English after the OCA clean up (a term inside an f-string, an attribute reorder); both
+  are translated again (c6896d4).
+
 - A sign in or sign out refused by Odoo (e.g. overlapping attendances) came back as a
   server error, which the kiosk script took for a lost connection ("the kiosk is
   offline", or a queued offline event); now the kiosk shows the reason.

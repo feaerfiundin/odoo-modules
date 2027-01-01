@@ -190,6 +190,32 @@ To print a Report Studio report in place of a standard Odoo report (Print
 buttons, email templates, Send & Print of the invoices), install the module
 **report_studio_override** (menu **Report Studio → Substitutions**).
 
+Development
+===========
+
+* ``models/rs_report.py``: the report (``rs.report``), built from mixins,
+  one per part: ``rs_report_lifecycle`` (create, write, activation),
+  ``rs_report_compile`` (QWeb views and print action), ``rs_report_versioning``,
+  ``rs_report_editor`` (data for the editor), ``rs_report_creation`` (new
+  reports and starting documents); ``rs_block``, ``rs_template``, ``rs_layout``
+  and ``rs_report_export`` are the mixins of the other kinds of records and of
+  the export. Shared constants in ``rs_common.py``.
+* ``lib/compiler/``: JSON definition to QWeb, pure Python without Odoo:
+  ``entry`` (public functions), ``blocks`` (dispatch by block type),
+  ``basic``, ``sections``, ``tables``, ``grids``, ``shapes`` (the block
+  types), ``common`` (limits, errors, CSS helpers).
+* ``static/src/js/``: the editor (OWL). ``report_studio_app.esm.js`` is the
+  component, extended by class mixins, one per part
+  (``report_studio_editor``, ``_canvas``, ``_properties``, ``_templates``,
+  ``_languages``, ``_grid_section``); helpers in ``report_studio_blocks``
+  (new blocks) and ``report_studio_clean`` (definition sent to the server).
+  Templates in ``static/src/xml/``: ``report_studio_app.xml`` (layout) and
+  ``report_studio_props_*.xml`` (properties of each block type).
+* Tests: ``odoo-bin -i report_studio,sale_management --test-tags
+  /report_studio`` (model, controller and browser tests: the editor opens,
+  every block of the palette is added and selected); the compiler alone:
+  ``python3 report_studio/tests/test_compiler.py``.
+
 Known issues / Roadmap
 ======================
 

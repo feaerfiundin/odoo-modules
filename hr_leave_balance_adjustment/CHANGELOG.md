@@ -43,6 +43,10 @@ First version, not yet released to production (manifest `18.0.1.0.0`).
   negative balance, checks and preview split into functions, tests by scenario (283158b,
   1b94715, 0de79ec, 023a44c, 98e5fb9, 7ffa798, 17c1dfb, a5a8795, d2d66f2, e5e5cc7,
   5b74ce3, b624f05); `_qty_zero` and `_apply_to_allocations`.
+- The allocation steps of an adjustment (find, reduce, cover the negative balance) are
+  in the mixin `hr.leave.balance.allocation.mixin`
+  (`models/hr_leave_balance_allocation.py`), so each file stays short; no change in
+  behaviour (bc40fc6).
 - Code comments (Summary / Parameters / Return, paragraphs).
 
 ### Fixed

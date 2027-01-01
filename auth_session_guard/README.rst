@@ -78,8 +78,10 @@ How it works
   read-only; a failure of the check is logged and never blocks Odoo.
 * ``static/src/idle_guard.js``: ES5 timer without dependencies, shared
   between tabs through ``localStorage``; in the terminal pages it reads its
-  configuration from ``data-config``.
-* Tests: ``odoo-bin -u auth_session_guard --test-tags /auth_session_guard``.
+  configuration from ``data-config``. ``static/src/session_guard_service.esm.js``
+  starts it in the web client.
+* Tests: ``odoo-bin -u auth_session_guard --test-tags /auth_session_guard``
+  (one browser test checks that the web client loads the timer).
 
 Notes
 =====

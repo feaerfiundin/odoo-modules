@@ -6,7 +6,16 @@ All notable changes to `stock_terminal_lite`. Format:
 
 ## [Unreleased]
 
+### Changed
+
+- Structure, with no change in behaviour: the stock check of the rows in a mixin, the
+  controller split into a shared base, the main pages and the document page, the
+  document page template in its own file (d467047, c89e4f5).
+
 ### Fixed
+
+- The "From" and "Location" labels of the document page were shown in English in every
+  language after the templates were reformatted; their translations are back (cb7e9bb).
 
 - Messages with two values use named placeholders
   (`%(product)s is not in %(document)s.`, `%(location)s is not inside %(parent)s.`), so

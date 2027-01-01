@@ -18,6 +18,11 @@ manifest (`18.0.x.y.z`). Fra parentesi i commit.
 - Cambiando il seriale nel form, un seriale senza ubicazione cliente riporta l'origine e
   la destinazione al default del tipo operazione.
 - Nessun nome aziendale nel repository pubblico (42a8ea8).
+- Tre etichette erano scritte in italiano nel codice (note storiche 14-16, servizi della
+  riga di vendita, riga di vendita del servizio): ora sono in inglese, e l'italiano
+  resta uguale grazie a `i18n/it.po`, che ha anche le voci mancanti (Ordine di
+  riparazione, Riferimento riparazione, Servizio della riparazione); aggiunto
+  `base_repair.pot` (7fe1f60).
 
 ### Modificato
 

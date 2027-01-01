@@ -24,6 +24,16 @@ All notable changes to `report_studio`. Format:
 
 ### Changed
 
+- Structure, with no change in behaviour: `rs.report` built from mixins, one file per
+  part (2082c77, 53390ee); the compiler is the package `lib/compiler/` (24b4c61); the
+  editor script and its templates split into modules, class mixins and one template per
+  block type (14ea90b, dad14e2); the report views split by page (cf33ae5); functions
+  over the complexity limits split (7400e48, 95c4bbe). The compiler output and the saved
+  JSON are the same as before (compared on the test definitions and on random blocks).
+- OCA checks: JavaScript modules renamed `*.esm.js`, eslint findings fixed, strings
+  formatted with f-strings or `format` (6eaa2ef, d7efdac).
+- Browser tests: the editor opens, every block of the palette is added and each drawn
+  block is selected (5b2a1fa, 31519b3).
 - Refactoring with no change in behaviour: editable check, print action, starting
   document key and the condition opening of the compiler in helpers (5824ee0, df6086d,
   11bd565).

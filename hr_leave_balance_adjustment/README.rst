@@ -153,6 +153,16 @@ Known limitations
 * The balance name stored on each entry (used to group them) is written in
   the language of the employee's company.
 
+Development
+===========
+
+* ``models/hr_leave_balance_adjustment.py``: the adjustment entry and its
+  checks; ``models/hr_leave_balance_allocation.py``: the allocation steps
+  (mixin ``hr.leave.balance.allocation.mixin``); ``models/balance_summary.py``:
+  the balance table and the quantity precision.
+* Tests: ``odoo-bin -u hr_leave_balance_adjustment --test-tags
+  /hr_leave_balance_adjustment``.
+
 License
 =======
 

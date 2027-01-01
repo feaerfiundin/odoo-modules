@@ -18,6 +18,9 @@ manifest (`18.0.x.y.z`). Fra parentesi i commit.
 - Ticket e riparazioni creati dai pulsanti nascono nell'azienda del documento di
   partenza (1f1b8e7).
 - Nome aziendale tolto da manifest, log, tabella temporanea e chiavi di contesto.
+- Etichette, pulsanti, filtri, aiuto e titolo della finestra delle riparazioni erano in
+  italiano nel codice, quindi non traducibili: ora sono in inglese, con l'italiano di
+  prima in `i18n/it.po`; aggiunto `helpdesk_repair.pot` (43e36d1).
 
 ### Modificato
 

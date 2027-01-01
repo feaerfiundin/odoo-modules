@@ -42,6 +42,9 @@ All notable changes to `auth_session_guard`. Format:
   browser timer (bdab2f8, fafcf93, fc125e2, e8ed1ab, 5a3f38f, 5efba81); session lookup
   by token (`_guard_find`).
 - Code comments (Summary / Parameters / Return, paragraphs).
+- OCA checks: the web client service is `session_guard_service.esm.js`; `idle_guard.js`
+  stays plain ES5 (used by the terminal pages too) and is marked as such; a browser test
+  checks that the web client loads the idle timer (c30a678).
 
 ## [18.0.1.0.0]
 
