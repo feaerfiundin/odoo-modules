@@ -28,16 +28,17 @@ class RepairOrder(models.Model):
     @api.model
     def default_get(self, fields_list):
         """
-        Summary: Valori dal ticket (pulsante "Crea riparazione"), con i default dell'azienda
-                 del ticket. Chiave di contesto dedicata e non default_*: quelle passerebbero
-                 anche ai ricambi creati insieme alla riparazione
+        Summary: Valori dal ticket (pulsante "Crea riparazione"), con i default
+                 dell'azienda del ticket. Chiave di contesto dedicata e non default_*:
+                 quelle passerebbero anche ai ricambi creati insieme alla riparazione
         Parameters: fields_list - campi richiesti
         Return: Dict dei valori predefiniti
         """
         ticket = self._source_ticket()
 
-        # azienda del ticket (se consentita all'utente): così anche il tipo operazione di
-        # default è di quell'azienda e il controllo multi-azienda non blocca il salvataggio
+        # azienda del ticket (se consentita all'utente): così anche il tipo operazione
+        # di default è di quell'azienda e il controllo multi-azienda non blocca il
+        # salvataggio
         res = super(
             RepairOrder, with_source_company(self, ticket.company_id)
         ).default_get(fields_list)
@@ -109,8 +110,8 @@ class RepairOrder(models.Model):
     def write(self, vals):
         """
         Summary: Scrittura della riparazione: scegliendo un ticket si svuota "Ticket da
-                 controllare"; con un nuovo ticket o tipo operazione il numero del ticket
-                 torna nel nome
+                 controllare"; con un nuovo ticket o tipo operazione il numero del
+                 ticket torna nel nome
         Parameters: vals - valori da scrivere
         Return: Il risultato del write del core
         """
@@ -126,9 +127,9 @@ class RepairOrder(models.Model):
 
     def _append_ticket_number(self):
         """
-        Summary: Aggiunge al nome il numero del ticket: RMA/2026/00002 -> RMA/2026/00002/HT00002.
-                 Non tocca i nomi che contengono già quel numero o un numero HT, né le
-                 riparazioni chiuse
+        Summary: Aggiunge al nome il numero del ticket: RMA/2026/00002 ->
+                 RMA/2026/00002/HT00002. Non tocca i nomi che contengono già quel numero
+                 o un numero HT, né le riparazioni chiuse
         """
         for repair in self:
             number = repair.ticket_id.sudo().number
@@ -144,7 +145,8 @@ class RepairOrder(models.Model):
 
     def action_create_ticket(self):
         """
-        Summary: Pulsante "Crea ticket": form di un ticket nuovo compilato dalla riparazione
+        Summary: Pulsante "Crea ticket": form di un ticket nuovo compilato dalla
+                 riparazione
         Return: Dict dell'azione
         """
         self.ensure_one()

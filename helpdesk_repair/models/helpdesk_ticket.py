@@ -41,8 +41,8 @@ class HelpdeskTicket(models.Model):
     @api.model
     def default_get(self, fields_list):
         """
-        Summary: Valori dalla riparazione (pulsante "Crea ticket"): cliente, nome, email e
-                 prodotto, con i default dell'azienda della riparazione
+        Summary: Valori dalla riparazione (pulsante "Crea ticket"): cliente, nome, email
+                 e prodotto, con i default dell'azienda della riparazione
         Parameters: fields_list - campi richiesti
         Return: Dict dei valori predefiniti
         """
@@ -94,7 +94,8 @@ class HelpdeskTicket(models.Model):
 
     def action_create_repair(self):
         """
-        Summary: Pulsante "Crea riparazione": form di una riparazione nuova compilata dal ticket
+        Summary: Pulsante "Crea riparazione": form di una riparazione nuova compilata
+                 dal ticket
         Return: Dict dell'azione
         """
         self.ensure_one()

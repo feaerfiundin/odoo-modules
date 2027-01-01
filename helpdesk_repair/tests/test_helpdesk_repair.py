@@ -9,7 +9,8 @@ class TestHelpdeskRepair(TransactionCase):
     @classmethod
     def setUpClass(cls):
         """
-        Summary: Shared data: a customer with email, a machine (goods) and a ticket for it
+        Summary: Shared data: a customer with email, a machine (goods) and a ticket for
+                 it
         """
         super().setUpClass()
         cls.partner = cls.env["res.partner"].create(
@@ -35,15 +36,15 @@ class TestHelpdeskRepair(TransactionCase):
         Return: The repair.order
         """
         Repair = self.env["repair.order"].with_context(
-            ticket.action_create_repair()["context"]
+            **ticket.action_create_repair()["context"]
         )
         vals = Repair.default_get(list(Repair._fields))
         return Repair.create(vals)
 
     def test_repair_from_ticket(self):
         """
-        Summary: A repair from a ticket gets ticket, customer, product, notes and the ticket
-                 number in the name, without creating parts
+        Summary: A repair from a ticket gets ticket, customer, product, notes and the
+                 ticket number in the name, without creating parts
         """
         repair = self._repair_from_ticket(self.ticket)
         self.assertEqual(repair.ticket_id, self.ticket)
@@ -74,7 +75,7 @@ class TestHelpdeskRepair(TransactionCase):
             {"partner_id": self.partner.id, "product_id": self.machine.id}
         )
         Ticket = self.env["helpdesk.ticket"].with_context(
-            repair.action_create_ticket()["context"]
+            **repair.action_create_ticket()["context"]
         )
         vals = Ticket.default_get(list(Ticket._fields))
         self.assertEqual(vals["partner_id"], self.partner.id)
@@ -94,15 +95,15 @@ class TestHelpdeskRepair(TransactionCase):
         """
         repair = self._repair_from_ticket(self.ticket)
         Repair = self.env["repair.order"].with_context(
-            self.ticket.action_create_repair()["context"]
+            **self.ticket.action_create_repair()["context"]
         )
         copy = Repair.browse(repair.id).copy()
         self.assertFalse(copy.ticket_id)
 
     def test_write_ticket(self):
         """
-        Summary: Choosing a ticket clears "Ticket da controllare" and adds the number to the
-                 name only once
+        Summary: Choosing a ticket clears "Ticket da controllare" and adds the number to
+                 the name only once
         """
         repair = self.env["repair.order"].create(
             {
@@ -160,8 +161,8 @@ class TestHelpdeskRepair(TransactionCase):
 
     def test_view_repairs(self):
         """
-        Summary: The repairs button opens the form for one repair, the list for more; the
-                 ticket button opens the ticket
+        Summary: The repairs button opens the form for one repair, the list for more;
+                 the ticket button opens the ticket
         """
         first = self._repair_from_ticket(self.ticket)
         action = self.ticket.action_view_repairs()
@@ -173,8 +174,9 @@ class TestHelpdeskRepair(TransactionCase):
 
     def test_post_init_hook(self):
         """
-        Summary: The installation hook links repairs by the number in the name (normalized
-                 to 5 digits) when the customer matches, flags the others and keeps the names
+        Summary: The installation hook links repairs by the number in the name
+                 (normalized to 5 digits) when the customer matches, flags the others
+                 and keeps the names
         """
         other = self.env["res.partner"].create({"name": "HR Other"})
         digits = self.ticket.number[2:].lstrip("0")

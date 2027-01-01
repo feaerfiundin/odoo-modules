@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="ticket_view_form" model="ir.ui.view">
         <field name="name">helpdesk.ticket.form (in helpdesk_repair)</field>
@@ -16,9 +16,9 @@
             </button>
             <div name="button_box" position="inside">
                 <button
+                    class="oe_stat_button"
                     name="action_view_repairs"
                     type="object"
-                    class="oe_stat_button"
                     icon="fa-wrench"
                     invisible="repair_count == 0"
                     groups="stock.group_stock_user"
