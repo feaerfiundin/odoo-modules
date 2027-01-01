@@ -108,7 +108,13 @@ class StockPicking(models.Model):
                         product.display_name,
                     )
                 )
-            raise UserError(_("%s is not in %s.", product.display_name, self.name))
+            raise UserError(
+                _(
+                    "%(product)s is not in %(document)s.",
+                    product=product.display_name,
+                    document=self.name,
+                )
+            )
 
         # Fill the move lines in order, each up to its reserved quantity
         rounding = self._stl_rounding(product)
@@ -188,17 +194,17 @@ class StockPicking(models.Model):
         if not location._child_of(self.location_id):
             raise UserError(
                 _(
-                    "%s is not inside %s.",
-                    location.complete_name,
-                    self.location_id.complete_name,
+                    "%(location)s is not inside %(parent)s.",
+                    location=location.complete_name,
+                    parent=self.location_id.complete_name,
                 )
             )
         if not location_dest._child_of(self.location_dest_id):
             raise UserError(
                 _(
-                    "%s is not inside %s.",
-                    location_dest.complete_name,
-                    self.location_dest_id.complete_name,
+                    "%(location)s is not inside %(parent)s.",
+                    location=location_dest.complete_name,
+                    parent=self.location_dest_id.complete_name,
                 )
             )
         if location == location_dest:
@@ -419,7 +425,8 @@ class StockPicking(models.Model):
         # Check confirmed
         if line.check_state == "ok":
             return Markup(
-                "<p><b>%s</b></p><ul><li>%s: %s</li><li>%s: %s %s</li><li>%s: %s</li></ul>"
+                "<p><b>%s</b></p><ul><li>%s: %s</li><li>%s: %s %s</li><li>%s: "
+                "%s</li></ul>"
             ) % (
                 _("Stock checked from the terminal"),
                 _("Location"),
@@ -465,7 +472,7 @@ class StockPicking(models.Model):
         for move in self.move_ids.filtered(lambda m: m.state not in ("done", "cancel")):
             read = sum(
                 self.stl_line_ids.filtered(
-                    lambda tl: tl.move_line_id.move_id == move
+                    lambda tl, move=move: tl.move_line_id.move_id == move
                 ).mapped("qty")
             )
             if (
@@ -570,8 +577,7 @@ class StockPicking(models.Model):
 
         # One move per product, between the document's locations
         Move = self.env["stock.move"]
-        for product in lines.product_id:
-            plines = lines.filtered(lambda tl: tl.product_id == product)
+        for product, plines in lines.grouped("product_id").items():
             Move.create(
                 {
                     "name": product.display_name,
@@ -592,7 +598,9 @@ class StockPicking(models.Model):
         # Move lines with the exact locations of the reads
         MoveLine = self.env["stock.move.line"]
         for move in self.move_ids:
-            for tl in lines.filtered(lambda tl: tl.product_id == move.product_id):
+            for tl in lines.filtered(
+                lambda tl, move=move: tl.product_id == move.product_id
+            ):
                 MoveLine.create(
                     {
                         "move_id": move.id,

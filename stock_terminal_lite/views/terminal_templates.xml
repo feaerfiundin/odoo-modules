@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <!-- Terminal pages: plain HTML, inline CSS, minimal ES5 JavaScript. -->
     <template id="layout" name="Terminal: layout">&lt;!DOCTYPE html&gt;
@@ -241,8 +241,8 @@
                         <input type="hidden" name="pid" t-att-value="p.id" />
                         <input type="hidden" name="qty" t-att-value="qty" />
                         <button
-                            type="submit"
                             class="alt"
+                            type="submit"
                             style="width:100%;text-align:left"
                             t-out="p.display_name"
                         />
@@ -250,7 +250,7 @@
                 </t>
                 <h2>Counted here <span class="pill" t-out="len(quants)" /></h2>
                 <p t-if="not quants" class="muted">No count in this location yet.</p>
-                <div t-foreach="quants" t-as="q" class="card done">
+                <div class="card done" t-foreach="quants" t-as="q">
                     <span class="q" t-out="fmt(q.inventory_quantity)" />
                     <span
                         class="code"
@@ -268,7 +268,7 @@
                             name="qty"
                             t-att-value="fmt(q.inventory_quantity)"
                         />
-                        <button type="submit" class="alt">Fix</button>
+                        <button class="alt" type="submit">Fix</button>
                     </form>
                 </div>
                 <p
@@ -288,9 +288,9 @@
             </t>
             <p t-if="not pickings" class="muted">No document to process.</p>
             <a
+                class="row"
                 t-foreach="pickings"
                 t-as="p"
-                class="row"
                 t-att-href="base + '/doc/%s' % p.id"
             >
                 <b t-out="p.name" />
@@ -305,7 +305,7 @@
                 />
                 <br />
                 <span t-out="p.partner_id.display_name or ''" />
-                <span class="muted" t-if="p.origin"> · <t t-out="p.origin" /></span>
+                <span t-if="p.origin" class="muted"> · <t t-out="p.origin" /></span>
             </a>
         </t>
     </template>
@@ -352,9 +352,9 @@
             <t t-if="open_transfers">
                 <h2>Unfinished transfers</h2>
                 <a
+                    class="row"
                     t-foreach="open_transfers"
                     t-as="p"
-                    class="row"
                     t-att-href="base + '/doc/%s' % p.id"
                 >
                     <b t-out="p.name" />
@@ -410,8 +410,8 @@
                         <input type="hidden" name="pid" t-att-value="p.id" />
                         <input type="hidden" name="qty" t-att-value="qty" />
                         <button
-                            type="submit"
                             class="alt"
+                            type="submit"
                             style="width:100%;text-align:left"
                             t-out="p.display_name"
                         />
@@ -440,17 +440,17 @@
                     <span t-out="r['product'].name" />
                     <br />
                     <span
-                        class="loc"
                         t-if="r.get('unavailable')"
+                        class="loc"
                     >Not available in stock</span>
                     <span
-                        class="loc"
                         t-elif="picking.picking_type_code == 'incoming'"
+                        class="loc"
                     >→ <t t-out="r['dst'].complete_name" /></span>
-                    <span class="loc" t-elif="picking.stl_direct"><t
+                    <span t-elif="picking.stl_direct" class="loc"><t
                         t-out="short(r['src'])"
                     /> → <t t-out="short(r['dst'])" /></span>
-                    <span class="loc" t-else="">From <b
+                    <span t-else="" class="loc">From <b
                         t-out="r['src'].complete_name"
                     /></span>
                     <form
@@ -471,7 +471,7 @@
                             name="qty"
                             t-att-value="fmt(r['read'])"
                         />
-                        <button type="submit" class="alt">Fix</button>
+                        <button class="alt" type="submit">Fix</button>
                     </form>
                 </div>
             </t>
@@ -516,8 +516,8 @@
                         t-out="check['location'].complete_name"
                     /></div>
                     <div
-                        class="muted"
                         t-if="picking.stl_direct or picking.picking_type_code != 'incoming'"
+                        class="muted"
                     >Taken with this document: <b t-out="fmt(check['taken'])" /></div>
                     <p>After picking, this location should still hold:</p>
                     <div class="big-num" t-out="fmt(check['expected'])" />
@@ -574,7 +574,7 @@
             <div t-if="fase == 'mancanti'" class="overlay">
                 <div class="dialog">
                     <h1>Some units are missing</h1>
-                    <div t-foreach="missing" t-as="m" class="card part">
+                    <div class="card part" t-foreach="missing" t-as="m">
                         <span class="code" t-out="m.product_id.default_code or ''" />
                         <t t-out="m.product_id.name" />
                         <br />

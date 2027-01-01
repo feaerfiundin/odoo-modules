@@ -1,18 +1,18 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <!-- A4 adhesive sheets of 70 x 37 mm labels, 3 x 8, without margins. -->
     <record id="paperformat_stl_labels" model="report.paperformat">
         <field name="name">A4 labels 70x37 (3x8)</field>
         <field name="format">A4</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">0</field>
-        <field name="margin_bottom">0</field>
-        <field name="margin_left">0</field>
-        <field name="margin_right">0</field>
-        <field name="header_spacing">0</field>
+        <field name="margin_top" eval="0" />
+        <field name="margin_bottom" eval="0" />
+        <field name="margin_left" eval="0" />
+        <field name="margin_right" eval="0" />
+        <field name="header_spacing" eval="0" />
         <field name="header_line" eval="False" />
         <field name="disable_shrinking" eval="True" />
-        <field name="dpi">96</field>
+        <field name="dpi" eval="96" />
     </record>
 
     <template id="label_sheet" name="QR label sheet">
@@ -33,9 +33,9 @@
             <t t-foreach="range(0, len(labels), per_sheet)" t-as="start">
                 <div class="stl-sheet">
                     <div
+                        class="stl-label"
                         t-foreach="labels[start:start + per_sheet]"
                         t-as="label"
-                        class="stl-label"
                     >
                         <div
                             class="qr"
@@ -46,8 +46,8 @@
                             <div class="code" t-out="label['code']" />
                             <div class="name" t-out="label['name']" />
                             <div
-                                class="sub"
                                 t-if="label.get('sub')"
+                                class="sub"
                                 t-out="label['sub']"
                             />
                         </div>

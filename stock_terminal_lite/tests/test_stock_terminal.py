@@ -8,8 +8,9 @@ class StockTerminalCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
         """
-        Summary: Shared data: a warehouse user, three shelves inside Stock (A, B and a van),
-                 two storable products with stock (10 Filter on A, 5 Belt on B), a customer
+        Summary: Shared data: a warehouse user, three shelves inside Stock (A, B and a
+                 van), two storable products with stock (10 Filter on A, 5 Belt on B), a
+                 customer
         """
         super().setUpClass()
         cls.user = new_test_user(
@@ -129,9 +130,9 @@ class StockTerminalCommon(TransactionCase):
 class TestStockTerminal(StockTerminalCommon):
     def test_find_codes(self):
         """
-        Summary: Product by internal reference (any case) and barcode (with spaces), unknown
-                 code with and without error, generated location barcode, location by
-                 barcode and by full name
+        Summary: Product by internal reference (any case) and barcode (with spaces),
+                 unknown code with and without error, generated location barcode,
+                 location by barcode and by full name
         """
         self.assertEqual(self.Line._stl_find_product("stl-filtro"), self.product)
         self.assertEqual(
@@ -192,8 +193,9 @@ class TestStockTerminal(StockTerminalCommon):
 
     def test_delivery_with_check_ok(self):
         """
-        Summary: Delivery read in full with the check confirmed: reading limits, validation
-                 refused before the check, stock taken and note by the operator
+        Summary: Delivery read in full with the check confirmed: reading limits,
+                 validation refused before the check, stock taken and note by the
+                 operator
         """
         picking = self._delivery(self.product, 3)
         self.assertEqual(picking.state, "assigned")
@@ -304,8 +306,8 @@ class TestStockTerminal(StockTerminalCommon):
 
     def test_receipt_over_quantity(self):
         """
-        Summary: Receipt: more units than expected are accepted with a warning, and nothing
-                 is checked because the units come from the supplier
+        Summary: Receipt: more units than expected are accepted with a warning, and
+                 nothing is checked because the units come from the supplier
         """
         receipt = self.env["stock.picking"].create(
             {
@@ -344,7 +346,8 @@ class TestStockTerminal(StockTerminalCommon):
     def test_direct_transfer_to_van(self):
         """
         Summary: Transfer from two shelves to the van: lines grouped by product and
-                 locations, destination outside the document refused, checks, stock moved
+                 locations, destination outside the document refused, checks, stock
+                 moved
         """
         Picking = self.env["stock.picking"]
         with self.assertRaises(UserError):
@@ -352,7 +355,8 @@ class TestStockTerminal(StockTerminalCommon):
         picking = Picking.stl_transfer_create(self.stock, self.van)
         self.assertTrue(picking.stl_direct)
 
-        # Reads: 3 + 1 Filter from A (one line), 2 Belt from B; shelf B is not in the destination
+        # Reads: 3 + 1 Filter from A (one line), 2 Belt from B; shelf B is not in the
+        # destination
         picking.stl_transfer_add(self.product, self.shelf_a, self.van, 3)
         picking.stl_transfer_add(self.product, self.shelf_a, self.van, 1)
         picking.stl_transfer_add(self.product_bc, self.shelf_b, self.van, 2)
@@ -387,7 +391,8 @@ class TestStockTerminal(StockTerminalCommon):
 
     def test_check_covers_earlier_lines(self):
         """
-        Summary: A later check of the same product and location replaces the earlier result
+        Summary: A later check of the same product and location replaces the earlier
+                 result
         """
         picking = self.env["stock.picking"].stl_transfer_create(
             self.shelf_a, self.stock
@@ -404,7 +409,8 @@ class TestStockTerminal(StockTerminalCommon):
 
     def test_direct_transfer_back_to_shelf(self):
         """
-        Summary: Transfer from the van back to a shelf, with a difference counted in the van
+        Summary: Transfer from the van back to a shelf, with a difference counted in the
+                 van
         """
         self.env["stock.quant"].sudo()._update_available_quantity(
             self.product, self.van, 2
@@ -430,8 +436,8 @@ class TestStockTerminal(StockTerminalCommon):
 class TestStockTerminalHttp(HttpCase):
     def test_pages(self):
         """
-        Summary: Not logged in: redirect to the lightweight login, which loads no Odoo assets;
-                 logged in: every menu page opens without Odoo assets
+        Summary: Not logged in: redirect to the lightweight login, which loads no Odoo
+                 assets; logged in: every menu page opens without Odoo assets
         """
         new_test_user(
             self.env,
@@ -532,7 +538,7 @@ class TestStockTerminalFlows(HttpCase):
                     kind - "ok", "warn" or "err"
         Return: List of the message texts
         """
-        return re.findall(r'class="flash %s">([^<]*)<' % kind, self._get(url))
+        return re.findall(rf'class="flash {kind}">([^<]*)<', self._get(url))
 
     def _quant(self, location):
         """
@@ -550,9 +556,7 @@ class TestStockTerminalFlows(HttpCase):
                  list, unknown code, invalid quantity, fix and clear a count
         """
         loc_url = self._post("/magazzino/inventario/leggi", {"code": "STLF-SCAF"})
-        self.assertTrue(
-            loc_url.endswith("/magazzino/inventario?loc=%s" % self.shelf.id)
-        )
+        self.assertTrue(loc_url.endswith(f"/magazzino/inventario?loc={self.shelf.id}"))
 
         # Count by code (any case) and from the list (decimal comma)
         back = self._post(
@@ -646,7 +650,7 @@ class TestStockTerminalFlows(HttpCase):
 
         # Code with "&" and "#": encoded in the URL, product shown in the list
         url = self._post(
-            "/magazzino/doc/%s/leggi" % picking.id, {"code": "A&B #1", "qty": "2"}
+            f"/magazzino/doc/{picking.id}/leggi", {"code": "A&B #1", "qty": "2"}
         )
         self.assertIn("code=A%26B+%231", url)
         self.assertIn("STLF A&amp;B #1", self._get(url))
@@ -684,9 +688,9 @@ class TestStockTerminalFlows(HttpCase):
         # Search the document and read 2 of the 3 units
         self.assertEqual(
             self._post("/magazzino/documenti/consegne/cerca", {"code": picking.name}),
-            "/magazzino/doc/%s" % picking.id,
+            f"/magazzino/doc/{picking.id}",
         )
-        doc = "/magazzino/doc/%s" % picking.id
+        doc = f"/magazzino/doc/{picking.id}"
         self._post(doc + "/leggi", {"code": "STLF-FILTRO", "qty": "2"})
         self._post(doc + "/leggi", {"code": "STLF-NULLA"})
         self.assertIn("STLF-NULLA", self._flashes(doc, "err")[0])
@@ -745,7 +749,7 @@ class TestStockTerminalFlows(HttpCase):
         picking.action_assign()
 
         # Read 2 units, then the office redoes the reservation
-        doc = "/magazzino/doc/%s" % picking.id
+        doc = f"/magazzino/doc/{picking.id}"
         self._post(doc + "/leggi", {"code": "STLF-FILTRO", "qty": "2"})
         picking.do_unreserve()
         picking.action_assign()
@@ -768,10 +772,10 @@ class TestStockTerminalFlows(HttpCase):
         picking = self.env["stock.picking"].search(
             [("stl_direct", "=", True), ("location_dest_id", "=", self.van.id)]
         )
-        self.assertEqual(doc_url, "/magazzino/doc/%s" % picking.id)
+        self.assertEqual(doc_url, f"/magazzino/doc/{picking.id}")
 
         # Take from the shelf, read 4 units, fix them to 3
-        doc = "/magazzino/doc/%s" % picking.id
+        doc = f"/magazzino/doc/{picking.id}"
         self._post(doc + "/leggi", {"code": "STLF-SCAF"})
         self.assertIn("STLF Shelf", self._flashes(doc, "ok")[0])
         self._post(doc + "/leggi", {"code": "STLF-FILTRO", "qty": "4"})
@@ -805,7 +809,7 @@ class TestStockTerminalFlows(HttpCase):
         )
         picking = self.env["stock.picking"].search([("stl_direct", "=", True)])
         self.assertEqual(
-            self._post("/magazzino/doc/%s/annulla" % picking.id, {}),
+            self._post(f"/magazzino/doc/{picking.id}/annulla", {}),
             "/magazzino/trasferimento",
         )
         self.assertFalse(picking.exists())

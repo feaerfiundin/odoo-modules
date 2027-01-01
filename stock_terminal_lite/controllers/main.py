@@ -52,7 +52,8 @@ def _terminal_page(func):
         """
         Summary: Check the user, then run the protected route
         Parameters: args, kw - arguments of the route
-        Return: The route's response, a redirect to the login or the "access denied" page
+        Return: The route's response, a redirect to the login or the "access denied"
+                page
         """
         user = request.env.user
 
@@ -718,7 +719,8 @@ class StockTerminal(http.Controller):
         Parameters: da   - id of the source location (button or previous step)
                     a    - id of the destination location (button)
                     code - location code or name scanned or typed
-        Return: Redirect to the new transfer, or back to the start page for the next step
+        Return: Redirect to the new transfer, or back to the start page for the next
+                step
         """
         Location = request.env["stock.location"]
         src = self._browse("stock.location", da)

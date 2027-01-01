@@ -6,6 +6,13 @@ All notable changes to `stock_terminal_lite`. Format:
 
 ## [Unreleased]
 
+### Fixed
+
+- Messages with two values use named placeholders
+  (`%(product)s is not in %(document)s.`, `%(location)s is not inside %(parent)s.`), so
+  a translation can put them in another order; the de, es, fr and it translations
+  follow.
+
 ### Added
 
 - Translations: Italian, French, Spanish and German (`i18n/`). Pages, messages, document

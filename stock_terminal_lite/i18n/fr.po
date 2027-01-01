@@ -44,14 +44,14 @@ msgstr "%s n'est pas disponible : aucune quantité réservée."
 #. module: stock_terminal_lite
 #. odoo-python
 #: code:addons/stock_terminal_lite/models/stock_picking.py:0
-msgid "%s is not in %s."
-msgstr "%s n'est pas dans %s."
+msgid "%(product)s is not in %(document)s."
+msgstr "%(product)s n'est pas dans %(document)s."
 
 #. module: stock_terminal_lite
 #. odoo-python
 #: code:addons/stock_terminal_lite/models/stock_picking.py:0
-msgid "%s is not inside %s."
-msgstr "%s n'est pas à l'intérieur de %s."
+msgid "%(location)s is not inside %(parent)s."
+msgstr "%(location)s n'est pas à l'intérieur de %(parent)s."
 
 #. module: stock_terminal_lite
 #. odoo-python

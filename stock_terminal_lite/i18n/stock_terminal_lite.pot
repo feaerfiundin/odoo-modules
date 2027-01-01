@@ -42,13 +42,13 @@ msgstr ""
 #. module: stock_terminal_lite
 #. odoo-python
 #: code:addons/stock_terminal_lite/models/stock_picking.py:0
-msgid "%s is not in %s."
+msgid "%(product)s is not in %(document)s."
 msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
 #: code:addons/stock_terminal_lite/models/stock_picking.py:0
-msgid "%s is not inside %s."
+msgid "%(location)s is not inside %(parent)s."
 msgstr ""
 
 #. module: stock_terminal_lite
