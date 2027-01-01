@@ -5,7 +5,15 @@ from .openmes_client import DEFAULT_ORDER_PREFIX, SOURCE_MANUFACTURING
 
 
 class MrpProduction(models.Model):
-    _inherit = "mrp.production"
+    _name = "mrp.production"
+    # The OpenMES features are mixins, one file each, listed before the core
+    # model: their overrides run before it, the first one listed first.
+    _inherit = [
+        "openmes.mrp.production.cost.mixin",
+        "openmes.mrp.production.cancellation.mixin",
+        "openmes.mrp.production.lifecycle.mixin",
+        "mrp.production",
+    ]
 
     openmes_work_order_ids = fields.One2many(
         "openmes.work.order", "production_id", string="OpenMES Work Orders"

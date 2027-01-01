@@ -104,8 +104,9 @@ class OpenmesWorkOrderConsumption(models.Model):
     )
 
 
-class OpenmesWorkOrder(models.Model):
-    _inherit = "openmes.work.order"
+class OpenmesWorkOrderSettlementMixin(models.AbstractModel):
+    _name = "openmes.work.order.settlement.mixin"
+    _description = "OpenMES Work Order - Settlement"
 
     settlement_state = fields.Selection(
         [("pending", "Pending"), ("done", "Fetched"), ("error", "Error")],

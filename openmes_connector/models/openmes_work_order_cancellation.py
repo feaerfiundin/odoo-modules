@@ -13,8 +13,9 @@ from .openmes_client import OpenmesApiError
 _logger = logging.getLogger(__name__)
 
 
-class OpenmesWorkOrder(models.Model):
-    _inherit = "openmes.work.order"
+class OpenmesWorkOrderCancellationMixin(models.AbstractModel):
+    _name = "openmes.work.order.cancellation.mixin"
+    _description = "OpenMES Work Order - Cancellation"
 
     cancelling = fields.Boolean(
         "Being Cancelled", readonly=True, copy=False, index=True
@@ -84,7 +85,7 @@ class OpenmesWorkOrder(models.Model):
         Return: The result of the core method
         """
         return super(
-            OpenmesWorkOrder, self.filtered(lambda r: not r.cancelling)
+            OpenmesWorkOrderCancellationMixin, self.filtered(lambda r: not r.cancelling)
         )._openmes_send()
 
     def _openmes_request_update(self, vals):
@@ -94,7 +95,7 @@ class OpenmesWorkOrder(models.Model):
         Return: The result of the core method
         """
         return super(
-            OpenmesWorkOrder, self.filtered(lambda r: not r.cancelling)
+            OpenmesWorkOrderCancellationMixin, self.filtered(lambda r: not r.cancelling)
         )._openmes_request_update(vals)
 
     def write(self, vals):

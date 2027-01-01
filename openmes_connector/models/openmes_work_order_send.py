@@ -23,8 +23,9 @@ BUSY_RETRY_DELAY = timedelta(seconds=60)
 EXTERNAL_SYSTEM = "odoo"
 
 
-class OpenmesWorkOrder(models.Model):
-    _inherit = "openmes.work.order"
+class OpenmesWorkOrderSendMixin(models.AbstractModel):
+    _name = "openmes.work.order.send.mixin"
+    _description = "OpenMES Work Order - Sending"
 
     # ── Sending ──────────────────────────────────────────────────────────────
 

@@ -22,8 +22,9 @@ _logger = logging.getLogger(__name__)
 POLL_OVERLAP = timedelta(minutes=2)
 
 
-class OpenmesWorkOrder(models.Model):
-    _inherit = "openmes.work.order"
+class OpenmesWorkOrderPullMixin(models.AbstractModel):
+    _name = "openmes.work.order.pull.mixin"
+    _description = "OpenMES Work Order - Reading Back"
 
     # ── Pulling state back ───────────────────────────────────────────────────
 

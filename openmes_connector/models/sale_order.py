@@ -4,7 +4,10 @@ from .openmes_client import DEFAULT_ORDER_PREFIX, SOURCE_SALE_LINES
 
 
 class SaleOrder(models.Model):
-    _inherit = "sale.order"
+    _name = "sale.order"
+    # The cancellation is a mixin in its own file, listed before the core model
+    # so that its overrides run before it.
+    _inherit = ["openmes.sale.order.cancellation.mixin", "sale.order"]
 
     openmes_work_order_ids = fields.One2many(
         "openmes.work.order", "sale_order_id", string="OpenMES Work Orders"

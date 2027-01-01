@@ -17,8 +17,11 @@ from .openmes_client import OpenmesApiError
 _logger = logging.getLogger(__name__)
 
 
-class MrpProduction(models.Model):
-    _inherit = "mrp.production"
+class MrpProductionCancellationMixin(models.AbstractModel):
+    _name = "openmes.mrp.production.cancellation.mixin"
+    _description = "OpenMES Manufacturing Order - Cancellation"
+    # Its field is tracked in the chatter.
+    _inherit = "mail.thread"
 
     openmes_cancelling = fields.Boolean(
         "Being Cancelled", readonly=True, copy=False, tracking=True
@@ -199,7 +202,7 @@ class MrpProduction(models.Model):
         )
         res = True
         if self - managed:
-            res = super(MrpProduction, self - managed).action_cancel()
+            res = super(MrpProductionCancellationMixin, self - managed).action_cancel()
         # Checked before anything: what follows works as superuser and calls OpenMES.
         managed.check_access("write")
         managed._openmes_check_not_cancelling()

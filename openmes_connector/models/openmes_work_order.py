@@ -17,7 +17,18 @@ CHANGE_REQUEST_TYPES = [("CHANGE", "Change"), ("CANCEL", "Cancellation")]
 class OpenmesWorkOrder(models.Model):
     _name = "openmes.work.order"
     _description = "OpenMES Work Order"
-    _inherit = ["mail.thread"]
+    # The features are mixins, one file each. The order keeps their overrides
+    # chained as when they were extensions built one after the other: the
+    # first one listed runs first.
+    _inherit = [
+        "openmes.work.order.cancellation.mixin",
+        "openmes.work.order.settlement.mixin",
+        "openmes.work.order.attention.mixin",
+        "openmes.work.order.finish.mixin",
+        "openmes.work.order.pull.mixin",
+        "openmes.work.order.send.mixin",
+        "mail.thread",
+    ]
     _order = "id desc"
 
     name = fields.Char(
@@ -167,6 +178,23 @@ class OpenmesWorkOrder(models.Model):
     )
     attempt_count = fields.Integer(readonly=True)
     last_error = fields.Text(readonly=True)
+
+    qty_discrepancy = fields.Selection(
+        [
+            ("plan", "OpenMES plans a different quantity"),
+            ("production", "OpenMES produced a different quantity"),
+        ],
+        "Quantity Difference",
+        # Computed in openmes_work_order_attention.py
+        compute="_compute_qty_discrepancy",
+        store=True,
+        index=True,
+        help=(
+            "Set when OpenMES plans a different quantity than Odoo once no change "
+            "request is open any more, or when OpenMES finished with a different "
+            "quantity than planned in Odoo."
+        ),
+    )
 
     _sql_constraints = [
         ("name_unique", "unique(name)", "An OpenMES order number must be unique."),

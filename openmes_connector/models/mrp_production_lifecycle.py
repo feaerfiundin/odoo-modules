@@ -16,8 +16,9 @@ TRACKED_FIELDS = {
 }
 
 
-class MrpProduction(models.Model):
-    _inherit = "mrp.production"
+class MrpProductionLifecycleMixin(models.AbstractModel):
+    _name = "openmes.mrp.production.lifecycle.mixin"
+    _description = "OpenMES Manufacturing Order - Steps"
 
     # ── Hooks ────────────────────────────────────────────────────────────────
 

@@ -25,8 +25,8 @@ from ..models.openmes_webhook import (
     MAX_EVENT_ATTEMPTS,
     OpenmesWebhook,
 )
-from ..models.openmes_work_order_pull import OpenmesWorkOrder as WorkOrderPull
-from ..models.openmes_work_order_send import OpenmesWorkOrder as WorkOrderSend
+from ..models.openmes_work_order_pull import OpenmesWorkOrderPullMixin as WorkOrderPull
+from ..models.openmes_work_order_send import OpenmesWorkOrderSendMixin as WorkOrderSend
 from .common import FakeResponse, OpenmesCase, import_report
 from .test_migration import _load
 

@@ -21,24 +21,10 @@ from .common import CHANGE_REQUEST_OPEN, TODO_ACTIVITY, _qty_str, in_user_lang
 _logger = logging.getLogger(__name__)
 
 
-class OpenmesWorkOrder(models.Model):
-    _inherit = "openmes.work.order"
+class OpenmesWorkOrderAttentionMixin(models.AbstractModel):
+    _name = "openmes.work.order.attention.mixin"
+    _description = "OpenMES Work Order - Differences to Check"
 
-    qty_discrepancy = fields.Selection(
-        [
-            ("plan", "OpenMES plans a different quantity"),
-            ("production", "OpenMES produced a different quantity"),
-        ],
-        "Quantity Difference",
-        compute="_compute_qty_discrepancy",
-        store=True,
-        index=True,
-        help=(
-            "Set when OpenMES plans a different quantity than Odoo once no change "
-            "request is open any more, or when OpenMES finished with a different "
-            "quantity than planned in Odoo."
-        ),
-    )
     attention_change_request_id = fields.Integer(
         "Change Request with Activity",
         readonly=True,

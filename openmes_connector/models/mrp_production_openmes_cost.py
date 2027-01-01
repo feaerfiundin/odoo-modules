@@ -19,8 +19,9 @@ from odoo.tools import float_compare
 MES_DONE = "DONE"
 
 
-class MrpProduction(models.Model):
-    _inherit = "mrp.production"
+class MrpProductionCostMixin(models.AbstractModel):
+    _name = "openmes.mrp.production.cost.mixin"
+    _description = "OpenMES Manufacturing Order - Cost"
 
     def _openmes_has_extra_cost(self):
         """

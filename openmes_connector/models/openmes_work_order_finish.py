@@ -14,8 +14,9 @@ from .openmes_client import CONCURRENCY_ERRORS
 _logger = logging.getLogger(__name__)
 
 
-class OpenmesWorkOrder(models.Model):
-    _inherit = "openmes.work.order"
+class OpenmesWorkOrderFinishMixin(models.AbstractModel):
+    _name = "openmes.work.order.finish.mixin"
+    _description = "OpenMES Work Order - Closing the Manufacturing Order"
 
     # ── Closing the manufacturing order ──────────────────────────────────────
 
