@@ -54,7 +54,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_sync.py:0
+#: code:addons/openmes_connector/models/openmes_sync_master.py:0
 msgid ""
 "%(product)s: recipe skipped, components without Internal Reference: %(items)s"
 msgstr ""
@@ -62,7 +62,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_sync.py:0
+#: code:addons/openmes_connector/models/openmes_sync_master.py:0
 msgid "%(product)s: recipe skipped, more than %(max)s components."
 msgstr "%(product)s: pominięto recepturę, więcej niż %(max)s komponentów."
 
@@ -250,7 +250,7 @@ msgstr "Zakończono"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_sync.py:0
+#: code:addons/openmes_connector/models/openmes_sync_master.py:0
 msgid "Component"
 msgstr "Komponent"
 
@@ -368,7 +368,7 @@ msgstr "Nazwa wyświetlana"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_cancellation.py:0
+#: code:addons/openmes_connector/models/openmes_cancellation_components.py:0
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_webhook_event__state__done
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__mes_status__done
 #: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_webhook_event_search
@@ -494,7 +494,7 @@ msgstr "W produkcji"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_cancellation.py:0
+#: code:addons/openmes_connector/models/openmes_cancellation_components.py:0
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__mes_status__in_progress
 msgid "In progress"
 msgstr "W toku"
@@ -1047,7 +1047,7 @@ msgstr "Operacja"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_sync.py:0
+#: code:addons/openmes_connector/models/openmes_sync_master.py:0
 msgid "Operation %s"
 msgstr "Operacja %s"
 
@@ -1063,7 +1063,7 @@ msgstr "Wstrzymane"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_cancellation.py:0
+#: code:addons/openmes_connector/models/openmes_cancellation_components.py:0
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_stock_document__state__pending
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_webhook_event__state__pending
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__mes_status__pending
@@ -1096,7 +1096,7 @@ msgstr "Ilość wyprodukowana"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_sync.py:0
+#: code:addons/openmes_connector/models/openmes_sync_master.py:0
 #: model:ir.model,name:openmes_connector.model_product_template
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__product_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__product_id
@@ -1235,7 +1235,7 @@ msgstr "Ustawienia"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_cancellation.py:0
+#: code:addons/openmes_connector/models/openmes_cancellation_components.py:0
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__skipped_count
 msgid "Skipped"
 msgstr "Pominięte"
@@ -1452,7 +1452,7 @@ msgstr "Nieoczekiwana odpowiedź OpenMES na anulowanie."
 #. module: openmes_connector
 #. odoo-python
 #: code:addons/openmes_connector/models/openmes_cancellation.py:0
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_book.py:0
 #: code:addons/openmes_connector/models/openmes_webhook.py:0
 #: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid "Unexpected error; see the server log."
@@ -1666,7 +1666,7 @@ msgstr "Błąd księgowania"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_book.py:0
 msgid "Company %s has no production location."
 msgstr "Firma %s nie ma lokalizacji produkcji."
 
@@ -1771,7 +1771,7 @@ msgstr "Referencja Odoo"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_book.py:0
 msgid "Odoo could not complete the stock moves."
 msgstr "Odoo nie mogło wykonać ruchów magazynowych."
 
@@ -1895,7 +1895,7 @@ msgstr "Produkt „%s” śledzony numerami seryjnymi musi mieć ilość 1 na po
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_book.py:0
 msgid "Several Odoo warehouses have the OpenMES code “%s”."
 msgstr "Kilka magazynów Odoo ma kod OpenMES „%s”."
 
@@ -1932,7 +1932,7 @@ msgstr "Dokumenty magazynowe zaksięgowane. OpenMES otrzyma potwierdzenia za chw
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_sync.py:0
 msgid "Stock documents could not be read from OpenMES: %s"
 msgstr "Nie udało się pobrać dokumentów magazynowych z OpenMES: %s"
 
@@ -1952,7 +1952,7 @@ msgstr "Ruchy magazynowe: zaksięgowane przez ten moduł. Zlecenie produkcyjne: 
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_sync.py:0
+#: code:addons/openmes_connector/models/openmes_sync_stock.py:0
 msgid ""
 "Stock snapshot not sent: the OpenMES stock documents could not be booked "
 "first, so unbooked consumption could be overwritten (%s). Check the scope "
@@ -1966,7 +1966,7 @@ msgstr "Potwierdzony poza Odoo"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_sync.py:0
 msgid "Another run is booking the OpenMES stock documents right now; skipped."
 msgstr "Inne uruchomienie właśnie księguje dokumenty magazynowe OpenMES; pominięto."
 
@@ -1979,13 +1979,13 @@ msgstr "Potwierdzony w OpenMES, zanim Odoo go zaksięgowało; w Odoo nic nie zak
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_fetch.py:0
 msgid "A stock document without a valid id was skipped (%s)."
 msgstr "Pominięto dokument magazynowy bez prawidłowego identyfikatora (%s)."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_fetch.py:0
 msgid "Stock document %s could not be read; see the server log."
 msgstr "Nie udało się odczytać dokumentu magazynowego %s; szczegóły w logu serwera."
 
@@ -2013,7 +2013,7 @@ msgstr "Ilość dokładnie taka, jak wysłał ją OpenMES, gdy nie była liczbą
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_sync.py:0
+#: code:addons/openmes_connector/models/openmes_sync_stock.py:0
 msgid ""
 "Stock snapshot of warehouse %(warehouse)s not sent: %(count)s OpenMES stock "
 "document(s) are not booked in Odoo yet (%(documents)s). Fix them under "
@@ -2022,7 +2022,7 @@ msgstr "Nie wysłano migawki stanów magazynu %(warehouse)s: dokumenty magazynow
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_book.py:0
 msgid "The document has no lines."
 msgstr "Dokument nie ma pozycji."
 
@@ -2054,13 +2054,13 @@ msgstr "Jednostka „%(unit)s” nie zgadza się z jednostką „%(product)s” 
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_book.py:0
 msgid "Unknown OpenMES document type “%s”."
 msgstr "Nieznany typ dokumentu OpenMES „%s”."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_book.py:0
 msgid ""
 "Unknown OpenMES warehouse “%s”: set it as the OpenMES Warehouse Code of an "
 "Odoo warehouse."
@@ -2080,7 +2080,7 @@ msgstr "Czeka na zlecenie produkcyjne"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_book.py:0
 msgid ""
 "Waiting for manufacturing order %s to be marked as done; it books this "
 "consumption itself."
@@ -2107,7 +2107,7 @@ msgstr "Inne uruchomienie właśnie księguje dokumenty magazynowe OpenMES; spr�
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
+#: code:addons/openmes_connector/models/openmes_stock_document_sync.py:0
 msgid "OpenMES does not know this document (HTTP 404); it is not acknowledged automatically any more. Check the document in OpenMES."
 msgstr "OpenMES nie zna tego dokumentu (HTTP 404); nie będzie już potwierdzany automatycznie. Sprawdź dokument w OpenMES."
 
@@ -2236,7 +2236,7 @@ msgstr "Wymaga uwagi"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 msgid "A webhook is already registered."
 msgstr "Webhook jest już zarejestrowany."
 
@@ -2258,7 +2258,7 @@ msgstr "Ostatnia zmiana w OpenMES"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 msgid "No webhook is registered."
 msgstr "Żaden webhook nie jest zarejestrowany."
 
@@ -2275,7 +2275,7 @@ msgstr "Odbiornik webhooków OpenMES"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 msgid "OpenMES did not return the webhook id and signing secret."
 msgstr "OpenMES nie zwrócił identyfikatora webhooka i sekretu podpisu."
 
@@ -2305,19 +2305,19 @@ msgstr "OpenMES przestanie wysyłać zdarzenia do Odoo, a status znów będzie p
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 msgid "OpenMES webhook"
 msgstr "Webhook OpenMES"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 msgid "OpenMES webhook registration failed"
 msgstr "Rejestracja webhooka OpenMES nie powiodła się"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 msgid "OpenMES webhook removal failed"
 msgstr "Usunięcie webhooka OpenMES nie powiodło się"
 
@@ -2338,7 +2338,7 @@ msgstr "Zarejestruj webhook"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 msgid "Set web.base.url to the address OpenMES can reach Odoo at."
 msgstr "Ustaw web.base.url na adres, pod którym OpenMES może połączyć się z Odoo."
 
@@ -2371,13 +2371,13 @@ msgstr "URL webhooka bez HTTPS"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 msgid "Webhook registered (id %(id)s) for %(url)s."
 msgstr "Zarejestrowano webhook (id %(id)s) dla %(url)s."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 msgid ""
 "Webhook registered (id %(id)s) for %(url)s. The address is not https: events"
 " travel unencrypted. Use https in production."
@@ -2385,7 +2385,7 @@ msgstr "Zarejestrowano webhook (id %(id)s) dla %(url)s. Adres nie używa https: 
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 msgid "Webhook unregistered. Odoo polls OpenMES every 15 minutes again."
 msgstr "Webhook wyrejestrowany. Odoo znów odpytuje OpenMES co 15 minut."
 
@@ -3145,7 +3145,7 @@ msgstr "Odoo zna id webhooka, ale nie jego sekret podpisu: wyrejestruj go, a pot
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/res_config_settings.py:0
+#: code:addons/openmes_connector/models/res_config_settings_webhook.py:0
 #, python-format
 msgid "Odoo has no signing secret for webhook %s: unregister it first, then register again."
 msgstr "Odoo nie ma sekretu podpisu webhooka %s: najpierw go wyrejestruj, a potem zarejestruj ponownie."
@@ -3329,7 +3329,7 @@ msgstr "wszystkie firmy"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_sync.py:0
+#: code:addons/openmes_connector/models/openmes_sync_master.py:0
 msgid " (Odoo work center: %(names)s)"
 msgstr " (centrum robocze Odoo: %(names)s)"
 
@@ -3365,7 +3365,7 @@ msgstr "Kolejne synchronizacje, w których OpenMES odrzucił zero tej partii."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_sync.py:0
+#: code:addons/openmes_connector/models/openmes_sync_stock.py:0
 msgid ""
 "[%(warehouse)s] %(material)s / %(lot)s: the 0 was refused %(count)s times and is "
 "no longer sent; set the lot to 0 in OpenMES."
@@ -3589,3 +3589,38 @@ msgstr "Zlecenie OpenMES - Wysyłanie"
 #: model:ir.model,name:openmes_connector.model_openmes_work_order_settlement_mixin
 msgid "OpenMES Work Order - Settlement"
 msgstr "Zlecenie OpenMES - Rozliczenie"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_cancellation_components_mixin
+msgid "OpenMES Cancellation - Component Orders"
+msgstr "Anulowanie OpenMES - Zlecenia komponentów"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_res_config_settings_webhook_mixin
+msgid "OpenMES Settings - Webhook"
+msgstr "Ustawienia OpenMES - Webhook"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_stock_document_sync_mixin
+msgid "OpenMES Stock Document - Acknowledging and Runs"
+msgstr "Dokument magazynowy OpenMES - Potwierdzenia i uruchomienia"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_stock_document_book_mixin
+msgid "OpenMES Stock Document - Booking"
+msgstr "Dokument magazynowy OpenMES - Księgowanie"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_stock_document_fetch_mixin
+msgid "OpenMES Stock Document - Fetching"
+msgstr "Dokument magazynowy OpenMES - Pobieranie"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_sync_master_mixin
+msgid "OpenMES Synchronisation - Master Data"
+msgstr "Synchronizacja OpenMES - Dane podstawowe"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_sync_stock_mixin
+msgid "OpenMES Synchronisation - Stock"
+msgstr "Synchronizacja OpenMES - Stany magazynowe"
