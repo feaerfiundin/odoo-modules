@@ -12,6 +12,7 @@
     "data": [
         "security/ir.model.access.csv",
         "views/terminal_templates.xml",
+        "views/terminal_document_templates.xml",
         "views/stock_location_views.xml",
         "report/label_reports.xml",
     ],
