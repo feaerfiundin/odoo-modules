@@ -640,21 +640,38 @@ Development
 Structure
 ---------
 
+Each model is declared once; its features live in abstract mixins, one file
+per feature, listed in the model's ``_inherit`` (the first one listed runs
+first). Constants shared by several files are in the ``*common.py`` files, so
+that no model file imports another one (the import order in
+``models/__init__.py`` is the order in which the models are built).
+
 * ``models/openmes_client.py``: HTTP client of the ERP API (``/api/v1/erp``),
-  URL checks and error messages.
-* ``models/openmes_work_order.py``: work orders, sending, status and
-  change-request pulls; ``openmes_work_order_attention.py`` (quantity
-  differences, To-Dos) and ``openmes_work_order_settlement.py`` (settlements)
-  extend it.
+  URL checks and error messages; ``openmes_client_cancellation.py`` adds the
+  hold, release and cancel calls.
+* ``models/openmes_work_order.py``: the work order; its mixins:
+  ``_send`` (sending, changes of the source document), ``_pull`` (status and
+  change requests read back), ``_finish`` (closing the MO),
+  ``_attention`` (quantity differences, To-Dos), ``_settlement``
+  (settlements) and ``_cancellation``.
 * ``models/openmes_cancellation.py``: cancellations that wait for OpenMES
-  (holds, releases, component MOs, sale orders).
-* ``models/openmes_sync.py``: master data, stock and lot pushes;
-  ``openmes_stock_document.py``: booking of the OpenMES stock documents and, in
-  the acknowledgement cron, their acknowledgements.
+  (holds, releases, sale orders); ``openmes_cancellation_components.py``: the
+  component MOs. ``mrp_production_cancellation.py``,
+  ``sale_order_cancellation.py``, ``mrp_workorder.py`` and
+  ``mail_activity.py``: their side on the other models.
+* ``models/mrp_production.py``: the MO side; mixins ``_lifecycle``
+  (confirm, split, delete, done, cancel, changes), ``_cancellation`` and
+  ``_openmes_cost``.
+* ``models/openmes_sync.py``: scope and runner of the pushes; mixins
+  ``_master`` (products, routings, materials, recipes) and ``_stock`` (stock,
+  lots, crons).
+* ``models/openmes_stock_document.py``: OpenMES stock documents; mixins
+  ``_fetch``, ``_book`` and ``_sync`` (acknowledgements after the commit,
+  runs and crons).
 * ``models/openmes_webhook.py`` and ``controllers/webhook.py``: signed
   deliveries, the event queue and its cron.
 * ``models/res_company.py`` and ``res_config_settings.py``: settings per
-  company, webhook registration.
+  company; ``res_config_settings_webhook.py``: webhook registration.
 * ``migrations/``: data migrations from 18.0.1.1.0.
 
 Every function has a ``Summary`` / ``Parameters`` / ``Return`` docstring.

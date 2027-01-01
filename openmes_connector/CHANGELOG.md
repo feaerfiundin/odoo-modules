@@ -27,6 +27,15 @@ manifest (`18.0.x.y.z`). References in brackets are commits.
 - Code comments: Summary / Parameters / Return docstrings on models, controller,
   migrations and test helpers (4acee60).
 - README: structure of the module and how to run the tests.
+- Structure, with no change in behaviour: every model is declared once and its features
+  are abstract mixins, one file per feature, listed in its `_inherit` in the order that
+  keeps the overrides chained as before; no file is longer than 550 lines
+  (openmes_cancellation.py, openmes_work_order.py, openmes_stock_document.py,
+  openmes_sync.py, res_config_settings.py and mrp_production.py were split). Constants
+  shared by several files are in `models/common.py` and the `*_common.py` files. Other
+  modules that patch or extend methods by class should look them up in the new files.
+- Tests no longer depend on the state of the crons of the database: the common setup
+  switches the crons of the module on.
 
 ### Fixed
 
