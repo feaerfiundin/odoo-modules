@@ -29,9 +29,7 @@ class TestRepairVanStock(TransactionCase):
         cls.van1 = Location.create(
             {"name": "Furgone A", "location_id": cls.vans.id, "is_van": True}
         )
-        cls.van1_box = Location.create(
-            {"name": "Cassetta", "location_id": cls.van1.id}
-        )
+        cls.van1_box = Location.create({"name": "Cassetta", "location_id": cls.van1.id})
         cls.van2 = Location.create(
             {"name": "Furgone B", "location_id": cls.vans.id, "is_van": True}
         )
@@ -70,11 +68,15 @@ class TestRepairVanStock(TransactionCase):
             "partner_id": self.partner.id,
             "picking_type_id": self.picking_type.id,
             "move_ids": [
-                (0, 0, {
-                    "product_id": self.part.id,
-                    "product_uom_qty": qty,
-                    "repair_line_type": "add",
-                })
+                (
+                    0,
+                    0,
+                    {
+                        "product_id": self.part.id,
+                        "product_uom_qty": qty,
+                        "repair_line_type": "add",
+                    },
+                )
             ],
             **vals,
         }
@@ -116,9 +118,7 @@ class TestRepairVanStock(TransactionCase):
         """
         repair = self._repair(4, user_id=self.tech.id)
         repair._action_repair_confirm()
-        self.assertEqual(
-            self._reserved(repair), {self.van1_box: 2, self.shelf: 2}
-        )
+        self.assertEqual(self._reserved(repair), {self.van1_box: 2, self.shelf: 2})
         self.assertEqual(repair.move_ids.state, "assigned")
 
     def test_other_vans_never_used(self):
@@ -154,8 +154,9 @@ class TestRepairVanStock(TransactionCase):
         Summary: Cambiando tecnico dopo la conferma il furgone segue il tecnico e la
                  riserva viene rifatta
         """
-        tech2 = self.tech.copy({"login": "tecnico_van_test_2",
-                                "repair_van_location_id": self.van2.id})
+        tech2 = self.tech.copy(
+            {"login": "tecnico_van_test_2", "repair_van_location_id": self.van2.id}
+        )
         repair = self._repair(4, user_id=self.tech.id)
         repair._action_repair_confirm()
         repair.user_id = tech2
@@ -178,8 +179,12 @@ class TestRepairVanStock(TransactionCase):
         Summary: Il furgone del tecnico fuori dall'origine componenti non viene proposto
         """
         outside = self.env["stock.location"].create(
-            {"name": "Furgone fuori", "usage": "internal", "is_van": True,
-             "location_id": self.warehouse.view_location_id.id}
+            {
+                "name": "Furgone fuori",
+                "usage": "internal",
+                "is_van": True,
+                "location_id": self.warehouse.view_location_id.id,
+            }
         )
         self.tech.repair_van_location_id = outside
         repair = self._repair(1, user_id=self.tech.id)
@@ -195,7 +200,9 @@ class TestRepairVanStock(TransactionCase):
         repair.action_repair_end()
         self.assertEqual(repair.state, "done")
         Quant = self.env["stock.quant"]
-        self.assertEqual(Quant._get_available_quantity(self.part, self.van1, strict=False), 0)
+        self.assertEqual(
+            Quant._get_available_quantity(self.part, self.van1, strict=False), 0
+        )
         self.assertEqual(Quant._get_available_quantity(self.part, self.van2), 5)
         self.assertEqual(Quant._get_available_quantity(self.part, self.shelf), 1)
 
@@ -206,8 +213,12 @@ class TestRepairVanStock(TransactionCase):
         """
         repair = self._repair(1, user_id=False)
         outside = self.env["stock.location"].create(
-            {"name": "Furgone fuori", "usage": "internal", "is_van": True,
-             "location_id": self.warehouse.view_location_id.id}
+            {
+                "name": "Furgone fuori",
+                "usage": "internal",
+                "is_van": True,
+                "location_id": self.warehouse.view_location_id.id,
+            }
         )
         with self.assertRaises(ValidationError):
             repair.van_location_id = outside
@@ -235,14 +246,16 @@ class TestRepairVanStock(TransactionCase):
         dest = self.env["stock.location"].create(
             {"name": "Destinazione test", "location_id": self.stock.id}
         )
-        move = self.env["stock.move"].create({
-            "name": "Trasferimento test",
-            "product_id": self.part.id,
-            "product_uom_qty": qty,
-            "product_uom": self.part.uom_id.id,
-            "location_id": self.stock.id,
-            "location_dest_id": dest.id,
-        })
+        move = self.env["stock.move"].create(
+            {
+                "name": "Trasferimento test",
+                "product_id": self.part.id,
+                "product_uom_qty": qty,
+                "product_uom": self.part.uom_id.id,
+                "location_id": self.stock.id,
+                "location_dest_id": dest.id,
+            }
+        )
         move._action_confirm()
         move._action_assign()
         return move, self._by_location(move.move_line_ids)

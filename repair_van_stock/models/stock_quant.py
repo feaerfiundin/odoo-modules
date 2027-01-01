@@ -5,8 +5,15 @@ class StockQuant(models.Model):
     _inherit = "stock.quant"
 
     @api.model
-    def _get_gather_domain(self, product_id, location_id, lot_id=None,
-                           package_id=None, owner_id=None, strict=False):
+    def _get_gather_domain(
+        self,
+        product_id,
+        location_id,
+        lot_id=None,
+        package_id=None,
+        owner_id=None,
+        strict=False,
+    ):
         """
         Summary: Dominio delle giacenze da cui prelevare, ristretto dalle chiavi di
                  contesto dei passi di prelievo (solo in modalità non strict):
@@ -17,8 +24,12 @@ class StockQuant(models.Model):
         Return: Dominio (lista)
         """
         domain = super()._get_gather_domain(
-            product_id, location_id, lot_id=lot_id, package_id=package_id,
-            owner_id=owner_id, strict=strict,
+            product_id,
+            location_id,
+            lot_id=lot_id,
+            package_id=package_id,
+            owner_id=owner_id,
+            strict=strict,
         )
         if not strict:
             ctx = self.env.context

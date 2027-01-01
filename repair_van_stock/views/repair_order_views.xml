@@ -1,25 +1,27 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="view_repair_order_form_van" model="ir.ui.view">
         <field name="name">repair.order.form.van</field>
         <field name="model">repair.order</field>
-        <field name="inherit_id" ref="repair.view_repair_order_form"/>
+        <field name="inherit_id" ref="repair.view_repair_order_form" />
         <field name="arch" type="xml">
             <xpath expr="//group/field[@name='user_id']" position="after">
-                <field name="van_location_id"
-                       groups="stock.group_stock_multi_locations"
-                       readonly="state not in ('draft', 'confirmed')"
-                       options="{'no_create': True}"/>
+                <field
+                    name="van_location_id"
+                    groups="stock.group_stock_multi_locations"
+                    readonly="state not in ('draft', 'confirmed')"
+                    options="{'no_create': True}"
+                />
             </xpath>
         </field>
     </record>
     <record id="view_repair_order_tree_van" model="ir.ui.view">
         <field name="name">repair.order.list.van</field>
         <field name="model">repair.order</field>
-        <field name="inherit_id" ref="repair.view_repair_order_tree"/>
+        <field name="inherit_id" ref="repair.view_repair_order_tree" />
         <field name="arch" type="xml">
             <field name="user_id" position="after">
-                <field name="van_location_id" optional="hide"/>
+                <field name="van_location_id" optional="hide" />
             </field>
         </field>
     </record>

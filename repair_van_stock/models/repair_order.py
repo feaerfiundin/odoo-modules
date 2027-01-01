@@ -29,8 +29,9 @@ class RepairOrder(models.Model):
                 # Furgone del tecnico solo se sta dentro l'origine componenti:
                 # altrimenti il vincolo bloccherebbe la riparazione.
                 van = repair.user_id.repair_van_location_id
-                if van and not (repair.location_id
-                                and van._child_of(repair.location_id)):
+                if van and not (
+                    repair.location_id and van._child_of(repair.location_id)
+                ):
                     van = van.browse()
                 repair.van_location_id = van
 
@@ -43,15 +44,19 @@ class RepairOrder(models.Model):
         for repair in self.filtered("van_location_id"):
             if not repair.van_location_id.is_van:
                 raise ValidationError(
-                    _("L'ubicazione %s non è segnata come furgone.",
-                      repair.van_location_id.display_name)
+                    _(
+                        "L'ubicazione %s non è segnata come furgone.",
+                        repair.van_location_id.display_name,
+                    )
                 )
             if not repair.van_location_id._child_of(repair.location_id):
                 raise ValidationError(
-                    _("Il furgone %(van)s deve trovarsi dentro l'ubicazione "
-                      "origine componenti %(loc)s.",
-                      van=repair.van_location_id.display_name,
-                      loc=repair.location_id.display_name)
+                    _(
+                        "Il furgone %(van)s deve trovarsi dentro l'ubicazione "
+                        "origine componenti %(loc)s.",
+                        van=repair.van_location_id.display_name,
+                        loc=repair.location_id.display_name,
+                    )
                 )
 
     def write(self, vals):
@@ -73,15 +78,20 @@ class RepairOrder(models.Model):
         if "location_id" in vals and not {"user_id", "van_location_id"} & set(vals):
             for repair in self:
                 van = old[repair.id]
-                if (van and repair.van_location_id != van
-                        and repair.location_id and van._child_of(repair.location_id)):
+                if (
+                    van
+                    and repair.van_location_id != van
+                    and repair.location_id
+                    and van._child_of(repair.location_id)
+                ):
                     super(RepairOrder, repair).write({"van_location_id": van.id})
 
         # Furgone cambiato su una riparazione confermata: rifà la riserva.
         for repair in self.filtered(lambda r: r.state == "confirmed"):
             if old[repair.id] != repair.van_location_id:
                 moves = repair.move_ids.filtered(
-                    lambda m: m.state in ("confirmed", "partially_available", "assigned")
+                    lambda m: m.state
+                    in ("confirmed", "partially_available", "assigned")
                     and not m.picked
                 )
                 moves._do_unreserve()

@@ -18,8 +18,9 @@ class StockMove(models.Model):
             return []
         return self.env["stock.location"].search([("id", "child_of", vans.ids)]).ids
 
-    def _repair_van_reserve(self, need, location, lot_id, package_id, owner_id,
-                            strict, **ctx):
+    def _repair_van_reserve(
+        self, need, location, lot_id, package_id, owner_id, strict, **ctx
+    ):
         """
         Summary: Un passo del prelievo: riserva fino a `need` da `location` col metodo del
                  core, con il contesto che include o esclude i furgoni
@@ -29,14 +30,25 @@ class StockMove(models.Model):
                     ctx        - chiavi di contesto lette da stock.quant._get_gather_domain
         Return: Tupla (valori delle righe di movimento, quantità riservata)
         """
-        if float_compare(need, 0, precision_rounding=self.product_id.uom_id.rounding) <= 0:
+        if (
+            float_compare(need, 0, precision_rounding=self.product_id.uom_id.rounding)
+            <= 0
+        ):
             return [], 0.0
         move = self.with_context(**ctx) if ctx else self
         return super(StockMove, move)._update_reserved_quantity_vals(
-            need, location, lot_id, package_id, owner_id, strict)
+            need, location, lot_id, package_id, owner_id, strict
+        )
 
-    def _update_reserved_quantity_vals(self, need, location_id, lot_id=None,
-                                       package_id=None, owner_id=None, strict=True):
+    def _update_reserved_quantity_vals(
+        self,
+        need,
+        location_id,
+        lot_id=None,
+        package_id=None,
+        owner_id=None,
+        strict=True,
+    ):
         """
         Summary: Ordine di prelievo quando l'ubicazione origine contiene furgoni.
                  Riparazioni: furgone della riparazione, poi magazzino; mai gli altri
@@ -51,7 +63,8 @@ class StockMove(models.Model):
         van_locs = [] if strict else self._repair_van_location_ids(location_id)
         if not van_locs:
             return super()._update_reserved_quantity_vals(
-                need, location_id, lot_id, package_id, owner_id, strict)
+                need, location_id, lot_id, package_id, owner_id, strict
+            )
 
         # Passi: magazzino senza furgoni, preceduto dal furgone della riparazione oppure
         # seguito dai furgoni per gli altri movimenti
@@ -68,7 +81,8 @@ class StockMove(models.Model):
         vals_list, taken = [], 0.0
         for location, ctx in steps:
             more_vals, more_taken = self._repair_van_reserve(
-                need - taken, location, *args, **ctx)
+                need - taken, location, *args, **ctx
+            )
             vals_list += more_vals
             taken += more_taken
         return vals_list, taken
