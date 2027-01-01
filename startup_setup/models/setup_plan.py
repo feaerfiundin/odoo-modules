@@ -69,8 +69,8 @@ class StartupSetupPlan(models.Model):
 
     def action_install_batch(self):
         """
-        Summary: Install the next modules to install together (batch_size of them); raise
-                 UserError when batch_size is below 1 or none is left
+        Summary: Install the next modules to install together (batch_size of them);
+                 raise UserError when batch_size is below 1 or none is left
         Return: Action of the install
         """
         self.ensure_one()

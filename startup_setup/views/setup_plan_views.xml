@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="view_startup_setup_plan_form" model="ir.ui.view">
         <field name="name">startup.setup.plan.form</field>
@@ -30,9 +30,9 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button
+                            class="oe_stat_button"
                             name="action_open_pending"
                             type="object"
-                            class="oe_stat_button"
                             icon="fa-download"
                         >
                             <field
@@ -42,9 +42,9 @@
                             />
                         </button>
                         <button
+                            class="oe_stat_button"
                             name="action_open_configure"
                             type="object"
-                            class="oe_stat_button"
                             icon="fa-sliders"
                         >
                             <field
@@ -54,17 +54,17 @@
                             />
                         </button>
                         <button
+                            class="oe_stat_button"
                             name="action_open_done"
                             type="object"
-                            class="oe_stat_button"
                             icon="fa-check"
                         >
                             <field name="count_done" widget="statinfo" string="Done" />
                         </button>
                         <button
+                            class="oe_stat_button"
                             name="action_open_problem"
                             type="object"
-                            class="oe_stat_button"
                             icon="fa-exclamation-triangle"
                         >
                             <field

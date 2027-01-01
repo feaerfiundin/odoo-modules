@@ -1,6 +1,7 @@
 {
     "name": "Startup Setup",
-    "summary": "Install the modules of a module list one at a time and configure each of them",
+    "summary": "Install the modules of a module list one at a time and configure "
+    "each of them",
     "version": "18.0.1.0.0",
     "category": "Administration",
     "author": "feaerfiundin",

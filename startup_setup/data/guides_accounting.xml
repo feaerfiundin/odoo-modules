@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!-- Guide di configurazione: una per compito, in italiano. -->
 <odoo>
     <record id="guide_account_localization" model="startup.setup.guide">
         <field name="module_name">account</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">settings</field>
         <field name="name">Localizzazione fiscale</field>
         <field name="body" type="html">
@@ -15,7 +15,7 @@
     </record>
     <record id="guide_account_taxes" model="startup.setup.guide">
         <field name="module_name">account</field>
-        <field name="sequence">20</field>
+        <field name="sequence" eval="20" />
         <field name="target_type">menu</field>
         <field name="target_ref">account.menu_action_tax_form</field>
         <field name="name">Imposte</field>
@@ -28,7 +28,7 @@
     </record>
     <record id="guide_account_journals" model="startup.setup.guide">
         <field name="module_name">account</field>
-        <field name="sequence">30</field>
+        <field name="sequence" eval="30" />
         <field name="target_type">menu</field>
         <field name="target_ref">account.menu_action_account_journal_form</field>
         <field name="name">Registri e conti bancari</field>
@@ -41,7 +41,7 @@
     </record>
     <record id="guide_account_payment_terms" model="startup.setup.guide">
         <field name="module_name">account</field>
-        <field name="sequence">40</field>
+        <field name="sequence" eval="40" />
         <field name="target_type">menu</field>
         <field name="target_ref">account.menu_action_payment_term_form</field>
         <field name="name">Termini di pagamento</field>
@@ -54,7 +54,7 @@
     </record>
     <record id="guide_account_fiscal_positions" model="startup.setup.guide">
         <field name="module_name">account</field>
-        <field name="sequence">50</field>
+        <field name="sequence" eval="50" />
         <field name="target_type">menu</field>
         <field
             name="target_ref"
@@ -69,7 +69,7 @@
     </record>
     <record id="guide_account_fiscal_year" model="startup.setup.guide">
         <field name="module_name">account</field>
-        <field name="sequence">60</field>
+        <field name="sequence" eval="60" />
         <field name="target_type">settings</field>
         <field name="name">Esercizio e date di blocco</field>
         <field name="body" type="html">
@@ -81,7 +81,7 @@
     </record>
     <record id="guide_account_asset_profiles" model="startup.setup.guide">
         <field name="module_name">account_asset_management</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field
             name="target_ref"
@@ -96,7 +96,7 @@
     </record>
     <record id="guide_currency_rate_providers" model="startup.setup.guide">
         <field name="module_name">currency_rate_update</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field
             name="target_ref"
@@ -111,7 +111,7 @@
     </record>
     <record id="guide_date_range_types" model="startup.setup.guide">
         <field name="module_name">date_range</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field name="target_ref">date_range.menu_date_range_type_action</field>
         <field name="name">Tipi di intervallo di date</field>
@@ -124,7 +124,7 @@
     </record>
     <record id="guide_mis_templates" model="startup.setup.guide">
         <field name="module_name">mis_builder</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field name="target_ref">mis_builder.mis_report_view_menu</field>
         <field name="name">Modelli di report MIS</field>

@@ -33,7 +33,10 @@ class StartupSetupGuide(models.Model):
     )
     target_ref = fields.Char(
         "Target XML ID",
-        help="External ID of the menu or action to open, e.g. stock.menu_action_warehouse_form.",
+        help=(
+            "External ID of the menu or action to open, e.g. "
+            "stock.menu_action_warehouse_form."
+        ),
     )
 
     @api.constrains("target_type", "target_ref")
@@ -53,9 +56,9 @@ class StartupSetupGuide(models.Model):
 
     def _target_action(self, step):
         """
-        Summary: Action that opens the target of this guide for a step: the settings, the
-                 action of a menu, or an action. Raise UserError when the target is not
-                 installed yet, is of the wrong kind or the menu opens nothing
+        Summary: Action that opens the target of this guide for a step: the settings,
+                 the action of a menu, or an action. Raise UserError when the target is
+                 not installed yet, is of the wrong kind or the menu opens nothing
         Parameters: step - startup.setup.step
         Return: Dict of the action, False for guides without a target
         """
@@ -68,7 +71,8 @@ class StartupSetupGuide(models.Model):
         if not record:
             raise UserError(
                 _(
-                    "%(ref)s is not available: the module that provides it is not installed yet.",
+                    "%(ref)s is not available: the module that provides it is not "
+                    "installed yet.",
                     ref=self.target_ref,
                 )
             )

@@ -33,10 +33,10 @@ class StartupSetupImport(models.TransientModel):
 
     def _resolve(self, listed):
         """
-        Summary: Install order of the listed modules and their dependencies: depth first, in
-                 list order, every module after its dependencies. A listed module keeps its
-                 own area; a dependency takes the area of the first listed module that
-                 needs it
+        Summary: Install order of the listed modules and their dependencies: depth
+                 first, in list order, every module after its dependencies. A listed
+                 module keeps its own area; a dependency takes the area of the first
+                 listed module that needs it
         Parameters: listed - list of (name, area) from the file
         Return: Tuple (order, area, required_by, modules): names in install order, dict
                 name -> area, dict name -> set of listed modules needing it, dict
@@ -48,8 +48,8 @@ class StartupSetupImport(models.TransientModel):
 
         def visit(name, root, root_area):
             """
-            Summary: Visit a module after its dependencies (cycles are skipped: the step state
-                     reports them)
+            Summary: Visit a module after its dependencies (cycles are skipped: the step
+                     state reports them)
             Parameters: name      - module to visit
                         root      - listed module the visit started from
                         root_area - area of that listed module
@@ -77,9 +77,9 @@ class StartupSetupImport(models.TransientModel):
 
     def action_import(self):
         """
-        Summary: Create a plan from the file: the module list of Odoo is updated, then one
-                 step per module in install order, with the guide tasks. Raise UserError
-                 when the file lists no module
+        Summary: Create a plan from the file: the module list of Odoo is updated, then
+                 one step per module in install order, with the guide tasks. Raise
+                 UserError when the file lists no module
         Return: Dict of the form action of the plan
         """
         self.ensure_one()
@@ -92,7 +92,7 @@ class StartupSetupImport(models.TransientModel):
         plan = self.env["startup.setup.plan"].create(
             {
                 "name": self.name
-                or "%s %s" % (self.filename or "modules.txt", fields.Date.today()),
+                or f"{self.filename or 'modules.txt'} {fields.Date.today()}",
                 "filename": self.filename,
                 "import_errors": "\n".join("%d: %s" % e for e in errors) or False,
                 "step_ids": [

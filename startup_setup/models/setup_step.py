@@ -156,7 +156,8 @@ class StartupSetupStep(models.Model):
             if not module or module.state == "uninstallable":
                 step.state = "missing"
                 step.problem = _(
-                    "Module not found in the addons path, or not installable for this version."
+                    "Module not found in the addons path, or not installable for this "
+                    "version."
                 )
             elif module.state in INSTALLED:
                 step.state = (
@@ -176,7 +177,7 @@ class StartupSetupStep(models.Model):
         """
         if operator not in ("=", "!=", "in", "not in"):
             raise UserError(_("Unsupported search on the state of a setup step."))
-        values = set(value) if isinstance(value, (list, tuple, set)) else {value}
+        values = set(value) if isinstance(value, list | tuple | set) else {value}
         ids = self.search([]).filtered(lambda s: s.state in values).ids
         return [("id", "in" if operator in ("=", "in") else "not in", ids)]
 
@@ -251,11 +252,10 @@ class StartupSetupStep(models.Model):
         guides = self.env["startup.setup.guide"].search(
             [("module_name", "in", self.mapped("module_name"))]
         )
+        by_module = guides.grouped("module_name")
         for step in self:
             have = step.check_ids.guide_id
-            missing = (
-                guides.filtered(lambda g: g.module_name == step.module_name) - have
-            )
+            missing = by_module.get(step.module_name, guides.browse()) - have
             if missing:
                 step.check_ids = [
                     fields.Command.create({"guide_id": g.id}) for g in missing
@@ -274,9 +274,9 @@ class StartupSetupStep(models.Model):
     def action_install(self):
         """
         Summary: Install this step's module alone. Its dependencies must already be
-                 installed: install the earlier steps first (raise UserError otherwise, or
-                 when the step is not waiting to be installed). Afterwards the interface
-                 reloads on this step, to configure it
+                 installed: install the earlier steps first (raise UserError otherwise,
+                 or when the step is not waiting to be installed). Afterwards the
+                 interface reloads on this step, to configure it
         Return: Action of the install
         """
         self.ensure_one()
@@ -312,10 +312,11 @@ class StartupSetupStep(models.Model):
 
     def _install(self, focus):
         """
-        Summary: Install the modules of these steps in one operation. On failure the error
-                 is saved on the steps and raised as UserError; on success the steps
-                 installed by this operation get their date and guide tasks
-        Parameters: focus - what the interface opens afterwards: "step:<id>" or "plan:<id>"
+        Summary: Install the modules of these steps in one operation. On failure the
+                 error is saved on the steps and raised as UserError; on success the
+                 steps installed by this operation get their date and guide tasks
+        Parameters: focus - what the interface opens afterwards: "step:<id>" or
+                            "plan:<id>"
         Return: The action that reloads the interface (or a module's setup wizard)
         """
         ids, names, dbname = (
@@ -333,7 +334,8 @@ class StartupSetupStep(models.Model):
         _logger.info("startup_setup: installing %s", ", ".join(names))
         try:
             result = self.module_id.button_immediate_install()
-        except Exception as error:  # noqa: BLE001 - shown to the user and saved on the steps
+        # Whatever the installation raises is shown to the user and saved on the steps
+        except Exception as error:  # noqa: BLE001
             _logger.exception("startup_setup: installing %s failed", ", ".join(names))
             record_error(dbname, ids, str(error))
             raise UserError(
@@ -358,7 +360,8 @@ class StartupSetupStep(models.Model):
         installed._sync_checks()
         self.env["ir.config_parameter"].sudo().set_param(FOCUS_PARAM, focus)
         if result and result.get("type") == "ir.actions.act_window":
-            return result  # a configuration wizard of a module (ir.actions.todo): show it first
+            # A configuration wizard of a module (ir.actions.todo): show it first
+            return result
         action = self.env.ref("startup_setup.action_startup_setup_current")
         return {
             "type": "ir.actions.client",

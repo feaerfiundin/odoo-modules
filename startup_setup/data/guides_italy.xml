@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!-- Guide di configurazione: una per compito, in italiano. -->
 <odoo>
     <record id="guide_l10n_it_edi_company" model="startup.setup.guide">
         <field name="module_name">l10n_it_edi</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field name="target_ref">base.menu_action_res_company_form</field>
         <field name="name">Dati fiscali per la fattura elettronica</field>
@@ -16,7 +16,7 @@
     </record>
     <record id="guide_l10n_it_edi_settings" model="startup.setup.guide">
         <field name="module_name">l10n_it_edi</field>
-        <field name="sequence">20</field>
+        <field name="sequence" eval="20" />
         <field name="target_type">settings</field>
         <field name="name">Canale con lo SdI</field>
         <field name="body" type="html">
@@ -28,7 +28,7 @@
     </record>
     <record id="guide_l10n_it_edi_sdi_channel" model="startup.setup.guide">
         <field name="module_name">l10n_it_edi_sdi</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">none</field>
         <field name="name">Invio tramite SdI</field>
         <field name="body" type="html">
@@ -40,7 +40,7 @@
     </record>
     <record id="guide_l10n_it_vat_registries" model="startup.setup.guide">
         <field name="module_name">l10n_it_vat_registries</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field
             name="target_ref"
@@ -55,7 +55,7 @@
     </record>
     <record id="guide_l10n_it_vat_settlement" model="startup.setup.guide">
         <field name="module_name">l10n_it_account_vat_period_end_settlement</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field
             name="target_ref"
@@ -70,7 +70,7 @@
     </record>
     <record id="guide_l10n_it_riba_config" model="startup.setup.guide">
         <field name="module_name">l10n_it_riba_oca</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field name="target_ref">l10n_it_riba_oca.menu_riba_configuration</field>
         <field name="name">Configurazione RiBa</field>
@@ -83,7 +83,7 @@
     </record>
     <record id="guide_l10n_it_ddt_types" model="startup.setup.guide">
         <field name="module_name">l10n_it_delivery_note</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field
             name="target_ref"
@@ -98,7 +98,7 @@
     </record>
     <record id="guide_l10n_it_ddt_data" model="startup.setup.guide">
         <field name="module_name">l10n_it_delivery_note</field>
-        <field name="sequence">20</field>
+        <field name="sequence" eval="20" />
         <field name="target_type">menu</field>
         <field
             name="target_ref"
@@ -113,7 +113,7 @@
     </record>
     <record id="guide_l10n_it_ddt_settings" model="startup.setup.guide">
         <field name="module_name">l10n_it_delivery_note</field>
-        <field name="sequence">30</field>
+        <field name="sequence" eval="30" />
         <field name="target_type">settings</field>
         <field name="name">Impostazioni DDT</field>
         <field name="body" type="html">

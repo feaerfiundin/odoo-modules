@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!-- Guide di configurazione: una per compito, in italiano. -->
 <odoo>
     <record id="guide_stock_warehouses" model="startup.setup.guide">
         <field name="module_name">stock</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field name="target_ref">stock.menu_action_warehouse_form</field>
         <field name="name">Magazzini</field>
@@ -16,7 +16,7 @@
     </record>
     <record id="guide_stock_settings" model="startup.setup.guide">
         <field name="module_name">stock</field>
-        <field name="sequence">20</field>
+        <field name="sequence" eval="20" />
         <field name="target_type">settings</field>
         <field name="name">Funzioni di magazzino</field>
         <field name="body" type="html">
@@ -28,7 +28,7 @@
     </record>
     <record id="guide_stock_locations" model="startup.setup.guide">
         <field name="module_name">stock</field>
-        <field name="sequence">30</field>
+        <field name="sequence" eval="30" />
         <field name="target_type">menu</field>
         <field name="target_ref">stock.menu_action_location_form</field>
         <field name="name">Ubicazioni</field>
@@ -41,7 +41,7 @@
     </record>
     <record id="guide_stock_operation_types" model="startup.setup.guide">
         <field name="module_name">stock</field>
-        <field name="sequence">40</field>
+        <field name="sequence" eval="40" />
         <field name="target_type">menu</field>
         <field name="target_ref">stock.menu_pickingtype</field>
         <field name="name">Tipi di operazione</field>
@@ -54,7 +54,7 @@
     </record>
     <record id="guide_stock_categories" model="startup.setup.guide">
         <field name="module_name">stock</field>
-        <field name="sequence">50</field>
+        <field name="sequence" eval="50" />
         <field name="target_type">menu</field>
         <field name="target_ref">stock.menu_product_category_config_stock</field>
         <field name="name">Categorie di prodotto</field>
@@ -67,7 +67,7 @@
     </record>
     <record id="guide_stock_no_negative" model="startup.setup.guide">
         <field name="module_name">stock_no_negative</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field name="target_ref">stock.menu_product_category_config_stock</field>
         <field name="name">Giacenze negative</field>
@@ -80,7 +80,7 @@
     </record>
     <record id="guide_stock_inventory_adjustments" model="startup.setup.guide">
         <field name="module_name">stock_inventory</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">menu</field>
         <field name="target_ref">stock_inventory.menu_action_inventory_tree</field>
         <field name="name">Rettifiche di inventario</field>
@@ -93,7 +93,7 @@
     </record>
     <record id="guide_sale_settings" model="startup.setup.guide">
         <field name="module_name">sale_management</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">settings</field>
         <field name="name">Funzioni di vendita</field>
         <field name="body" type="html">
@@ -105,7 +105,7 @@
     </record>
     <record id="guide_sale_templates" model="startup.setup.guide">
         <field name="module_name">sale_management</field>
-        <field name="sequence">20</field>
+        <field name="sequence" eval="20" />
         <field name="target_type">menu</field>
         <field name="target_ref">sale_management.sale_order_template_menu</field>
         <field name="name">Modelli di preventivo</field>
@@ -118,7 +118,7 @@
     </record>
     <record id="guide_purchase_settings" model="startup.setup.guide">
         <field name="module_name">purchase</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">settings</field>
         <field name="name">Funzioni di acquisto</field>
         <field name="body" type="html">
@@ -130,7 +130,7 @@
     </record>
     <record id="guide_purchase_request_settings" model="startup.setup.guide">
         <field name="module_name">purchase_request</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="target_type">none</field>
         <field name="name">Richieste di acquisto</field>
         <field name="body" type="html">

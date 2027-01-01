@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="view_startup_setup_import_form" model="ir.ui.view">
         <field name="name">startup.setup.import.form</field>
@@ -17,10 +17,10 @@
                 </group>
                 <footer>
                     <button
+                        class="btn-primary"
                         name="action_import"
                         type="object"
                         string="Create plan"
-                        class="btn-primary"
                     />
                     <button special="cancel" string="Cancel" />
                 </footer>
