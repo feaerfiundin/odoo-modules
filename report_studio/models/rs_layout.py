@@ -71,8 +71,8 @@ class RsReport(models.Model):
     @api.model
     def _default_layout_definition(self):
         """
-        Summary: Definition of a new document layout: logo, header and company details on
-                 top, the document, separator, footer and page number at the bottom
+        Summary: Definition of a new document layout: logo, header and company details
+                 on top, the document, separator, footer and page number at the bottom
         Return: Dict
         """
         return {
@@ -131,10 +131,11 @@ class RsReport(models.Model):
     def _sync_template_view(self):
         """
         Summary: Stable QWeb template of each document layout compiled from its active
-                 version, then its offer in Configure Document Layout; raise UserError for a
-                 layout that does not compile
+                 version, then its offer in Configure Document Layout; raise UserError
+                 for a layout that does not compile
+        Return: The result of the inherited method
         """
-        super()._sync_template_view()
+        res = super()._sync_template_view()
         for layout in self.sudo().filtered(lambda r: r.report_kind == "layout"):
             key = LAYOUT_KEY % layout.id
             try:
@@ -150,7 +151,7 @@ class RsReport(models.Model):
                         "Invalid document layout: %s", exc.translate(layout._gettext)
                     )
                 ) from exc
-            values = {"arch": arch, "name": "Report Studio layout - %s" % layout.name}
+            values = {"arch": arch, "name": f"Report Studio layout - {layout.name}"}
             if layout.template_view_id:
                 layout.template_view_id.write(values)
             else:
@@ -158,6 +159,7 @@ class RsReport(models.Model):
                     dict(values, type="qweb", key=key)
                 )
         self._sync_report_layout()
+        return res
 
     def _check_layout_unused(self):
         """
@@ -168,7 +170,8 @@ class RsReport(models.Model):
             if companies:
                 raise UserError(
                     self.env._(
-                        "The document layout %(name)s is used by %(companies)s: choose another "
+                        "The document layout %(name)s is used by %(companies)s: choose "
+                        "another "
                         "layout in Configure Document Layout first.",
                         name=layout.name,
                         companies=", ".join(companies.mapped("name")),

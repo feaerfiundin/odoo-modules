@@ -1,12 +1,11 @@
-/** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import {registry} from "@web/core/registry";
-import {listView} from "@web/views/list/list_view";
 import {ListController} from "@web/views/list/list_controller";
+import {_t} from "@web/core/l10n/translation";
+import {listView} from "@web/views/list/list_view";
+import {registry} from "@web/core/registry";
 import {useRef} from "@odoo/owl";
 import {useService} from "@web/core/utils/hooks";
-import {_t} from "@web/core/l10n/translation";
 
 // Saved Layouts list: the standard list (New and a click on a row open the
 // report page), plus the Import button for Report Studio JSON files.

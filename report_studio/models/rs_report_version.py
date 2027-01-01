@@ -95,8 +95,8 @@ class RsReportVersion(models.Model):
     def write(self, vals):
         """
         Summary: Write; the content of a version cannot be changed, only its comment.
-                 Raise UserError otherwise (no exception through the context: the context
-                 also comes from RPC clients)
+                 Raise UserError otherwise (no exception through the context: the
+                 context also comes from RPC clients)
         Parameters: vals - values to write
         Return: The result of the core method
         """

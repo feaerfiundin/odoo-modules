@@ -62,8 +62,8 @@ class ResUsers(models.Model):
 
     def _inverse_report_studio_role(self):
         """
-        Summary: Set the role: remove every Report Studio group, then add only the group of
-                 the chosen role (the lower roles come from implied_ids)
+        Summary: Set the role: remove every Report Studio group, then add only the group
+                 of the chosen role (the lower roles come from implied_ids)
         """
         roles = self._rs_role_groups()
         rs_group_ids = {group.id for group in roles.values()}

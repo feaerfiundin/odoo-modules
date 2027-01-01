@@ -1,12 +1,11 @@
-/** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import {Component, useState, onWillStart} from "@odoo/owl";
-import {Dialog} from "@web/core/dialog/dialog";
+import {Component, onWillStart, useState} from "@odoo/owl";
+import {deserializeDateTime, formatDateTime} from "@web/core/l10n/dates";
 import {ConfirmationDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
-import {useService} from "@web/core/utils/hooks";
-import {formatDateTime, deserializeDateTime} from "@web/core/l10n/dates";
+import {Dialog} from "@web/core/dialog/dialog";
 import {_t} from "@web/core/l10n/translation";
+import {useService} from "@web/core/utils/hooks";
 
 /*
  * Summary: Readable message from an Odoo RPC error

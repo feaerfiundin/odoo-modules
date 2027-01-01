@@ -1,10 +1,9 @@
-/** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import {Component, useState} from "@odoo/owl";
+import {CompanyColorInput} from "./company_color.esm";
 import {Dialog} from "@web/core/dialog/dialog";
 import {_t} from "@web/core/l10n/translation";
-import {CompanyColorInput} from "./company_color";
 
 const BORDER_STYLES = ["solid", "double", "dashed", "dotted"];
 const PRESETS = ["all", "none", "outer", "horizontal", "vertical", "header"];

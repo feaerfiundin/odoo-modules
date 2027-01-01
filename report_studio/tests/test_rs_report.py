@@ -43,11 +43,13 @@ class TestRsReport(TransactionCase):
         """
         page = (
             '<div class="article"><div class="page">'
-            '<div class="o_rs_page_header" data-rs-height="10">HEAD%(n)s</div><p>BODY%(n)s</p>'
-            '<div class="o_rs_page_footer" data-rs-height="5">FOOT%(n)s</div></div></div>'
+            '<div class="o_rs_page_header" '
+            'data-rs-height="10">HEAD%(n)s</div><p>BODY%(n)s</p>'
+            '<div class="o_rs_page_footer" '
+            'data-rs-height="5">FOOT%(n)s</div></div></div>'
         )
-        html = "<html><body><main>%s</main></body></html>" % "".join(
-            page % {"n": n} for n in (1, 2, 3)
+        html = "<html><body><main>{}</main></body></html>".format(
+            "".join(page % {"n": n} for n in (1, 2, 3))
         )
         bodies, _ids, header, footer, args = self.env[
             "ir.actions.report"
@@ -57,9 +59,7 @@ class TestRsReport(TransactionCase):
             (header, "header", "HEAD"),
             (footer, "footer", "FOOT"),
         ):
-            nodes = lxml.html.fromstring(str(content)).xpath(
-                "//div[@class='%s']" % klass
-            )
+            nodes = lxml.html.fromstring(str(content)).xpath(f"//div[@class='{klass}']")
             self.assertEqual(
                 [n.text_content().strip() for n in nodes],
                 [text + str(i) for i in (1, 2, 3)],
@@ -190,7 +190,7 @@ class TestRsReport(TransactionCase):
             block.action_add_print_menu()
         self.assertNotIn(block, Report.search([("report_kind", "=", "report")]))
         self.assertNotIn(
-            "report:%s" % block.id, [i["key"] for i in Report.get_source_catalog()]
+            f"report:{block.id}", [i["key"] for i in Report.get_source_catalog()]
         )
         # versions as the reports; the active one is inserted
         block.action_save_version(
@@ -426,7 +426,7 @@ class TestRsReport(TransactionCase):
         inactive.enabled = False
         archived = self.report.copy({"name": "Archived"})
         archived.action_archive()
-        Report = self.env["rs.report"].with_context(context)
+        Report = self.env["rs.report"].with_context(**context)
         domain = safe_eval(action.domain)  # only reports, not blocks or templates
         self.assertEqual(domain, [("report_kind", "=", "report")])
         everything = Report.search(domain)
@@ -1101,7 +1101,7 @@ class TestRsReport(TransactionCase):
         self.assertIn('"content": "Tab"', report.definition_json)
         self.assertIn("\n  ", report.definition_json)  # indented
         self.assertIn(
-            't-name="report_studio.rs_report_%s_v3"' % report.id, report.qweb_xml
+            f't-name="report_studio.rs_report_{report.id}_v3"', report.qweb_xml
         )
         # language settings from the page: a new version
         count = report.version_count
@@ -1413,7 +1413,7 @@ class TestRsReport(TransactionCase):
         )
         self.assertFalse(layout.action_id)
         self.assertEqual(
-            layout.template_view_id.key, "report_studio.rs_layout_%s" % layout.id
+            layout.template_view_id.key, f"report_studio.rs_layout_{layout.id}"
         )
         self.assertEqual(layout.report_layout_id.view_id, layout.template_view_id)
         self.assertIn("RS HEADER", layout.template_view_id.arch_db)
@@ -1686,7 +1686,7 @@ class TestRsReport(TransactionCase):
         }
         self.report._create_version(json.dumps(definition))
         new_id = self.env["rs.report"].create_from_source(
-            "Copy", "report:%s" % self.report.id
+            "Copy", f"report:{self.report.id}"
         )
         copy = self.env["rs.report"].browse(new_id)
         self.assertEqual(copy.model_name, "sale.order")
@@ -1699,7 +1699,7 @@ class TestRsReport(TransactionCase):
         """
         action = self.env.ref("sale.action_report_saleorder")
         new_id = self.env["rs.report"].create_from_source(
-            "Order", "action:%s" % action.id
+            "Order", f"action:{action.id}"
         )
         copy = self.env["rs.report"].browse(new_id)
         self.assertEqual(copy.report_mode, "qweb")

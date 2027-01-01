@@ -532,7 +532,8 @@ class TestCompiler(unittest.TestCase):
             ]
         )
         self.assertIn(
-            '<span class="o_rs_label" style="font-weight: bold">Delivery &lt;no&gt;:</span>&#160;'
+            '<span class="o_rs_label" style="font-weight: bold">Delivery '
+            "&lt;no&gt;:</span>&#160;"
             '<span t-field="o.name" style="font-size: 10pt"/>',
             xml,
         )
@@ -672,7 +673,8 @@ class TestCompiler(unittest.TestCase):
         self.assertIn('<div style="padding: 5mm 0mm 0mm 0mm">', xml)
         self.assertEqual(xml.count("<td "), 3)
         self.assertIn(
-            "width: 33.33%; vertical-align: top; padding: 0mm 3mm 0mm 3mm; border-left: 1px solid #333",
+            "width: 33.33%; vertical-align: top; padding: 0mm 3mm 0mm 3mm; "
+            "border-left: 1px solid #333",
             xml,
         )
         self.assertNotIn(
@@ -717,7 +719,8 @@ class TestCompiler(unittest.TestCase):
         arch = self._annotated([{"type": "section", "children": [self._cols(2)]}])
         self.assertIn('data-rs-path="0.0" data-rs-type="columns"', arch)
         self.assertIn(
-            'class="o_rs_cv_block o_rs_cv_column" data-rs-path="0.0.1" data-rs-type="column"',
+            'class="o_rs_cv_block o_rs_cv_column" data-rs-path="0.0.1" '
+            'data-rs-type="column"',
             arch,
         )
         self.assertIn('data-rs-path="0.0.1.0" data-rs-type="text"', arch)
@@ -861,7 +864,8 @@ class TestCompiler(unittest.TestCase):
             '<div style="text-align: right">\n<div class="o_rs_section_title" '
             'style="background-color: #E9ECEF; color: #000000; padding: 1mm 2mm; '
             'text-align: center; font-weight: bold">'
-            '<t t-if="rs_lang == \'it_IT\'">Cliente</t><t t-else="">Customer</t></div>\n'
+            "<t t-if=\"rs_lang == 'it_IT'\">Cliente</t><t "
+            't-else="">Customer</t></div>\n'
             '<div style="padding: 0mm 0mm 0mm 5mm">\n<p>x</p>\n</div>\n</div>',
             xml,
         )
@@ -884,7 +888,8 @@ class TestCompiler(unittest.TestCase):
             ]
         )
         self.assertIn(
-            '<div style="border-top: 3px double #333333; border-bottom: 3px double #333333">',
+            '<div style="border-top: 3px double #333333; border-bottom: 3px double '
+            '#333333">',
             xml,
         )
         xml = compile_(
@@ -1008,7 +1013,8 @@ class TestCompiler(unittest.TestCase):
             ]
         )
         self.assertIn(
-            "width: 80mm; box-sizing: border-box; margin-left: auto; margin-right: auto",
+            "width: 80mm; box-sizing: border-box; margin-left: auto; margin-right: "
+            "auto",
             xml,
         )
         self.assertNotIn(
@@ -1040,11 +1046,13 @@ class TestCompiler(unittest.TestCase):
             ]
         )
         self.assertIn(
-            '<div style="display: table; width: 100%; height: 40mm; border-collapse: collapse">',
+            '<div style="display: table; width: 100%; height: 40mm; border-collapse: '
+            'collapse">',
             xml,
         )
         self.assertIn(
-            '<div style="display: table-cell; vertical-align: middle; padding: 0mm 0mm 0mm 2mm">',
+            '<div style="display: table-cell; vertical-align: middle; padding: 0mm '
+            '0mm 0mm 2mm">',
             xml,
         )
         self.assertIn('<div class="o_rs_section_title"', xml)
@@ -1079,7 +1087,8 @@ class TestCompiler(unittest.TestCase):
             [{"type": "section", "position": "header", "height": 25, "children": []}]
         )
         self.assertIn(
-            '<div class="o_rs_cv_repeat">Repeated at the top of every page (25 mm)</div>',
+            '<div class="o_rs_cv_repeat">Repeated at the top of every page (25 '
+            "mm)</div>",
             arch,
         )
 
@@ -1138,11 +1147,13 @@ class TestCompiler(unittest.TestCase):
         grid["rows"][1] = {"height": 12}
         xml = compile_([grid])
         self.assertIn(
-            '<table class="o_rs_grid" style="width: 100%; table-layout: fixed; border-collapse: collapse; border: 0">',
+            '<table class="o_rs_grid" style="width: 100%; table-layout: fixed; '
+            'border-collapse: collapse; border: 0">',
             xml,
         )
         self.assertIn(
-            '<colgroup><col style="width: 33%"/><col style="width: 33%"/><col style="width: 33%"/></colgroup>',
+            '<colgroup><col style="width: 33%"/><col style="width: 33%"/><col '
+            'style="width: 33%"/></colgroup>',
             xml,
         )
         self.assertIn(
@@ -1164,11 +1175,11 @@ class TestCompiler(unittest.TestCase):
         line = "2px solid #333333"
         tds = xml.split("<td")[1:]
         self.assertIn(
-            "border-top: %s; border-left: %s" % (line, line), tds[0]
+            f"border-top: {line}; border-left: {line}", tds[0]
         )  # top left: outer sides
         self.assertNotIn("border-right", tds[0])
         self.assertIn(
-            "border-bottom: %s; vertical-align" % line, tds[3]
+            f"border-bottom: {line}; vertical-align", tds[3]
         )  # own sides: only bottom
         self.assertNotIn("border-right", tds[3])
 
@@ -1312,11 +1323,13 @@ class TestCompiler(unittest.TestCase):
             ]
         )
         self.assertIn(
-            '<th style="background-color: #000080; color: #ffffff; height: 8mm">Description</th>',
+            '<th style="background-color: #000080; color: #ffffff; height: '
+            '8mm">Description</th>',
             xml,
         )
         self.assertIn(
-            '<td style="height: 6mm; vertical-align: middle; background-color: #ffffff">'
+            '<td style="height: 6mm; vertical-align: middle; background-color: '
+            '#ffffff">'
             '<span t-field="line_1.name"/></td>',
             xml,
         )
@@ -1336,7 +1349,8 @@ class TestCompiler(unittest.TestCase):
         )
         # the column background wins
         self.assertIn(
-            '<td style="background-color: #ffff00"><span t-field="line_1.product_uom_qty"/></td>',
+            '<td style="background-color: #ffff00"><span '
+            't-field="line_1.product_uom_qty"/></td>',
             xml,
         )
         etree_ok(xml)
@@ -1347,19 +1361,17 @@ class TestCompiler(unittest.TestCase):
         """
         line = "1px solid #333333"
         cases = {
-            "all": ('<th style="border: %s">' % line, '<td style="border: %s">' % line),
+            "all": (f'<th style="border: {line}">', f'<td style="border: {line}">'),
             "horizontal": (
-                '<th style="border: 0; border-top: %s; border-bottom: %s">'
-                % (line, line),
+                f'<th style="border: 0; border-top: {line}; border-bottom: {line}">',
                 None,
             ),
             "vertical": (
-                '<th style="border: 0; border-left: %s; border-right: %s">'
-                % (line, line),
+                f'<th style="border: 0; border-left: {line}; border-right: {line}">',
                 None,
             ),
             "header": (
-                '<th style="border: 0; border-bottom: %s">' % line,
+                f'<th style="border: 0; border-bottom: {line}">',
                 '<td style="border: 0">',
             ),
             "none": ('<th style="border: 0">', '<td style="border: 0">'),
@@ -1467,7 +1479,8 @@ class TestCompiler(unittest.TestCase):
             '<t t-if="rs_lang == \'it_IT\'">Ordine</t><t t-else="">Order</t>', xml
         )
         self.assertIn(
-            "<t t-if=\"rs_lang == 'de_DE'\">Menge</t><t t-elif=\"rs_lang == 'it_IT'\">Qty</t>"
+            '<t t-if="rs_lang == \'de_DE\'">Menge</t><t t-elif="rs_lang == '
+            "'it_IT'\">Qty</t>"
             '<t t-else="">Qty</t>',
             xml,
         )
@@ -1511,8 +1524,8 @@ class TestCompiler(unittest.TestCase):
         self.assertEqual([k for k, _a in templates], [KEY, KEY + "_document"])
         main, document = templates[0][1], templates[1][1]
         self.assertIn('<t t-set="rs_lang" t-value="o.partner_id.lang or lang"/>', main)
-        self.assertIn('<t t-call="%s_document" t-lang="rs_lang"/>' % KEY, main)
-        self.assertIn('<t t-name="%s_document">' % KEY, document)
+        self.assertIn(f'<t t-call="{KEY}_document" t-lang="rs_lang"/>', main)
+        self.assertIn(f'<t t-name="{KEY}_document">', document)
         self.assertIn('<span t-field="o.name"/>', document)
         self.assertNotIn("t-field", main)
         # disabled, or editor view: a single template
@@ -1566,7 +1579,8 @@ class TestCompiler(unittest.TestCase):
             '<div style="text-align: right"><span t-field="o.name"/></div>', xml
         )
         self.assertIn(
-            '<div style="text-align: center"><span><span class="o_rs_label">Order no.</span>',
+            '<div style="text-align: center"><span><span class="o_rs_label">Order '
+            "no.</span>",
             xml,
         )
         with self.assertRaises(compiler.CompileError):
@@ -1593,7 +1607,9 @@ class TestCompiler(unittest.TestCase):
         italian = {
             "Invalid field path: %r": "Percorso di campo non valido: %r",
             "Empty column": "Colonna vuota",
-            "%(what)s is not valid: %(value)r (%(low)g to %(high)g)": "%(what)s non valido: %(value)r (da %(low)g a %(high)g)",
+            "%(what)s is not valid: %(value)r (%(low)g to %(high)g)": (
+                "%(what)s non valido: %(value)r (da %(low)g a %(high)g)"
+            ),
             "Spacer height (mm)": "Altezza dello spaziatore (mm)",
         }
         gettext = lambda text: italian.get(text, text)  # noqa: E731
@@ -1680,7 +1696,8 @@ class TemplateRefTest(unittest.TestCase):
         """
         Summary: Compile blocks on sale.order with the test resolver
         Parameters: children - blocks of the page
-                    others   - layout, annotate or templates, depending on the test class
+                    others   - layout, annotate or templates, depending on the test
+                               class
         Return: String with the templates
         """
         return compiler.compile_definition(
@@ -1706,7 +1723,8 @@ class TemplateRefTest(unittest.TestCase):
         )
         self.assertIn('<t t-if="o.partner_id">', xml)
         self.assertIn(
-            't-call="report_studio.rs_template_8"><t t-set="o" t-value="o.partner_id"/>',
+            't-call="report_studio.rs_template_8"><t t-set="o" '
+            't-value="o.partner_id"/>',
             xml,
         )
         etree_ok(xml)
@@ -1920,12 +1938,14 @@ class ShapeTest(unittest.TestCase):
         Summary: Check: svg is cleaned
         """
         svg = (
-            '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            '<svg xmlns="http://www.w3.org/2000/svg" '
+            'xmlns:xlink="http://www.w3.org/1999/xlink" '
             'width="200" height="100" onload="alert(1)">'
             "<script>alert(1)</script><foreignObject><div>x</div></foreignObject>"
             '<a href="https://evil"><rect width="1" height="1"/></a>'
             '<image xlink:href="https://evil/img.png"/>'
-            '<rect width="10" height="10" fill="#123456" style="fill: #654321; stroke: none"/>'
+            '<rect width="10" height="10" fill="#123456" style="fill: #654321; stroke: '
+            'none"/>'
             '<circle r="5" fill="none" onclick="x()"/></svg>'
         )
         xml = compile_(

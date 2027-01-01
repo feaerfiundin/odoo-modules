@@ -127,8 +127,8 @@ class BaseDocumentLayout(models.TransientModel):
 
     def web_save(self, vals, specification, next_id=None):
         """
-        Summary: Save of the wizard, as superuser for a Report Studio administrator after
-                 the checks
+        Summary: Save of the wizard, as superuser for a Report Studio administrator
+                 after the checks
         Parameters: vals          - values to write
                     specification - fields to return
                     next_id       - next record, passed to the core method
@@ -151,8 +151,8 @@ class BaseDocumentLayout(models.TransientModel):
     def rs_document_layout_save(self):
         """
         Summary: "Continue" button of the wizard opened from Report Studio: the standard
-                 save (other modules also mark their onboarding step), as superuser for a
-                 Report Studio administrator without the rights
+                 save (other modules also mark their onboarding step), as superuser for
+                 a Report Studio administrator without the rights
         Return: The action of the core method
         """
         if not self._rs_needs_sudo():

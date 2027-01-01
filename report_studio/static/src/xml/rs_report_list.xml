@@ -11,9 +11,9 @@
     >
         <xpath expr="//button[hasclass('o_list_button_add')]" position="after">
             <button
-                type="button"
-                class="btn btn-secondary o_rs_list_import"
                 t-if="activeActions.create"
+                class="btn btn-secondary o_rs_list_import"
+                type="button"
                 title="Import reports from a Report Studio JSON file"
                 t-on-click="onClickImport"
             >

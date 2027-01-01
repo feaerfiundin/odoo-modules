@@ -37,8 +37,8 @@ class IrModel(models.Model):
     @api.model
     def name_search(self, name="", args=None, operator="ilike", limit=100):
         """
-        Summary: For the model of a new report, with no text typed, the most used business
-                 models come first
+        Summary: For the model of a new report, with no text typed, the most used
+                 business models come first
         Parameters: name     - text typed
                     args     - extra domain
                     operator - search operator

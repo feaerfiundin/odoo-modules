@@ -45,8 +45,8 @@
             <t t-if="props.allowNone">
                 <button
                     t-if="props.value"
-                    type="button"
                     class="btn btn-sm btn-link px-1 o_rs_clear_color"
+                    type="button"
                     title="No color"
                     t-on-click="() => props.onChange('')"
                 >×</button>
@@ -119,8 +119,8 @@
                                 <td class="text-end">
                                     <button
                                         t-if="field.relation"
-                                        type="button"
                                         class="btn btn-sm btn-link py-0 o_rs_field_open"
+                                        type="button"
                                         title="Show the fields of this relation"
                                         t-on-click.stop="() => this.openRelation(field)"
                                     >

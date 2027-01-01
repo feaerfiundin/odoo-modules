@@ -20,8 +20,8 @@
                 </span>
                 <button
                     t-if="props.canWrite"
-                    type="button"
                     class="btn btn-sm btn-outline-danger o_rs_discard_draft"
+                    type="button"
                     t-on-click="discardDraft"
                 >Discard Draft</button>
             </div>
@@ -64,8 +64,8 @@
                                 <t t-if="props.canWrite">
                                     <button
                                         t-if="!v.is_active"
-                                        type="button"
                                         class="btn btn-sm btn-outline-primary o_rs_version_activate"
+                                        type="button"
                                         title="Make it the active (printed) version"
                                         t-on-click="() => this.activate(v)"
                                     >
@@ -123,9 +123,9 @@
         <Dialog title.translate="Save" size="'md'" bodyClass="'o_rs_save_dialog'">
             <div class="form-check form-switch mb-2">
                 <input
+                    id="o_rs_save_new_version"
                     class="form-check-input o_rs_save_new_version"
                     type="checkbox"
-                    id="o_rs_save_new_version"
                     t-model="state.newVersion"
                 />
                 <label
@@ -181,10 +181,10 @@
             <t t-foreach="props.models" t-as="option" t-key="option_index">
                 <div class="form-check">
                     <input
+                        t-att-id="'o_rs_block_model_' + option_index"
                         class="form-check-input o_rs_block_model"
                         type="radio"
                         name="o_rs_block_model"
-                        t-att-id="'o_rs_block_model_' + option_index"
                         t-att-value="option_index"
                         t-att-checked="state.choice === option_index"
                         t-on-change="() => this.state.choice = option_index"

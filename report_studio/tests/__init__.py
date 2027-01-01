@@ -3,3 +3,4 @@
 
 from . import test_rs_report
 from . import test_roles
+from . import test_browser

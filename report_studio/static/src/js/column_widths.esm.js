@@ -1,4 +1,3 @@
-/** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 // Widths of the columns of a table, as integer percentages (total 100).

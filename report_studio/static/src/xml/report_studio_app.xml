@@ -76,7 +76,7 @@
                     </button>
                 </t>
             </div>
-            <small class="text-muted ms-2" t-if="!target.align">as the container</small>
+            <small t-if="!target.align" class="text-muted ms-2">as the container</small>
         </div>
     </t>
 
@@ -124,8 +124,8 @@
                 </t>
             </div>
             <small
-                class="text-muted ms-2"
                 t-if="key === 'vpos' and !target[key]"
+                class="text-muted ms-2"
             >as the container</small>
             <div t-if="hint" class="small text-muted mt-1 o_rs_valign_hint">
                 <t t-esc="hint" />
@@ -192,8 +192,8 @@
             </div>
             <iframe
                 t-if="state.url"
-                t-att-src="state.url"
                 class="o_rs_preview_frame w-100 border"
+                t-att-src="state.url"
             />
             <div t-elif="state.error" class="alert alert-danger">
                 <t t-esc="state.error" />
@@ -351,9 +351,9 @@
                             t-att-title="state.archived ? archivedToggleTitle : activeToggleTitle"
                         >
                             <input
+                                id="o_rs_active"
                                 class="form-check-input"
                                 type="checkbox"
-                                id="o_rs_active"
                                 t-att-checked="state.enabled"
                                 t-att-disabled="!state.canWrite or state.archived"
                                 t-on-change="onToggleActive"
@@ -576,9 +576,9 @@
                                     class="form-check form-switch mb-2 o_rs_use_document_box"
                                 >
                                     <input
+                                        id="o_rs_use_document"
                                         class="form-check-input o_rs_use_document"
                                         type="checkbox"
-                                        id="o_rs_use_document"
                                         t-att-checked="selected.use_document"
                                         t-on-change="(ev) => this.onUseDocument(selected, ev)"
                                     />
@@ -616,8 +616,8 @@
                                         class="'o_rs_path_section'"
                                     />
                                     <div
-                                        class="small text-muted mb-2"
                                         t-if="selected.source"
+                                        class="small text-muted mb-2"
                                         t-esc="sectionSourceHint(selected)"
                                     />
 
@@ -646,11 +646,11 @@
                                             </select>
                                             <input
                                                 t-if="selected.width.mode !== 'full'"
+                                                class="form-control form-control-sm o_rs_section_width_value"
                                                 type="number"
                                                 min="1"
                                                 step="1"
                                                 t-att-max="selected.width.mode === 'percent' ? 100 : 400"
-                                                class="form-control form-control-sm o_rs_section_width_value"
                                                 style="width: 5.5rem"
                                                 t-att-value="selected.width.value or ''"
                                                 t-on-change="(ev) => this.onSectionWidth(selected, 'value', ev)"
@@ -764,12 +764,12 @@
                                                     t-att-data-color="c[0]"
                                                 >
                                                     <small
-                                                        class="text-muted"
                                                         t-if="c[0] === 'background'"
+                                                        class="text-muted"
                                                     >Background</small>
                                                     <small
-                                                        class="text-muted"
                                                         t-else=""
+                                                        class="text-muted"
                                                     >Text color</small>
                                                     <span class="o_rs_title_color">
                                                         <CompanyColorInput
@@ -888,8 +888,8 @@
                                             </span>
                                         </div>
                                         <small
-                                            class="text-muted"
                                             t-if="selected.border.style === 'double' and selected.border.width &lt; 3"
+                                            class="text-muted"
                                         >
                                             A double line needs at least 3 px to show both lines.
                                         </small>
@@ -966,9 +966,9 @@
                                     </select>
                                     <div class="form-check form-switch mt-2">
                                         <input
+                                            id="o_rs_divider"
                                             class="form-check-input o_rs_columns_divider"
                                             type="checkbox"
-                                            id="o_rs_divider"
                                             t-model="selected.divider"
                                             t-on-change="markDirty"
                                         />
@@ -1223,9 +1223,9 @@
                                     <!-- Borders: those of the grid, or its own sides. -->
                                     <div class="form-check form-switch mt-3">
                                         <input
+                                            id="o_rs_cell_own_borders"
                                             class="form-check-input o_rs_cell_own_borders"
                                             type="checkbox"
-                                            id="o_rs_cell_own_borders"
                                             t-att-checked="selected.borders"
                                             t-on-change="(ev) => this.onCellOwnBorders(selected, ev)"
                                         />
@@ -1350,12 +1350,12 @@
 
                                 <t t-if="selected.type === 'zone'">
                                     <div
-                                        class="text-muted o_rs_zone_props"
                                         t-if="selected.zone === 'header' or selected.zone === 'footer'"
+                                        class="text-muted o_rs_zone_props"
                                     >This zone is repeated on every page of the printed documents. Add blocks from the left column.</div>
                                     <div
-                                        class="text-muted o_rs_zone_props"
                                         t-else=""
+                                        class="text-muted o_rs_zone_props"
                                     >This zone is printed once, around the content of the document. Add blocks from the left column.</div>
                                 </t>
 
@@ -1424,9 +1424,9 @@
                                         </div>
                                         <div class="form-check form-switch mt-1">
                                             <input
+                                                id="o_rs_shape_recolor"
                                                 class="form-check-input o_rs_shape_recolor"
                                                 type="checkbox"
-                                                id="o_rs_shape_recolor"
                                                 t-att-checked="selected.recolor"
                                                 t-on-change="(ev) => this.setBlockValue(selected, 'recolor', ev.target.checked || null)"
                                             />
@@ -1501,13 +1501,13 @@
                                     </div>
                                     <div class="d-flex flex-wrap gap-3 mt-2">
                                         <div
-                                            class="form-check"
                                             t-if="selected.shape !== 'svg'"
+                                            class="form-check"
                                         >
                                             <input
+                                                id="o_rs_shape_flip"
                                                 class="form-check-input o_rs_shape_flip"
                                                 type="checkbox"
-                                                id="o_rs_shape_flip"
                                                 t-att-checked="selected.flip"
                                                 t-on-change="(ev) => this.setBlockValue(selected, 'flip', ev.target.checked || null)"
                                             />
@@ -1517,13 +1517,13 @@
                                             >Upside down</label>
                                         </div>
                                         <div
-                                            class="form-check"
                                             t-if="selected.shape !== 'svg'"
+                                            class="form-check"
                                         >
                                             <input
+                                                id="o_rs_shape_mirror"
                                                 class="form-check-input o_rs_shape_mirror"
                                                 type="checkbox"
-                                                id="o_rs_shape_mirror"
                                                 t-att-checked="selected.mirror"
                                                 t-on-change="(ev) => this.setBlockValue(selected, 'mirror', ev.target.checked || null)"
                                             />
@@ -1534,9 +1534,9 @@
                                         </div>
                                         <div class="form-check">
                                             <input
+                                                id="o_rs_shape_behind"
                                                 class="form-check-input o_rs_shape_behind"
                                                 type="checkbox"
-                                                id="o_rs_shape_behind"
                                                 t-att-checked="selected.behind"
                                                 t-on-change="(ev) => this.setBlockValue(selected, 'behind', ev.target.checked || null)"
                                             />
@@ -1626,9 +1626,9 @@
                                         class="form-check form-switch mt-2"
                                     >
                                         <input
+                                            id="o_rs_field_address"
                                             class="form-check-input o_rs_field_address"
                                             type="checkbox"
-                                            id="o_rs_field_address"
                                             t-att-checked="selected.address"
                                             t-on-change="(ev) => this.setBlockValue(selected, 'address', ev.target.checked || null)"
                                         />
@@ -1889,9 +1889,9 @@
                                 <t t-if="state.reportKind === 'report'">
                                     <div class="form-check form-switch">
                                         <input
+                                            id="o_rs_print_lang"
                                             class="form-check-input o_rs_print_lang"
                                             type="checkbox"
-                                            id="o_rs_print_lang"
                                             t-att-checked="state.definition.print_lang?.enabled"
                                             t-on-change="onPrintLang"
                                         />

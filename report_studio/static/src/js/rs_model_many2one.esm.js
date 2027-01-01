@@ -1,8 +1,7 @@
-/** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import {registry} from "@web/core/registry";
 import {Many2OneField, many2OneField} from "@web/views/fields/many2one/many2one_field";
+import {registry} from "@web/core/registry";
 
 // Model of a new report: a few suggestions (the most used business models
 // first, see ir.model name_search) and "Search More..." for the full list.

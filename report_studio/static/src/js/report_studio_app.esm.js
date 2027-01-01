@@ -1,33 +1,13 @@
-/** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import {
     Component,
-    useState,
-    useRef,
-    useEffect,
     onWillStart,
     onWillUnmount,
+    useEffect,
+    useRef,
+    useState,
 } from "@odoo/owl";
-import {registry} from "@web/core/registry";
-import {useService} from "@web/core/utils/hooks";
-import {ConfirmationDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
-import {Dialog} from "@web/core/dialog/dialog";
-import {Dropdown} from "@web/core/dropdown/dropdown";
-import {DropdownItem} from "@web/core/dropdown/dropdown_item";
-import {user} from "@web/core/user";
-import {_t} from "@web/core/l10n/translation";
-import {
-    addColumn,
-    ensureWidths,
-    removeColumn,
-    setWidth,
-    totalWidth,
-} from "./column_widths";
-import {setSize as setGridSize, setSpan as setCellSpan} from "./grid_layout";
-import {FieldSelector} from "./field_selector";
-import {CompanyColorInput} from "./company_color";
-import {TableStyleDialog, cleanTableStyle} from "./table_style_dialog";
 import {
     LinkDialog,
     SaveBlockDialog,
@@ -35,7 +15,26 @@ import {
     SaveTemplateDialog,
     TemplatePickDialog,
     VersionsDialog,
-} from "./editor_dialogs";
+} from "./editor_dialogs.esm";
+import {TableStyleDialog, cleanTableStyle} from "./table_style_dialog.esm";
+import {
+    addColumn,
+    ensureWidths,
+    removeColumn,
+    setWidth,
+    totalWidth,
+} from "./column_widths.esm";
+import {setSpan as setCellSpan, setSize as setGridSize} from "./grid_layout.esm";
+import {CompanyColorInput} from "./company_color.esm";
+import {ConfirmationDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
+import {Dialog} from "@web/core/dialog/dialog";
+import {Dropdown} from "@web/core/dropdown/dropdown";
+import {DropdownItem} from "@web/core/dropdown/dropdown_item";
+import {FieldSelector} from "./field_selector.esm";
+import {_t} from "@web/core/l10n/translation";
+import {registry} from "@web/core/registry";
+import {useService} from "@web/core/utils/hooks";
+import {user} from "@web/core/user";
 
 // Fields that can be the source of a Table.
 const isX2many = (field) => ["one2many", "many2many"].includes(field.type);
@@ -729,15 +728,15 @@ export class ReportStudioApp extends Component {
         this.isX2many = isX2many;
         this.canvasTimer = null;
         this.state = useState({
-            // new | edit (the list is the standard action_rs_report_list view)
+            // New | edit (the list is the standard action_rs_report_list view)
             view: "new",
-            // new report
+            // New report
             newName: "",
             newModel: "",
             newSource: "",
             models: [],
             sources: [],
-            // editor
+            // Editor
             reportId: false,
             reportName: "",
             modelName: "",
@@ -753,21 +752,21 @@ export class ReportStudioApp extends Component {
             records: [],
             recordId: false,
             dirty: false,
-            // work saved without a new version
+            // Work saved without a new version
             hasDraft: false,
             draftComment: "",
-            // reusable blocks usable in this report (custom content)
+            // Reusable blocks usable in this report (custom content)
             customBlocks: [],
-            // templates usable in this report, kind of the edited record
+            // Templates usable in this report, kind of the edited record
             templates: [],
             reportKind: "report",
-            // fields of the "Document Layout" group (editor of a layout)
+            // Fields of the "Document Layout" group (editor of a layout)
             layoutFields: [],
-            // visual view
+            // Visual view
             canvasHtml: "",
             canvasError: "",
             canvasLoading: false,
-            // languages: the one of the base texts (main), the one being edited
+            // Languages: the one of the base texts (main), the one being edited
             langs: [],
             mainLang: "",
             editLang: "",
@@ -779,7 +778,7 @@ export class ReportStudioApp extends Component {
             ]);
             // Editors and administrators; an archived report is read only.
             this.userCanWrite = editor || system;
-            // free QWeb runs code on the server: system administrators only
+            // Free QWeb runs code on the server: system administrators only
             this.userCanEditQweb = system;
             this.state.canWrite = this.userCanWrite;
             const [languages, labels] = await Promise.all([
@@ -898,7 +897,7 @@ export class ReportStudioApp extends Component {
                 await this.action.restore();
                 return;
             } catch {
-                // no previous controller: open the list from scratch
+                // No previous controller: open the list from scratch
             }
         }
         await this.action.doAction("report_studio.action_rs_report_list", {
@@ -1841,9 +1840,9 @@ export class ReportStudioApp extends Component {
         let index = null;
         const sel = this.selected;
         if (sel && sel.children && !["columns", "grid"].includes(sel.type)) {
-            target = sel.children; // inside Section, Condition, Column
+            target = sel.children; // Inside Section, Condition, Column
         } else if (sel) {
-            // after the selected block (a Columns block only accepts columns)
+            // After the selected block (a Columns block only accepts columns)
             const found = findNode(this.state.definition.children, sel._uid);
             target = found.list;
             index = found.index + 1;
@@ -2263,7 +2262,7 @@ export class ReportStudioApp extends Component {
         const column = sel?.columns?.find((c) => c._uid === uid);
         if (!column) return;
         setWidth(sel.columns, column, ev.target.value);
-        ev.target.value = column.width; // show the actual (limited) value
+        ev.target.value = column.width; // Show the actual (limited) value
         this.markDirty();
     }
 

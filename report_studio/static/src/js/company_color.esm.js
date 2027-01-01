@@ -1,4 +1,3 @@
-/** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import {Component} from "@odoo/owl";
@@ -11,7 +10,7 @@ export class CompanyColorInput extends Component {
     static props = {
         value: {type: String, optional: true},
         onChange: Function,
-        colors: Object, // labels.company_colors
+        colors: Object, // Labels.company_colors
         allowNone: {type: Boolean, optional: true},
         fallback: {type: String, optional: true},
         title: {type: String, optional: true},

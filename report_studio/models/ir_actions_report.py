@@ -17,7 +17,7 @@ def _klass(name):
     Parameters: name - class name
     Return: String, XPath condition
     """
-    return "contains(concat(' ', normalize-space(@class), ' '), ' %s ')" % name
+    return f"contains(concat(' ', normalize-space(@class), ' '), ' {name} ')"
 
 
 class IrActionsReport(models.Model):
@@ -25,9 +25,9 @@ class IrActionsReport(models.Model):
 
     def _prepare_html(self, html, report_model=False):
         """
-        Summary: Move the Report Studio sections repeated on every page into the header /
-                 footer of their document, before Odoo splits the PDF parts. wkhtmltopdf draws
-                 header and footer on every page
+        Summary: Move the Report Studio sections repeated on every page into the header
+                 / footer of their document, before Odoo splits the PDF parts.
+                 wkhtmltopdf draws header and footer on every page
         Parameters: html         - HTML of the report
                     report_model - technical name of the model
         Return: The result of the core method
@@ -37,29 +37,29 @@ class IrActionsReport(models.Model):
             return super()._prepare_html(html, report_model=report_model)
         root = lxml.html.fromstring(raw, parser=lxml.html.HTMLParser(encoding="utf-8"))
         extra_top = extra_bottom = 0.0
-        for article in root.xpath("//div[%s]" % _klass("article")):
+        for article in root.xpath("//div[{}]".format(_klass("article"))):
             top = bottom = 0.0
             # Documents without header/footer (basic layout): one empty pair per
             # document, so Odoo still matches header/footer and document by index.
-            header = article.xpath("preceding::div[%s][1]" % _klass("header"))
-            footer = article.xpath("following::div[%s][1]" % _klass("footer"))
+            header = article.xpath("preceding::div[{}][1]".format(_klass("header")))
+            footer = article.xpath("following::div[{}][1]".format(_klass("footer")))
             # Printing many documents: not the header / footer of another one.
             if header and header[0].xpath(
-                "following::div[%s][1]" % _klass("article")
+                "following::div[{}][1]".format(_klass("article"))
             ) != [article]:
                 header = []
             if footer and footer[0].xpath(
-                "preceding::div[%s][1]" % _klass("article")
+                "preceding::div[{}][1]".format(_klass("article"))
             ) != [article]:
                 footer = []
-            for node in article.xpath(".//div[%s]" % _klass(HEADER_CLASS)):
+            for node in article.xpath(f".//div[{_klass(HEADER_CLASS)}]"):
                 if not header:
                     header = [lxml.html.Element("div", {"class": "header"})]
                     article.addprevious(header[0])
                 node.getparent().remove(node)
                 header[0].append(node)
                 top += float(node.get("data-rs-height") or 0)
-            nodes = article.xpath(".//div[%s]" % _klass(FOOTER_CLASS))
+            nodes = article.xpath(f".//div[{_klass(FOOTER_CLASS)}]")
             for node in reversed(nodes):
                 if not footer:
                     footer = [lxml.html.Element("div", {"class": "footer"})]
@@ -70,9 +70,9 @@ class IrActionsReport(models.Model):
             extra_top = max(extra_top, top)
             extra_bottom = max(extra_bottom, bottom)
         if extra_top:
-            root.set(EXTRA_TOP, "%g" % extra_top)
+            root.set(EXTRA_TOP, f"{extra_top:g}")
         if extra_bottom:
-            root.set(EXTRA_BOTTOM, "%g" % extra_bottom)
+            root.set(EXTRA_BOTTOM, f"{extra_bottom:g}")
         return super()._prepare_html(
             lxml.html.tostring(root, encoding="utf-8"), report_model=report_model
         )

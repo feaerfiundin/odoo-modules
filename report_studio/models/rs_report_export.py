@@ -154,8 +154,8 @@ class RsReport(models.Model):
     def import_reports(self, content):
         """
         Summary: Create reports from a JSON export. Reports are created at version 1,
-                 active, out of the Print menu; a name already in use gets " (imported)".
-                 Raise UserError for files that are not a valid export
+                 active, out of the Print menu; a name already in use gets "
+                 (imported)". Raise UserError for files that are not a valid export
         Parameters: content - JSON text or bytes
         Return: List of rs.report ids
         """
@@ -226,8 +226,8 @@ class RsReport(models.Model):
 
     def _export_xml(self, module):
         """
-        Summary: Data file of an Odoo module with the QWeb templates and print actions of
-                 the reports (active versions)
+        Summary: Data file of an Odoo module with the QWeb templates and print actions
+                 of the reports (active versions)
         Parameters: module - technical name of the target module
         Return: String, the XML
         """
@@ -243,15 +243,14 @@ class RsReport(models.Model):
         # Templates referenced by the reports: QWeb templates of the module.
         template_keys = {}
         for template in self._used_templates():
-            ident = "template_%s" % _slug(template.name)
+            ident = f"template_{_slug(template.name)}"
             while ident in used:
                 ident += "_2"
             used.add(ident)
             template_keys[TEMPLATE_KEY % template.id] = ident
             root.append(
                 etree.Comment(
-                    " Template %s (%s), Report Studio version %s "
-                    % (
+                    " Template {} ({}), Report Studio version {} ".format(
                         template.name.replace("--", "-"),
                         template.model_name,
                         template.current_version_id.version_no,
@@ -265,7 +264,7 @@ class RsReport(models.Model):
             if report.report_kind == "layout":
                 root.extend(report.sudo()._xml_layout(used, module))
                 continue
-            ident = base = "report_%s" % _slug(report.name)
+            ident = base = f"report_{_slug(report.name)}"
             counter = 1
             while ident in used:
                 counter += 1
@@ -277,8 +276,7 @@ class RsReport(models.Model):
             views = version.view_id | version.document_view_id
             root.append(
                 etree.Comment(
-                    " %s (%s), Report Studio version %s "
-                    % (
+                    " {} ({}), Report Studio version {} ".format(
                         report.name.replace("--", "-"),
                         report.model_name,
                         version.version_no,
@@ -298,8 +296,9 @@ class RsReport(models.Model):
                     )
                 )
             keys = {
-                view.key: "%s%s"
-                % (ident, "_document" if view == version.document_view_id else "")
+                view.key: "{}{}".format(
+                    ident, "_document" if view == version.document_view_id else ""
+                )
                 for view in views
             }
             keys.update(template_keys)
@@ -317,8 +316,8 @@ class RsReport(models.Model):
     @api.model
     def _xml_template(self, arch, ident, keys, module):
         """
-        Summary: <template> element of a QWeb template; calls between the templates of the
-                 report use the module name
+        Summary: <template> element of a QWeb template; calls between the templates of
+                 the report use the module name
         Parameters: arch   - QWeb of the template
                     ident  - id of the template in the module
                     keys   - dict {Report Studio key: id in the module}
@@ -334,19 +333,19 @@ class RsReport(models.Model):
         for element in template.iter():
             call = element.get("t-call")
             if call in keys:
-                element.set("t-call", "%s.%s" % (module, keys[call]))
+                element.set("t-call", f"{module}.{keys[call]}")
         return template
 
     def _xml_layout(self, used, module):
         """
-        Summary: Document layout: its QWeb template and the report.layout record that offers
-                 it in Configure Document Layout (as web/data/report_layout.xml)
+        Summary: Document layout: its QWeb template and the report.layout record that
+                 offers it in Configure Document Layout (as web/data/report_layout.xml)
         Parameters: used   - document layout (rs.report)
                     module - technical name of the target module
         Return: List of lxml elements
         """
         self.ensure_one()
-        ident = base = "layout_%s" % _slug(self.name)
+        ident = base = f"layout_{_slug(self.name)}"
         counter = 1
         while ident in used:
             counter += 1
@@ -356,13 +355,14 @@ class RsReport(models.Model):
             self._sync_template_view()
         nodes = [
             etree.Comment(
-                " Document layout %s, Report Studio version %s: offered in Configure "
-                "Document Layout "
-                % (self.name.replace("--", "-"), self.current_version_id.version_no)
+                " Document layout {}, Report Studio version {}: offered in Configure "
+                "Document Layout ".format(
+                    self.name.replace("--", "-"), self.current_version_id.version_no
+                )
             ),
             self._xml_template(self._fresh_arch(), ident, {}, module),
         ]
-        record = etree.Element("record", id="report_%s" % ident, model="report.layout")
+        record = etree.Element("record", id=f"report_{ident}", model="report.layout")
         etree.SubElement(record, "field", name="name").text = self.name
         etree.SubElement(record, "field", name="sequence").text = "100"
         etree.SubElement(record, "field", name="view_id", ref=ident)
@@ -371,8 +371,8 @@ class RsReport(models.Model):
 
     def _fresh_arch(self):
         """
-        Summary: Stable QWeb template of a template or document layout, compiled again from
-                 its active version
+        Summary: Stable QWeb template of a template or document layout, compiled again
+                 from its active version
         Return: String, the template
         """
         self.ensure_one()
@@ -422,7 +422,7 @@ class RsReport(models.Model):
         """
         self.ensure_one()
         record = etree.Element(
-            "record", id="action_%s" % ident, model="ir.actions.report"
+            "record", id=f"action_{ident}", model="ir.actions.report"
         )
 
         def field(name, value=None, **attrs):
@@ -439,8 +439,8 @@ class RsReport(models.Model):
         field("name", self.print_name or self.name)
         field("model", self.model_name)
         field("report_type", "qweb-pdf")
-        field("report_name", "%s.%s" % (module, ident))
-        field("report_file", "%s.%s" % (module, ident))
+        field("report_name", f"{module}.{ident}")
+        field("report_file", f"{module}.{ident}")
         if self.print_report_name:
             field("print_report_name", self.print_report_name)
         if self.attachment:
@@ -514,16 +514,18 @@ class RsReportExport(models.TransientModel):
             content = json.dumps(
                 reports._export_json_data(), indent=2, ensure_ascii=False
             )
-            filename = "%s.report_studio.json" % stem
+            filename = f"{stem}.report_studio.json"
         else:
             content = reports._export_xml(self.module_name)
-            filename = "%s.xml" % stem
+            filename = f"{stem}.xml"
         self.write(
             {"data": base64.b64encode(content.encode("utf-8")), "filename": filename}
         )
         return {
             "type": "ir.actions.act_url",
-            "url": "/web/content/?model=%s&id=%s&field=data&filename_field=filename&download=true"
-            % (self._name, self.id),
+            "url": (
+                f"/web/content/?model={self._name}&id={self.id}&field=data"
+                "&filename_field=filename&download=true"
+            ),
             "target": "self",
         }

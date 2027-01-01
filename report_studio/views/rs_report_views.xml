@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!-- Copyright 2026 feaerfiundin
      License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
 <odoo>
@@ -408,7 +408,7 @@
     <record id="rs_report_print_view_list" model="ir.ui.view">
         <field name="name">rs.report.print.list</field>
         <field name="model">rs.report</field>
-        <field name="priority">20</field>
+        <field name="priority" eval="20" />
         <field name="arch" type="xml">
             <list string="Reports" create="0" delete="0" decoration-muted="not enabled">
                 <field name="name" string="Report" />
@@ -425,7 +425,7 @@
     <record id="rs_report_print_view_form" model="ir.ui.view">
         <field name="name">rs.report.print.form</field>
         <field name="model">rs.report</field>
-        <field name="priority">20</field>
+        <field name="priority" eval="20" />
         <field name="arch" type="xml">
             <form string="Report" create="0" delete="0" duplicate="0">
                 <header>
@@ -540,7 +540,7 @@
     <record id="rs_block_view_list" model="ir.ui.view">
         <field name="name">rs.report.block.list</field>
         <field name="model">rs.report</field>
-        <field name="priority">30</field>
+        <field name="priority" eval="30" />
         <field name="arch" type="xml">
             <list
                 string="Reusable Blocks"
@@ -593,7 +593,7 @@
     <record id="rs_template_view_list" model="ir.ui.view">
         <field name="name">rs.report.template.list</field>
         <field name="model">rs.report</field>
-        <field name="priority">30</field>
+        <field name="priority" eval="30" />
         <field name="arch" type="xml">
             <list
                 string="Templates"
@@ -645,7 +645,7 @@
     <record id="rs_layout_view_list" model="ir.ui.view">
         <field name="name">rs.report.layout.list</field>
         <field name="model">rs.report</field>
-        <field name="priority">30</field>
+        <field name="priority" eval="30" />
         <field name="arch" type="xml">
             <list
                 string="Document Layouts"

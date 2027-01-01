@@ -80,8 +80,8 @@ class RsReport(models.Model):
 
     def _block_content(self):
         """
-        Summary: Block inserted by the editor: the content of the active version (several
-                 blocks are wrapped in a plain section)
+        Summary: Block inserted by the editor: the content of the active version
+                 (several blocks are wrapped in a plain section)
         Return: Block dict, None when empty
         """
         self.ensure_one()

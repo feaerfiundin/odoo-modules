@@ -1,11 +1,10 @@
-/** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import {Component, useState, onWillStart} from "@odoo/owl";
+import {Component, onWillStart, useState} from "@odoo/owl";
 import {AutoComplete} from "@web/core/autocomplete/autocomplete";
 import {Dialog} from "@web/core/dialog/dialog";
-import {useService} from "@web/core/utils/hooks";
 import {_t} from "@web/core/l10n/translation";
+import {useService} from "@web/core/utils/hooks";
 
 // Number of suggestions before "Search More...", as in Odoo many2one fields.
 const SUGGESTIONS = 4;

@@ -1,11 +1,10 @@
-/** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 // Layout of the Grid block: cells covering every position exactly once, with
 // row/column spans. Pure functions on {rows, columns, children: cells}: they
 // change the given grid and do not depend on the editor, so they can be
 // tested alone. makeCell(row, col) creates an empty cell.
-import {addColumn, removeColumn} from "./column_widths";
+import {addColumn, removeColumn} from "./column_widths.esm";
 
 export const covers = (cell, row, col) =>
     row >= cell.row &&

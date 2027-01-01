@@ -20,23 +20,24 @@ class TestRoles(TransactionCase):
     @classmethod
     def setUpClass(cls):
         """
-        Summary: Users with the roles Viewer, Editor and Administrator (sales rights too)
+        Summary: Users with the roles Viewer, Editor and Administrator (sales rights
+                 too)
         """
         super().setUpClass()
         cls.viewer = new_test_user(
             cls.env,
             login="rs_viewer",
-            groups="base.group_user,%s,report_studio.group_rs_viewer" % SALES,
+            groups=f"base.group_user,{SALES},report_studio.group_rs_viewer",
         )
         cls.editor = new_test_user(
             cls.env,
             login="rs_editor",
-            groups="base.group_user,%s,report_studio.group_rs_editor" % SALES,
+            groups=f"base.group_user,{SALES},report_studio.group_rs_editor",
         )
         cls.manager = new_test_user(
             cls.env,
             login="rs_manager",
-            groups="base.group_user,%s,report_studio.group_rs_manager" % SALES,
+            groups=f"base.group_user,{SALES},report_studio.group_rs_manager",
         )
         partner = cls.env["res.partner"].create({"name": "Roles customer"})
         # Salesman "own documents only": the order must belong to the editor.
@@ -154,23 +155,22 @@ class TestRoles(TransactionCase):
         editor_catalog = self._rs(self.editor).get_source_catalog()
         self.assertFalse([i for i in editor_catalog if i["key"].startswith("action:")])
         with self.assertRaises(UserError):
-            self._rs(self.editor).create_from_source("No", "action:%s" % action.id)
+            self._rs(self.editor).create_from_source("No", f"action:{action.id}")
 
         # free QWeb runs code on the server: not even the Report Studio Administrator
         manager_catalog = self._rs(self.manager).get_source_catalog()
         self.assertFalse([i for i in manager_catalog if i["key"].startswith("action:")])
         with self.assertRaises(UserError):
-            self._rs(self.manager).create_from_source("No", "action:%s" % action.id)
+            self._rs(self.manager).create_from_source("No", f"action:{action.id}")
 
         admin = new_test_user(
             self.env,
             login="rs_sysadmin",
-            groups="base.group_user,base.group_system,%s,report_studio.group_rs_manager"
-            % SALES,
+            groups=f"base.group_user,base.group_system,{SALES},report_studio.group_rs_manager",
         )
         admin_catalog = self._rs(admin).get_source_catalog()
-        self.assertIn("action:%s" % action.id, [i["key"] for i in admin_catalog])
-        report_id = self._rs(admin).create_from_source("Order", "action:%s" % action.id)
+        self.assertIn(f"action:{action.id}", [i["key"] for i in admin_catalog])
+        report_id = self._rs(admin).create_from_source("Order", f"action:{action.id}")
         self.assertEqual(self._rs(admin).browse(report_id).report_mode, "qweb")
 
     def test_activate_qweb_version_only_for_system(self):
@@ -180,12 +180,11 @@ class TestRoles(TransactionCase):
         admin = new_test_user(
             self.env,
             login="rs_sysadmin2",
-            groups="base.group_user,base.group_system,%s,report_studio.group_rs_manager"
-            % SALES,
+            groups=f"base.group_user,base.group_system,{SALES},report_studio.group_rs_manager",
         )
         action = self.env.ref("sale.action_report_saleorder")
         report = self._rs(admin).browse(
-            self._rs(admin).create_from_source("Order", "action:%s" % action.id)
+            self._rs(admin).create_from_source("Order", f"action:{action.id}")
         )
         qweb_version = report.current_version_id
         report.action_save_version(
@@ -230,7 +229,9 @@ class TestRoles(TransactionCase):
         rs_admin = new_test_user(
             self.env,
             login="rs_access_admin_rs",
-            groups="base.group_user,base.group_erp_manager,report_studio.group_rs_manager",
+            groups=(
+                "base.group_user,base.group_erp_manager,report_studio.group_rs_manager"
+            ),
         )
         user.with_user(rs_admin).report_studio_role = "viewer"
         user.invalidate_recordset()

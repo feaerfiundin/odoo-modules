@@ -86,7 +86,7 @@ class RsReport(models.Model):
                 ) from exc
             values = {
                 "arch": arch,
-                "name": "Report Studio template - %s" % template.name,
+                "name": f"Report Studio template - {template.name}",
             }
             if template.template_view_id:
                 template.template_view_id.write(values)
@@ -139,7 +139,8 @@ class RsReport(models.Model):
             if users:
                 raise UserError(
                     self.env._(
-                        "The template is used by these reports (also in old versions or "
+                        "The template is used by these reports (also in old versions "
+                        "or "
                         "drafts): %s. Archive it instead.",
                         ", ".join(users.mapped("name")),
                     )
