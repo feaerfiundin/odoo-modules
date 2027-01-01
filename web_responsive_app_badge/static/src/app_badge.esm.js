@@ -1,9 +1,9 @@
 /* License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). */
-import {useState} from "@odoo/owl";
 import {AppMenuItem} from "@web_responsive/components/apps_menu_item/apps_menu_item.esm";
 import {_t} from "@web/core/l10n/translation";
 import {patch} from "@web/core/utils/patch";
 import {useService} from "@web/core/utils/hooks";
+import {useState} from "@odoo/owl";
 
 export const DISCUSS_XMLID = "mail.menu_root_discuss";
 
@@ -17,10 +17,7 @@ export const DISCUSS_XMLID = "mail.menu_root_discuss";
 export function mailCounter(store) {
     return (
         (store.inbox?.counter || 0) +
-        (store.failures || []).reduce(
-            (acc, f) => acc + parseInt(f.notifications.length),
-            0
-        )
+        (store.failures || []).reduce((acc, f) => acc + f.notifications.length, 0)
     );
 }
 
@@ -39,15 +36,15 @@ export function channelsCounter(store) {
     // Before the channels are loaded the server gives the count; afterwards it is
     // computed from the loaded conversations
     const channels =
-        store.channels?.status !== "fetched"
-            ? store.initChannelsUnreadCounter || 0
-            : threads.filter(
+        store.channels?.status === "fetched"
+            ? threads.filter(
                   (thread) =>
                       thread.displayToSelf &&
                       !thread.isMuted &&
                       (thread.selfMember?.message_unread_counter ||
                           thread.message_needaction_counter)
-              ).length;
+              ).length
+            : store.initChannelsUnreadCounter || 0;
 
     // Channel mentions, already in the inbox
     const channelsNeedaction = threads.reduce(
