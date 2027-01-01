@@ -286,11 +286,6 @@ msgid "Requests Not Counted as Activity"
 msgstr ""
 
 #. module: auth_session_guard
-#: model:ir.actions.server,name:auth_session_guard.ir_cron_session_guard_cleanup_ir_actions_server
-msgid "Sessions: close expired sessions and clean up history"
-msgstr ""
-
-#. module: auth_session_guard
 #: model:ir.actions.act_window,name:auth_session_guard.action_auth_session_guard_session
 #: model:ir.ui.menu,name:auth_session_guard.menu_auth_session_guard_session
 #: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
@@ -305,6 +300,11 @@ msgstr ""
 #. module: auth_session_guard
 #: model_terms:ir.ui.view,arch_db:auth_session_guard.res_config_settings_view_form
 msgid "Sessions per user and device"
+msgstr ""
+
+#. module: auth_session_guard
+#: model:ir.actions.server,name:auth_session_guard.ir_cron_session_guard_cleanup_ir_actions_server
+msgid "Sessions: close expired sessions and clean up history"
 msgstr ""
 
 #. module: auth_session_guard

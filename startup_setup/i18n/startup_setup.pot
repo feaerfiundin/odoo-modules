@@ -24,6 +24,18 @@ msgstr ""
 #. module: startup_setup
 #. odoo-python
 #: code:addons/startup_setup/models/setup_guide.py:0
+msgid "%(ref)s is not a menu."
+msgstr ""
+
+#. module: startup_setup
+#. odoo-python
+#: code:addons/startup_setup/models/setup_guide.py:0
+msgid "%(ref)s is not an action."
+msgstr ""
+
+#. module: startup_setup
+#. odoo-python
+#: code:addons/startup_setup/models/setup_guide.py:0
 msgid ""
 "%(ref)s is not available: the module that provides it is not installed yet."
 msgstr ""
@@ -800,16 +812,4 @@ msgstr ""
 #. module: startup_setup
 #: model:ir.model.fields,help:startup_setup.field_startup_setup_import__file
 msgid "modules.txt: one technical name per line."
-msgstr ""
-
-#. module: startup_setup
-#. odoo-python
-#: code:addons/startup_setup/models/setup_guide.py:0
-msgid "%(ref)s is not a menu."
-msgstr ""
-
-#. module: startup_setup
-#. odoo-python
-#: code:addons/startup_setup/models/setup_guide.py:0
-msgid "%(ref)s is not an action."
 msgstr ""
