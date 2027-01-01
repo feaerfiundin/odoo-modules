@@ -33,7 +33,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/report_studio/models/rs_report.py:0
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "%s (copy)"
 msgstr ""
 
@@ -82,7 +82,19 @@ msgstr ""
 #. module: report_studio
 #. odoo-python
 #: code:addons/report_studio/lib/compiler.py:0
+msgid "'date_only' must be true or false"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
 msgid "'divider' must be true or false"
+msgstr ""
+
+#. module: report_studio
+#. odoo-python
+#: code:addons/report_studio/lib/compiler.py:0
+msgid "'skip_first' must be true or false"
 msgstr ""
 
 #. module: report_studio
@@ -93,7 +105,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "(main)"
 msgstr ""
 
@@ -270,7 +282,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/table_style_dialog.js:0
+#: code:addons/report_studio/static/src/js/table_style_dialog.esm.js:0
 msgid "Alternate rows"
 msgstr ""
 
@@ -290,7 +302,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid ""
 "An editable copy of the selected document will be created, with its model. "
 "The original will not be changed. Do you want to continue?"
@@ -334,7 +346,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid ""
 "Archived report: restore it from the list (Actions > Unarchive) to activate "
 "it"
@@ -348,7 +360,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "As the table (%s)"
 msgstr ""
 
@@ -386,7 +398,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/table_style_dialog.js:0
+#: code:addons/report_studio/static/src/js/table_style_dialog.esm.js:0
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Background"
@@ -411,7 +423,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Block saved: you find it in the Blocks column"
 msgstr ""
 
@@ -535,8 +547,8 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Change failed"
 msgstr ""
 
@@ -554,7 +566,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Choose the model"
 msgstr ""
 
@@ -725,13 +737,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Create Copy"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Create Editable Copy"
 msgstr ""
 
@@ -820,19 +832,19 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "Delete Version"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Delete the block"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 #: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
 #: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
 msgid "Delete the version"
@@ -845,7 +857,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "Delete version %s? This cannot be undone."
 msgstr ""
 
@@ -872,13 +884,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "Discard the draft and continue"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "Discard the draft?"
 msgstr ""
 
@@ -948,13 +960,13 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/report_studio/models/rs_report.py:0
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "Draft discarded"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Draft saved"
 msgstr ""
 
@@ -966,7 +978,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Drag to move the block"
 msgstr ""
 
@@ -1026,7 +1038,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Enter the report name"
 msgstr ""
 
@@ -1087,14 +1099,14 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid ""
 "Fields of %(field)s (%(model)s): reusable in every document linked to it"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Fields of the document (%s)"
 msgstr ""
 
@@ -1121,7 +1133,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Font"
 msgstr ""
 
@@ -1210,7 +1222,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Header Font"
 msgstr ""
 
@@ -1302,7 +1314,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/rs_report_list.js:0
+#: code:addons/report_studio/static/src/js/rs_report_list.esm.js:0
 msgid "Import failed"
 msgstr ""
 
@@ -1600,14 +1612,14 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid ""
 "It takes effect when the rows of the cell have a height (grid properties)."
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "It takes effect when the section has a height."
 msgstr ""
 
@@ -1660,7 +1672,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Label Font"
 msgstr ""
 
@@ -1729,6 +1741,7 @@ msgstr ""
 
 #. module: report_studio
 #: model:ir.model.fields,field_description:report_studio.field_rs_report__report_layout_id
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_layout_mixin__report_layout_id
 msgid "Layout in Configure Document Layout"
 msgstr ""
 
@@ -1912,13 +1925,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Move the block down"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Move the block up"
 msgstr ""
 
@@ -1963,7 +1976,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "New report created from the copy"
 msgstr ""
 
@@ -1996,7 +2009,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "No %s record to show: create one to see the page."
 msgstr ""
 
@@ -2037,7 +2050,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "No record available for the preview."
 msgstr ""
 
@@ -2130,7 +2143,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Off = inactive report: not printable, still listed"
 msgstr ""
 
@@ -2142,7 +2155,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Off: the fields of the source of the section (%s)."
 msgstr ""
 
@@ -2193,7 +2206,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Open the template"
 msgstr ""
@@ -2226,7 +2239,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/field_selector.js:0
+#: code:addons/report_studio/static/src/js/field_selector.esm.js:0
 msgid "Other fields"
 msgstr ""
 
@@ -2322,7 +2335,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Preview failed"
 msgstr ""
 
@@ -2523,13 +2536,33 @@ msgid "Report Studio"
 msgstr ""
 
 #. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_layout_mixin
+msgid "Report Studio - Document layouts"
+msgstr ""
+
+#. module: report_studio
 #: model:ir.model,name:report_studio.model_rs_report_export
 msgid "Report Studio - Export"
 msgstr ""
 
 #. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_export_mixin
+msgid "Report Studio - JSON export and import"
+msgstr ""
+
+#. module: report_studio
 #: model:ir.model,name:report_studio.model_rs_report
 msgid "Report Studio - Report"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_block_mixin
+msgid "Report Studio - Reusable blocks"
+msgstr ""
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_template_mixin
+msgid "Report Studio - Templates"
 msgstr ""
 
 #. module: report_studio
@@ -2564,13 +2597,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Report activated"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Report deactivated"
 msgstr ""
 
@@ -2601,7 +2634,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/rs_report_list.js:0
+#: code:addons/report_studio/static/src/js/rs_report_list.esm.js:0
 msgid "Reports imported: %s"
 msgstr ""
 
@@ -2667,7 +2700,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Row Font"
 msgstr ""
 
@@ -2728,7 +2761,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Save failed"
 msgstr ""
 
@@ -2775,7 +2808,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/field_selector.js:0
+#: code:addons/report_studio/static/src/js/field_selector.esm.js:0
 msgid "Search More..."
 msgstr ""
 
@@ -2841,7 +2874,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Select the container"
 msgstr ""
 
@@ -3078,12 +3111,13 @@ msgstr ""
 
 #. module: report_studio
 #: model:ir.model.fields,field_description:report_studio.field_rs_report__template_view_id
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_template_mixin__template_view_id
 msgid "Template View"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Template saved: insert it with the Template button"
 msgstr ""
 
@@ -3122,7 +3156,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/table_style_dialog.js:0
+#: code:addons/report_studio/static/src/js/table_style_dialog.esm.js:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Text color"
 msgstr ""
@@ -3171,7 +3205,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "The SVG image is too large (300 KB at most)"
 msgstr ""
 
@@ -3197,7 +3231,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "The blocks inside use the fields of %s."
 msgstr ""
 
@@ -3223,13 +3257,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "The cell would cut a merged cell: split that one first."
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "The cell would go outside the grid."
 msgstr ""
 
@@ -3241,7 +3275,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid ""
 "The changes of the report not saved yet will be lost. Open the template "
 "anyway?"
@@ -3476,7 +3510,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid ""
 "There is a draft: activating or restoring a version discards it. Do you want"
 " to continue?"
@@ -3573,7 +3607,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid ""
 "Translation in %(lang)s: texts, labels and headers are written in this "
 "language. When left empty, the text in %(base)s is printed (in grey)."
@@ -3591,7 +3625,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Unable to draw the page"
 msgstr ""
 
@@ -3627,7 +3661,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Unsaved changes"
 msgstr ""
@@ -3652,6 +3686,7 @@ msgstr ""
 
 #. module: report_studio
 #: model:ir.model.fields,field_description:report_studio.field_rs_report__layout_company_ids
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_layout_mixin__layout_company_ids
 #: model_terms:ir.ui.view,arch_db:report_studio.rs_layout_view_list
 msgid "Used by"
 msgstr ""
@@ -3670,7 +3705,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Value Font"
 msgstr ""
 
@@ -3703,19 +3738,19 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/report_studio/models/rs_report.py:0
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "Version %s is now the active one"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "Version restored as a new version"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Version saved"
 msgstr ""
 
@@ -3751,7 +3786,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Vertical alignment of the content"
 msgstr ""
 
@@ -3769,7 +3804,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "Vertical position in the container"
 msgstr ""
 
@@ -3798,7 +3833,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/editor_dialogs.js:0
+#: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "Which data of the document should the block \"%s\" show?"
 msgstr ""
 
@@ -3898,7 +3933,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "choose the source first"
 msgstr ""
 
@@ -3922,7 +3957,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 #: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
 #: model_terms:ir.ui.view,arch_db:report_studio.rs_report_view_form
 msgid "e.g. Customer data"
@@ -3930,7 +3965,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "e.g. Delivery no.:"
 msgstr ""
 
@@ -3953,7 +3988,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "field"
 msgstr ""
 
@@ -4009,7 +4044,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/report_studio/lib/compiler.py:0
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "label"
 msgstr ""
 
@@ -4064,7 +4099,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "none: fields of the document"
 msgstr ""
 
@@ -4083,7 +4118,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/js/report_studio_app.js:0
+#: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "row %(row)s, column %(col)s"
 msgstr ""
 
