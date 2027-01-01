@@ -895,7 +895,8 @@ class TestManufacturingOrders(OpenmesCase):
         with (
             patch.object(type(failing), "button_mark_done", button_mark_done),
             self.assertLogs(
-                "odoo.addons.openmes_connector.models.openmes_work_order", "ERROR"
+                "odoo.addons.openmes_connector.models.openmes_work_order_finish",
+                "ERROR",
             ),
         ):
             self._pull(

@@ -7,8 +7,29 @@ is the order in which the models are built.
 
 from odoo.tools import float_round
 
+# Mirrors App\Models\WorkOrder::STATUSES in OpenMES.
+MES_STATUSES = [
+    ("PENDING", "Pending"),
+    ("ACCEPTED", "Accepted"),
+    ("IN_PROGRESS", "In progress"),
+    ("BLOCKED", "Blocked"),
+    ("PAUSED", "Paused"),
+    ("CHANGE_HOLD", "Change hold"),
+    ("DONE", "Done"),
+    ("REJECTED", "Rejected"),
+    ("CANCELLED", "Cancelled"),
+]
 # Statuses after which a work order does not change any more in OpenMES.
 MES_TERMINAL_STATUSES = ("DONE", "REJECTED", "CANCELLED")
+# Mirrors App\Enums\ChangeRequestStatus in OpenMES.
+CHANGE_REQUEST_STATUSES = [
+    ("DRAFT", "Draft"),
+    ("SUBMITTED", "Waiting for approval"),
+    ("APPROVED", "Approved"),
+    ("REJECTED", "Rejected"),
+    ("APPLIED", "Applied"),
+    ("CANCELLED", "Withdrawn"),
+]
 # Change requests still open (App\Enums\ChangeRequestStatus in OpenMES).
 CHANGE_REQUEST_OPEN = ("DRAFT", "SUBMITTED", "APPROVED")
 # Give up retrying automatically after this many failed sends; "Send" still works.

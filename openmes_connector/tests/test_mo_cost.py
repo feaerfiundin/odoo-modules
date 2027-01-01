@@ -517,7 +517,8 @@ class TestMoCost(OpenmesCase):
         with (
             patch.object(type(production), "button_mark_done", button_mark_done),
             self.assertLogs(
-                "odoo.addons.openmes_connector.models.openmes_work_order", "ERROR"
+                "odoo.addons.openmes_connector.models.openmes_work_order_finish",
+                "ERROR",
             ),
         ):
             self._done(work_order, 10, self._body(work_order))

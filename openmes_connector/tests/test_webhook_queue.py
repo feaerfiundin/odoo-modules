@@ -25,7 +25,8 @@ from ..models.openmes_webhook import (
     MAX_EVENT_ATTEMPTS,
     OpenmesWebhook,
 )
-from ..models.openmes_work_order import OpenmesWorkOrder
+from ..models.openmes_work_order_pull import OpenmesWorkOrder as WorkOrderPull
+from ..models.openmes_work_order_send import OpenmesWorkOrder as WorkOrderSend
 from .common import FakeResponse, OpenmesCase, import_report
 from .test_migration import _load
 
@@ -241,7 +242,7 @@ class TestWebhookQueue(QueueCase):
             "o-2",
         )
         applied = []
-        original = OpenmesWorkOrder._openmes_apply_status
+        original = WorkOrderPull._openmes_apply_status
 
         def spy(records, row):
             """
@@ -253,7 +254,7 @@ class TestWebhookQueue(QueueCase):
             applied.append(row["status"])
             return original(records, row)
 
-        with patch.object(OpenmesWorkOrder, "_openmes_apply_status", spy):
+        with patch.object(WorkOrderPull, "_openmes_apply_status", spy):
             self._process()
         self.assertEqual(applied, ["IN_PROGRESS", "PAUSED"])
         self.assertEqual(
@@ -334,7 +335,7 @@ class TestWebhookQueue(QueueCase):
         """
         self._assert_transient_then_done(
             self._fail_once(
-                OpenmesWorkOrder, "_openmes_apply_status", _serialization_failure()
+                WorkOrderPull, "_openmes_apply_status", _serialization_failure()
             )
         )
 
@@ -344,7 +345,7 @@ class TestWebhookQueue(QueueCase):
         """
         self._assert_transient_then_done(
             self._fail_once(
-                OpenmesWorkOrder,
+                WorkOrderPull,
                 "_openmes_apply_status",
                 psycopg2.errors.LockNotAvailable("could not obtain lock"),
             )
@@ -355,7 +356,7 @@ class TestWebhookQueue(QueueCase):
         Summary: A send holds the work order's row: the event waits for it.
         """
         busy = patch.object(
-            OpenmesWorkOrder, "_openmes_try_lock", lambda records: records.browse()
+            WorkOrderSend, "_openmes_try_lock", lambda records: records.browse()
         )
         self._assert_transient_then_done(busy)
 
@@ -745,7 +746,7 @@ class TestSendRace(QueueCase):
         backorder_wo = self._close_with_backorder()
         triggers = self._triggers(self.send_cron, later_than=timedelta(seconds=30))
         failing = self._fail_once(
-            OpenmesWorkOrder, "_openmes_apply_result", _serialization_failure()
+            WorkOrderSend, "_openmes_apply_result", _serialization_failure()
         )
         with failing, self.mock_openmes(self._created_report()):
             self.env["openmes.work.order"]._cron_openmes_send()
@@ -814,7 +815,7 @@ class TestSendRace(QueueCase):
         triggers = self._triggers(self.send_cron, later_than=timedelta(seconds=30))
         with (
             patch.object(
-                OpenmesWorkOrder, "_openmes_try_lock", lambda records: records.browse()
+                WorkOrderSend, "_openmes_try_lock", lambda records: records.browse()
             ),
             self.mock_openmes(),
         ):  # no HTTP call
@@ -850,7 +851,7 @@ class TestSendRace(QueueCase):
         work_order.write({"pending_cancel": True})
         with (
             patch.object(
-                OpenmesWorkOrder, "_openmes_try_lock", lambda records: records.browse()
+                WorkOrderSend, "_openmes_try_lock", lambda records: records.browse()
             ),
             self.mock_openmes(),
         ):

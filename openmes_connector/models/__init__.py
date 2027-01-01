@@ -2,6 +2,9 @@ from . import openmes_client
 from . import openmes_sync_log
 from . import openmes_line
 from . import openmes_work_order
+from . import openmes_work_order_send
+from . import openmes_work_order_pull
+from . import openmes_work_order_finish
 from . import openmes_work_order_attention
 from . import openmes_work_order_settlement
 from . import openmes_stock_document
@@ -13,6 +16,7 @@ from . import res_company
 from . import res_config_settings
 from . import sale_order
 from . import mrp_production
+from . import mrp_production_lifecycle
 from . import openmes_client_cancellation
 from . import mail_activity
 from . import openmes_work_order_cancellation
