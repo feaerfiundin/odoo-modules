@@ -18,12 +18,11 @@ from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.tools import consteq
 
-from odoo.addons.attendance_kiosks.models.attendance_kiosk_attempt import (
+from ..models.attendance_kiosk_attempt import (
     BADGE_ATTEMPTS,
     PIN_ATTEMPTS,
 )
-from odoo.addons.attendance_kiosks.models.kiosk_tools import _iso_utc
-
+from ..models.kiosk_tools import _iso_utc
 from .kiosk_http import _body, _error, _get_kiosk, _json
 
 _logger = logging.getLogger(__name__)

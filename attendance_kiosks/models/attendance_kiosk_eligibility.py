@@ -171,8 +171,7 @@ class AttendanceKiosk(models.Model):
                         )
                     elif employee.id not in meets:
                         reasons.append(
-                            rule.message
-                            or "%s - %s" % (rule.name, _("requirements not met"))
+                            rule.message or f"{rule.name} - {_('requirements not met')}"
                         )
             result[employee.id] = {
                 "ok": not reasons,

@@ -9,8 +9,7 @@ from odoo import _, fields, http
 from odoo.exceptions import UserError
 from odoo.http import request
 
-from odoo.addons.attendance_kiosks.models.attendance_kiosk_attempt import BADGE_ATTEMPTS
-
+from ..models.attendance_kiosk_attempt import BADGE_ATTEMPTS
 from .kiosk_http import _body, _error, _get_kiosk, _json
 
 

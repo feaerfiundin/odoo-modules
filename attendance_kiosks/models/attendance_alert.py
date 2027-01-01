@@ -85,13 +85,13 @@ class AttendanceAlert(models.Model):
     )
     date_start = fields.Date(string="From", help="Leave empty to start straight away.")
     date_end = fields.Date(string="Until", help="Leave empty to run until archived.")
-    mon = fields.Boolean(string="Mon", default=True)
-    tue = fields.Boolean(string="Tue", default=True)
-    wed = fields.Boolean(string="Wed", default=True)
-    thu = fields.Boolean(string="Thu", default=True)
-    fri = fields.Boolean(string="Fri", default=True)
-    sat = fields.Boolean(string="Sat", default=True)
-    sun = fields.Boolean(string="Sun", default=True)
+    mon = fields.Boolean(default=True)
+    tue = fields.Boolean(default=True)
+    wed = fields.Boolean(default=True)
+    thu = fields.Boolean(default=True)
+    fri = fields.Boolean(default=True)
+    sat = fields.Boolean(default=True)
+    sun = fields.Boolean(default=True)
     time_from = fields.Float(
         string="Between", default=0.0, help="In the employee's timezone."
     )
@@ -314,7 +314,7 @@ class AttendanceAlert(models.Model):
                 if not alert.active or not alert._alert_in_window(local):
                     continue
                 condition = alert.condition_ids.filtered(
-                    lambda c: c.event in events
+                    lambda c, events=events, site=site: c.event in events
                     and (not c.location_ids or site in c.location_ids)
                 )[:1]
                 if not condition:

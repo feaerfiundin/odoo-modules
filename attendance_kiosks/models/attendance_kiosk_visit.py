@@ -35,7 +35,7 @@ class AttendanceKioskVisit(models.Model):
     _check_company_auto = True
 
     visitor_name = fields.Char(string="Visitor", required=True)
-    visitor_company = fields.Char(string="Visitor Company", required=True)
+    visitor_company = fields.Char(required=True)
     email = fields.Char(string="Contact Email", required=True)
     host_id = fields.Many2one(
         "hr.employee",
