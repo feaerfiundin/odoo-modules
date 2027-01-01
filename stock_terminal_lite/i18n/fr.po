@@ -25,7 +25,7 @@ msgstr "%(product)s : %(qty)s comptés"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "%(product)s: %(qty)s from %(src)s"
 msgstr "%(product)s : %(qty)s depuis %(src)s"
 
@@ -55,13 +55,13 @@ msgstr "%(location)s n'est pas à l'intérieur de %(parent)s."
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "%s is not part of this transfer."
 msgstr "%s ne fait pas partie de ce transfert."
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "%s validated"
 msgstr "%s validé"
 
@@ -79,15 +79,7 @@ msgid ""
 "                    <span class=\"muted\">Scan a location to change it.</span>"
 msgstr "<br/>\n                    <span class=\"muted\">Scannez un emplacement pour le changer.</span>"
 
-#. module: stock_terminal_lite
-#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
-msgid "<span class=\"muted\">From</span><br/>"
-msgstr "<span class=\"muted\">De</span><br/>"
 
-#. module: stock_terminal_lite
-#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
-msgid "<span class=\"muted\">Location</span><br/>"
-msgstr "<span class=\"muted\">Emplacement</span><br/>"
 
 #. module: stock_terminal_lite
 #: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_document
@@ -96,7 +88,7 @@ msgstr "<span class=\"muted\">Je prends dans</span>"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 msgid "Access denied"
 msgstr "Accès refusé"
 
@@ -181,7 +173,7 @@ msgstr "Confirmé"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Confirmed quantity"
 msgstr "Quantité confirmée"
 
@@ -193,7 +185,7 @@ msgstr "Comptage annulé"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 #: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__counted_qty
 msgid "Counted"
 msgstr "Compté"
@@ -235,7 +227,7 @@ msgstr "Nom d'affichage"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Document"
 msgstr "Document"
 
@@ -265,13 +257,13 @@ msgstr "Chaque scan ajoute 1 unité. Pour en lire plus, saisissez d'abord la qua
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "Enter how many units you counted."
 msgstr "Saisissez le nombre d'unités comptées."
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 #: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__expected_qty
 msgid "Expected"
 msgstr "Attendu"
@@ -317,7 +309,7 @@ msgstr "Transfert interne"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Invalid counted quantity."
 msgstr "Quantité comptée non valide."
 
@@ -329,7 +321,7 @@ msgstr "Quantité non valide."
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 msgid "Invalid quantity: %s"
 msgstr "Quantité non valide : %s"
 
@@ -362,7 +354,7 @@ msgstr "Ligne introuvable."
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Location"
 msgstr "Emplacement"
 
@@ -443,7 +435,7 @@ msgstr "Transfert"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 msgid "Picking (deliveries)"
 msgstr "Prélèvements (livraisons)"
 
@@ -454,7 +446,7 @@ msgstr "Produit"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "Putting into: %s"
 msgstr "Je dépose dans : %s"
 
@@ -473,7 +465,7 @@ msgstr "Quantité"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 msgid "Receipts"
 msgstr "Réceptions"
 
@@ -532,13 +524,13 @@ msgstr "Contrôle du stock"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Stock checked from the terminal"
 msgstr "Stock contrôlé depuis le terminal"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Stock difference found from the terminal"
 msgstr "Écart de stock constaté depuis le terminal"
 
@@ -549,7 +541,7 @@ msgstr "Prélevés avec ce document :"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "Taking from: %s"
 msgstr "Je prends dans : %s"
 
@@ -577,7 +569,7 @@ msgstr "Transfert depuis le terminal"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "The count is in Physical Inventory, to be checked and applied."
 msgstr "Le comptage est dans l'inventaire physique, à contrôler et appliquer."
 
@@ -612,7 +604,7 @@ msgstr "Transfert"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "Transfer cancelled"
 msgstr "Transfert annulé"
 
@@ -623,6 +615,7 @@ msgstr "Transferts non terminés"
 
 #. module: stock_terminal_lite
 #. odoo-python
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 #: code:addons/stock_terminal_lite/controllers/main.py:0
 #: code:addons/stock_terminal_lite/models/stock_terminal_line.py:0
 msgid "Unknown code: %s"
@@ -630,7 +623,7 @@ msgstr "Code inconnu : %s"
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 msgid "User %s has no inventory access rights."
 msgstr "L'utilisateur %s n'a pas les droits d'inventaire."
 
@@ -656,6 +649,7 @@ msgstr "Valider sans reliquat"
 
 #. module: stock_terminal_lite
 #. odoo-python
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 #: code:addons/stock_terminal_lite/controllers/main.py:0
 msgid "Warehouse"
 msgstr "Entrepôt"
@@ -741,3 +735,22 @@ msgstr "en attente"
 #: model_terms:ir.ui.view,arch_db:stock_terminal_lite.header
 msgid "⌂ Warehouse"
 msgstr "⌂ Entrepôt"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
+msgid ""
+"<span class=\"muted\">From</span>\n"
+"                <br/>"
+msgstr "<span class=\"muted\">De</span>\n                <br/>"
+
+#. module: stock_terminal_lite
+#: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
+msgid ""
+"<span class=\"muted\">Location</span>\n"
+"                    <br/>"
+msgstr "<span class=\"muted\">Emplacement</span>\n                    <br/>"
+
+#. module: stock_terminal_lite
+#: model:ir.model,name:stock_terminal_lite.model_stl_stock_picking_check_mixin
+msgid "Terminal Transfer - Check"
+msgstr "Transfert du terminal - Contrôle"

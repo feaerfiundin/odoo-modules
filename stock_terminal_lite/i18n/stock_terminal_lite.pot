@@ -17,13 +17,25 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "%(location)s is not inside %(parent)s."
+msgstr ""
+
+#. module: stock_terminal_lite
+#. odoo-python
+#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+msgid "%(product)s is not in %(document)s."
+msgstr ""
+
+#. module: stock_terminal_lite
+#. odoo-python
 #: code:addons/stock_terminal_lite/controllers/main.py:0
 msgid "%(product)s: %(qty)s counted"
 msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "%(product)s: %(qty)s from %(src)s"
 msgstr ""
 
@@ -41,25 +53,13 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
-msgid "%(product)s is not in %(document)s."
-msgstr ""
-
-#. module: stock_terminal_lite
-#. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
-msgid "%(location)s is not inside %(parent)s."
-msgstr ""
-
-#. module: stock_terminal_lite
-#. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "%s is not part of this transfer."
 msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "%s validated"
 msgstr ""
 
@@ -79,12 +79,16 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_transfer_start
-msgid "<span class=\"muted\">From</span><br/>"
+msgid ""
+"<span class=\"muted\">From</span>\n"
+"                <br/>"
 msgstr ""
 
 #. module: stock_terminal_lite
 #: model_terms:ir.ui.view,arch_db:stock_terminal_lite.page_inventory
-msgid "<span class=\"muted\">Location</span><br/>"
+msgid ""
+"<span class=\"muted\">Location</span>\n"
+"                    <br/>"
 msgstr ""
 
 #. module: stock_terminal_lite
@@ -94,7 +98,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 msgid "Access denied"
 msgstr ""
 
@@ -179,7 +183,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Confirmed quantity"
 msgstr ""
 
@@ -191,7 +195,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 #: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__counted_qty
 msgid "Counted"
 msgstr ""
@@ -233,7 +237,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Document"
 msgstr ""
 
@@ -263,13 +267,13 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "Enter how many units you counted."
 msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 #: model:ir.model.fields,field_description:stock_terminal_lite.field_stock_terminal_line__expected_qty
 msgid "Expected"
 msgstr ""
@@ -315,7 +319,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Invalid counted quantity."
 msgstr ""
 
@@ -327,7 +331,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 msgid "Invalid quantity: %s"
 msgstr ""
 
@@ -360,7 +364,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Location"
 msgstr ""
 
@@ -441,7 +445,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 msgid "Picking (deliveries)"
 msgstr ""
 
@@ -452,7 +456,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "Putting into: %s"
 msgstr ""
 
@@ -471,7 +475,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 msgid "Receipts"
 msgstr ""
 
@@ -530,13 +534,13 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Stock checked from the terminal"
 msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "Stock difference found from the terminal"
 msgstr ""
 
@@ -547,7 +551,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "Taking from: %s"
 msgstr ""
 
@@ -574,8 +578,13 @@ msgid "Terminal Transfer"
 msgstr ""
 
 #. module: stock_terminal_lite
+#: model:ir.model,name:stock_terminal_lite.model_stl_stock_picking_check_mixin
+msgid "Terminal Transfer - Check"
+msgstr ""
+
+#. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/models/stock_picking.py:0
+#: code:addons/stock_terminal_lite/models/stock_picking_check.py:0
 msgid "The count is in Physical Inventory, to be checked and applied."
 msgstr ""
 
@@ -610,7 +619,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 msgid "Transfer cancelled"
 msgstr ""
 
@@ -621,6 +630,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
+#: code:addons/stock_terminal_lite/controllers/document.py:0
 #: code:addons/stock_terminal_lite/controllers/main.py:0
 #: code:addons/stock_terminal_lite/models/stock_terminal_line.py:0
 msgid "Unknown code: %s"
@@ -628,7 +638,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
-#: code:addons/stock_terminal_lite/controllers/main.py:0
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 msgid "User %s has no inventory access rights."
 msgstr ""
 
@@ -654,6 +664,7 @@ msgstr ""
 
 #. module: stock_terminal_lite
 #. odoo-python
+#: code:addons/stock_terminal_lite/controllers/common.py:0
 #: code:addons/stock_terminal_lite/controllers/main.py:0
 msgid "Warehouse"
 msgstr ""
