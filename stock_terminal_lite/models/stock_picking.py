@@ -17,10 +17,14 @@ def _fmt(qty):
 class StockPicking(models.Model):
     _inherit = "stock.picking"
 
-    stl_line_ids = fields.One2many("stock.terminal.line", "picking_id", "Terminal Reads")
+    stl_line_ids = fields.One2many(
+        "stock.terminal.line", "picking_id", "Terminal Reads"
+    )
     stl_direct = fields.Boolean(
-        "Terminal Transfer", copy=False,
-        help="Created from the terminal: lines carry the exact locations scanned.")
+        "Terminal Transfer",
+        copy=False,
+        help="Created from the terminal: lines carry the exact locations scanned.",
+    )
 
     # ------------------------------------------------------------------
     # Creation and reads
@@ -38,14 +42,17 @@ class StockPicking(models.Model):
         if location == location_dest:
             raise UserError(_("Source and destination are the same."))
         warehouse = location.warehouse_id or self.env["stock.warehouse"].search(
-            [("company_id", "=", self.env.company.id)], limit=1)
-        return self.create({
-            "picking_type_id": warehouse.int_type_id.id,
-            "location_id": location.id,
-            "location_dest_id": location_dest.id,
-            "origin": _("Terminal"),
-            "stl_direct": True,
-        })
+            [("company_id", "=", self.env.company.id)], limit=1
+        )
+        return self.create(
+            {
+                "picking_type_id": warehouse.int_type_id.id,
+                "location_id": location.id,
+                "location_dest_id": location_dest.id,
+                "origin": _("Terminal"),
+                "stl_direct": True,
+            }
+        )
 
     def _stl_lines_for(self, move_line):
         """
@@ -90,11 +97,17 @@ class StockPicking(models.Model):
         if self.stl_direct:
             raise UserError(_("In transfers use stl_transfer_add."))
         Line = self.env["stock.terminal.line"]
-        mls = self.move_line_ids.filtered(lambda ml: ml.product_id == product).sorted("id")
+        mls = self.move_line_ids.filtered(lambda ml: ml.product_id == product).sorted(
+            "id"
+        )
         if not mls:
             if self.move_ids.filtered(lambda m: m.product_id == product):
-                raise UserError(_("%s is not available: no reserved quantity.",
-                                  product.display_name))
+                raise UserError(
+                    _(
+                        "%s is not available: no reserved quantity.",
+                        product.display_name,
+                    )
+                )
             raise UserError(_("%s is not in %s.", product.display_name, self.name))
 
         # Fill the move lines in order, each up to its reserved quantity
@@ -119,8 +132,16 @@ class StockPicking(models.Model):
             # More arrived than expected: accept it on the last line.
             ml = last.move_line_id or mls[-1]
             self._stl_add_to_line(last, ml, remaining)
-            return _("Warning: more units received than expected for %s.", product.display_name)
-        raise UserError(_("You have already read all the expected units of %s.", product.display_name))
+            return _(
+                "Warning: more units received than expected for %s.",
+                product.display_name,
+            )
+        raise UserError(
+            _(
+                "You have already read all the expected units of %s.",
+                product.display_name,
+            )
+        )
 
     def _stl_add_to_line(self, line, ml, qty):
         """
@@ -135,11 +156,16 @@ class StockPicking(models.Model):
             line.qty += qty
             line.check_state = "todo"
             return line
-        return self.env["stock.terminal.line"].create({
-            "picking_id": self.id, "move_line_id": ml.id, "product_id": ml.product_id.id,
-            "location_id": ml.location_id.id, "location_dest_id": ml.location_dest_id.id,
-            "qty": qty,
-        })
+        return self.env["stock.terminal.line"].create(
+            {
+                "picking_id": self.id,
+                "move_line_id": ml.id,
+                "product_id": ml.product_id.id,
+                "location_id": ml.location_id.id,
+                "location_dest_id": ml.location_dest_id.id,
+                "qty": qty,
+            }
+        )
 
     def stl_transfer_add(self, product, location, location_dest, qty=1.0):
         """
@@ -160,28 +186,47 @@ class StockPicking(models.Model):
         if not self.stl_direct or self.state in ("done", "cancel"):
             raise UserError(_("The transfer cannot be changed."))
         if not location._child_of(self.location_id):
-            raise UserError(_("%s is not inside %s.", location.complete_name,
-                              self.location_id.complete_name))
+            raise UserError(
+                _(
+                    "%s is not inside %s.",
+                    location.complete_name,
+                    self.location_id.complete_name,
+                )
+            )
         if not location_dest._child_of(self.location_dest_id):
-            raise UserError(_("%s is not inside %s.", location_dest.complete_name,
-                              self.location_dest_id.complete_name))
+            raise UserError(
+                _(
+                    "%s is not inside %s.",
+                    location_dest.complete_name,
+                    self.location_dest_id.complete_name,
+                )
+            )
         if location == location_dest:
-            raise UserError(_("You are taking from and putting into the same location."))
+            raise UserError(
+                _("You are taking from and putting into the same location.")
+            )
         if not product.is_storable:
             raise UserError(_("%s is not a storable product.", product.display_name))
 
         # One line per product and pair of locations; a changed line is checked again
         line = self.stl_line_ids.filtered(
-            lambda tl: tl.product_id == product and tl.location_id == location
-            and tl.location_dest_id == location_dest)[:1]
+            lambda tl: tl.product_id == product
+            and tl.location_id == location
+            and tl.location_dest_id == location_dest
+        )[:1]
         if line:
             line.qty = max(line.qty + qty, 0.0)
             line.check_state = "todo"
         else:
-            line = self.env["stock.terminal.line"].create({
-                "picking_id": self.id, "product_id": product.id, "location_id": location.id,
-                "location_dest_id": location_dest.id, "qty": max(qty, 0.0),
-            })
+            line = self.env["stock.terminal.line"].create(
+                {
+                    "picking_id": self.id,
+                    "product_id": product.id,
+                    "location_id": location.id,
+                    "location_dest_id": location_dest.id,
+                    "qty": max(qty, 0.0),
+                }
+            )
 
         # Nothing left on the line: remove it
         if float_is_zero(line.qty, precision_rounding=self._stl_rounding(product)):
@@ -206,8 +251,14 @@ class StockPicking(models.Model):
         rounding = self._stl_rounding(line.product_id)
         if qty < 0:
             raise UserError(_("Invalid quantity."))
-        if line.move_line_id and self.picking_type_code != "incoming" and float_compare(
-                qty, line.move_line_id.quantity, precision_rounding=rounding) > 0:
+        if (
+            line.move_line_id
+            and self.picking_type_code != "incoming"
+            and float_compare(
+                qty, line.move_line_id.quantity, precision_rounding=rounding
+            )
+            > 0
+        ):
             raise UserError(_("At most %s for this line.", line.move_line_id.quantity))
 
         # Write or delete the line
@@ -228,7 +279,10 @@ class StockPicking(models.Model):
         return self.stl_line_ids.filtered(
             lambda tl: tl.location_id.usage == "internal"
             and tl.product_id.is_storable
-            and not float_is_zero(tl.qty, precision_rounding=self._stl_rounding(tl.product_id)))
+            and not float_is_zero(
+                tl.qty, precision_rounding=self._stl_rounding(tl.product_id)
+            )
+        )
 
     def stl_next_check(self):
         """
@@ -242,8 +296,10 @@ class StockPicking(models.Model):
         if not todo:
             return self.env["stock.terminal.line"]
         first = todo[0]
-        return todo.filtered(lambda tl: tl.product_id == first.product_id
-                             and tl.location_id == first.location_id)
+        return todo.filtered(
+            lambda tl: tl.product_id == first.product_id
+            and tl.location_id == first.location_id
+        )
 
     def stl_expected_after(self, product, location):
         """
@@ -256,12 +312,23 @@ class StockPicking(models.Model):
         self.ensure_one()
 
         # sudo: every quant of the location, whatever the user's access rights
-        quants = self.env["stock.quant"].sudo().search([
-            ("product_id", "=", product.id), ("location_id", "=", location.id)])
-        taken = sum(self.stl_line_ids.filtered(
-            lambda tl: tl.product_id == product and tl.location_id == location).mapped("qty"))
-        put = sum(self.stl_line_ids.filtered(
-            lambda tl: tl.product_id == product and tl.location_dest_id == location).mapped("qty"))
+        quants = (
+            self.env["stock.quant"]
+            .sudo()
+            .search(
+                [("product_id", "=", product.id), ("location_id", "=", location.id)]
+            )
+        )
+        taken = sum(
+            self.stl_line_ids.filtered(
+                lambda tl: tl.product_id == product and tl.location_id == location
+            ).mapped("qty")
+        )
+        put = sum(
+            self.stl_line_ids.filtered(
+                lambda tl: tl.product_id == product and tl.location_dest_id == location
+            ).mapped("qty")
+        )
         return sum(quants.mapped("quantity")) - taken + put
 
     def stl_confirm_check(self, lines, counted=None):
@@ -281,7 +348,9 @@ class StockPicking(models.Model):
         # The check covers every line of this product and location, also those
         # checked earlier: otherwise their stale result would be the one posted.
         lines = self._stl_lines_to_check().filtered(
-            lambda tl: tl.product_id == first.product_id and tl.location_id == first.location_id)
+            lambda tl: tl.product_id == first.product_id
+            and tl.location_id == first.location_id
+        )
 
         # Compare the count with the expected quantity
         expected = self.stl_expected_after(first.product_id, first.location_id)
@@ -289,17 +358,20 @@ class StockPicking(models.Model):
             counted = expected
         if counted < 0:
             raise UserError(_("Invalid counted quantity."))
-        same = float_is_zero(counted - expected,
-                             precision_rounding=self._stl_rounding(first.product_id))
+        same = float_is_zero(
+            counted - expected, precision_rounding=self._stl_rounding(first.product_id)
+        )
 
         # Store the result, who checked and when
-        lines.write({
-            "check_state": "ok" if same else "diff",
-            "expected_qty": expected,
-            "counted_qty": counted,
-            "check_user_id": self.env.uid,
-            "check_date": fields.Datetime.now(),
-        })
+        lines.write(
+            {
+                "check_state": "ok" if same else "diff",
+                "expected_qty": expected,
+                "counted_qty": counted,
+                "check_user_id": self.env.uid,
+                "check_date": fields.Datetime.now(),
+            }
+        )
 
     def _stl_post_checks(self):
         """
@@ -309,7 +381,9 @@ class StockPicking(models.Model):
         """
         self.ensure_one()
         done = set()
-        for line in self._stl_lines_to_check().filtered(lambda tl: tl.check_state != "todo"):
+        for line in self._stl_lines_to_check().filtered(
+            lambda tl: tl.check_state != "todo"
+        ):
             # One note per product and location, even with more lines
             key = (line.product_id.id, line.location_id.id)
             if key in done:
@@ -321,7 +395,8 @@ class StockPicking(models.Model):
             # Difference: the count goes to the physical inventory
             if line.check_state != "ok":
                 self.env["stock.terminal.line"].with_user(user).stl_count(
-                    line.product_id, line.location_id, line.counted_qty, absolute=True)
+                    line.product_id, line.location_id, line.counted_qty, absolute=True
+                )
 
             # Note on the product (sudo: whatever the user's rights on products)
             line.product_id.product_tmpl_id.sudo().message_post(
@@ -345,20 +420,35 @@ class StockPicking(models.Model):
         if line.check_state == "ok":
             return Markup(
                 "<p><b>%s</b></p><ul><li>%s: %s</li><li>%s: %s %s</li><li>%s: %s</li></ul>"
-            ) % (_("Stock checked from the terminal"), _("Location"), loc,
-                 _("Confirmed quantity"), _fmt(line.counted_qty), uom,
-                 _("Document"), self.name)
+            ) % (
+                _("Stock checked from the terminal"),
+                _("Location"),
+                loc,
+                _("Confirmed quantity"),
+                _fmt(line.counted_qty),
+                uom,
+                _("Document"),
+                self.name,
+            )
 
         # Difference
         return Markup(
             "<p><b>%s</b></p><ul><li>%s: %s</li><li>%s: %s %s</li>"
             "<li>%s: %s %s</li><li>%s: %s</li></ul><p>%s</p>"
-        ) % (_("Stock difference found from the terminal"),
-             _("Location"), loc,
-             _("Expected"), _fmt(line.expected_qty), uom,
-             _("Counted"), _fmt(line.counted_qty), uom,
-             _("Document"), self.name,
-             _("The count is in Physical Inventory, to be checked and applied."))
+        ) % (
+            _("Stock difference found from the terminal"),
+            _("Location"),
+            loc,
+            _("Expected"),
+            _fmt(line.expected_qty),
+            uom,
+            _("Counted"),
+            _fmt(line.counted_qty),
+            uom,
+            _("Document"),
+            self.name,
+            _("The count is in Physical Inventory, to be checked and applied."),
+        )
 
     # ------------------------------------------------------------------
     # Validation
@@ -373,10 +463,19 @@ class StockPicking(models.Model):
             return self.env["stock.move"]
         missing = self.env["stock.move"]
         for move in self.move_ids.filtered(lambda m: m.state not in ("done", "cancel")):
-            read = sum(self.stl_line_ids.filtered(
-                lambda tl: tl.move_line_id.move_id == move).mapped("qty"))
-            if float_compare(read, move.product_uom_qty,
-                             precision_rounding=move.product_uom.rounding) < 0:
+            read = sum(
+                self.stl_line_ids.filtered(
+                    lambda tl: tl.move_line_id.move_id == move
+                ).mapped("qty")
+            )
+            if (
+                float_compare(
+                    read,
+                    move.product_uom_qty,
+                    precision_rounding=move.product_uom.rounding,
+                )
+                < 0
+            ):
                 missing |= move
         return missing
 
@@ -396,8 +495,11 @@ class StockPicking(models.Model):
         Summary: Message shown when the reservation was redone from a computer
         Return: Translated string
         """
-        return _("The reservation of %s was redone from a computer: "
-                 "read the units again.", self.name)
+        return _(
+            "The reservation of %s was redone from a computer: "
+            "read the units again.",
+            self.name,
+        )
 
     def stl_validate(self, backorder=True):
         """
@@ -435,8 +537,13 @@ class StockPicking(models.Model):
 
         # Not done: Odoo opened another wizard
         if self.state != "done":
-            raise UserError(_("Odoo asks for a confirmation the terminal cannot handle: "
-                              "open %s from a computer.", self.name))
+            raise UserError(
+                _(
+                    "Odoo asks for a confirmation the terminal cannot handle: "
+                    "open %s from a computer.",
+                    self.name,
+                )
+            )
         self._stl_post_checks()
         return res
 
@@ -465,15 +572,17 @@ class StockPicking(models.Model):
         Move = self.env["stock.move"]
         for product in lines.product_id:
             plines = lines.filtered(lambda tl: tl.product_id == product)
-            Move.create({
-                "name": product.display_name,
-                "picking_id": self.id,
-                "product_id": product.id,
-                "product_uom": product.uom_id.id,
-                "product_uom_qty": sum(plines.mapped("qty")),
-                "location_id": self.location_id.id,
-                "location_dest_id": self.location_dest_id.id,
-            })
+            Move.create(
+                {
+                    "name": product.display_name,
+                    "picking_id": self.id,
+                    "product_id": product.id,
+                    "product_uom": product.uom_id.id,
+                    "product_uom_qty": sum(plines.mapped("qty")),
+                    "location_id": self.location_id.id,
+                    "location_dest_id": self.location_dest_id.id,
+                }
+            )
 
         # Drop the reservation Odoo makes on confirmation: it could choose other
         # shelves than the ones scanned
@@ -484,14 +593,16 @@ class StockPicking(models.Model):
         MoveLine = self.env["stock.move.line"]
         for move in self.move_ids:
             for tl in lines.filtered(lambda tl: tl.product_id == move.product_id):
-                MoveLine.create({
-                    "move_id": move.id,
-                    "picking_id": self.id,
-                    "product_id": tl.product_id.id,
-                    "product_uom_id": tl.product_id.uom_id.id,
-                    "location_id": tl.location_id.id,
-                    "location_dest_id": tl.location_dest_id.id,
-                    "quantity": tl.qty,
-                    "picked": True,
-                })
+                MoveLine.create(
+                    {
+                        "move_id": move.id,
+                        "picking_id": self.id,
+                        "product_id": tl.product_id.id,
+                        "product_uom_id": tl.product_id.uom_id.id,
+                        "location_id": tl.location_id.id,
+                        "location_dest_id": tl.location_dest_id.id,
+                        "quantity": tl.qty,
+                        "picked": True,
+                    }
+                )
         self.move_ids.picked = True

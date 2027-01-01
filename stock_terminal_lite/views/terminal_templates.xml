@@ -1,13 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <!-- Terminal pages: plain HTML, inline CSS, minimal ES5 JavaScript. -->
     <template id="layout" name="Terminal: layout">&lt;!DOCTYPE html&gt;
         <html t-att-lang="html_lang or 'en'">
-            <head>
-                <meta charset="utf-8"/>
-                <meta name="viewport" content="width=device-width, initial-scale=1"/>
-                <title t-out="title or default_title"/>
-                <style>
+        <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <title t-out="title or default_title" />
+            <style>
                     *{box-sizing:border-box}
                     body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;background:#f2f2f2;color:#222}
                     header{background:#714b67;color:#fff;padding:8px 10px;display:flex;justify-content:space-between;align-items:center}
@@ -44,14 +44,19 @@
                     .dialog .big-num{font-size:44px;font-weight:bold;text-align:center;margin:6px 0}
                     .pill{display:inline-block;padding:1px 6px;border-radius:8px;font-size:12px;background:#e9ecef}
                 </style>
-            </head>
-            <body>
-                <t t-call="stock_terminal_lite.header"/>
-                <main>
-                    <div t-foreach="flashes" t-as="f" t-att-class="'flash ' + f[0]" t-out="f[1]"/>
-                    <t t-out="0"/>
-                </main>
-                <script>
+        </head>
+        <body>
+            <t t-call="stock_terminal_lite.header" />
+            <main>
+                <div
+                    t-foreach="flashes"
+                    t-as="f"
+                    t-att-class="'flash ' + f[0]"
+                    t-out="f[1]"
+                />
+                <t t-out="0" />
+            </main>
+            <script>
                     /*
                      * Summary: On every page put the cursor in the scan field, so the scanner
                      *          can read straight away; after an error vibrate twice and beep
@@ -75,26 +80,53 @@
                         }
                     })();
                 </script>
-                <script t-if="guard_config" src="/auth_session_guard/static/src/idle_guard.js" t-att-data-config="guard_config"/>
-            </body>
-        </html>
+            <script
+                t-if="guard_config"
+                src="/auth_session_guard/static/src/idle_guard.js"
+                t-att-data-config="guard_config"
+            />
+        </body>
+    </html>
     </template>
 
     <!-- Separate from the layout: Odoo does not translate templates starting with a doctype. -->
     <template id="header" name="Terminal: header">
         <header>
             <a t-att-href="base">&#8962; Warehouse</a>
-            <span t-if="user and not user._is_public()"><small t-out="user.name"/> · <a t-att-href="base + '/esci'">Log out</a></span>
+            <span t-if="user and not user._is_public()"><small t-out="user.name" /> · <a
+                t-att-href="base + '/esci'"
+            >Log out</a></span>
         </header>
     </template>
 
     <template id="scan_form" name="Terminal: scan field">
-        <t t-if="not placeholder"><t t-set="placeholder">Scan code</t></t>
+        <t t-if="not placeholder">
+            <t t-set="placeholder">Scan code</t>
+        </t>
         <form class="scan" method="post" t-att-action="action" autocomplete="off">
-            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-            <t t-foreach="hidden or {}" t-as="h"><input type="hidden" t-att-name="h" t-att-value="h_value"/></t>
-            <input t-if="with_qty" class="qty" type="text" inputmode="decimal" name="qty" placeholder="1" title="Quantity"/>
-            <input id="scan" type="text" name="code" t-att-placeholder="placeholder" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/>
+            <input type="hidden" name="csrf_token" t-att-value="csrf" />
+            <t t-foreach="hidden or {}" t-as="h">
+                <input type="hidden" t-att-name="h" t-att-value="h_value" />
+            </t>
+            <input
+                t-if="with_qty"
+                class="qty"
+                type="text"
+                inputmode="decimal"
+                name="qty"
+                placeholder="1"
+                title="Quantity"
+            />
+            <input
+                id="scan"
+                type="text"
+                name="code"
+                t-att-placeholder="placeholder"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+            />
             <button type="submit">OK</button>
         </form>
     </template>
@@ -103,11 +135,29 @@
         <t t-call="stock_terminal_lite.layout">
             <t t-set="title">Login</t>
             <h1>Warehouse login</h1>
-            <div t-if="error" class="flash err" t-out="error"/>
+            <div t-if="error" class="flash err" t-out="error" />
             <form method="post" t-att-action="base + '/login'" autocomplete="off">
-                <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-                <p><input id="scan" type="text" name="login" t-att-value="login" placeholder="User (email)" style="width:100%" autocapitalize="off" autocorrect="off"/></p>
-                <p><input type="password" name="password" placeholder="Password" style="width:100%"/></p>
+                <input type="hidden" name="csrf_token" t-att-value="csrf" />
+                <p>
+                    <input
+                        id="scan"
+                        type="text"
+                        name="login"
+                        t-att-value="login"
+                        placeholder="User (email)"
+                        style="width:100%"
+                        autocapitalize="off"
+                        autocorrect="off"
+                    />
+                </p>
+                <p>
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        style="width:100%"
+                    />
+                </p>
                 <button class="big" type="submit">Log in</button>
             </form>
         </t>
@@ -115,8 +165,8 @@
 
     <template id="page_message" name="Terminal: message">
         <t t-call="stock_terminal_lite.layout">
-            <h1 t-out="title"/>
-            <p t-out="message"/>
+            <h1 t-out="title" />
+            <p t-out="message" />
             <a class="btn big alt" t-att-href="base + '/esci'">Log out</a>
         </t>
     </template>
@@ -125,10 +175,18 @@
         <t t-call="stock_terminal_lite.layout">
             <a class="btn big" t-att-href="base + '/inventario'">Inventory</a>
             <t t-foreach="doc_types" t-as="k">
-                <a class="btn big" t-att-href="base + '/documenti/' + k"><t t-out="doc_types[k][1]"/> <span class="pill" t-out="counts[k]"/></a>
+                <a class="btn big" t-att-href="base + '/documenti/' + k">
+                    <t t-out="doc_types[k][1]" />
+                    <span class="pill" t-out="counts[k]" />
+                </a>
             </t>
-            <a class="btn big" t-att-href="base + '/trasferimento'">Internal transfer</a>
-            <p class="muted">Each scan adds 1 unit. To read more, first type the quantity in the small box.</p>
+            <a
+                class="btn big"
+                t-att-href="base + '/trasferimento'"
+            >Internal transfer</a>
+            <p
+                class="muted"
+            >Each scan adds 1 unit. To read more, first type the quantity in the small box.</p>
         </t>
     </template>
 
@@ -138,65 +196,116 @@
             <h1>Inventory</h1>
             <t t-if="not location">
                 <t t-call="stock_terminal_lite.scan_form">
-                    <t t-set="action" t-value="base + '/inventario/leggi'"/>
+                    <t t-set="action" t-value="base + '/inventario/leggi'" />
                     <t t-set="placeholder">Scan the location</t>
                 </t>
                 <t t-if="location_choices">
                     <h2>Choose the location</h2>
-                    <a t-foreach="location_choices" t-as="l" class="row" t-att-href="base + '/inventario?loc=%s' % l.id" t-out="l.complete_name"/>
+                    <a
+                        t-foreach="location_choices"
+                        t-as="l"
+                        class="row"
+                        t-att-href="base + '/inventario?loc=%s' % l.id"
+                        t-out="l.complete_name"
+                    />
                 </t>
             </t>
             <t t-else="">
-                <div class="card"><span class="muted">Location</span><br/><b t-out="location.complete_name"/>
-                    <a class="muted" style="float:right" t-att-href="base + '/inventario'">change</a></div>
+                <div class="card">
+                    <span class="muted">Location</span>
+                    <br />
+                    <b t-out="location.complete_name" />
+                    <a
+                        class="muted"
+                        style="float:right"
+                        t-att-href="base + '/inventario'"
+                    >change</a>
+                </div>
                 <t t-call="stock_terminal_lite.scan_form">
-                    <t t-set="action" t-value="base + '/inventario/leggi'"/>
-                    <t t-set="hidden" t-value="{'loc': location.id}"/>
-                    <t t-set="with_qty" t-value="True"/>
+                    <t t-set="action" t-value="base + '/inventario/leggi'" />
+                    <t t-set="hidden" t-value="{'loc': location.id}" />
+                    <t t-set="with_qty" t-value="True" />
                     <t t-set="placeholder">Scan product or location</t>
                 </t>
                 <t t-if="product_choices">
                     <h2>Which product?</h2>
-                    <form t-foreach="product_choices" t-as="p" method="post" t-att-action="base + '/inventario/leggi'" style="margin-bottom:4px">
-                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-                        <input type="hidden" name="loc" t-att-value="location.id"/>
-                        <input type="hidden" name="pid" t-att-value="p.id"/>
-                        <input type="hidden" name="qty" t-att-value="qty"/>
-                        <button type="submit" class="alt" style="width:100%;text-align:left" t-out="p.display_name"/>
+                    <form
+                        t-foreach="product_choices"
+                        t-as="p"
+                        method="post"
+                        t-att-action="base + '/inventario/leggi'"
+                        style="margin-bottom:4px"
+                    >
+                        <input type="hidden" name="csrf_token" t-att-value="csrf" />
+                        <input type="hidden" name="loc" t-att-value="location.id" />
+                        <input type="hidden" name="pid" t-att-value="p.id" />
+                        <input type="hidden" name="qty" t-att-value="qty" />
+                        <button
+                            type="submit"
+                            class="alt"
+                            style="width:100%;text-align:left"
+                            t-out="p.display_name"
+                        />
                     </form>
                 </t>
-                <h2>Counted here <span class="pill" t-out="len(quants)"/></h2>
+                <h2>Counted here <span class="pill" t-out="len(quants)" /></h2>
                 <p t-if="not quants" class="muted">No count in this location yet.</p>
                 <div t-foreach="quants" t-as="q" class="card done">
-                    <span class="q" t-out="fmt(q.inventory_quantity)"/>
-                    <span class="code" t-out="q.product_id.default_code or q.product_id.barcode or ''"/><br/>
-                    <span t-out="q.product_id.name"/>
+                    <span class="q" t-out="fmt(q.inventory_quantity)" />
+                    <span
+                        class="code"
+                        t-out="q.product_id.default_code or q.product_id.barcode or ''"
+                    />
+                    <br />
+                    <span t-out="q.product_id.name" />
                     <form method="post" t-att-action="base + '/inventario/imposta'">
-                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-                        <input type="hidden" name="quant_id" t-att-value="q.id"/>
-                        <input class="qty" type="text" inputmode="decimal" name="qty" t-att-value="fmt(q.inventory_quantity)"/>
+                        <input type="hidden" name="csrf_token" t-att-value="csrf" />
+                        <input type="hidden" name="quant_id" t-att-value="q.id" />
+                        <input
+                            class="qty"
+                            type="text"
+                            inputmode="decimal"
+                            name="qty"
+                            t-att-value="fmt(q.inventory_quantity)"
+                        />
                         <button type="submit" class="alt">Fix</button>
                     </form>
                 </div>
-                <p class="muted">Counts go to Physical Inventory: the office checks and applies them.</p>
+                <p
+                    class="muted"
+                >Counts go to Physical Inventory: the office checks and applies them.</p>
             </t>
         </t>
     </template>
 
     <template id="page_documents" name="Terminal: document list">
         <t t-call="stock_terminal_lite.layout">
-            <t t-set="title" t-value="label"/>
-            <h1 t-out="label"/>
+            <t t-set="title" t-value="label" />
+            <h1 t-out="label" />
             <t t-call="stock_terminal_lite.scan_form">
-                <t t-set="action" t-value="base + '/documenti/%s/cerca' % kind"/>
+                <t t-set="action" t-value="base + '/documenti/%s/cerca' % kind" />
                 <t t-set="placeholder">Scan or type the document</t>
             </t>
             <p t-if="not pickings" class="muted">No document to process.</p>
-            <a t-foreach="pickings" t-as="p" class="row" t-att-href="base + '/doc/%s' % p.id">
-                <b t-out="p.name"/> <span class="pill"><t t-if="p.state == 'assigned'">ready</t><t t-else="">waiting</t></span>
-                <span class="muted" style="float:right" t-out="p.scheduled_date and p.scheduled_date.strftime('%d/%m')"/><br/>
-                <span t-out="p.partner_id.display_name or ''"/>
-                <span class="muted" t-if="p.origin"> · <t t-out="p.origin"/></span>
+            <a
+                t-foreach="pickings"
+                t-as="p"
+                class="row"
+                t-att-href="base + '/doc/%s' % p.id"
+            >
+                <b t-out="p.name" />
+                <span class="pill">
+                    <t t-if="p.state == 'assigned'">ready</t>
+                    <t t-else="">waiting</t>
+                </span>
+                <span
+                    class="muted"
+                    style="float:right"
+                    t-out="p.scheduled_date and p.scheduled_date.strftime('%d/%m')"
+                />
+                <br />
+                <span t-out="p.partner_id.display_name or ''" />
+                <span class="muted" t-if="p.origin"> · <t t-out="p.origin" /></span>
             </a>
         </t>
     </template>
@@ -205,27 +314,54 @@
         <t t-call="stock_terminal_lite.layout">
             <t t-set="title">Transfer</t>
             <h1>Internal transfer</h1>
-            <div t-if="src" class="card"><span class="muted">From</span><br/><b t-out="src.complete_name"/>
-                <a class="muted" style="float:right" t-att-href="base + '/trasferimento'">change</a></div>
-            <h2><t t-if="src">Where to?</t><t t-else="">Where are you taking from?</t></h2>
+            <div t-if="src" class="card">
+                <span class="muted">From</span>
+                <br />
+                <b t-out="src.complete_name" />
+                <a
+                    class="muted"
+                    style="float:right"
+                    t-att-href="base + '/trasferimento'"
+                >change</a>
+            </div>
+            <h2>
+                <t t-if="src">Where to?</t>
+                <t t-else="">Where are you taking from?</t>
+            </h2>
             <t t-call="stock_terminal_lite.scan_form">
-                <t t-set="action" t-value="base + '/trasferimento/scegli'"/>
-                <t t-set="hidden" t-value="{'da': src.id} if src else {}"/>
+                <t t-set="action" t-value="base + '/trasferimento/scegli'" />
+                <t t-set="hidden" t-value="{'da': src.id} if src else {}" />
                 <t t-set="placeholder">Scan the location</t>
             </t>
             <t t-foreach="choices" t-as="l">
-                <form t-if="l != src" method="post" t-att-action="base + '/trasferimento/scegli'">
-                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-                    <input t-if="src" type="hidden" name="da" t-att-value="src.id"/>
-                    <input type="hidden" t-att-name="'a' if src else 'da'" t-att-value="l.id"/>
-                    <button class="big alt" type="submit" t-out="l.complete_name"/>
+                <form
+                    t-if="l != src"
+                    method="post"
+                    t-att-action="base + '/trasferimento/scegli'"
+                >
+                    <input type="hidden" name="csrf_token" t-att-value="csrf" />
+                    <input t-if="src" type="hidden" name="da" t-att-value="src.id" />
+                    <input
+                        type="hidden"
+                        t-att-name="'a' if src else 'da'"
+                        t-att-value="l.id"
+                    />
+                    <button class="big alt" type="submit" t-out="l.complete_name" />
                 </form>
             </t>
             <t t-if="open_transfers">
                 <h2>Unfinished transfers</h2>
-                <a t-foreach="open_transfers" t-as="p" class="row" t-att-href="base + '/doc/%s' % p.id">
-                    <b t-out="p.name"/><br/>
-                    <span class="muted"><t t-out="short(p.location_id)"/> → <t t-out="short(p.location_dest_id)"/> · <t t-out="len(p.stl_line_ids)"/> lines</span>
+                <a
+                    t-foreach="open_transfers"
+                    t-as="p"
+                    class="row"
+                    t-att-href="base + '/doc/%s' % p.id"
+                >
+                    <b t-out="p.name" />
+                    <br />
+                    <span class="muted"><t t-out="short(p.location_id)" /> → <t
+                        t-out="short(p.location_dest_id)"
+                    /> · <t t-out="len(p.stl_line_ids)" /> lines</span>
                 </a>
             </t>
         </t>
@@ -233,49 +369,108 @@
 
     <template id="page_document" name="Terminal: document">
         <t t-call="stock_terminal_lite.layout">
-            <t t-set="title" t-value="picking.name"/>
-            <h1><t t-out="picking.name"/> <span class="muted" t-out="picking.partner_id.display_name or ''"/></h1>
+            <t t-set="title" t-value="picking.name" />
+            <h1>
+                <t t-out="picking.name" />
+                <span class="muted" t-out="picking.partner_id.display_name or ''" />
+            </h1>
             <t t-if="picking.state in ('done', 'cancel')">
                 <div class="flash warn">Document closed.</div>
             </t>
             <t t-else="">
                 <div t-if="picking.stl_direct" class="card">
-                    <span class="muted">Taking from</span> <b t-out="cur_src.complete_name"/><br/>
-                    <span class="muted">Putting into</span> <b t-out="cur_dst.complete_name"/><br/>
+                    <span class="muted">Taking from</span>
+                    <b t-out="cur_src.complete_name" />
+                    <br />
+                    <span class="muted">Putting into</span>
+                    <b t-out="cur_dst.complete_name" />
+                    <br />
                     <span class="muted">Scan a location to change it.</span>
                 </div>
                 <t t-call="stock_terminal_lite.scan_form">
-                    <t t-set="action" t-value="base + '/doc/%s/leggi' % picking.id"/>
-                    <t t-set="with_qty" t-value="True"/>
-                    <t t-if="picking.stl_direct"><t t-set="placeholder">Scan product or location</t></t>
-                    <t t-else=""><t t-set="placeholder">Scan product</t></t>
+                    <t t-set="action" t-value="base + '/doc/%s/leggi' % picking.id" />
+                    <t t-set="with_qty" t-value="True" />
+                    <t t-if="picking.stl_direct">
+                        <t t-set="placeholder">Scan product or location</t>
+                    </t>
+                    <t t-else="">
+                        <t t-set="placeholder">Scan product</t>
+                    </t>
                 </t>
                 <t t-if="product_choices">
                     <h2>Which product?</h2>
-                    <form t-foreach="product_choices" t-as="p" method="post" t-att-action="base + '/doc/%s/leggi' % picking.id" style="margin-bottom:4px">
-                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-                        <input type="hidden" name="pid" t-att-value="p.id"/>
-                        <input type="hidden" name="qty" t-att-value="qty"/>
-                        <button type="submit" class="alt" style="width:100%;text-align:left" t-out="p.display_name"/>
+                    <form
+                        t-foreach="product_choices"
+                        t-as="p"
+                        method="post"
+                        t-att-action="base + '/doc/%s/leggi' % picking.id"
+                        style="margin-bottom:4px"
+                    >
+                        <input type="hidden" name="csrf_token" t-att-value="csrf" />
+                        <input type="hidden" name="pid" t-att-value="p.id" />
+                        <input type="hidden" name="qty" t-att-value="qty" />
+                        <button
+                            type="submit"
+                            class="alt"
+                            style="width:100%;text-align:left"
+                            t-out="p.display_name"
+                        />
                     </form>
                 </t>
             </t>
 
             <p t-if="not rows" class="muted">No unit read yet.</p>
             <t t-foreach="rows" t-as="r">
-                <t t-set="cls" t-value="'na' if r.get('unavailable') else ('done' if r['todo'] is None or (r['todo'] and r['read'] &gt;= r['todo']) else ('part' if r['read'] else ''))"/>
+                <t
+                    t-set="cls"
+                    t-value="'na' if r.get('unavailable') else ('done' if r['todo'] is None or (r['todo'] and r['read'] &gt;= r['todo']) else ('part' if r['read'] else ''))"
+                />
                 <div t-att-class="'card ' + cls">
-                    <span class="q"><t t-out="fmt(r['read'])"/><t t-if="r['todo'] is not None"> / <t t-out="fmt(r['todo'])"/></t></span>
-                    <span class="code" t-out="r['product'].default_code or r['product'].barcode or ''"/><br/>
-                    <span t-out="r['product'].name"/><br/>
-                    <span class="loc" t-if="r.get('unavailable')">Not available in stock</span>
-                    <span class="loc" t-elif="picking.picking_type_code == 'incoming'">→ <t t-out="r['dst'].complete_name"/></span>
-                    <span class="loc" t-elif="picking.stl_direct"><t t-out="short(r['src'])"/> → <t t-out="short(r['dst'])"/></span>
-                    <span class="loc" t-else="">From <b t-out="r['src'].complete_name"/></span>
-                    <form t-if="r['line'] and picking.state not in ('done', 'cancel')" method="post" t-att-action="base + '/doc/%s/riga' % picking.id">
-                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-                        <input type="hidden" name="line_id" t-att-value="r['line'].id"/>
-                        <input class="qty" type="text" inputmode="decimal" name="qty" t-att-value="fmt(r['read'])"/>
+                    <span class="q">
+                        <t t-out="fmt(r['read'])" />
+                        <t t-if="r['todo'] is not None"> / <t
+                            t-out="fmt(r['todo'])"
+                        /></t>
+                    </span>
+                    <span
+                        class="code"
+                        t-out="r['product'].default_code or r['product'].barcode or ''"
+                    />
+                    <br />
+                    <span t-out="r['product'].name" />
+                    <br />
+                    <span
+                        class="loc"
+                        t-if="r.get('unavailable')"
+                    >Not available in stock</span>
+                    <span
+                        class="loc"
+                        t-elif="picking.picking_type_code == 'incoming'"
+                    >→ <t t-out="r['dst'].complete_name" /></span>
+                    <span class="loc" t-elif="picking.stl_direct"><t
+                        t-out="short(r['src'])"
+                    /> → <t t-out="short(r['dst'])" /></span>
+                    <span class="loc" t-else="">From <b
+                        t-out="r['src'].complete_name"
+                    /></span>
+                    <form
+                        t-if="r['line'] and picking.state not in ('done', 'cancel')"
+                        method="post"
+                        t-att-action="base + '/doc/%s/riga' % picking.id"
+                    >
+                        <input type="hidden" name="csrf_token" t-att-value="csrf" />
+                        <input
+                            type="hidden"
+                            name="line_id"
+                            t-att-value="r['line'].id"
+                        />
+                        <input
+                            class="qty"
+                            type="text"
+                            inputmode="decimal"
+                            name="qty"
+                            t-att-value="fmt(r['read'])"
+                        />
                         <button type="submit" class="alt">Fix</button>
                     </form>
                 </div>
@@ -283,15 +478,25 @@
 
             <t t-if="picking.state not in ('done', 'cancel')">
                 <form method="post" t-att-action="base + '/doc/%s/valida' % picking.id">
-                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input type="hidden" name="csrf_token" t-att-value="csrf" />
                     <button class="big ok" type="submit">Validate</button>
                 </form>
-                <form t-if="not picking.stl_direct and picking.state == 'confirmed'" method="post" t-att-action="base + '/doc/%s/riserva' % picking.id">
-                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                <form
+                    t-if="not picking.stl_direct and picking.state == 'confirmed'"
+                    method="post"
+                    t-att-action="base + '/doc/%s/riserva' % picking.id"
+                >
+                    <input type="hidden" name="csrf_token" t-att-value="csrf" />
                     <button class="big alt" type="submit">Check availability</button>
                 </form>
-                <form t-if="picking.stl_direct and picking.state == 'draft'" method="post" t-att-action="base + '/doc/%s/annulla' % picking.id" title="Cancel the transfer?" onsubmit="return confirm(this.title);">
-                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                <form
+                    t-if="picking.stl_direct and picking.state == 'draft'"
+                    method="post"
+                    t-att-action="base + '/doc/%s/annulla' % picking.id"
+                    title="Cancel the transfer?"
+                    onsubmit="return confirm(this.title);"
+                >
+                    <input type="hidden" name="csrf_token" t-att-value="csrf" />
                     <button class="big danger" type="submit">Cancel transfer</button>
                 </form>
             </t>
@@ -300,25 +505,68 @@
             <div t-if="check" class="overlay">
                 <div class="dialog">
                     <h1>Stock check</h1>
-                    <div><span class="code" t-out="check['product'].default_code or ''"/> <t t-out="check['product'].name"/></div>
-                    <div class="muted">Location: <b t-out="check['location'].complete_name"/></div>
-                    <div class="muted" t-if="picking.stl_direct or picking.picking_type_code != 'incoming'">Taken with this document: <b t-out="fmt(check['taken'])"/></div>
+                    <div>
+                        <span
+                            class="code"
+                            t-out="check['product'].default_code or ''"
+                        />
+                        <t t-out="check['product'].name" />
+                    </div>
+                    <div class="muted">Location: <b
+                        t-out="check['location'].complete_name"
+                    /></div>
+                    <div
+                        class="muted"
+                        t-if="picking.stl_direct or picking.picking_type_code != 'incoming'"
+                    >Taken with this document: <b t-out="fmt(check['taken'])" /></div>
                     <p>After picking, this location should still hold:</p>
-                    <div class="big-num" t-out="fmt(check['expected'])"/>
-                    <p class="muted" style="text-align:center" t-out="check['product'].uom_id.name"/>
-                    <form method="post" t-att-action="base + '/doc/%s/verifica' % picking.id">
-                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-                        <input type="hidden" name="line_ids" t-att-value="check['line_ids']"/>
-                        <input type="hidden" name="confirm" value="1"/>
-                        <button class="big ok" type="submit">Confirm, there are <t t-out="fmt(check['expected'])"/></button>
+                    <div class="big-num" t-out="fmt(check['expected'])" />
+                    <p
+                        class="muted"
+                        style="text-align:center"
+                        t-out="check['product'].uom_id.name"
+                    />
+                    <form
+                        method="post"
+                        t-att-action="base + '/doc/%s/verifica' % picking.id"
+                    >
+                        <input type="hidden" name="csrf_token" t-att-value="csrf" />
+                        <input
+                            type="hidden"
+                            name="line_ids"
+                            t-att-value="check['line_ids']"
+                        />
+                        <input type="hidden" name="confirm" value="1" />
+                        <button class="big ok" type="submit">Confirm, there are <t
+                            t-out="fmt(check['expected'])"
+                        /></button>
                     </form>
-                    <form method="post" t-att-action="base + '/doc/%s/verifica' % picking.id" style="display:flex;gap:6px;margin-top:10px">
-                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-                        <input type="hidden" name="line_ids" t-att-value="check['line_ids']"/>
-                        <input id="scan" class="qty" style="flex:1" type="text" inputmode="decimal" name="counted" placeholder="I count…"/>
+                    <form
+                        method="post"
+                        t-att-action="base + '/doc/%s/verifica' % picking.id"
+                        style="display:flex;gap:6px;margin-top:10px"
+                    >
+                        <input type="hidden" name="csrf_token" t-att-value="csrf" />
+                        <input
+                            type="hidden"
+                            name="line_ids"
+                            t-att-value="check['line_ids']"
+                        />
+                        <input
+                            id="scan"
+                            class="qty"
+                            style="flex:1"
+                            type="text"
+                            inputmode="decimal"
+                            name="counted"
+                            placeholder="I count…"
+                        />
                         <button class="danger" type="submit">Save</button>
                     </form>
-                    <a class="btn big alt" t-att-href="base + '/doc/%s' % picking.id">Back</a>
+                    <a
+                        class="btn big alt"
+                        t-att-href="base + '/doc/%s' % picking.id"
+                    >Back</a>
                 </div>
             </div>
 
@@ -327,20 +575,39 @@
                 <div class="dialog">
                     <h1>Some units are missing</h1>
                     <div t-foreach="missing" t-as="m" class="card part">
-                        <span class="code" t-out="m.product_id.default_code or ''"/> <t t-out="m.product_id.name"/><br/>
-                        <span class="muted">Requested <t t-out="fmt(m.product_uom_qty)"/></span>
+                        <span class="code" t-out="m.product_id.default_code or ''" />
+                        <t t-out="m.product_id.name" />
+                        <br />
+                        <span class="muted">Requested <t
+                            t-out="fmt(m.product_uom_qty)"
+                        /></span>
                     </div>
-                    <form method="post" t-att-action="base + '/doc/%s/valida' % picking.id">
-                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-                        <input type="hidden" name="backorder" value="1"/>
-                        <button class="big ok" type="submit">Validate and keep the rest open</button>
+                    <form
+                        method="post"
+                        t-att-action="base + '/doc/%s/valida' % picking.id"
+                    >
+                        <input type="hidden" name="csrf_token" t-att-value="csrf" />
+                        <input type="hidden" name="backorder" value="1" />
+                        <button
+                            class="big ok"
+                            type="submit"
+                        >Validate and keep the rest open</button>
                     </form>
-                    <form method="post" t-att-action="base + '/doc/%s/valida' % picking.id">
-                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
-                        <input type="hidden" name="backorder" value="0"/>
-                        <button class="big danger" type="submit">Validate without backorder</button>
+                    <form
+                        method="post"
+                        t-att-action="base + '/doc/%s/valida' % picking.id"
+                    >
+                        <input type="hidden" name="csrf_token" t-att-value="csrf" />
+                        <input type="hidden" name="backorder" value="0" />
+                        <button
+                            class="big danger"
+                            type="submit"
+                        >Validate without backorder</button>
                     </form>
-                    <a class="btn big alt" t-att-href="base + '/doc/%s' % picking.id">Back</a>
+                    <a
+                        class="btn big alt"
+                        t-att-href="base + '/doc/%s' % picking.id"
+                    >Back</a>
                 </div>
             </div>
         </t>

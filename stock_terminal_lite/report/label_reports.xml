@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <!-- A4 adhesive sheets of 70 x 37 mm labels, 3 x 8, without margins. -->
     <record id="paperformat_stl_labels" model="report.paperformat">
@@ -10,8 +10,8 @@
         <field name="margin_left">0</field>
         <field name="margin_right">0</field>
         <field name="header_spacing">0</field>
-        <field name="header_line" eval="False"/>
-        <field name="disable_shrinking" eval="True"/>
+        <field name="header_line" eval="False" />
+        <field name="disable_shrinking" eval="True" />
         <field name="dpi">96</field>
     </record>
 
@@ -29,15 +29,27 @@
                 .stl-label .name{font-size:8.5pt;line-height:1.15;margin-top:1mm}
                 .stl-label .sub{font-size:7pt;color:#444;margin-top:1mm}
             </style>
-            <t t-set="per_sheet" t-value="24"/>
+            <t t-set="per_sheet" t-value="24" />
             <t t-foreach="range(0, len(labels), per_sheet)" t-as="start">
                 <div class="stl-sheet">
-                    <div t-foreach="labels[start:start + per_sheet]" t-as="label" class="stl-label">
-                        <div class="qr" t-out="label['qr']" t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 300, 'height': 300, 'img_style': 'width:30mm;height:30mm;'}"/>
+                    <div
+                        t-foreach="labels[start:start + per_sheet]"
+                        t-as="label"
+                        class="stl-label"
+                    >
+                        <div
+                            class="qr"
+                            t-out="label['qr']"
+                            t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 300, 'height': 300, 'img_style': 'width:30mm;height:30mm;'}"
+                        />
                         <div class="txt">
-                            <div class="code" t-out="label['code']"/>
-                            <div class="name" t-out="label['name']"/>
-                            <div class="sub" t-if="label.get('sub')" t-out="label['sub']"/>
+                            <div class="code" t-out="label['code']" />
+                            <div class="name" t-out="label['name']" />
+                            <div
+                                class="sub"
+                                t-if="label.get('sub')"
+                                t-out="label['sub']"
+                            />
                         </div>
                     </div>
                 </div>
@@ -46,15 +58,27 @@
     </template>
 
     <template id="report_product_qr">
-        <t t-set="products" t-value="docs if docs._name == 'product.product' else docs.product_variant_ids"/>
-        <t t-set="products" t-value="products.filtered(lambda p: p.barcode or p.default_code)"/>
-        <t t-set="labels" t-value="[{'qr': p.barcode or p.default_code, 'code': p.default_code or p.barcode, 'name': p.name[:90], 'sub': p.product_template_variant_value_ids._get_combination_name()} for p in products]"/>
-        <t t-call="stock_terminal_lite.label_sheet"/>
+        <t
+            t-set="products"
+            t-value="docs if docs._name == 'product.product' else docs.product_variant_ids"
+        />
+        <t
+            t-set="products"
+            t-value="products.filtered(lambda p: p.barcode or p.default_code)"
+        />
+        <t
+            t-set="labels"
+            t-value="[{'qr': p.barcode or p.default_code, 'code': p.default_code or p.barcode, 'name': p.name[:90], 'sub': p.product_template_variant_value_ids._get_combination_name()} for p in products]"
+        />
+        <t t-call="stock_terminal_lite.label_sheet" />
     </template>
 
     <template id="report_location_qr">
-        <t t-set="labels" t-value="[{'qr': l._stl_label_code(), 'code': l.barcode or l.name, 'name': '/'.join(l.complete_name.split('/')[-3:]), 'sub': l.complete_name} for l in docs.filtered(lambda l: l.usage in ('internal', 'transit'))]"/>
-        <t t-call="stock_terminal_lite.label_sheet"/>
+        <t
+            t-set="labels"
+            t-value="[{'qr': l._stl_label_code(), 'code': l.barcode or l.name, 'name': '/'.join(l.complete_name.split('/')[-3:]), 'sub': l.complete_name} for l in docs.filtered(lambda l: l.usage in ('internal', 'transit'))]"
+        />
+        <t t-call="stock_terminal_lite.label_sheet" />
     </template>
 
     <record id="action_report_product_product_qr" model="ir.actions.report">
@@ -63,8 +87,8 @@
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">stock_terminal_lite.report_product_qr</field>
         <field name="report_file">stock_terminal_lite.report_product_qr</field>
-        <field name="paperformat_id" ref="paperformat_stl_labels"/>
-        <field name="binding_model_id" ref="product.model_product_product"/>
+        <field name="paperformat_id" ref="paperformat_stl_labels" />
+        <field name="binding_model_id" ref="product.model_product_product" />
         <field name="binding_type">report</field>
     </record>
 
@@ -74,8 +98,8 @@
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">stock_terminal_lite.report_product_qr</field>
         <field name="report_file">stock_terminal_lite.report_product_qr</field>
-        <field name="paperformat_id" ref="paperformat_stl_labels"/>
-        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="paperformat_id" ref="paperformat_stl_labels" />
+        <field name="binding_model_id" ref="product.model_product_template" />
         <field name="binding_type">report</field>
     </record>
 
@@ -85,8 +109,8 @@
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">stock_terminal_lite.report_location_qr</field>
         <field name="report_file">stock_terminal_lite.report_location_qr</field>
-        <field name="paperformat_id" ref="paperformat_stl_labels"/>
-        <field name="binding_model_id" ref="stock.model_stock_location"/>
+        <field name="paperformat_id" ref="paperformat_stl_labels" />
+        <field name="binding_model_id" ref="stock.model_stock_location" />
         <field name="binding_type">report</field>
     </record>
 </odoo>

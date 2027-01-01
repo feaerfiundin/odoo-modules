@@ -3,6 +3,7 @@
 They also work with old browsers (Chromium 64): each scanner read is a plain form
 submission and the response is a page of a few KB.
 """
+
 import functools
 import math
 from urllib.parse import urlencode
@@ -19,10 +20,10 @@ from odoo.addons.web.controllers.utils import ensure_db
 
 from ..models.stock_picking import _fmt
 
-BASE = "/magazzino"                             # URL prefix of every terminal page
-SESSION_FLASH = "stl_flash"                     # session key of the messages to show
-SESSION_CURSOR = "stl_cursor"                   # session key of the transfer cursors
-GUARD_MODEL = "auth.session.guard.session"      # model of auth_session_guard, if installed
+BASE = "/magazzino"  # URL prefix of every terminal page
+SESSION_FLASH = "stl_flash"  # session key of the messages to show
+SESSION_CURSOR = "stl_cursor"  # session key of the transfer cursors
+GUARD_MODEL = "auth.session.guard.session"  # model of auth_session_guard, if installed
 
 
 def _doc_types():
@@ -61,10 +62,13 @@ def _terminal_page(func):
 
         # Logged in, but not a warehouse user
         if not user.has_group("stock.group_stock_user"):
-            return self._render("stock_terminal_lite.page_message", {
-                "title": _("Access denied"),
-                "message": _("User %s has no inventory access rights.", user.name),
-            })
+            return self._render(
+                "stock_terminal_lite.page_message",
+                {
+                    "title": _("Access denied"),
+                    "message": _("User %s has no inventory access rights.", user.name),
+                },
+            )
         return func(self, *args, **kw)
 
     return wrapper
@@ -79,7 +83,9 @@ def _qty(value, default=1.0):
     Return: Float, the quantity
     """
     try:
-        value = float(str(value).replace(",", ".")) if value not in (None, "") else default
+        value = (
+            float(str(value).replace(",", ".")) if value not in (None, "") else default
+        )
     except ValueError as e:
         raise UserError(_("Invalid quantity: %s", value)) from e
 
@@ -137,10 +143,18 @@ class StockTerminal(http.Controller):
         # Values shared by every page
         values = dict(values or {})
         values.setdefault("flashes", request.session.pop(SESSION_FLASH, None) or [])
-        values.update({"base": BASE, "fmt": _fmt, "short": _short, "html_lang": _html_lang(),
-                       "default_title": _("Warehouse"),
-                       "user": request.env.user, "csrf": request.csrf_token(),
-                       "guard_config": self._guard_config()})
+        values.update(
+            {
+                "base": BASE,
+                "fmt": _fmt,
+                "short": _short,
+                "html_lang": _html_lang(),
+                "default_title": _("Warehouse"),
+                "user": request.env.user,
+                "csrf": request.csrf_token(),
+                "guard_config": self._guard_config(),
+            }
+        )
 
         # Not stored by the browser: going back reloads the current state
         response = request.render(template, values)
@@ -154,9 +168,15 @@ class StockTerminal(http.Controller):
                 nobody is logged in
         """
         user = request.env.user
-        if GUARD_MODEL not in request.env or not request.session.uid or user._is_public():
+        if (
+            GUARD_MODEL not in request.env
+            or not request.session.uid
+            or user._is_public()
+        ):
             return ""
-        return request.env[GUARD_MODEL]._guard_client_config_json(user, terminal=True, logout_url=f"{BASE}/esci")
+        return request.env[GUARD_MODEL]._guard_client_config_json(
+            user, terminal=True, logout_url=f"{BASE}/esci"
+        )
 
     def _try(self, func):
         """
@@ -226,8 +246,10 @@ class StockTerminal(http.Controller):
         Parameters: picking_type_code - "outgoing" or "incoming"
         Return: Domain list: documents of that type ready or waiting for availability
         """
-        return [("picking_type_code", "=", picking_type_code),
-                ("state", "in", ("assigned", "confirmed"))]
+        return [
+            ("picking_type_code", "=", picking_type_code),
+            ("state", "in", ("assigned", "confirmed")),
+        ]
 
     def _picking(self, picking_id):
         """
@@ -308,7 +330,8 @@ class StockTerminal(http.Controller):
                 user's companies, then the vans
         """
         warehouses = request.env["stock.warehouse"].search(
-            [("company_id", "in", request.env.user.company_ids.ids)])
+            [("company_id", "in", request.env.user.company_ids.ids)]
+        )
         return warehouses.lot_stock_id | self._van_locations()
 
     def _search_locations(self, code):
@@ -317,9 +340,11 @@ class StockTerminal(http.Controller):
         Parameters: code - text scanned or typed
         Return: stock.location recordset, at most 20, sorted by name
         """
-        return request.env["stock.location"].search([
-            ("usage", "=", "internal"), ("complete_name", "ilike", code)],
-            limit=20, order="complete_name")
+        return request.env["stock.location"].search(
+            [("usage", "=", "internal"), ("complete_name", "ilike", code)],
+            limit=20,
+            order="complete_name",
+        )
 
     def _search_products(self, code):
         """
@@ -328,10 +353,17 @@ class StockTerminal(http.Controller):
         Parameters: code - text scanned or typed
         Return: product.product recordset, at most 15
         """
-        return request.env["product.product"].search([
-            ("is_storable", "=", True), "|", "|",
-            ("default_code", "ilike", code), ("barcode", "ilike", code),
-            ("name", "ilike", code)], limit=15)
+        return request.env["product.product"].search(
+            [
+                ("is_storable", "=", True),
+                "|",
+                "|",
+                ("default_code", "ilike", code),
+                ("barcode", "ilike", code),
+                ("name", "ilike", code),
+            ],
+            limit=15,
+        )
 
     def _scanned_product(self, code, pid):
         """
@@ -346,15 +378,22 @@ class StockTerminal(http.Controller):
             return self._browse("product.product", pid), None
         try:
             return request.env["stock.terminal.line"]._stl_find_product(
-                code, raise_if_missing=False), None
+                code, raise_if_missing=False
+            ), None
         except UserError as e:
             return request.env["product.product"], e.args[0]
 
     # ------------------------------------------------------------------
     # Login
     # ------------------------------------------------------------------
-    @http.route(f"{BASE}/login", type="http", auth="none", methods=["GET", "POST"],
-                sitemap=False, readonly=False)
+    @http.route(
+        f"{BASE}/login",
+        type="http",
+        auth="none",
+        methods=["GET", "POST"],
+        sitemap=False,
+        readonly=False,
+    )
     def login(self, login=None, password=None, **kw):
         """
         Summary: Lightweight login page (GET) and login (POST). A user already logged
@@ -372,14 +411,19 @@ class StockTerminal(http.Controller):
                 request.env["ir.http"]._auth_method_public()
             else:
                 request.update_env(user=request.session.uid)
-        values = {"login": login or request.session.get("auth_login") or "", "html_lang": _html_lang(),
-                  "default_title": _("Warehouse")}
+        values = {
+            "login": login or request.session.get("auth_login") or "",
+            "html_lang": _html_lang(),
+            "default_title": _("Warehouse"),
+        }
 
         # Form sent: check the credentials
         if request.httprequest.method == "POST":
             try:
-                request.session.authenticate(request.db, {
-                    "login": login, "password": password, "type": "password"})
+                request.session.authenticate(
+                    request.db,
+                    {"login": login, "password": password, "type": "password"},
+                )
                 if not request.session.uid:
                     # Two-factor authentication: the standard page is needed.
                     return request.redirect("/web/login/totp")
@@ -390,8 +434,10 @@ class StockTerminal(http.Controller):
             return request.redirect(BASE)
 
         # Show the form (again, with the error if the login failed)
-        response = request.render("stock_terminal_lite.page_login", dict(
-            values, base=BASE, csrf=request.csrf_token(), flashes=[]))
+        response = request.render(
+            "stock_terminal_lite.page_login",
+            dict(values, base=BASE, csrf=request.csrf_token(), flashes=[]),
+        )
         response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -420,8 +466,9 @@ class StockTerminal(http.Controller):
         doc_types = _doc_types()
         for key, (code, _label) in doc_types.items():
             counts[key] = Picking.search_count(self._pending_domain(code))
-        return self._render("stock_terminal_lite.page_home", {
-            "counts": counts, "doc_types": doc_types})
+        return self._render(
+            "stock_terminal_lite.page_home", {"counts": counts, "doc_types": doc_types}
+        )
 
     # ------------------------------------------------------------------
     # Inventory
@@ -438,11 +485,18 @@ class StockTerminal(http.Controller):
         Line = request.env["stock.terminal.line"]
         location = self._browse("stock.location", loc)
         quants = Line.stl_counted_quants(location) if location else []
-        return self._render("stock_terminal_lite.page_inventory", {
-            "location": location, "quants": quants})
+        return self._render(
+            "stock_terminal_lite.page_inventory",
+            {"location": location, "quants": quants},
+        )
 
-    @http.route(f"{BASE}/inventario/leggi", type="http", auth="public",
-                methods=["POST"], sitemap=False)
+    @http.route(
+        f"{BASE}/inventario/leggi",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+    )
     @_terminal_page
     def inventory_scan(self, loc=None, code=None, qty=None, pid=None, **kw):
         """
@@ -470,8 +524,10 @@ class StockTerminal(http.Controller):
             if len(choices) == 1:
                 return request.redirect(f"{BASE}/inventario?loc={choices.id}")
             if choices:
-                return self._render("stock_terminal_lite.page_inventory", {
-                    "location": None, "quants": [], "location_choices": choices})
+                return self._render(
+                    "stock_terminal_lite.page_inventory",
+                    {"location": None, "quants": [], "location_choices": choices},
+                )
             return self._fail(_("Location not found: %s", code), back)
 
         # Product: exact code, or a list to choose from if the text matches by name
@@ -481,9 +537,15 @@ class StockTerminal(http.Controller):
         if not product and code and not pid:
             choices = self._search_products(code)
             if choices:
-                return self._render("stock_terminal_lite.page_inventory", {
-                    "location": location, "quants": Line.stl_counted_quants(location),
-                    "product_choices": choices, "qty": qty})
+                return self._render(
+                    "stock_terminal_lite.page_inventory",
+                    {
+                        "location": location,
+                        "quants": Line.stl_counted_quants(location),
+                        "product_choices": choices,
+                        "qty": qty,
+                    },
+                )
         if not product:
             return self._fail(_("Unknown code: %s", code), back)
 
@@ -492,13 +554,23 @@ class StockTerminal(http.Controller):
             Summary: Add the units to the count and confirm the new total
             """
             quant = Line.stl_count(product, location, _qty(qty))
-            self._flash(_("%(product)s: %(qty)s counted", product=product.display_name,
-                          qty=_fmt(quant.inventory_quantity)))
+            self._flash(
+                _(
+                    "%(product)s: %(qty)s counted",
+                    product=product.display_name,
+                    qty=_fmt(quant.inventory_quantity),
+                )
+            )
 
         return self._run(action, back)
 
-    @http.route(f"{BASE}/inventario/imposta", type="http", auth="public",
-                methods=["POST"], sitemap=False)
+    @http.route(
+        f"{BASE}/inventario/imposta",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+    )
     @_terminal_page
     def inventory_set(self, quant_id=None, qty=None, **kw):
         """
@@ -520,13 +592,19 @@ class StockTerminal(http.Controller):
             """
             if qty in (None, ""):
                 # Clear the count
-                quant.with_context(inventory_mode=True).action_clear_inventory_quantity()
+                quant.with_context(
+                    inventory_mode=True
+                ).action_clear_inventory_quantity()
                 return _("Count cleared")
 
             # Write on the row shown (it may carry a lot, package or owner).
-            quant.with_context(inventory_mode=True).write({
-                "inventory_quantity": max(_qty(qty), 0.0), "user_id": request.env.uid,
-                "inventory_quantity_set": True})
+            quant.with_context(inventory_mode=True).write(
+                {
+                    "inventory_quantity": max(_qty(qty), 0.0),
+                    "user_id": request.env.uid,
+                    "inventory_quantity_set": True,
+                }
+            )
             return ""
 
         return self._run(action, back)
@@ -534,7 +612,9 @@ class StockTerminal(http.Controller):
     # ------------------------------------------------------------------
     # Picking and receipts
     # ------------------------------------------------------------------
-    @http.route(f"{BASE}/documenti/<string:kind>", type="http", auth="public", sitemap=False)
+    @http.route(
+        f"{BASE}/documenti/<string:kind>", type="http", auth="public", sitemap=False
+    )
     @_terminal_page
     def documents(self, kind, **kw):
         """
@@ -548,12 +628,20 @@ class StockTerminal(http.Controller):
             raise NotFound()
         code, label = doc_types[kind]
         pickings = request.env["stock.picking"].search(
-            self._pending_domain(code), order="scheduled_date, id", limit=80)
-        return self._render("stock_terminal_lite.page_documents", {
-            "kind": kind, "label": label, "pickings": pickings})
+            self._pending_domain(code), order="scheduled_date, id", limit=80
+        )
+        return self._render(
+            "stock_terminal_lite.page_documents",
+            {"kind": kind, "label": label, "pickings": pickings},
+        )
 
-    @http.route(f"{BASE}/documenti/<string:kind>/cerca", type="http", auth="public",
-                methods=["POST"], sitemap=False)
+    @http.route(
+        f"{BASE}/documenti/<string:kind>/cerca",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+    )
     @_terminal_page
     def documents_search(self, kind, code=None, **kw):
         """
@@ -569,13 +657,20 @@ class StockTerminal(http.Controller):
         code = (code or "").strip()
 
         # escape_psql: "_" and "%" in the code are characters, not wildcards
-        picking = request.env["stock.picking"].search([
-            ("picking_type_code", "=", _doc_types()[kind][0]),
-            ("state", "not in", ("done", "cancel")),
-            "|", ("name", "=ilike", escape_psql(code)), ("origin", "=ilike", escape_psql(code))],
-            limit=1)
+        picking = request.env["stock.picking"].search(
+            [
+                ("picking_type_code", "=", _doc_types()[kind][0]),
+                ("state", "not in", ("done", "cancel")),
+                "|",
+                ("name", "=ilike", escape_psql(code)),
+                ("origin", "=ilike", escape_psql(code)),
+            ],
+            limit=1,
+        )
         if not picking:
-            return self._fail(_("Document not found: %s", code), f"{BASE}/documenti/{kind}")
+            return self._fail(
+                _("Document not found: %s", code), f"{BASE}/documenti/{kind}"
+            )
         return request.redirect(self._doc_url(picking))
 
     # ------------------------------------------------------------------
@@ -591,15 +686,30 @@ class StockTerminal(http.Controller):
         Return: The new transfer page
         """
         src = self._browse("stock.location", da)
-        open_transfers = request.env["stock.picking"].search([
-            ("stl_direct", "=", True), ("state", "=", "draft"),
-            ("create_uid", "=", request.env.uid)], order="id desc")
-        return self._render("stock_terminal_lite.page_transfer_start", {
-            "src": src, "choices": self._main_locations(),
-            "open_transfers": open_transfers})
+        open_transfers = request.env["stock.picking"].search(
+            [
+                ("stl_direct", "=", True),
+                ("state", "=", "draft"),
+                ("create_uid", "=", request.env.uid),
+            ],
+            order="id desc",
+        )
+        return self._render(
+            "stock_terminal_lite.page_transfer_start",
+            {
+                "src": src,
+                "choices": self._main_locations(),
+                "open_transfers": open_transfers,
+            },
+        )
 
-    @http.route(f"{BASE}/trasferimento/scegli", type="http", auth="public",
-                methods=["POST"], sitemap=False)
+    @http.route(
+        f"{BASE}/trasferimento/scegli",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+    )
     @_terminal_page
     def transfer_choose(self, da=None, a=None, code=None, **kw):
         """
@@ -621,8 +731,10 @@ class StockTerminal(http.Controller):
                 choices = self._search_locations(code.strip())
                 found = choices if len(choices) == 1 else Location
             if not found:
-                return self._fail(_("Location not found: %s", code),
-                                  f"{BASE}/trasferimento" + (f"?da={src.id}" if src else ""))
+                return self._fail(
+                    _("Location not found: %s", code),
+                    f"{BASE}/trasferimento" + (f"?da={src.id}" if src else ""),
+                )
             if src:
                 dst = found
             else:
@@ -652,7 +764,9 @@ class StockTerminal(http.Controller):
     # ------------------------------------------------------------------
     # Document: reads, check, validation
     # ------------------------------------------------------------------
-    @http.route(f"{BASE}/doc/<int:picking_id>", type="http", auth="public", sitemap=False)
+    @http.route(
+        f"{BASE}/doc/<int:picking_id>", type="http", auth="public", sitemap=False
+    )
     @_terminal_page
     def document(self, picking_id, fase=None, **kw):
         """
@@ -675,7 +789,9 @@ class StockTerminal(http.Controller):
                     "product": group.product_id,
                     "location": group.location_id,
                     "taken": sum(group.mapped("qty")),
-                    "expected": picking.stl_expected_after(group.product_id, group.location_id),
+                    "expected": picking.stl_expected_after(
+                        group.product_id, group.location_id
+                    ),
                     "line_ids": ",".join(str(i) for i in group.ids),
                 }
             else:
@@ -704,32 +820,71 @@ class StockTerminal(http.Controller):
         # Terminal transfer: one row per read line, with its exact locations
         if picking.stl_direct:
             for tl in picking.stl_line_ids:
-                rows.append({"line": tl, "product": tl.product_id, "src": tl.location_id,
-                             "dst": tl.location_dest_id, "read": tl.qty, "todo": None})
+                rows.append(
+                    {
+                        "line": tl,
+                        "product": tl.product_id,
+                        "src": tl.location_id,
+                        "dst": tl.location_dest_id,
+                        "read": tl.qty,
+                        "todo": None,
+                    }
+                )
             return rows
 
         # Picking and receipts: one row per reserved move line. Picking rows are
         # sorted by source location, receipt rows by product reference
         internal_src = picking.picking_type_code != "incoming"
         mls = picking.move_line_ids.sorted(
-            lambda ml: (ml.location_id.complete_name or "", ml.product_id.default_code or "")
-            if internal_src else (ml.product_id.default_code or "", ml.id))
+            lambda ml: (
+                ml.location_id.complete_name or "",
+                ml.product_id.default_code or "",
+            )
+            if internal_src
+            else (ml.product_id.default_code or "", ml.id)
+        )
         for ml in mls:
             tl = picking._stl_lines_for(ml)[:1]
-            rows.append({"line": tl, "product": ml.product_id, "src": ml.location_id,
-                         "dst": ml.location_dest_id, "read": tl.qty if tl else 0.0,
-                         "todo": ml.quantity})
+            rows.append(
+                {
+                    "line": tl,
+                    "product": ml.product_id,
+                    "src": ml.location_id,
+                    "dst": ml.location_dest_id,
+                    "read": tl.qty if tl else 0.0,
+                    "todo": ml.quantity,
+                }
+            )
 
         # Requested units without a reservation: shown as not available in stock
-        for move in picking.move_ids.filtered(lambda m: m.state not in ("done", "cancel")):
+        for move in picking.move_ids.filtered(
+            lambda m: m.state not in ("done", "cancel")
+        ):
             short = move.product_uom_qty - move.quantity
-            if float_compare(short, 0, precision_rounding=move.product_uom.rounding) > 0:
-                rows.append({"line": None, "product": move.product_id, "src": None,
-                             "dst": None, "read": 0.0, "todo": short, "unavailable": True})
+            if (
+                float_compare(short, 0, precision_rounding=move.product_uom.rounding)
+                > 0
+            ):
+                rows.append(
+                    {
+                        "line": None,
+                        "product": move.product_id,
+                        "src": None,
+                        "dst": None,
+                        "read": 0.0,
+                        "todo": short,
+                        "unavailable": True,
+                    }
+                )
         return rows
 
-    @http.route(f"{BASE}/doc/<int:picking_id>/leggi", type="http", auth="public",
-                methods=["POST"], sitemap=False)
+    @http.route(
+        f"{BASE}/doc/<int:picking_id>/leggi",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+    )
     @_terminal_page
     def document_scan(self, picking_id, code=None, qty=None, pid=None, **kw):
         """
@@ -760,7 +915,9 @@ class StockTerminal(http.Controller):
         if not product and code and not pid and picking.stl_direct:
             if self._search_products(code):
                 return request.redirect(
-                    f"{back}?" + urlencode({"fase": "scegli", "code": code, "qty": qty or ""}))
+                    f"{back}?"
+                    + urlencode({"fase": "scegli", "code": code, "qty": qty or ""})
+                )
         if not product:
             return self._fail(_("Unknown code: %s", code), back)
 
@@ -776,10 +933,17 @@ class StockTerminal(http.Controller):
                 """
                 line = picking.stl_transfer_add(product, src, dst, _qty(qty))
                 if line:
-                    self._flash(_("%(product)s: %(qty)s from %(src)s", product=product.display_name,
-                                  qty=_fmt(line.qty), src=_short(src)))
+                    self._flash(
+                        _(
+                            "%(product)s: %(qty)s from %(src)s",
+                            product=product.display_name,
+                            qty=_fmt(line.qty),
+                            src=_short(src),
+                        )
+                    )
                 return ""
         else:
+
             def action():
                 """
                 Summary: Add the units to the reserved move lines
@@ -802,11 +966,15 @@ class StockTerminal(http.Controller):
         src, dst = self._cursor(picking)
 
         # The location must be inside the source or the destination of the document
-        roots = [root for root in (picking.location_id, picking.location_dest_id)
-                 if location._child_of(root)]
+        roots = [
+            root
+            for root in (picking.location_id, picking.location_dest_id)
+            if location._child_of(root)
+        ]
         if not roots:
-            return self._fail(_("%s is not part of this transfer.", location.complete_name),
-                              back)
+            return self._fail(
+                _("%s is not part of this transfer.", location.complete_name), back
+            )
 
         # Inside both (e.g. Stock and Stock/Van): the more specific one, the
         # deeper in the tree, decides
@@ -820,8 +988,13 @@ class StockTerminal(http.Controller):
         self._set_cursor(picking, src, dst)
         return request.redirect(back)
 
-    @http.route(f"{BASE}/doc/<int:picking_id>/riga", type="http", auth="public",
-                methods=["POST"], sitemap=False)
+    @http.route(
+        f"{BASE}/doc/<int:picking_id>/riga",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+    )
     @_terminal_page
     def document_line(self, picking_id, line_id=None, qty=None, **kw):
         """
@@ -833,11 +1006,18 @@ class StockTerminal(http.Controller):
         """
         picking = self._picking(picking_id)
         line = self._browse("stock.terminal.line", line_id)
-        return self._run(lambda: picking.stl_set_line_qty(line, _qty(qty, 0.0)),
-                         self._doc_url(picking))
+        return self._run(
+            lambda: picking.stl_set_line_qty(line, _qty(qty, 0.0)),
+            self._doc_url(picking),
+        )
 
-    @http.route(f"{BASE}/doc/<int:picking_id>/riserva", type="http", auth="public",
-                methods=["POST"], sitemap=False)
+    @http.route(
+        f"{BASE}/doc/<int:picking_id>/riserva",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+    )
     @_terminal_page
     def document_reserve(self, picking_id, **kw):
         """
@@ -848,8 +1028,13 @@ class StockTerminal(http.Controller):
         picking = self._picking(picking_id)
         return self._run(picking.action_assign, self._doc_url(picking))
 
-    @http.route(f"{BASE}/doc/<int:picking_id>/annulla", type="http", auth="public",
-                methods=["POST"], sitemap=False)
+    @http.route(
+        f"{BASE}/doc/<int:picking_id>/annulla",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+    )
     @_terminal_page
     def document_cancel(self, picking_id, **kw):
         """
@@ -871,8 +1056,13 @@ class StockTerminal(http.Controller):
 
         return self._run(action, f"{BASE}/trasferimento")
 
-    @http.route(f"{BASE}/doc/<int:picking_id>/valida", type="http", auth="public",
-                methods=["POST"], sitemap=False)
+    @http.route(
+        f"{BASE}/doc/<int:picking_id>/valida",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+    )
     @_terminal_page
     def document_validate(self, picking_id, backorder=None, **kw):
         """
@@ -885,10 +1075,17 @@ class StockTerminal(http.Controller):
         picking = self._picking(picking_id)
         return self._validate_flow(picking, backorder)
 
-    @http.route(f"{BASE}/doc/<int:picking_id>/verifica", type="http", auth="public",
-                methods=["POST"], sitemap=False)
+    @http.route(
+        f"{BASE}/doc/<int:picking_id>/verifica",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+    )
     @_terminal_page
-    def document_check(self, picking_id, line_ids=None, counted=None, confirm=None, **kw):
+    def document_check(
+        self, picking_id, line_ids=None, counted=None, confirm=None, **kw
+    ):
         """
         Summary: Answer of the stock check dialog, then go on with the validation
         Parameters: picking_id - id of the stock.picking
@@ -901,8 +1098,12 @@ class StockTerminal(http.Controller):
 
         # Only lines of this document: the ids come from the page
         ids = [int(i) for i in (line_ids or "").split(",") if i.isdigit()]
-        lines = request.env["stock.terminal.line"].browse(ids).exists().filtered(
-            lambda tl: tl.picking_id == picking)
+        lines = (
+            request.env["stock.terminal.line"]
+            .browse(ids)
+            .exists()
+            .filtered(lambda tl: tl.picking_id == picking)
+        )
         back = self._doc_url(picking, "verifica")
 
         # Either confirm or a count is needed
@@ -911,7 +1112,8 @@ class StockTerminal(http.Controller):
 
         # Record the check, then the next check or the validation
         ok, _result = self._try(
-            lambda: picking.stl_confirm_check(lines, None if confirm else _qty(counted)))
+            lambda: picking.stl_confirm_check(lines, None if confirm else _qty(counted))
+        )
         if not ok:
             return request.redirect(back)
         return self._validate_flow(picking, kw.get("backorder"))
@@ -944,7 +1146,9 @@ class StockTerminal(http.Controller):
             return request.redirect(self._doc_url(picking, "mancanti"))
 
         # Validation
-        ok, _result = self._try(lambda: picking.stl_validate(backorder=backorder != "0"))
+        ok, _result = self._try(
+            lambda: picking.stl_validate(backorder=backorder != "0")
+        )
         if not ok:
             return request.redirect(back)
         self._flash(_("%s validated", picking.name))

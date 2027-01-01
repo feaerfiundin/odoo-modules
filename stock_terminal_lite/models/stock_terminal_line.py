@@ -16,7 +16,8 @@ class StockTerminalLine(models.Model):
     _order = "id"
 
     picking_id = fields.Many2one(
-        "stock.picking", required=True, ondelete="cascade", index=True)
+        "stock.picking", required=True, ondelete="cascade", index=True
+    )
     move_line_id = fields.Many2one("stock.move.line", ondelete="set null")
     product_id = fields.Many2one("product.product", required=True)
     location_id = fields.Many2one("stock.location", "From", required=True)
@@ -24,7 +25,9 @@ class StockTerminalLine(models.Model):
     qty = fields.Float("Quantity", digits="Product Unit of Measure")
     check_state = fields.Selection(
         [("todo", "To check"), ("ok", "Confirmed"), ("diff", "Difference")],
-        default="todo", required=True)
+        default="todo",
+        required=True,
+    )
     expected_qty = fields.Float("Expected", digits="Product Unit of Measure")
     counted_qty = fields.Float("Counted", digits="Product Unit of Measure")
     check_user_id = fields.Many2one("res.users", "Checked By")
@@ -59,7 +62,9 @@ class StockTerminalLine(models.Model):
 
         # No barcode: the full name, only if it matches exactly one location
         if not loc:
-            loc = Location.search(base + [("complete_name", "=ilike", escape_psql(code))], limit=2)
+            loc = Location.search(
+                base + [("complete_name", "=ilike", escape_psql(code))], limit=2
+            )
             if len(loc) != 1:
                 return Location
         return loc
@@ -82,12 +87,18 @@ class StockTerminalLine(models.Model):
         # limit=2: enough to tell a single match from an ambiguous code
         product = Product.search([("barcode", "=", code)], limit=2)
         if not product:
-            product = Product.search([("default_code", "=ilike", escape_psql(code))], limit=2)
+            product = Product.search(
+                [("default_code", "=ilike", escape_psql(code))], limit=2
+            )
 
         # Ambiguous or unknown code
         if len(product) > 1:
-            raise UserError(_("Code %s matches more than one product: "
-                              "fix the product data.", code))
+            raise UserError(
+                _(
+                    "Code %s matches more than one product: " "fix the product data.",
+                    code,
+                )
+            )
         if not product and raise_if_missing:
             raise UserError(_("Unknown code: %s", code))
         return product
@@ -109,22 +120,37 @@ class StockTerminalLine(models.Model):
         Return: The stock.quant with the count
         """
         Quant = self.env["stock.quant"].with_context(inventory_mode=True)
-        quant = Quant.search([
-            ("product_id", "=", product.id), ("location_id", "=", location.id),
-            ("lot_id", "=", False), ("package_id", "=", False), ("owner_id", "=", False),
-        ], limit=1)
+        quant = Quant.search(
+            [
+                ("product_id", "=", product.id),
+                ("location_id", "=", location.id),
+                ("lot_id", "=", False),
+                ("package_id", "=", False),
+                ("owner_id", "=", False),
+            ],
+            limit=1,
+        )
 
         # Existing quant: add to its count (a count not set yet starts from 0)
         if quant:
-            base = 0.0 if absolute or not quant.inventory_quantity_set else quant.inventory_quantity
-            quant.write({"inventory_quantity": max(base + qty, 0.0),
-                         "user_id": self.env.uid})
+            base = (
+                0.0
+                if absolute or not quant.inventory_quantity_set
+                else quant.inventory_quantity
+            )
+            quant.write(
+                {"inventory_quantity": max(base + qty, 0.0), "user_id": self.env.uid}
+            )
         else:
             # No quant yet for this product and location: create it with the count
-            quant = Quant.create({
-                "product_id": product.id, "location_id": location.id,
-                "inventory_quantity": max(qty, 0.0), "user_id": self.env.uid,
-            })
+            quant = Quant.create(
+                {
+                    "product_id": product.id,
+                    "location_id": location.id,
+                    "inventory_quantity": max(qty, 0.0),
+                    "user_id": self.env.uid,
+                }
+            )
         quant.inventory_quantity_set = True
         return quant
 
@@ -135,6 +161,10 @@ class StockTerminalLine(models.Model):
         Parameters: location - stock.location record
         Return: stock.quant recordset, the last changed first
         """
-        return self.env["stock.quant"].search([
-            ("location_id", "=", location.id), ("inventory_quantity_set", "=", True),
-        ], order="write_date desc")
+        return self.env["stock.quant"].search(
+            [
+                ("location_id", "=", location.id),
+                ("inventory_quantity_set", "=", True),
+            ],
+            order="write_date desc",
+        )
