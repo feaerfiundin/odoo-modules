@@ -7,7 +7,8 @@ class StockMove(models.Model):
 
     def _repair_van_location_ids(self, location):
         """
-        Summary: Ubicazioni di tutti i furgoni dentro `location`, sotto-ubicazioni comprese
+        Summary: Ubicazioni di tutti i furgoni dentro `location`, sotto-ubicazioni
+                 comprese
         Parameters: location - stock.location di partenza del prelievo
         Return: Lista di id, vuota se dentro non ci sono furgoni
         """
@@ -22,12 +23,13 @@ class StockMove(models.Model):
         self, need, location, lot_id, package_id, owner_id, strict, **ctx
     ):
         """
-        Summary: Un passo del prelievo: riserva fino a `need` da `location` col metodo del
-                 core, con il contesto che include o esclude i furgoni
+        Summary: Un passo del prelievo: riserva fino a `need` da `location` col metodo
+                 del core, con il contesto che include o esclude i furgoni
         Parameters: need       - quantità ancora da riservare
                     location   - stock.location del passo
                     lot_id, package_id, owner_id, strict - come nel core
-                    ctx        - chiavi di contesto lette da stock.quant._get_gather_domain
+                    ctx        - chiavi di contesto lette da
+                                 stock.quant._get_gather_domain
         Return: Tupla (valori delle righe di movimento, quantità riservata)
         """
         if (

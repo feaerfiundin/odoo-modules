@@ -8,8 +8,9 @@ class TestRepairVanStock(TransactionCase):
     def setUpClass(cls):
         """
         Summary: Dati comuni: in WH/Stock uno scaffale e una cartella dei mezzi con due
-                 furgoni (il primo con una cassetta); ricambio con 2 pezzi nella cassetta del
-                 furgone A, 5 nel furgone B e 3 sullo scaffale; tecnico col furgone A
+                 furgoni (il primo con una cassetta); ricambio con 2 pezzi nella
+                 cassetta del furgone A, 5 nel furgone B e 3 sullo scaffale; tecnico col
+                 furgone A
         """
         super().setUpClass()
         cls.warehouse = cls.env["stock.warehouse"].search(
@@ -114,7 +115,8 @@ class TestRepairVanStock(TransactionCase):
 
     def test_van_first_then_warehouse(self):
         """
-        Summary: Prima i 2 pezzi del furgone (anche nella cassetta), poi 2 dallo scaffale
+        Summary: Prima i 2 pezzi del furgone (anche nella cassetta), poi 2 dallo
+                 scaffale
         """
         repair = self._repair(4, user_id=self.tech.id)
         repair._action_repair_confirm()
@@ -239,7 +241,8 @@ class TestRepairVanStock(TransactionCase):
 
     def _internal_move(self, qty):
         """
-        Summary: Crea, conferma e riserva un trasferimento interno del ricambio da WH/Stock
+        Summary: Crea, conferma e riserva un trasferimento interno del ricambio da
+                 WH/Stock
         Parameters: qty - pezzi da trasferire
         Return: Tupla (stock.move, dict {stock.location: quantità riservata})
         """

@@ -38,8 +38,8 @@ class RepairOrder(models.Model):
     @api.constrains("van_location_id", "location_id")
     def _check_van_location_id(self):
         """
-        Summary: Il furgone deve essere un'ubicazione segnata come furgone e stare dentro
-                 l'origine componenti; altrimenti ValidationError
+        Summary: Il furgone deve essere un'ubicazione segnata come furgone e stare
+                 dentro l'origine componenti; altrimenti ValidationError
         """
         for repair in self.filtered("van_location_id"):
             if not repair.van_location_id.is_van:
@@ -62,8 +62,8 @@ class RepairOrder(models.Model):
     def write(self, vals):
         """
         Summary: Scrittura della riparazione. Se cambia il furgone (direttamente, o col
-                 tecnico o l'origine componenti) su una riparazione confermata, la riserva
-                 dei componenti non ancora prelevati viene rifatta
+                 tecnico o l'origine componenti) su una riparazione confermata, la
+                 riserva dei componenti non ancora prelevati viene rifatta
         Parameters: vals - valori da scrivere
         Return: Il risultato del write del core
         """
