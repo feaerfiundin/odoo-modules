@@ -182,7 +182,8 @@ class TestCancellationSafety(CancellationCase):
             Return: The result of the original method
             """
             if records == desk:
-                raise UserError(records.env._("Blocked by something else"))
+                message = "Blocked by something else"
+                raise UserError(message)
             return original(records)
 
         with patch.object(target, "_action_cancel", failing):

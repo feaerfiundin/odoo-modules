@@ -190,17 +190,17 @@ class OpenmesWebhookEvent(models.Model):
     @api.model
     def _cron_openmes_process_events(self):
         """
-        Summary: Apply the pending events in arrival order, each one committed on its
-                 own: a slow or failing event never rolls back the ones before it
+        Summary: Apply the pending events in arrival order, each one in its own
+                 savepoint: a failing event never rolls back the ones before it. The
+                 batch is committed by the cron framework, which runs the next batch
+                 right away while events remain (_notify_progress)
         """
-        Document = self.env["openmes.stock.document"]
         events = self.sudo().search(
             self._openmes_due_domain(), order="id", limit=EVENT_BATCH
         )
         done = 0
         for event in events:
             outcome = event._openmes_process()
-            Document._openmes_commit()
             if outcome == "transient":
                 # Stop here: the next events may be about the same order and
                 # must not overtake this one.

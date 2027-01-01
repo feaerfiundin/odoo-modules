@@ -1183,7 +1183,8 @@ class TestManufacturingOrders(OpenmesCase):
             Summary: Fail like a missing lot sequence; raise UserError
             Parameters: production - mrp.production
             """
-            raise UserError(production.env._("No lot sequence"))
+            message = "No lot sequence"
+            raise UserError(message)
 
         with patch.object(
             type(failing), "action_generate_serial", action_generate_serial

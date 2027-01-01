@@ -791,8 +791,11 @@ class OpenmesCancellation(models.Model):
                 done=sum(1 for step in operations if step.get("status") == "DONE"),
                 total=len(operations),
                 steps="; ".join(
-                    f"{step.get('step_number')}. {step.get('name')}: "
-                    f"{step_statuses.get(step.get('status'), step.get('status'))}"
+                    "{}. {}: {}".format(  # noqa: UP032 (f-strings break the .pot export)
+                        step.get("step_number"),
+                        step.get("name"),
+                        step_statuses.get(step.get("status"), step.get("status")),
+                    )
                     for step in operations
                 ),
             )
@@ -802,7 +805,7 @@ class OpenmesCancellation(models.Model):
             "%(order)s: %(status)s, produced %(produced)s, %(phases)s",
             order=work_order.name,
             status=statuses.get(data.get("status"), data.get("status")),
-            produced=f"{float(data.get('produced_qty') or 0.0):g}",
+            produced=format(float(data.get("produced_qty") or 0.0), "g"),
             phases=phases,
         )
 

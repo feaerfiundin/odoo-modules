@@ -496,8 +496,8 @@ class OpenmesWorkOrder(models.Model):
             order=self.name,
             scrap=_qty_str(self.scrap_qty, self.product_id.uom_id.rounding),
             uom=in_user_lang(self.product_uom_id).name,
-            total=f"{self.settlement_total_cost:.2f}",
-            unit=f"{self.settlement_cost_per_unit:.4f}",
+            total=format(self.settlement_total_cost, ".2f"),
+            unit=format(self.settlement_cost_per_unit, ".4f"),
             currency=currency,
             count=len(self.consumption_ids),
         )

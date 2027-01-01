@@ -35,22 +35,8 @@ msgstr ""
 #. module: openmes_connector
 #. odoo-python
 #: code:addons/openmes_connector/models/openmes_stock_document.py:0
-msgid ""
-"%(count)s stock document(s) are not acknowledged yet. See the message on "
-"each document."
-msgstr ""
-"%(count)s documento/i di magazzino non ancora confermato/i. Vedere il "
-"messaggio su ogni documento."
-
-#. module: openmes_connector
-#. odoo-python
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
-msgid ""
-"%(count)s stock document(s) could not be acknowledged. See the message on "
-"each document."
-msgstr ""
-"Impossibile confermare %(count)s documento/i di magazzino. Vedere il "
-"messaggio su ogni documento."
+msgid "%(count)s stock document(s) could not be booked. See the message on each document."
+msgstr "Impossibile registrare %(count)s documento/i di magazzino. Vedere il messaggio su ogni documento."
 
 #. module: openmes_connector
 #. odoo-python
@@ -2876,14 +2862,14 @@ msgstr ""
 #. module: openmes_connector
 #. odoo-python
 #: code:addons/openmes_connector/models/openmes_stock_document.py:0
-msgid "Stock documents acknowledged without booking."
-msgstr "Documenti di magazzino confermati senza registrazione."
+msgid "Stock documents taken off the OpenMES backlog without booking. OpenMES receives the acknowledgements in a moment."
+msgstr "Documenti di magazzino tolti dall'arretrato di OpenMES senza registrazione. OpenMES riceverà le conferme tra poco."
 
 #. module: openmes_connector
 #. odoo-python
 #: code:addons/openmes_connector/models/openmes_stock_document.py:0
-msgid "Stock documents booked and acknowledged."
-msgstr "Documenti di magazzino registrati e confermati."
+msgid "Stock documents booked. OpenMES receives the acknowledgements in a moment."
+msgstr "Documenti di magazzino registrati. OpenMES riceverà le conferme tra poco."
 
 #. module: openmes_connector
 #. odoo-python
@@ -4165,3 +4151,8 @@ msgid ""
 "OpenMES had already cancelled work orders %(orders)s: send them again from "
 "the work order if still needed."
 msgstr "OpenMES aveva già annullato gli ordini di lavoro %(orders)s: se servono ancora, inviarli di nuovo dall'ordine di lavoro."
+
+#. module: openmes_connector
+#: model:ir.actions.server,name:openmes_connector.ir_cron_openmes_stock_document_ack_ir_actions_server
+msgid "OpenMES: acknowledge stock documents"
+msgstr "OpenMES: conferma documenti di magazzino"

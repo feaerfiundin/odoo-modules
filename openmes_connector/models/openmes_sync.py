@@ -1002,13 +1002,11 @@ class OpenmesSync(models.AbstractModel):
 
     @api.model
     def _cron_sync_stock(self):
-        # Commits: the stock documents are booked (and committed) first.
         """
         Summary: Cron: book the documents and push the stock of every enabled company,
-                 each one committed on its own
+                 each one in its own savepoint
         """
         self.env["res.company"]._openmes_cron_each(
             "stock sync",
             lambda company: self.sudo().with_company(company)._sync_all_stock(),
-            commit=True,
         )

@@ -295,31 +295,20 @@ class ResCompany(models.Model):
         return self.sudo().search([("openmes_enabled", "=", True)], order="id")
 
     @api.model
-    def _openmes_cron_each(self, label, callback, commit=False):
+    def _openmes_cron_each(self, label, callback):
         """
-        Summary: Run callback(company) for every enabled company, each one isolated:
-                 whatever one company's run raises (bad data, a bug) is logged and
-                 rolled back, and the other companies carry on
+        Summary: Run callback(company) for every enabled company, each one isolated in a
+                 savepoint: whatever one company's run raises (bad data, a bug) is
+                 logged and rolled back, and the other companies carry on
         Parameters: label    - name of the run, for the log
                     callback - function called with each company
-                    commit   - True when the run commits by itself (stock documents), so
-                               a savepoint cannot surround it: each company's work is
-                               committed instead, and a failure rolls back only the
-                               failing company's uncommitted work
         """
-        Document = self.env["openmes.stock.document"]
         for company in self._openmes_enabled_companies():
             try:
-                if commit:
+                with self.env.cr.savepoint():
                     callback(company)
-                    Document._openmes_commit()
-                else:
-                    with self.env.cr.savepoint():
-                        callback(company)
             except Exception:
                 _logger.exception("OpenMES %s failed for company %s", label, company.id)
-                if commit:
-                    Document._openmes_rollback()
                 self.env.invalidate_all()
 
     @api.model

@@ -15,7 +15,6 @@ booked twice; a failed acknowledgement is only re-sent.
 
 import logging
 import re
-import threading
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, RedirectWarning, UserError
@@ -272,7 +271,9 @@ class OpenmesStockDocument(models.Model):
         Summary: Book again (after fixing the product, unit, lot…) and resend the ack.
                  An unbooked document is booked only if it is still on the OpenMES
                  backlog: the backlog of its company is read again first, so a document
-                 acknowledged in OpenMES in the meantime is never booked here.
+                 acknowledged in OpenMES in the meantime is never booked here. The
+                 acknowledgements are sent by their own cron once this transaction is
+                 committed
         Return: Dict of the notification
         """
         self._openmes_check_manager()
@@ -287,17 +288,23 @@ class OpenmesStockDocument(models.Model):
             to_book |= still_listed
             errors += company_errors
         to_book._openmes_book()
-        self._openmes_commit()
-        records.filtered(lambda r: r.state == "booked")._openmes_acknowledge()
-        failed = records.filtered(lambda r: r.state != "acked")
+        if records.filtered(lambda r: r.state == "booked"):
+            self._openmes_trigger_acknowledge()
+        failed = records.filtered(lambda r: r.state in UNBOOKED_STATES)
         if failed or errors:
             message = _(
-                "%(count)s stock document(s) are not acknowledged yet. See the "
-                "message on each document.",
+                "%(count)s stock document(s) could not be booked. See the message on "
+                "each document.",
                 count=len(failed),
             )
             return self._notify("\n".join([message] + errors), "warning")
-        return self._notify(_("Stock documents booked and acknowledged."), "success")
+        return self._notify(
+            _(
+                "Stock documents booked. OpenMES receives the acknowledgements in a "
+                "moment."
+            ),
+            "success",
+        )
 
     def _openmes_refresh(self):
         """
@@ -346,9 +353,9 @@ class OpenmesStockDocument(models.Model):
         """
         Summary: Take a document off the OpenMES backlog without booking it in Odoo (for
                  example after booking it by hand); releases the stock snapshot. The
-                 decision is stored (and committed) before the acknowledgement is sent:
-                 the document becomes booked with “Not booked” handling, so a failed
-                 acknowledgement is only re-sent later, never booked.
+                 decision is committed before the acknowledgement is sent (by its own
+                 cron): the document becomes booked with “Not booked” handling, so a
+                 failed acknowledgement is only re-sent later, never booked.
         Return: Dict of the notification
         """
         self._openmes_check_manager()
@@ -362,20 +369,14 @@ class OpenmesStockDocument(models.Model):
                 "attempt_count": 0,
             }
         )
-        self._openmes_commit()
-        records._openmes_acknowledge()
-        failed = records.filtered(lambda r: r.state != "acked")
-        if failed:
-            return self._notify(
-                _(
-                    "%(count)s stock document(s) could not be acknowledged. See the "
-                    "message on each document.",
-                    count=len(failed),
-                ),
-                "warning",
-            )
+        if records:
+            self._openmes_trigger_acknowledge()
         return self._notify(
-            _("Stock documents acknowledged without booking."), "success"
+            _(
+                "Stock documents taken off the OpenMES backlog without booking. "
+                "OpenMES receives the acknowledgements in a moment."
+            ),
+            "success",
         )
 
     def _notify(self, message, kind):
@@ -802,35 +803,62 @@ class OpenmesStockDocument(models.Model):
     # ── Entry points ─────────────────────────────────────────────────────────
 
     @api.model
-    def _openmes_commit(self):
+    def _openmes_trigger_acknowledge(self):
         """
-        Summary: Commit the bookings before any acknowledgement is sent. An
-                 acknowledgement takes the document off the OpenMES backlog for good, so
-                 it must never be sent for a booking that could still be rolled back (a
-                 serialization failure replays the request, and the replay would no
-                 longer see the document). Every run commits here — crons and buttons
-                 alike; after a commit, a replay only re-sends the acknowledgements of
-                 documents that are already booked. Tests run in one transaction, so
-                 there it is a no-op.
+        Summary: Ask the acknowledgement cron to run. An acknowledgement takes the
+                 document off the OpenMES backlog for good, so it must never be sent for
+                 a booking that could still be rolled back (a serialization failure
+                 replays the request, and the replay would no longer see the document).
+                 The trigger is a record written in this transaction: the cron sees it
+                 only once the bookings are committed, and never if they are rolled back
         """
-        if not getattr(threading.current_thread(), "testing", False):
-            self.env.cr.commit()
+        self.env.ref(
+            "openmes_connector.ir_cron_openmes_stock_document_ack"
+        ).sudo()._trigger()
 
     @api.model
-    def _openmes_rollback(self):
+    def _openmes_acknowledge_pending(self):
         """
-        Summary: Counterpart of ``_openmes_commit`` after a failed run (no-op in tests).
+        Summary: Send the acknowledgements of the booked documents of
+                 ``self.env.company`` (up to the automatic attempts) and log the outcome
+        Return: openmes.sync.log, empty when there was nothing to acknowledge
         """
-        if not getattr(threading.current_thread(), "testing", False):
-            self.env.cr.rollback()
+        company = self.env.company
+        to_ack = self.sudo().search(
+            [
+                ("company_id", "=", company.id),
+                ("state", "=", "booked"),
+                ("attempt_count", "<", MAX_AUTO_ATTEMPTS),
+            ]
+        )
+        if not to_ack:
+            return self.env["openmes.sync.log"]
+        to_ack._openmes_acknowledge()
+        errors = [
+            f"{doc.name}: {doc.ack_error}"
+            for doc in to_ack
+            if doc.state == "booked" and doc.ack_error
+        ]
+        SyncLog = self.env["openmes.sync.log"]
+        return SyncLog.sudo().create(
+            {
+                "company_id": company.id,
+                "operation": "stock_documents",
+                "state": "partial" if errors else "success",
+                "sent_count": len(to_ack),
+                "updated_count": len(to_ack.filtered(lambda d: d.state == "acked")),
+                "error_count": len(errors),
+                "message": SyncLog._errors_message(errors) or False,
+            }
+        )
 
     @api.model
     def _openmes_try_lock(self):
         """
-        Summary: Transaction-level advisory lock: one run books at a time. Released by
-                 the commit that precedes the acknowledgements, so two runs may
-                 acknowledge at the same time; that is harmless (an ack is idempotent in
-                 OpenMES and the document row write serialises them).
+        Summary: Transaction-level advisory lock: one run books at a time, until its
+                 transaction ends. The acknowledgements are sent by their own cron,
+                 without the lock: two of them at the same time are harmless (an ack is
+                 idempotent in OpenMES and the document row write serialises them).
         Return: Boolean, True when the lock was taken
         """
         self.env.cr.execute("SELECT pg_try_advisory_xact_lock(%s)", (BOOKING_LOCK_KEY,))
@@ -848,10 +876,11 @@ class OpenmesStockDocument(models.Model):
     @api.model
     def _openmes_sync_documents(self):
         """
-        Summary: Fetch, book and acknowledge the documents of ``self.env.company``.
-                 Returns ``(sync log, backlog_read)``; ``backlog_read`` is False when
-                 the backlog could not be read or booked (OpenMES unreachable, or
-                 another run is booking right now).
+        Summary: Fetch and book the documents of ``self.env.company``; the booked ones
+                 are acknowledged by their own cron after the commit. Returns ``(sync
+                 log, backlog_read)``; ``backlog_read`` is False when the backlog could
+                 not be read or booked (OpenMES unreachable, or another run is booking
+                 right now).
         Return: Tuple (openmes.sync.log, Boolean)
         """
         company = self.env.company
@@ -886,29 +915,21 @@ class OpenmesStockDocument(models.Model):
         gone._openmes_mark_external()
         to_book = fetched.filtered(lambda d: d.state in UNBOOKED_STATES)
         to_book._openmes_book()
-        self._openmes_commit()
-        to_ack = Document.search(
+        if Document.search_count(
             [
                 ("company_id", "=", company.id),
                 ("state", "=", "booked"),
                 ("attempt_count", "<", MAX_AUTO_ATTEMPTS),
-            ]
-        )
-        to_ack._openmes_acknowledge()
+            ],
+            limit=1,
+        ):
+            self._openmes_trigger_acknowledge()
 
-        errors = (
-            list(fetch_errors)
-            + [
-                f"{doc.name}: {doc.error_message}"
-                for doc in fetched
-                if doc.state == "error" and doc.error_message
-            ]
-            + [
-                f"{doc.name}: {doc.ack_error}"
-                for doc in to_ack
-                if doc.state == "booked" and doc.ack_error
-            ]
-        )
+        errors = list(fetch_errors) + [
+            f"{doc.name}: {doc.error_message}"
+            for doc in fetched
+            if doc.state == "error" and doc.error_message
+        ]
         message = self.env["openmes.sync.log"]._errors_message(errors)
         log = (
             self.env["openmes.sync.log"]
@@ -922,7 +943,6 @@ class OpenmesStockDocument(models.Model):
                     "imported_count": len(
                         to_book.filtered(lambda d: d.state in ("booked", "acked"))
                     ),
-                    "updated_count": len(to_ack.filtered(lambda d: d.state == "acked")),
                     "skipped_count": len(gone),
                     "error_count": len(errors),
                     "message": message or False,
@@ -956,16 +976,27 @@ class OpenmesStockDocument(models.Model):
 
     @api.model
     def _cron_openmes_stock_documents(self):
-        # The booking lock is released by the commit of each run, so every
-        # company takes it again.
         """
-        Summary: Cron: fetch, book and acknowledge the documents of every enabled
-                 company, each one committed on its own
+        Summary: Cron: fetch and book the documents of every enabled company, each one
+                 in its own savepoint; the acknowledgements follow with their own cron
         """
         self.env["res.company"]._openmes_cron_each(
             "stock document run",
             lambda company: self.sudo().with_company(company)._openmes_sync_documents(),
-            commit=True,
+        )
+
+    @api.model
+    def _cron_openmes_acknowledge_documents(self):
+        """
+        Summary: Cron: send the acknowledgements of the booked documents of every
+                 enabled company, each one in its own savepoint. Triggered after each
+                 booking; its interval re-sends the failed ones
+        """
+        self.env["res.company"]._openmes_cron_each(
+            "stock document acknowledgement",
+            lambda company: self.sudo()
+            .with_company(company)
+            ._openmes_acknowledge_pending(),
         )
 
 

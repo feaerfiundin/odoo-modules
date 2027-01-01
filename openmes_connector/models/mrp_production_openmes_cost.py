@@ -155,14 +155,15 @@ class MrpProduction(models.Model):
             "%(currency)s per unit "
             "(Extra Unit Cost). Material costs from OpenMES are not added: Odoo "
             "values the components itself.",
-            labor=f"{labor:.2f}",
-            additional=f"{additional:.2f}",
+            labor=format(labor, ".2f"),
+            additional=format(additional, ".2f"),
             order=work_order.name,
-            unit=f"{unit:.4f}",
+            unit=format(unit, ".4f"),
             currency=company_currency.name,
         )
         if old and float_compare(old, unit, precision_digits=6):
             text += " " + _(
-                "It replaces the previous Extra Unit Cost of %(old)s.", old=f"{old:.4f}"
+                "It replaces the previous Extra Unit Cost of %(old)s.",
+                old=format(old, ".4f"),
             )
         self.sudo().message_post(body=text)

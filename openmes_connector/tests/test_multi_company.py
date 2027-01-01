@@ -883,6 +883,8 @@ class TestMultiCompany(OpenmesCase):
 
         with self.route(answer) as calls:
             self.env["openmes.stock.document"]._cron_openmes_stock_documents()
+            # Started by the commit of the bookings
+            self.env["openmes.stock.document"]._cron_openmes_acknowledge_documents()
         Document = self.env["openmes.stock.document"]
         doc_a = Document.search(
             [("mes_id", "=", 7), ("company_id", "=", self.company_a.id)]

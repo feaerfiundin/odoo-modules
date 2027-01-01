@@ -1,3 +1,4 @@
+import contextlib
 from unittest.mock import patch
 
 import psycopg2
@@ -129,8 +130,9 @@ class TestStockDocuments(OpenmesCase):
 
     def _run(self):
         """
-        Summary: Fetch, book and acknowledge the documents
-        Return: Tuple (openmes.sync.log, Boolean)
+        Summary: Fetch and book the documents (inside mock_openmes, which then runs
+                 the acknowledgement cron)
+        Return: Tuple (openmes.sync.log of the booking, Boolean)
         """
         return self.Document._openmes_sync_documents()
 
@@ -260,14 +262,16 @@ class TestStockDocuments(OpenmesCase):
             "MES consumed it physically; quants may go negative",
         )
         self.assertEqual(
+            (log.operation, log.state, log.sent_count, log.imported_count),
+            ("stock_documents", "success", 1, 1),
+        )
+        self.assertEqual(
             (
-                log.operation,
-                log.state,
-                log.sent_count,
-                log.imported_count,
-                log.updated_count,
+                self.ack_logs.state,
+                self.ack_logs.sent_count,
+                self.ack_logs.updated_count,
             ),
-            ("stock_documents", "success", 1, 1, 1),
+            ("success", 1, 1),
         )
 
     def test_product_receipt_reuses_existing_lot(self):
@@ -496,7 +500,8 @@ class TestStockDocuments(OpenmesCase):
         self.assertEqual(document.state, "booked")
         self.assertTrue(document.ack_error)
         self.assertEqual(document.attempt_count, 1)
-        self.assertEqual(log.state, "partial")
+        self.assertEqual(log.state, "success", "the booking itself went well")
+        self.assertEqual(self.ack_logs.state, "partial")
 
         # Still on the backlog: returned again, only acknowledged.
         with self.mock_openmes(self._page([doc]), self._ack()):
@@ -593,65 +598,67 @@ class TestStockDocuments(OpenmesCase):
 
     # ── Crash safety and overlapping runs ────────────────────────────────────
 
-    def _record_commits(self, calls):
+    def test_acks_are_sent_only_after_the_commit(self):
         """
-        Summary: Patch _openmes_commit to record the commits among the calls
-        Parameters: calls - list the commits are added to
-        Return: Patcher
-        """
-
-        def commit(_model):
-            """
-            Summary: Record a commit
-            Parameters: _model - ignored
-            """
-            calls.append({"method": "COMMIT", "url": "commit"})
-
-        return patch.object(
-            type(self.Document), "_openmes_commit", autospec=True, side_effect=commit
-        )
-
-    def test_bookings_are_committed_before_any_ack(self):
-        """
-        Summary: Check: bookings are committed before any ack
+        Summary: Check: no acknowledgement is sent during a booking run (cron, settings
+                 button, Retry, Acknowledge Without Booking); the acknowledgement cron
+                 sends it once the run's transaction is committed
         """
         doc = self._doc(15, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
-        with (
-            self.mock_openmes(
-                self._page([doc]), self._ack(), import_report(updated=4)
-            ) as calls,
-            self._record_commits(calls),
-        ):
+        with self.mock_openmes(
+            self._page([doc]), import_report(updated=4), self._ack()
+        ) as calls:
             self.env["openmes.sync"]._sync_all_stock()
-        self.assertEqual(
-            [c["method"] for c in calls], ["GET", "COMMIT", "POST", "POST"]
-        )
+            self.assertEqual([c["method"] for c in calls], ["GET", "POST"])
+        self.assertTrue(self._path(calls[-1]).endswith("/ack"))
+        self.assertEqual(self._document(15).state, "acked")
 
         # The settings button and Retry too, not only the cron.
         doc = self._doc(16, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
-        with (
-            self.mock_openmes(self._page([doc]), self._ack()) as calls,
-            self._record_commits(calls),
-        ):
+        with self.mock_openmes(self._page([doc]), self._ack()) as calls:
             self.env["res.config.settings"].create(
                 {}
             ).action_openmes_sync_stock_documents()
-        self.assertEqual([c["method"] for c in calls], ["GET", "COMMIT", "POST"])
+            self.assertEqual([c["method"] for c in calls], ["GET"])
+        self.assertEqual([c["method"] for c in calls], ["GET", "POST"])
         document = self._error_document()
         self._create_nope()
-        with (
-            self.mock_openmes(self._page([self._error_row()]), self._ack()) as calls,
-            self._record_commits(calls),
-        ):
+        with self.mock_openmes(self._page([self._error_row()]), self._ack()) as calls:
             document.action_retry()
-        self.assertEqual([c["method"] for c in calls], ["GET", "COMMIT", "POST"])
+            self.assertEqual([c["method"] for c in calls], ["GET"])
+        self.assertEqual([c["method"] for c in calls], ["GET", "POST"])
+
         # Acknowledge Without Booking stores its decision before the ack.
         doc = self._doc(17, "material_issue", [self._line("SALT-01", 1, "kg")])
         with self.mock_openmes(self._page([doc])):
             self._run()
-        with self.mock_openmes(self._ack()) as calls, self._record_commits(calls):
+        with self.mock_openmes(self._ack()) as calls:
             self._document(17).action_acknowledge_without_booking()
-        self.assertEqual([c["method"] for c in calls], ["COMMIT", "POST"])
+            self.assertFalse(calls)
+        self.assertEqual([c["method"] for c in calls], ["POST"])
+
+    def test_rolled_back_booking_sends_no_ack(self):
+        """
+        Summary: Check: when the transaction of a booking run fails after the booking,
+                 the trigger of the acknowledgement cron goes with it: nothing is
+                 acknowledged and the document is still on the backlog for the next run
+        """
+        doc = self._doc(18, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
+        with self.mock_openmes(self._page([doc])) as calls:
+            with contextlib.suppress(RuntimeError), self.env.cr.savepoint():
+                self._run()
+                self.assertEqual(self._document(18).state, "booked")
+                raise RuntimeError("the transaction fails after the booking")
+            self.env.invalidate_all()
+        self.assertEqual([c["method"] for c in calls], ["GET"], "no acknowledgement")
+        self.assertFalse(self._document(18), "the booking was rolled back")
+        self.assertEqual(self._on_hand(self.flour), 0)
+
+        # The next run books it again and acknowledges it after its commit.
+        with self.mock_openmes(self._page([doc]), self._ack()):
+            self._run()
+        self.assertEqual(self._document(18).state, "acked")
+        self.assertEqual(self._on_hand(self.flour), 1)
 
     def test_overlapping_run_is_skipped_with_its_snapshot(self):
         """
@@ -963,14 +970,14 @@ class TestStockDocuments(OpenmesCase):
         self.env["stock.quant"]._update_available_quantity(self.flour, self.stock, 100)
         doc = self._doc(40, "material_issue", [self._line("FLOUR-01", 30, "kg")])
         with self.mock_openmes(
-            self._page([doc]), self._ack(), import_report(updated=4)
+            self._page([doc]), import_report(updated=4), self._ack()
         ) as calls:
             logs = self.env["openmes.sync"]._sync_all_stock()
         self.assertEqual(
             [self._path(c) for c in calls],
-            ["/stock-documents", "/stock-documents/40/ack", "/stock/import"],
+            ["/stock-documents", "/stock/import", "/stock-documents/40/ack"],
         )
-        rows = {r.get("material_code"): r for r in calls[2]["json"]["balances"]}
+        rows = {r.get("material_code"): r for r in calls[1]["json"]["balances"]}
         self.assertEqual(rows["FLOUR-01"]["quantity"], 70)
         self.assertEqual(set(logs.mapped("operation")), {"stock_documents", "stock"})
 
@@ -1014,11 +1021,11 @@ class TestStockDocuments(OpenmesCase):
         self._document(42).unlink()
         doc = self._doc(43, "material_receipt", [self._line("FLOUR-01", 1, "kg")])
         with self.mock_openmes(
-            self._page([doc]), self._ack(500), import_report(updated=4)
+            self._page([doc]), import_report(updated=4), self._ack(500)
         ) as calls:
             self.env["openmes.sync"]._sync_all_stock()
         self.assertEqual(self._document(43).state, "booked")
-        self.assertEqual(self._path(calls[-1]), "/stock/import")
+        self.assertIn("/stock/import", [self._path(c) for c in calls])
 
     def test_unreadable_backlog_sends_no_snapshot(self):
         """
@@ -1255,7 +1262,9 @@ class TestStockDocuments(OpenmesCase):
         with self.mock_openmes(self._ack(500)) as calls:
             result = document.action_acknowledge_without_booking()
         self.assertEqual(calls[0]["json"], {"erp_reference": "Not booked in Odoo"})
-        self.assertEqual(result["params"]["type"], "warning")
+        self.assertEqual(
+            result["params"]["type"], "success", "the ack is sent after the commit"
+        )
         self.assertEqual((document.state, document.handling), ("booked", "manual"))
         self.assertEqual(document.erp_reference, "Not booked in Odoo")
         self.assertTrue(document.ack_error)
@@ -1264,12 +1273,12 @@ class TestStockDocuments(OpenmesCase):
         # Still on the backlog: the next run only re-sends the ack, and the
         # snapshot of its warehouse is no longer blocked.
         with self.mock_openmes(
-            self._page([self._error_row()]), self._ack(500), import_report(updated=4)
+            self._page([self._error_row()]), import_report(updated=4), self._ack(500)
         ) as calls:
             self.env["openmes.sync"]._sync_all_stock()
         self.assertEqual(
             [self._path(c) for c in calls],
-            ["/stock-documents", "/stock-documents/50/ack", "/stock/import"],
+            ["/stock-documents", "/stock/import", "/stock-documents/50/ack"],
         )
         with self.mock_openmes(self._page([self._error_row()]), self._ack()) as calls:
             self._run()
@@ -1353,14 +1362,11 @@ class TestStockDocuments(OpenmesCase):
         document = self._error_document()
         nope = self._create_nope()
         # The server corrected the quantity meanwhile: the refreshed lines are booked.
-        with (
-            self.mock_openmes(
-                self._page([self._error_row(qty=3)]), self._ack()
-            ) as calls,
-            self._record_commits(calls),
-        ):
+        with self.mock_openmes(
+            self._page([self._error_row(qty=3)]), self._ack()
+        ) as calls:
             result = document.action_retry()
-        self.assertEqual([c["method"] for c in calls], ["GET", "COMMIT", "POST"])
+        self.assertEqual([c["method"] for c in calls], ["GET", "POST"])
         self.assertEqual((document.state, document.handling), ("acked", "moves"))
         self.assertEqual(len(document.move_ids), 1)
         self.assertEqual(document.move_ids.product_id, nope)

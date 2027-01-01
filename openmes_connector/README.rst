@@ -219,9 +219,13 @@ Features
   ``warehouse_erp_code``; the product is found by *Internal Reference*; a lot
   is found or created for lot/serial tracked products. Each document is booked
   once (its OpenMES id is unique); a failed acknowledgement is only re-sent.
-  Bookings are committed before any acknowledgement is sent, and only one run
-  books at a time (a run that overlaps another's booking is skipped, together
-  with its stock snapshot; acknowledgements may overlap, which is harmless).
+  No acknowledgement is sent during a booking: the run triggers the scheduled
+  action *OpenMES: acknowledge stock documents*, which starts only once the
+  bookings are committed (and never if they are rolled back) and sends the
+  acknowledgements; every 15 minutes it also re-sends the failed ones. Only one
+  run books at a time (a run that overlaps another's booking is skipped,
+  together with its stock snapshot; acknowledgements may overlap, which is
+  harmless).
   An acknowledgement answered with 404 (OpenMES does not know the document)
   is not retried automatically.
   A document of a work order made from a manufacturing order is not booked:
@@ -465,9 +469,12 @@ it is not booked (see below), and when the backlog cannot be read nothing is
 booked (the booked documents of the selection still get their acknowledgement
 re-sent). If you booked it by hand, **Acknowledge Without Booking** takes it
 off the backlog and releases the snapshot: the document becomes *Booked* with
-the handling *Not booked* before the acknowledgement is sent, so if OpenMES
-does not answer, only the acknowledgement is re-sent later — the document is
-never booked by Odoo. *Booked* and *Acknowledged* documents cannot be deleted
+the handling *Not booked*, committed before the acknowledgement is sent (by the
+acknowledgement action, a moment later), so if OpenMES does not answer, only
+the acknowledgement is re-sent later — the document is never booked by Odoo.
+**Retry** and **Acknowledge Without Booking** report the booking; whether
+OpenMES accepted the acknowledgement shows on the document and in the sync log
+shortly after. *Booked* and *Acknowledged* documents cannot be deleted
 (not even by an administrator): their record is what keeps a document still
 listed by OpenMES from being booked a second time. A document that leaves
 the OpenMES backlog before Odoo booked it (acknowledged in OpenMES by someone
@@ -562,10 +569,10 @@ Known limitations
   are sent (finished products and serial-tracked components are not). A lot's quantity is in the
   material's unit, so OpenMES refuses it when its material has another unit
   there. The remembered lots are written in the same transaction as the
-  run: **Sync Stock** commits at its end, the hourly run once per company
-  after all its warehouses. If that transaction is rolled back after
-  OpenMES accepted lots (e.g. an unexpected error in a later warehouse of
-  the same company), the remembered lots are lost with it and a lot that
+  run: **Sync Stock** and the hourly run commit at their end (the hourly run
+  keeps each company in a savepoint). If that is rolled back after OpenMES
+  accepted lots (e.g. an unexpected error in a later warehouse of the same
+  company), the remembered lots are lost with it and a lot that
   runs out later may stay in OpenMES with its last quantity until it is
   corrected there. Removing a warehouse's
   *OpenMES Warehouse Code* stops its lots, including pending zeros.
@@ -642,7 +649,8 @@ Structure
 * ``models/openmes_cancellation.py``: cancellations that wait for OpenMES
   (holds, releases, component MOs, sale orders).
 * ``models/openmes_sync.py``: master data, stock and lot pushes;
-  ``openmes_stock_document.py``: booking of the OpenMES stock documents.
+  ``openmes_stock_document.py``: booking of the OpenMES stock documents and, in
+  the acknowledgement cron, their acknowledgements.
 * ``models/openmes_webhook.py`` and ``controllers/webhook.py``: signed
   deliveries, the event queue and its cron.
 * ``models/res_company.py`` and ``res_config_settings.py``: settings per

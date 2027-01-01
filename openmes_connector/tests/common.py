@@ -299,13 +299,18 @@ class OpenmesCase(TransactionCase):
     def mock_openmes(self, *responses):
         """
         Summary: Patch HTTP; each call pops the next response (or calls it with the
-                 request).
+                 request). When the block triggered the stock document acknowledgement
+                 cron, the cron runs at the end of the block, as the commit of the
+                 transaction would start it; its sync logs go to ``self.ack_logs``
         Parameters: responses - FakeResponse or callables (method, url, **kwargs)
         Return: Context manager yielding the list of calls; checks that every response
                 was used
         """
         queue = list(responses)
         calls = []
+        ack_cron = self.env.ref("openmes_connector.ir_cron_openmes_stock_document_ack")
+        Trigger = self.env["ir.cron.trigger"].sudo()
+        triggers_before = Trigger.search([("cron_id", "=", ack_cron.id)])
 
         def fake_request(method, url, **kwargs):
             """
@@ -324,4 +329,15 @@ class OpenmesCase(TransactionCase):
 
         with patch(REQUEST_PATH, side_effect=fake_request):
             yield calls
+
+            # The acknowledgements follow the commit of the bookings
+            new_triggers = (
+                Trigger.search([("cron_id", "=", ack_cron.id)]) - triggers_before
+            )
+            self.ack_logs = self.env["openmes.sync.log"]
+            if new_triggers:
+                new_triggers.unlink()
+                before = self.env["openmes.sync.log"].search([])
+                self.env["openmes.stock.document"]._cron_openmes_acknowledge_documents()
+                self.ack_logs = self.env["openmes.sync.log"].search([]) - before
         self.assertFalse(queue, "Not every mocked OpenMES response was consumed")
