@@ -100,7 +100,7 @@ class HelpdeskTicket(models.Model):
         self.ensure_one()
         return form_action(
             "repair.order",
-            "Nuova riparazione",
+            self.env._("New Repair"),
             context={"helpdesk_repair_from_ticket_id": self.id},
         )
 

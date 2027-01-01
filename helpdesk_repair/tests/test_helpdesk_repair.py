@@ -172,6 +172,16 @@ class TestHelpdeskRepair(TransactionCase):
         self.assertEqual(action["domain"], [("ticket_id", "=", self.ticket.id)])
         self.assertEqual(first.action_view_ticket()["res_id"], self.ticket.id)
 
+    def test_create_buttons_title_is_translatable(self):
+        """
+        Summary: The windows opened by "Create Repair" and "Create Ticket" have an
+                 English title, translated in the user's language
+        """
+        ticket = self.ticket.with_context(lang="en_US")
+        self.assertEqual(ticket.action_create_repair()["name"], "New Repair")
+        repair = self._repair_from_ticket(self.ticket).with_context(lang="en_US")
+        self.assertEqual(repair.action_create_ticket()["name"], "New Ticket")
+
     def test_post_init_hook(self):
         """
         Summary: The installation hook links repairs by the number in the name

@@ -73,3 +73,15 @@ msgstr "Ticket da controllare"
 #: model_terms:ir.ui.view,arch_db:helpdesk_repair.view_repair_order_search
 msgid "Without Ticket"
 msgstr "Senza ticket"
+
+#. module: helpdesk_repair
+#. odoo-python
+#: code:addons/helpdesk_repair/models/helpdesk_ticket.py:0
+msgid "New Repair"
+msgstr "Nuova riparazione"
+
+#. module: helpdesk_repair
+#. odoo-python
+#: code:addons/helpdesk_repair/models/repair_order.py:0
+msgid "New Ticket"
+msgstr "Nuovo ticket"

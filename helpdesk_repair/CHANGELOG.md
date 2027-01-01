@@ -21,6 +21,8 @@ manifest (`18.0.x.y.z`). Fra parentesi i commit.
 - Etichette, pulsanti, filtri, aiuto e titolo della finestra delle riparazioni erano in
   italiano nel codice, quindi non traducibili: ora sono in inglese, con l'italiano di
   prima in `i18n/it.po`; aggiunto `helpdesk_repair.pot` (43e36d1).
+- Anche i titoli delle finestre aperte da _Crea riparazione_ e _Crea ticket_ erano
+  rimasti in italiano nel codice: ora sono traducibili, con lo stesso testo italiano.
 
 ### Modificato
 

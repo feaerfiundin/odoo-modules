@@ -31,6 +31,18 @@ msgid "Helpdesk Ticket"
 msgstr ""
 
 #. module: helpdesk_repair
+#. odoo-python
+#: code:addons/helpdesk_repair/models/helpdesk_ticket.py:0
+msgid "New Repair"
+msgstr ""
+
+#. module: helpdesk_repair
+#. odoo-python
+#: code:addons/helpdesk_repair/models/repair_order.py:0
+msgid "New Ticket"
+msgstr ""
+
+#. module: helpdesk_repair
 #: model:ir.model.fields,field_description:helpdesk_repair.field_helpdesk_ticket__repair_count
 msgid "Repair Count"
 msgstr ""

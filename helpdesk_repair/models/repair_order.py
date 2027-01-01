@@ -154,7 +154,7 @@ class RepairOrder(models.Model):
         self.ensure_one()
         return form_action(
             "helpdesk.ticket",
-            "Nuovo ticket",
+            self.env._("New Ticket"),
             context={"helpdesk_repair_from_repair_id": self.id},
         )
 
