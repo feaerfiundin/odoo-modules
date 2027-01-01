@@ -1,22 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <!-- Everyone sees their own entries and those of the employees they manage. -->
     <record id="rule_balance_adjustment_own" model="ir.rule">
         <field name="name">Balance adjustments: own and team</field>
-        <field name="model_id" ref="model_hr_leave_balance_adjustment"/>
-        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="model_id" ref="model_hr_leave_balance_adjustment" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
         <field name="domain_force">['|', '|',
             ('employee_id.user_id', '=', user.id),
             ('employee_id.leave_manager_id', '=', user.id),
             ('employee_id.parent_id.user_id', '=', user.id)]</field>
-        <field name="perm_write" eval="False"/>
-        <field name="perm_create" eval="False"/>
-        <field name="perm_unlink" eval="False"/>
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
     </record>
     <record id="rule_balance_adjustment_officer" model="ir.rule">
         <field name="name">Balance adjustments: time off officers</field>
-        <field name="model_id" ref="model_hr_leave_balance_adjustment"/>
-        <field name="groups" eval="[(4, ref('hr_holidays.group_hr_holidays_user'))]"/>
+        <field name="model_id" ref="model_hr_leave_balance_adjustment" />
+        <field name="groups" eval="[(4, ref('hr_holidays.group_hr_holidays_user'))]" />
         <field name="domain_force">['|', ('employee_id.company_id', '=', False),
             ('employee_id.company_id', 'in', user.company_ids.ids)]</field>
     </record>

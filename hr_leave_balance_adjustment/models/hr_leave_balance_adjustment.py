@@ -25,27 +25,51 @@ class HrLeaveBalanceAdjustment(models.Model):
     _description = "Time Off Balance Adjustment"
     _order = "date desc, id desc"
 
-    employee_id = fields.Many2one("hr.employee", "Employee", required=True,
-                                  index=True, ondelete="cascade", readonly=True)
-    kind = fields.Selection([("leave", "Time Off"), ("overtime", "Overtime Bank")],
-                            "Balance", required=True, readonly=True)
+    employee_id = fields.Many2one(
+        "hr.employee",
+        "Employee",
+        required=True,
+        index=True,
+        ondelete="cascade",
+        readonly=True,
+    )
+    kind = fields.Selection(
+        [("leave", "Time Off"), ("overtime", "Overtime Bank")],
+        "Balance",
+        required=True,
+        readonly=True,
+    )
     leave_type_id = fields.Many2one("hr.leave.type", "Type", readonly=True)
     unit = fields.Selection([("day", "days"), ("hour", "hours")], "Unit", readonly=True)
-    date = fields.Date("Date", required=True, readonly=True, default=fields.Date.context_today)
+    date = fields.Date(
+        "Date", required=True, readonly=True, default=fields.Date.context_today
+    )
     quantity = fields.Float("Change", digits=(16, 4), readonly=True)
-    entered = fields.Char("Entered", readonly=True,
-                          help="Value entered in the adjustment, with its unit.")
+    entered = fields.Char(
+        "Entered", readonly=True, help="Value entered in the adjustment, with its unit."
+    )
     balance_before = fields.Float("Balance Before", digits=(16, PREC), readonly=True)
     balance_after = fields.Float("Balance After", digits=(16, PREC), readonly=True)
     date_to = fields.Date("Expiration", readonly=True)
     reason = fields.Char("Reason", required=True, readonly=True)
-    user_id = fields.Many2one("res.users", "Recorded By", readonly=True,
-                              default=lambda self: self.env.user)
-    allocation_ids = fields.Many2many("hr.leave.allocation", string="Allocations", readonly=True)
-    overtime_id = fields.Many2one("hr.attendance.overtime", "Extra Hours Adjustment", readonly=True)
-    balance_name = fields.Char("Balance Of", compute="_compute_balance_name", store=True)
-    transfer_id = fields.Many2one("hr.leave.balance.adjustment", "Linked Transfer",
-                                  readonly=True, help="The other entry of the same transfer.")
+    user_id = fields.Many2one(
+        "res.users", "Recorded By", readonly=True, default=lambda self: self.env.user
+    )
+    allocation_ids = fields.Many2many(
+        "hr.leave.allocation", string="Allocations", readonly=True
+    )
+    overtime_id = fields.Many2one(
+        "hr.attendance.overtime", "Extra Hours Adjustment", readonly=True
+    )
+    balance_name = fields.Char(
+        "Balance Of", compute="_compute_balance_name", store=True
+    )
+    transfer_id = fields.Many2one(
+        "hr.leave.balance.adjustment",
+        "Linked Transfer",
+        readonly=True,
+        help="The other entry of the same transfer.",
+    )
 
     @api.depends("kind", "leave_type_id", "employee_id")
     def _compute_balance_name(self):
@@ -57,7 +81,9 @@ class HrLeaveBalanceAdjustment(models.Model):
         for rec in self:
             lang = rec.employee_id.sudo().company_id.partner_id.lang or self.env.lang
             rec_lang = rec.with_context(lang=lang)
-            rec.balance_name = rec_lang._balance_label(rec.kind, rec.leave_type_id.with_context(lang=lang))
+            rec.balance_name = rec_lang._balance_label(
+                rec.kind, rec.leave_type_id.with_context(lang=lang)
+            )
 
     # ------------------------------------------------------------------
     # Access rights
@@ -75,7 +101,9 @@ class HrLeaveBalanceAdjustment(models.Model):
         user = self.env.user
         emp = employee.sudo()
         # like Odoo: only time off administrators can change their own balances
-        if emp.user_id == user and not user.has_group("hr_holidays.group_hr_holidays_manager"):
+        if emp.user_id == user and not user.has_group(
+            "hr_holidays.group_hr_holidays_manager"
+        ):
             return False
         if user.has_group("hr_holidays.group_hr_holidays_user"):
             # officers only within the companies they can access
@@ -104,7 +132,9 @@ class HrLeaveBalanceAdjustment(models.Model):
                     leave_type - hr.leave.type, ignored for the overtime bank
         Return: String, 'day' or 'hour'
         """
-        return "hour" if kind == "overtime" or leave_type.request_unit == "hour" else "day"
+        return (
+            "hour" if kind == "overtime" or leave_type.request_unit == "hour" else "day"
+        )
 
     @api.model
     def _hours_per_day(self, employee, date):
@@ -143,10 +173,16 @@ class HrLeaveBalanceAdjustment(models.Model):
         Return: hr.leave.type (sudo)
         """
         company = employee.sudo().company_id
-        return self.env["hr.leave.type"].sudo().search([
-            ("requires_allocation", "=", "yes"),
-            ("company_id", "in", [False, company.id]),
-        ])
+        return (
+            self.env["hr.leave.type"]
+            .sudo()
+            .search(
+                [
+                    ("requires_allocation", "=", "yes"),
+                    ("company_id", "in", [False, company.id]),
+                ]
+            )
+        )
 
     @api.model
     def _leave_data(self, employee, leave_types, date=None):
@@ -160,7 +196,9 @@ class HrLeaveBalanceAdjustment(models.Model):
         emp = employee.sudo()
         if not leave_types:
             return {}
-        data = leave_types.sudo().get_allocation_data(emp, date or fields.Date.context_today(self))
+        data = leave_types.sudo().get_allocation_data(
+            emp, date or fields.Date.context_today(self)
+        )
         by_id = {item[3]: item[1] for item in data.get(emp, [])}
         return {lt: by_id.get(lt.id, {}) for lt in leave_types}
 
@@ -192,14 +230,20 @@ class HrLeaveBalanceAdjustment(models.Model):
                     leave_type - hr.leave.type for "leave"
         """
         if not self._can_manage(employee):
-            raise AccessError(_("You cannot change the balances of %s.", employee.sudo().name))
+            raise AccessError(
+                _("You cannot change the balances of %s.", employee.sudo().name)
+            )
         if not (reason or "").strip():
             raise UserError(_("Please enter the reason for the adjustment."))
         if kind == "leave" and not leave_type:
             raise UserError(_("Please choose the time off type."))
         if kind == "leave" and leave_type.sudo() not in self._leave_types(employee):
-            raise UserError(_("The time off type %s cannot be adjusted for this employee.",
-                              leave_type.sudo().name))
+            raise UserError(
+                _(
+                    "The time off type %s cannot be adjusted for this employee.",
+                    leave_type.sudo().name,
+                )
+            )
 
     def _check_delta(self, delta, before, date, date_to):
         """
@@ -211,15 +255,27 @@ class HrLeaveBalanceAdjustment(models.Model):
                     date_to - expiration date, or None
         """
         if float_is_zero(delta, precision_digits=PREC):
-            raise UserError(_("The balance is already %s: nothing to change.", _fmt(before)))
+            raise UserError(
+                _("The balance is already %s: nothing to change.", _fmt(before))
+            )
         if date_to and delta < 0:
             raise UserError(_("An expiration date can only be set when adding."))
         if date_to and date_to < date:
             raise UserError(_("The expiration date must be after the date."))
 
     @api.model
-    def _apply_adjustment(self, employee, kind, quantity, reason, mode="add", leave_type=None,
-                          date=None, date_to=None, entered=None):
+    def _apply_adjustment(
+        self,
+        employee,
+        kind,
+        quantity,
+        reason,
+        mode="add",
+        leave_type=None,
+        date=None,
+        date_to=None,
+        entered=None,
+    ):
         """
         Summary: Apply an entry: on the overtime bank an extra hours adjustment, on a time
                  off type additions to or reductions of the allocations. Records the entry with
@@ -239,26 +295,47 @@ class HrLeaveBalanceAdjustment(models.Model):
         self._check_request(employee, kind, reason, leave_type)
         date = date or fields.Date.context_today(self)
         before = self._current_balance(employee, kind, leave_type, date)
-        delta = float_round(quantity - before if mode == "set" else quantity, precision_digits=QTY_PREC)
+        delta = float_round(
+            quantity - before if mode == "set" else quantity, precision_digits=QTY_PREC
+        )
         self._check_delta(delta, before, date, date_to)
         vals = {
-            "employee_id": employee.id, "kind": kind, "date": date, "quantity": delta,
-            "balance_before": before, "reason": reason.strip(), "date_to": date_to,
-            "user_id": self.env.uid, "entered": entered,
+            "employee_id": employee.id,
+            "kind": kind,
+            "date": date,
+            "quantity": delta,
+            "balance_before": before,
+            "reason": reason.strip(),
+            "date_to": date_to,
+            "user_id": self.env.uid,
+            "entered": entered,
         }
 
         # Overtime bank: an extra hours adjustment; time off: the allocations
         if kind == "overtime":
-            overtime = self.env["hr.attendance.overtime"].sudo().create({
-                "employee_id": employee.id, "date": date, "duration": delta, "adjustment": True,
-            })
+            overtime = (
+                self.env["hr.attendance.overtime"]
+                .sudo()
+                .create(
+                    {
+                        "employee_id": employee.id,
+                        "date": date,
+                        "duration": delta,
+                        "adjustment": True,
+                    }
+                )
+            )
             vals.update(unit="hour", overtime_id=overtime.id)
         else:
             leave_type = leave_type.sudo()
-            allocations = self._apply_to_allocations(employee, leave_type, delta, date, date_to,
-                                                     reason)
-            vals.update(unit=self._balance_unit(kind, leave_type),
-                        leave_type_id=leave_type.id, allocation_ids=[(6, 0, allocations.ids)])
+            allocations = self._apply_to_allocations(
+                employee, leave_type, delta, date, date_to, reason
+            )
+            vals.update(
+                unit=self._balance_unit(kind, leave_type),
+                leave_type_id=leave_type.id,
+                allocation_ids=[(6, 0, allocations.ids)],
+            )
 
         # Entry with the balance read again after the change
         rec = self.sudo().create(vals)
@@ -277,7 +354,9 @@ class HrLeaveBalanceAdjustment(models.Model):
         Return: hr.leave.allocation touched
         """
         if delta > 0:
-            return self._add_to_allocations(employee, leave_type, delta, date, date_to, reason)
+            return self._add_to_allocations(
+                employee, leave_type, delta, date, date_to, reason
+            )
         return self._take_from_allocations(employee, leave_type, -delta, date)
 
     def _to_days(self, employee, leave_type, qty, date):
@@ -314,8 +393,11 @@ class HrLeaveBalanceAdjustment(models.Model):
                     leave_type - hr.leave.type
         Return: Domain list
         """
-        return [("employee_id", "=", employee.id), ("holiday_status_id", "=", leave_type.id),
-                ("state", "=", "validate")]
+        return [
+            ("employee_id", "=", employee.id),
+            ("holiday_status_id", "=", leave_type.id),
+            ("state", "=", "validate"),
+        ]
 
     def _managed_domain(self, employee, leave_type):
         """
@@ -324,7 +406,9 @@ class HrLeaveBalanceAdjustment(models.Model):
                     leave_type - hr.leave.type
         Return: Domain list
         """
-        return self._validated_domain(employee, leave_type) + [("balance_managed", "=", True)]
+        return self._validated_domain(employee, leave_type) + [
+            ("balance_managed", "=", True)
+        ]
 
     def _negative_allocations(self, employee, leave_type, date):
         """
@@ -336,7 +420,9 @@ class HrLeaveBalanceAdjustment(models.Model):
         """
         return self._allocation_model().search(
             self._managed_domain(employee, leave_type)
-            + [("number_of_days", "<", 0), ("date_from", "<=", date)], order="id")
+            + [("number_of_days", "<", 0), ("date_from", "<=", date)],
+            order="id",
+        )
 
     def _cover_negative(self, employee, leave_type, days, date):
         """
@@ -387,16 +473,24 @@ class HrLeaveBalanceAdjustment(models.Model):
                 return touched
         allocation = Allocation.search(
             self._managed_domain(employee, leave_type)
-            + [("date_to", "=", date_to or False), ("number_of_days", ">=", 0),
-               ("date_from", "<=", date)],
-            order="id desc", limit=1)
+            + [
+                ("date_to", "=", date_to or False),
+                ("number_of_days", ">=", 0),
+                ("date_from", "<=", date),
+            ],
+            order="id desc",
+            limit=1,
+        )
         if allocation:
             allocation.number_of_days += days
             return touched | allocation
         return touched | self._create_managed_allocation(
-            employee, leave_type, days, date, date_to, reason)
+            employee, leave_type, days, date, date_to, reason
+        )
 
-    def _create_managed_allocation(self, employee, leave_type, days, date, date_to, reason):
+    def _create_managed_allocation(
+        self, employee, leave_type, days, date, date_to, reason
+    ):
         """
         Summary: Create an allocation managed by adjustments, approved immediately; its name
                  tells a negative balance, an expiring balance or a plain one
@@ -415,19 +509,22 @@ class HrLeaveBalanceAdjustment(models.Model):
             name = _("Balance expiring on %s", date_to.strftime("%d/%m/%Y"))
         else:
             name = _("Balance and adjustments")
-        allocation = Allocation.create({
-            "name": name,
-            "employee_id": employee.id,
-            "holiday_status_id": leave_type.id,
-            "allocation_type": "regular",
-            "number_of_days": days,
-            "date_from": date,
-            "date_to": date_to or False,
-            "notes": reason,
-            "balance_managed": True,
-        })
-        allocation.write({"state": "validate",
-                          "approver_id": self.env.user.employee_id.id or False})
+        allocation = Allocation.create(
+            {
+                "name": name,
+                "employee_id": employee.id,
+                "holiday_status_id": leave_type.id,
+                "allocation_type": "regular",
+                "number_of_days": days,
+                "date_from": date,
+                "date_to": date_to or False,
+                "notes": reason,
+                "balance_managed": True,
+            }
+        )
+        allocation.write(
+            {"state": "validate", "approver_id": self.env.user.employee_id.id or False}
+        )
         return allocation
 
     def _reduction_order(self, employee, leave_type, date):
@@ -442,13 +539,24 @@ class HrLeaveBalanceAdjustment(models.Model):
         """
         Allocation = self._allocation_model()
         base = self._validated_domain(employee, leave_type) + [
-            ("date_from", "<=", date), "|", ("date_to", "=", False), ("date_to", ">=", date)]
+            ("date_from", "<=", date),
+            "|",
+            ("date_to", "=", False),
+            ("date_to", ">=", date),
+        ]
         managed = Allocation.search(base + [("balance_managed", "=", True)])
-        return (managed.filtered("date_to").sorted("date_to")
-                + managed.filtered(lambda a: not a.date_to)
-                + Allocation.search(base + [("balance_managed", "=", False),
-                                            ("allocation_type", "=", "accrual")],
-                                    order="date_from desc, id desc"))
+        return (
+            managed.filtered("date_to").sorted("date_to")
+            + managed.filtered(lambda a: not a.date_to)
+            + Allocation.search(
+                base
+                + [
+                    ("balance_managed", "=", False),
+                    ("allocation_type", "=", "accrual"),
+                ],
+                order="date_from desc, id desc",
+            )
+        )
 
     def _book_negative(self, employee, leave_type, days, date):
         """
@@ -465,7 +573,8 @@ class HrLeaveBalanceAdjustment(models.Model):
             negative.number_of_days += days
             return negative
         return self._create_managed_allocation(
-            employee, leave_type, days, date, False, _("Negative balance"))
+            employee, leave_type, days, date, False, _("Negative balance")
+        )
 
     @api.model
     def _take_from_allocations(self, employee, leave_type, qty, date):
@@ -490,13 +599,19 @@ class HrLeaveBalanceAdjustment(models.Model):
         rest = qty
         for allocation in self._reduction_order(employee, leave_type, date):
             # net of time off requested too, so pending requests stay covered
-            available = by_allocation.get(allocation, {}).get("virtual_remaining_leaves", 0.0)
+            available = by_allocation.get(allocation, {}).get(
+                "virtual_remaining_leaves", 0.0
+            )
             # never more than the allocation holds (the remaining may include future accrual)
-            available = min(available, self._convert(allocation.number_of_days, "day", unit, hpd))
+            available = min(
+                available, self._convert(allocation.number_of_days, "day", unit, hpd)
+            )
             if float_compare(available, 0, precision_digits=PREC) <= 0:
                 continue
             take = min(available, rest)
-            new_days = allocation.number_of_days - self._to_days(employee, leave_type, take, date)
+            new_days = allocation.number_of_days - self._to_days(
+                employee, leave_type, take, date
+            )
             if allocation.allocation_type == "regular" and _qty_zero(new_days):
                 allocation.action_refuse()
             else:
@@ -508,7 +623,8 @@ class HrLeaveBalanceAdjustment(models.Model):
 
         # What is left goes into the negative balance
         return touched | self._book_negative(
-            employee, leave_type, -self._to_days(employee, leave_type, rest, date), date)
+            employee, leave_type, -self._to_days(employee, leave_type, rest, date), date
+        )
 
     @api.model
     def _balance_label(self, kind, leave_type):
@@ -521,8 +637,17 @@ class HrLeaveBalanceAdjustment(models.Model):
         return _("Overtime Bank") if kind == "overtime" else leave_type.sudo().name
 
     @api.model
-    def _apply_transfer(self, employee, source, dest, source_qty, dest_qty, reason, date=None,
-                        entered=None):
+    def _apply_transfer(
+        self,
+        employee,
+        source,
+        dest,
+        source_qty,
+        dest_qty,
+        reason,
+        date=None,
+        entered=None,
+    ):
         """
         Summary: Transfer from one balance to another in a single operation: two linked
                  entries, -source and +destination. Raise UserError for the same balance or a
@@ -539,19 +664,41 @@ class HrLeaveBalanceAdjustment(models.Model):
         """
         if source[0] == dest[0] and (source[0] == "overtime" or source[1] == dest[1]):
             raise UserError(_("The transfer source and destination are the same."))
-        if float_compare(source_qty, 0, precision_digits=QTY_PREC) <= 0 \
-                or float_compare(dest_qty, 0, precision_digits=QTY_PREC) <= 0:
+        if (
+            float_compare(source_qty, 0, precision_digits=QTY_PREC) <= 0
+            or float_compare(dest_qty, 0, precision_digits=QTY_PREC) <= 0
+        ):
             raise UserError(_("The quantity to transfer must be greater than zero."))
 
         # The two entries, linked to each other
         out = self._apply_adjustment(
-            employee, source[0], -source_qty,
-            _("Transfer to %(dest)s: %(reason)s", dest=self._balance_label(*dest), reason=reason),
-            mode="add", leave_type=source[1], date=date, entered=entered)
+            employee,
+            source[0],
+            -source_qty,
+            _(
+                "Transfer to %(dest)s: %(reason)s",
+                dest=self._balance_label(*dest),
+                reason=reason,
+            ),
+            mode="add",
+            leave_type=source[1],
+            date=date,
+            entered=entered,
+        )
         inn = self._apply_adjustment(
-            employee, dest[0], dest_qty,
-            _("Transfer from %(src)s: %(reason)s", src=self._balance_label(*source), reason=reason),
-            mode="add", leave_type=dest[1], date=date, entered=entered)
+            employee,
+            dest[0],
+            dest_qty,
+            _(
+                "Transfer from %(src)s: %(reason)s",
+                src=self._balance_label(*source),
+                reason=reason,
+            ),
+            mode="add",
+            leave_type=dest[1],
+            date=date,
+            entered=entered,
+        )
         out.transfer_id = inn
         inn.transfer_id = out
         return out | inn

@@ -1,22 +1,26 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="hr_leave_balance_adjustment_view_list" model="ir.ui.view">
         <field name="name">hr.leave.balance.adjustment.list</field>
         <field name="model">hr.leave.balance.adjustment</field>
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false">
-                <field name="date"/>
-                <field name="kind" optional="hide"/>
-                <field name="balance_name"/>
-                <field name="quantity" decoration-success="quantity &gt; 0" decoration-danger="quantity &lt; 0"/>
-                <field name="unit"/>
-                <field name="entered" optional="show"/>
-                <field name="balance_before" optional="show"/>
-                <field name="balance_after"/>
-                <field name="date_to" optional="show"/>
-                <field name="reason"/>
-                <field name="transfer_id" optional="hide"/>
-                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="date" />
+                <field name="kind" optional="hide" />
+                <field name="balance_name" />
+                <field
+                    name="quantity"
+                    decoration-success="quantity &gt; 0"
+                    decoration-danger="quantity &lt; 0"
+                />
+                <field name="unit" />
+                <field name="entered" optional="show" />
+                <field name="balance_before" optional="show" />
+                <field name="balance_after" />
+                <field name="date_to" optional="show" />
+                <field name="reason" />
+                <field name="transfer_id" optional="hide" />
+                <field name="user_id" widget="many2one_avatar_user" />
             </list>
         </field>
     </record>
@@ -26,12 +30,24 @@
         <field name="model">hr.leave.balance.adjustment</field>
         <field name="arch" type="xml">
             <search>
-                <field name="employee_id"/>
-                <field name="leave_type_id"/>
-                <field name="reason"/>
-                <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
-                <filter name="group_type" string="Balance" context="{'group_by': 'balance_name'}"/>
-                <filter name="transfers" string="Transfers" domain="[('transfer_id', '!=', False)]"/>
+                <field name="employee_id" />
+                <field name="leave_type_id" />
+                <field name="reason" />
+                <filter
+                    name="group_employee"
+                    string="Employee"
+                    context="{'group_by': 'employee_id'}"
+                />
+                <filter
+                    name="group_type"
+                    string="Balance"
+                    context="{'group_by': 'balance_name'}"
+                />
+                <filter
+                    name="transfers"
+                    string="Transfers"
+                    domain="[('transfer_id', '!=', False)]"
+                />
             </search>
         </field>
     </record>
@@ -42,30 +58,48 @@
         <field name="view_mode">list</field>
     </record>
 
-    <menuitem id="menu_hr_leave_balance_adjustment" name="Balance Adjustments"
-              parent="hr_holidays.menu_hr_holidays_management"
-              action="action_hr_leave_balance_adjustment" sequence="90"
-              groups="hr_holidays.group_hr_holidays_user"/>
+    <menuitem
+        id="menu_hr_leave_balance_adjustment"
+        name="Balance Adjustments"
+        parent="hr_holidays.menu_hr_holidays_management"
+        action="action_hr_leave_balance_adjustment"
+        sequence="90"
+        groups="hr_holidays.group_hr_holidays_user"
+    />
 
     <!-- Full employee form (HR office) -->
     <record id="view_employee_form_leave_balance" model="ir.ui.view">
         <field name="name">hr.employee.form.leave.balance</field>
         <field name="model">hr.employee</field>
-        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="inherit_id" ref="hr.view_employee_form" />
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page name="leave_balance" string="Time Off Balances" invisible="not leave_balance_visible">
-                    <field name="leave_balance_visible" invisible="1"/>
-                    <field name="leave_balance_can_edit" invisible="1"/>
-                    <button name="action_leave_balance_adjust" type="object" string="Update Balance"
-                            icon="fa-pencil" class="btn-secondary mb-2" invisible="not leave_balance_can_edit"/>
-                    <field name="leave_balance_html" nolabel="1"/>
+                <page
+                    name="leave_balance"
+                    string="Time Off Balances"
+                    invisible="not leave_balance_visible"
+                >
+                    <field name="leave_balance_visible" invisible="1" />
+                    <field name="leave_balance_can_edit" invisible="1" />
+                    <button
+                        name="action_leave_balance_adjust"
+                        type="object"
+                        string="Update Balance"
+                        icon="fa-pencil"
+                        class="btn-secondary mb-2"
+                        invisible="not leave_balance_can_edit"
+                    />
+                    <field name="leave_balance_html" nolabel="1" />
                     <group groups="hr.group_hr_user">
-                        <field name="overtime_bank" widget="boolean_toggle"/>
+                        <field name="overtime_bank" widget="boolean_toggle" />
                     </group>
-                    <separator string="Entries"/>
-                    <field name="leave_balance_adjustment_ids" nolabel="1" readonly="1"
-                           context="{'list_view_ref': 'hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_list'}"/>
+                    <separator string="Entries" />
+                    <field
+                        name="leave_balance_adjustment_ids"
+                        nolabel="1"
+                        readonly="1"
+                        context="{'list_view_ref': 'hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_list'}"
+                    />
                 </page>
             </xpath>
         </field>
@@ -75,10 +109,10 @@
     <record id="edit_holiday_status_form_deduction" model="ir.ui.view">
         <field name="name">hr.leave.type.form.deduction</field>
         <field name="model">hr.leave.type</field>
-        <field name="inherit_id" ref="hr_holidays.edit_holiday_status_form"/>
+        <field name="inherit_id" ref="hr_holidays.edit_holiday_status_form" />
         <field name="arch" type="xml">
             <field name="request_unit" position="after">
-                <field name="deduction_factor"/>
+                <field name="deduction_factor" />
             </field>
         </field>
     </record>
@@ -87,10 +121,10 @@
     <record id="hr_leave_view_form_deduction" model="ir.ui.view">
         <field name="name">hr.leave.form.deduction</field>
         <field name="model">hr.leave</field>
-        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form" />
         <field name="arch" type="xml">
             <field name="duration_display" position="after">
-                <field name="deduction_note" invisible="not deduction_note"/>
+                <field name="deduction_note" invisible="not deduction_note" />
             </field>
         </field>
     </record>
@@ -99,18 +133,32 @@
     <record id="hr_employee_public_view_form_leave_balance" model="ir.ui.view">
         <field name="name">hr.employee.public.form.leave.balance</field>
         <field name="model">hr.employee.public</field>
-        <field name="inherit_id" ref="hr.hr_employee_public_view_form"/>
+        <field name="inherit_id" ref="hr.hr_employee_public_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page name="leave_balance" string="Time Off Balances" invisible="not leave_balance_visible">
-                    <field name="leave_balance_visible" invisible="1"/>
-                    <field name="leave_balance_can_edit" invisible="1"/>
-                    <button name="action_leave_balance_adjust" type="object" string="Update Balance"
-                            icon="fa-pencil" class="btn-secondary mb-2" invisible="not leave_balance_can_edit"/>
-                    <field name="leave_balance_html" nolabel="1"/>
-                    <separator string="Entries"/>
-                    <field name="leave_balance_adjustment_ids" nolabel="1" readonly="1"
-                           context="{'list_view_ref': 'hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_list'}"/>
+                <page
+                    name="leave_balance"
+                    string="Time Off Balances"
+                    invisible="not leave_balance_visible"
+                >
+                    <field name="leave_balance_visible" invisible="1" />
+                    <field name="leave_balance_can_edit" invisible="1" />
+                    <button
+                        name="action_leave_balance_adjust"
+                        type="object"
+                        string="Update Balance"
+                        icon="fa-pencil"
+                        class="btn-secondary mb-2"
+                        invisible="not leave_balance_can_edit"
+                    />
+                    <field name="leave_balance_html" nolabel="1" />
+                    <separator string="Entries" />
+                    <field
+                        name="leave_balance_adjustment_ids"
+                        nolabel="1"
+                        readonly="1"
+                        context="{'list_view_ref': 'hr_leave_balance_adjustment.hr_leave_balance_adjustment_view_list'}"
+                    />
                 </page>
             </xpath>
         </field>

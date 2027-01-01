@@ -18,8 +18,9 @@ class HrLeave(models.Model):
                     resource_calendar - passed to the core method
         Return: Dict {leave id: (days, hours)}
         """
-        result = super()._get_durations(check_leave_type=check_leave_type,
-                                        resource_calendar=resource_calendar)
+        result = super()._get_durations(
+            check_leave_type=check_leave_type, resource_calendar=resource_calendar
+        )
         for leave in self:
             factor = leave.holiday_status_id.deduction_factor or 1.0
             if leave.id in result and float_compare(factor, 1.0, precision_digits=4):
@@ -27,7 +28,12 @@ class HrLeave(models.Model):
                 result[leave.id] = (days * factor, hours * factor)
         return result
 
-    @api.depends("number_of_days", "number_of_hours", "deduction_factor", "leave_type_request_unit")
+    @api.depends(
+        "number_of_days",
+        "number_of_hours",
+        "deduction_factor",
+        "leave_type_request_unit",
+    )
     def _compute_deduction_note(self):
         """
         Summary: Note on a time off with a factor other than 1: working days or hours times
@@ -35,11 +41,24 @@ class HrLeave(models.Model):
         """
         for leave in self:
             factor = leave.deduction_factor or 1.0
-            if not float_compare(factor, 1.0, precision_digits=4) or not leave.number_of_days:
+            if (
+                not float_compare(factor, 1.0, precision_digits=4)
+                or not leave.number_of_days
+            ):
                 leave.deduction_note = False
                 continue
             hours = leave.leave_type_request_unit == "hour"
-            real = leave.number_of_hours / factor if hours else leave.number_of_days / factor
-            unit = self.env["hr.leave.balance.adjustment"]._unit_label("hour" if hours else "day")
-            leave.deduction_note = _("%(real)s working %(unit)s × %(factor)s",
-                                     real=_fmt(real), unit=unit, factor=_fmt(factor))
+            real = (
+                leave.number_of_hours / factor
+                if hours
+                else leave.number_of_days / factor
+            )
+            unit = self.env["hr.leave.balance.adjustment"]._unit_label(
+                "hour" if hours else "day"
+            )
+            leave.deduction_note = _(
+                "%(real)s working %(unit)s × %(factor)s",
+                real=_fmt(real),
+                unit=unit,
+                factor=_fmt(factor),
+            )

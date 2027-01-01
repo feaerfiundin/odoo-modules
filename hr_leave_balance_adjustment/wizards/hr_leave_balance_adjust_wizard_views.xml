@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="hr_leave_balance_adjust_wizard_view_form" model="ir.ui.view">
         <field name="name">hr.leave.balance.adjust.wizard.form</field>
@@ -7,67 +7,114 @@
             <form>
                 <group>
                     <group>
-                        <field name="employee_id" options="{'no_open': True}"/>
-                        <field name="mode" widget="radio"/>
+                        <field name="employee_id" options="{'no_open': True}" />
+                        <field name="mode" widget="radio" />
                     </group>
                     <group>
-                        <field name="date"/>
-                        <field name="reason" placeholder="e.g. initial balance from the December payslip"/>
+                        <field name="date" />
+                        <field
+                            name="reason"
+                            placeholder="e.g. initial balance from the December payslip"
+                        />
                     </group>
                 </group>
                 <group>
                     <group>
-                        <separator string="Source" colspan="2" invisible="mode != 'transfer'"/>
-                        <field name="kind" widget="radio" options="{'horizontal': true}"
-                               string="Balance"/>
-                        <field name="leave_type_id" invisible="kind != 'leave'"
-                               required="kind == 'leave'" options="{'no_create': True}"/>
-                        <field name="transfer_amount" invisible="mode != 'transfer'"
-                               required="mode == 'transfer'"/>
-                        <label for="quantity"/>
+                        <separator
+                            string="Source"
+                            colspan="2"
+                            invisible="mode != 'transfer'"
+                        />
+                        <field
+                            name="kind"
+                            widget="radio"
+                            options="{'horizontal': true}"
+                            string="Balance"
+                        />
+                        <field
+                            name="leave_type_id"
+                            invisible="kind != 'leave'"
+                            required="kind == 'leave'"
+                            options="{'no_create': True}"
+                        />
+                        <field
+                            name="transfer_amount"
+                            invisible="mode != 'transfer'"
+                            required="mode == 'transfer'"
+                        />
+                        <label for="quantity" />
                         <div class="o_row">
-                            <field name="quantity"
-                                   readonly="mode == 'transfer' and transfer_amount != 'manual'"/>
-                            <field name="input_unit" widget="radio" options="{'horizontal': true}" nolabel="1"/>
+                            <field
+                                name="quantity"
+                                readonly="mode == 'transfer' and transfer_amount != 'manual'"
+                            />
+                            <field
+                                name="input_unit"
+                                widget="radio"
+                                options="{'horizontal': true}"
+                                nolabel="1"
+                            />
                         </div>
-                        <div colspan="2" class="text-muted small text-end" invisible="not conversion_note">
-                            <field name="conversion_note" nolabel="1"/>
+                        <div
+                            colspan="2"
+                            class="text-muted small text-end"
+                            invisible="not conversion_note"
+                        >
+                            <field name="conversion_note" nolabel="1" />
                         </div>
-                        <field name="date_to" invisible="kind != 'leave' or mode == 'transfer'"/>
-                        <label for="current_balance"/>
+                        <field
+                            name="date_to"
+                            invisible="kind != 'leave' or mode == 'transfer'"
+                        />
+                        <label for="current_balance" />
                         <div class="o_row">
-                            <field name="current_balance"/> <field name="unit_label" nolabel="1"/>
+                            <field name="current_balance" />
+                            <field name="unit_label" nolabel="1" />
                         </div>
-                        <label for="new_balance"/>
+                        <label for="new_balance" />
                         <div class="o_row fw-bold">
-                            <field name="new_balance"/> <field name="unit_label" nolabel="1"/>
+                            <field name="new_balance" />
+                            <field name="unit_label" nolabel="1" />
                         </div>
                     </group>
                     <group invisible="mode != 'transfer'">
-                        <separator string="Destination" colspan="2"/>
-                        <field name="dest_kind" widget="radio" options="{'horizontal': true}"
-                               required="mode == 'transfer'"/>
-                        <field name="dest_leave_type_id" invisible="dest_kind != 'leave'"
-                               required="mode == 'transfer' and dest_kind == 'leave'"
-                               options="{'no_create': True}"/>
-                        <field name="transfer_factor"/>
-                        <label for="dest_quantity" string="Added"/>
+                        <separator string="Destination" colspan="2" />
+                        <field
+                            name="dest_kind"
+                            widget="radio"
+                            options="{'horizontal': true}"
+                            required="mode == 'transfer'"
+                        />
+                        <field
+                            name="dest_leave_type_id"
+                            invisible="dest_kind != 'leave'"
+                            required="mode == 'transfer' and dest_kind == 'leave'"
+                            options="{'no_create': True}"
+                        />
+                        <field name="transfer_factor" />
+                        <label for="dest_quantity" string="Added" />
                         <div class="o_row">
-                            <field name="dest_quantity" digits="[16, 2]"/>
-                            <field name="dest_unit_label" nolabel="1"/>
+                            <field name="dest_quantity" digits="[16, 2]" />
+                            <field name="dest_unit_label" nolabel="1" />
                         </div>
-                        <label for="dest_current_balance" string="Current Balance"/>
+                        <label for="dest_current_balance" string="Current Balance" />
                         <div class="o_row">
-                            <field name="dest_current_balance"/> <field name="dest_unit_label" nolabel="1"/>
+                            <field name="dest_current_balance" />
+                            <field name="dest_unit_label" nolabel="1" />
                         </div>
-                        <label for="dest_new_balance" string="Balance After"/>
+                        <label for="dest_new_balance" string="Balance After" />
                         <div class="o_row fw-bold">
-                            <field name="dest_new_balance"/> <field name="dest_unit_label" nolabel="1"/>
+                            <field name="dest_new_balance" />
+                            <field name="dest_unit_label" nolabel="1" />
                         </div>
                     </group>
                 </group>
-                <div class="alert alert-warning py-1" role="alert" invisible="not negative_warning">
-                    <field name="negative_warning" nolabel="1"/>
+                <div
+                    class="alert alert-warning py-1"
+                    role="alert"
+                    invisible="not negative_warning"
+                >
+                    <field name="negative_warning" nolabel="1" />
                 </div>
                 <div class="text-muted small">
                     Time off in days, leave permissions and overtime bank in hours: if you enter
@@ -77,8 +124,13 @@
                     "Negative balance", which later additions bring back towards zero.
                 </div>
                 <footer>
-                    <button name="action_confirm" type="object" string="Save" class="btn-primary"/>
-                    <button special="cancel" string="Cancel"/>
+                    <button
+                        name="action_confirm"
+                        type="object"
+                        string="Save"
+                        class="btn-primary"
+                    />
+                    <button special="cancel" string="Cancel" />
                 </footer>
             </form>
         </field>

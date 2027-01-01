@@ -51,23 +51,33 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
         for lt, info in self._leave_data(employee, types).items():
             if not info:
                 continue
-            rows.append({
-                "name": lt.name,
-                "unit": self._unit_label(self._balance_unit("leave", lt)),
-                "allocated": info.get("max_leaves", 0.0),
-                "taken": info.get("leaves_taken", 0.0),
-                "requested": info.get("leaves_requested", 0.0),
-                "remaining": info.get("remaining_leaves", 0.0),
-                "expire": info.get("closest_allocation_expire"),
-                "expire_qty": info.get("closest_allocation_remaining", 0.0),
-            })
+            rows.append(
+                {
+                    "name": lt.name,
+                    "unit": self._unit_label(self._balance_unit("leave", lt)),
+                    "allocated": info.get("max_leaves", 0.0),
+                    "taken": info.get("leaves_taken", 0.0),
+                    "requested": info.get("leaves_requested", 0.0),
+                    "remaining": info.get("remaining_leaves", 0.0),
+                    "expire": info.get("closest_allocation_expire"),
+                    "expire_qty": info.get("closest_allocation_remaining", 0.0),
+                }
+            )
         bank = employee.sudo().overtime_bank
-        rows.append({
-            "name": _("Overtime Bank") if bank else _("Overtime Bank (paid overtime, adjustments only)"),
-            "unit": self._unit_label("hour"), "allocated": None, "taken": None,
-            "requested": None, "remaining": employee.sudo().total_overtime,
-            "expire": False, "expire_qty": 0.0,
-        })
+        rows.append(
+            {
+                "name": _("Overtime Bank")
+                if bank
+                else _("Overtime Bank (paid overtime, adjustments only)"),
+                "unit": self._unit_label("hour"),
+                "allocated": None,
+                "taken": None,
+                "requested": None,
+                "remaining": employee.sudo().total_overtime,
+                "expire": False,
+                "expire_qty": 0.0,
+            }
+        )
         return rows
 
     @api.model
@@ -83,8 +93,14 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
             "<th>%s</th><th class='text-end'>%s</th><th class='text-end'>%s</th>"
             "<th class='text-end'>%s</th><th class='text-end'>%s</th><th>%s</th>"
             "</tr></thead><tbody>"
-        ) % (_("Type"), _("Allocated"), _("Taken"), _("Requested"), _("Remaining"),
-             _("Next Expiration"))
+        ) % (
+            _("Type"),
+            _("Allocated"),
+            _("Taken"),
+            _("Requested"),
+            _("Remaining"),
+            _("Next Expiration"),
+        )
         body = Markup()
         for row in self._summary_rows(employee):
             expire = ""
@@ -93,16 +109,29 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
                 exp_date = row["expire"]
                 if not isinstance(exp_date, str):
                     exp_date = fields.Date.to_date(exp_date).strftime("%d/%m/%Y")
-                expire = _("%(qty)s %(unit)s by %(date)s", qty=_fmt(row["expire_qty"]),
-                           unit=row["unit"], date=exp_date)
-            cls = "text-danger" if float_compare(row["remaining"], 0, precision_digits=PREC) < 0 else ""
+                expire = _(
+                    "%(qty)s %(unit)s by %(date)s",
+                    qty=_fmt(row["expire_qty"]),
+                    unit=row["unit"],
+                    date=exp_date,
+                )
+            cls = (
+                "text-danger"
+                if float_compare(row["remaining"], 0, precision_digits=PREC) < 0
+                else ""
+            )
             body += Markup(
                 "<tr><td>%s <span class='text-muted small'>(%s)</span></td>"
                 "<td class='text-end'>%s</td><td class='text-end'>%s</td><td class='text-end'>%s</td>"
                 "<td class='text-end fw-bold %s'>%s</td><td class='small'>%s</td></tr>"
-            ) % (row["name"], row["unit"],
-                 "" if row["allocated"] is None else _fmt(row["allocated"]),
-                 "" if row["taken"] is None else _fmt(row["taken"]),
-                 "" if row["requested"] is None else _fmt(row["requested"]),
-                 cls, _fmt(row["remaining"]), escape(expire))
+            ) % (
+                row["name"],
+                row["unit"],
+                "" if row["allocated"] is None else _fmt(row["allocated"]),
+                "" if row["taken"] is None else _fmt(row["taken"]),
+                "" if row["requested"] is None else _fmt(row["requested"]),
+                cls,
+                _fmt(row["remaining"]),
+                escape(expire),
+            )
         return head + body + Markup("</tbody></table>")
