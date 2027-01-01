@@ -127,6 +127,9 @@ compiler never translates by itself: the caller passes a ``gettext`` function
 ``CompileError.translate(gettext)``.
 """
 
+# blocks first: it imports the block renderers by name, and they call it back
+# through the module (from . import blocks), so the cycle resolves at call time.
+from . import blocks  # noqa: F401
 from .common import CompileError
 from .entry import (
     compile_definition,

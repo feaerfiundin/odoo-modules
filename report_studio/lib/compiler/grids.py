@@ -78,33 +78,14 @@ def _grid_preset_sides(preset, row, col, rowspan, colspan, rows, cols):
     return set()
 
 
-def _render_grid(block, model, var, depth, ctx, tree_path):
+def _grid_sizes(columns, rows):
     """
-    Summary: Grid block: a free table of cells (containers of blocks). columns:
-             [{"width": 20, "locked": false}] (percent), rows: [{"height": 8}] (mm,
-             optional), border: scheme for every cell (all, none, outer, horizontal,
-             vertical, header) with style, width and color; the children are the cells
-             {"type": "cell", "row", "col", "rowspan", "colspan", "borders": {"top":
-             true, ...} (own sides instead of the scheme), "background", "valign",
-             "align", "margins", "children"}. The cells must cover every position of the
-             grid exactly once
-    Parameters:
-                block     - block dict of the definition
-                model     - technical name of the model the block reads (None without
-                            resolver)
-                var       - QWeb variable of the current record (e.g. "o")
-                depth     - nesting depth of the block
-                ctx       - compile context (_Context)
-                tree_path - path of the block in the definition, marked in the editor
-    Return: List of QWeb lines
+    Summary: Validated widths of the columns and heights of the rows of a grid;
+             raise CompileError otherwise
+    Parameters: columns - list of column dicts ({"width", "locked"})
+                rows    - list of row dicts ({"height"}, optional)
+    Return: Tuple (widths: list of CSS width or "", heights: list of mm or None)
     """
-    columns = block.get("columns")
-    rows = block.get("rows")
-    if not isinstance(columns, list) or not 1 <= len(columns) <= GRID_MAX[1]:
-        raise CompileError(_("The grid must have 1 to %d columns"), GRID_MAX[1])
-    if not isinstance(rows, list) or not 1 <= len(rows) <= GRID_MAX[0]:
-        raise CompileError(_("The grid must have 1 to %d rows"), GRID_MAX[0])
-    n_rows, n_cols = len(rows), len(columns)
     widths = []
     for column in columns:
         if not isinstance(column, dict):
@@ -117,10 +98,19 @@ def _render_grid(block, model, var, depth, ctx, tree_path):
         heights.append(
             _number(height, *ROW_HEIGHT, what=_("Row height (mm)")) if height else None
         )
-    preset, line = _grid_line(block.get("border"))
-    cells = block.get("children")
-    if not isinstance(cells, list):
-        raise CompileError(_("'children' must be a list"))
+    return widths, heights
+
+
+def _grid_cells(cells, n_rows, n_cols):
+    """
+    Summary: Check that the cells are inside the grid, do not overlap and cover every
+             position exactly once; raise CompileError otherwise
+    Parameters: cells  - list of cell dicts (children of the grid)
+                n_rows - number of rows of the grid
+                n_cols - number of columns of the grid
+    Return: Dict {(row, col): (index, cell, rowspan, colspan)} of the top left
+            position of each cell
+    """
     covered = {}
     starts = {}
     for index, cell in enumerate(cells):
@@ -154,6 +144,107 @@ def _render_grid(block, model, var, depth, ctx, tree_path):
         starts[(row, col)] = (index, cell, rowspan, colspan)
     if len(covered) != n_rows * n_cols:
         raise CompileError(_("The cells do not cover the whole grid"))
+    return starts
+
+
+def _grid_cell(start, position, size, heights, preset, line, render):
+    """
+    Summary: QWeb of one grid cell: borders from its own sides or the scheme of the
+             grid, vertical alignment, background, spans and its blocks; raise
+             CompileError for invalid borders, alignment or color
+    Parameters: start    - (index, cell, rowspan, colspan) from _grid_cells
+                position - (row, col) of the cell
+                size     - (n_rows, n_cols) of the grid
+                heights  - heights of the rows (mm or None)
+                preset   - border scheme of the grid
+                line     - CSS of the border line
+                render   - (model, var, depth, ctx, tree_path) of the grid
+    Return: List of QWeb lines of the <td>
+    """
+    index, cell, rowspan, colspan = start
+    r, c = position
+    n_rows, n_cols = size
+    model, var, depth, ctx, tree_path = render
+    own = cell.get("borders")
+    if own is None:
+        sides = _grid_preset_sides(preset, r, c, rowspan, colspan, n_rows, n_cols)
+    else:
+        own = _check_keys(own, MARGIN_SIDES, _("cell borders"))
+        if any(not isinstance(v, bool) for v in own.values()):
+            raise CompileError(_("The cell borders must be true or false"))
+        sides = {side for side, value in own.items() if value}
+    valign = cell.get("valign") or "top"
+    if valign not in VALIGNS:
+        raise CompileError(_("Vertical alignment not allowed: %r"), valign)
+    background = _color(cell.get("background"), _("cell background"))
+    css = [
+        "border: 0",
+        *(f"border-{side}: {line}" for side in MARGIN_SIDES if side in sides),
+        f"vertical-align: {valign}",
+        _margins_css(cell.get("margins")) or "padding: 0",
+        _align_css(cell.get("align")),
+        f"background-color: {background}" if background else "",
+    ]
+    cell_path = "%s.%d" % (tree_path, index) if tree_path else str(index)
+    marks = ""
+    if ctx.annotate:
+        marks = (
+            f' class="o_rs_cv_block o_rs_cv_cell" data-rs-path="{cell_path}" '
+            'data-rs-type="cell"'
+        )
+    parts = blocks._render_children_parts(
+        cell.get("children", []), model, var, depth + 2, ctx, cell_path
+    )
+    # Blocks with their own vertical position need the height of the
+    # cell: the sum of its rows, when they all have one.
+    spanned = heights[r : r + rowspan]
+    slots = None
+    if all(spanned):
+        margin = blocks._margin_values(cell.get("margins"))
+        slots = blocks._slots(parts, valign, sum(spanned) - margin[0] - margin[2])
+    children = slots or [line for _vpos, lines in parts for line in lines]
+    children = children or blocks._empty_placeholder(children, ctx, _("Empty cell"))
+    spans = ""
+    if rowspan > 1:
+        spans += ' rowspan="%d"' % rowspan
+    if colspan > 1:
+        spans += ' colspan="%d"' % colspan
+    return [f"<td{marks}{spans}{_style_attr(*css)}>"] + children + ["</td>"]
+
+
+def _render_grid(block, model, var, depth, ctx, tree_path):
+    """
+    Summary: Grid block: a free table of cells (containers of blocks). columns:
+             [{"width": 20, "locked": false}] (percent), rows: [{"height": 8}] (mm,
+             optional), border: scheme for every cell (all, none, outer, horizontal,
+             vertical, header) with style, width and color; the children are the cells
+             {"type": "cell", "row", "col", "rowspan", "colspan", "borders": {"top":
+             true, ...} (own sides instead of the scheme), "background", "valign",
+             "align", "margins", "children"}. The cells must cover every position of the
+             grid exactly once
+    Parameters:
+                block     - block dict of the definition
+                model     - technical name of the model the block reads (None without
+                            resolver)
+                var       - QWeb variable of the current record (e.g. "o")
+                depth     - nesting depth of the block
+                ctx       - compile context (_Context)
+                tree_path - path of the block in the definition, marked in the editor
+    Return: List of QWeb lines
+    """
+    columns = block.get("columns")
+    rows = block.get("rows")
+    if not isinstance(columns, list) or not 1 <= len(columns) <= GRID_MAX[1]:
+        raise CompileError(_("The grid must have 1 to %d columns"), GRID_MAX[1])
+    if not isinstance(rows, list) or not 1 <= len(rows) <= GRID_MAX[0]:
+        raise CompileError(_("The grid must have 1 to %d rows"), GRID_MAX[0])
+    n_rows, n_cols = len(rows), len(columns)
+    widths, heights = _grid_sizes(columns, rows)
+    preset, line = _grid_line(block.get("border"))
+    cells = block.get("children")
+    if not isinstance(cells, list):
+        raise CompileError(_("'children' must be a list"))
+    starts = _grid_cells(cells, n_rows, n_cols)
 
     lines = [
         "<div{}>".format(
@@ -185,59 +276,16 @@ def _render_grid(block, model, var, depth, ctx, tree_path):
         for c in range(n_cols):
             if (r, c) not in starts:
                 continue
-            index, cell, rowspan, colspan = starts[(r, c)]
-            own = cell.get("borders")
-            if own is None:
-                sides = _grid_preset_sides(
-                    preset, r, c, rowspan, colspan, n_rows, n_cols
-                )
-            else:
-                own = _check_keys(own, MARGIN_SIDES, _("cell borders"))
-                if any(not isinstance(v, bool) for v in own.values()):
-                    raise CompileError(_("The cell borders must be true or false"))
-                sides = {side for side, value in own.items() if value}
-            valign = cell.get("valign") or "top"
-            if valign not in VALIGNS:
-                raise CompileError(_("Vertical alignment not allowed: %r"), valign)
-            background = _color(cell.get("background"), _("cell background"))
-            css = [
-                "border: 0",
-                *(f"border-{side}: {line}" for side in MARGIN_SIDES if side in sides),
-                f"vertical-align: {valign}",
-                _margins_css(cell.get("margins")) or "padding: 0",
-                _align_css(cell.get("align")),
-                f"background-color: {background}" if background else "",
-            ]
-            cell_path = "%s.%d" % (tree_path, index) if tree_path else str(index)
-            marks = ""
-            if ctx.annotate:
-                marks = (
-                    f' class="o_rs_cv_block o_rs_cv_cell" data-rs-path="{cell_path}" '
-                    'data-rs-type="cell"'
-                )
-            parts = blocks._render_children_parts(
-                cell.get("children", []), model, var, depth + 2, ctx, cell_path
-            )
-            # Blocks with their own vertical position need the height of the
-            # cell: the sum of its rows, when they all have one.
-            spanned = heights[r : r + rowspan]
-            slots = None
-            if all(spanned):
-                margin = blocks._margin_values(cell.get("margins"))
-                slots = blocks._slots(
-                    parts, valign, sum(spanned) - margin[0] - margin[2]
-                )
-            children = slots or [line for _vpos, lines in parts for line in lines]
-            children = children or blocks._empty_placeholder(
-                children, ctx, _("Empty cell")
-            )
-            spans = ""
-            if rowspan > 1:
-                spans += ' rowspan="%d"' % rowspan
-            if colspan > 1:
-                spans += ' colspan="%d"' % colspan
             lines.extend(
-                [f"<td{marks}{spans}{_style_attr(*css)}>"] + children + ["</td>"]
+                _grid_cell(
+                    starts[(r, c)],
+                    (r, c),
+                    (n_rows, n_cols),
+                    heights,
+                    preset,
+                    line,
+                    (model, var, depth, ctx, tree_path),
+                )
             )
         lines.append("</tr>")
     lines += ["</tbody>", "</table>", "</div>"]

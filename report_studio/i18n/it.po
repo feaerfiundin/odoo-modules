@@ -58,7 +58,7 @@ msgstr "'Fattura - %s' % object.name"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "'address' must be true or false"
 msgstr "'address' deve essere vero o falso"
 
@@ -78,7 +78,7 @@ msgstr "'columns' deve essere una lista non vuota"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "'content' must be a string"
 msgstr "'content' deve essere una stringa"
 
@@ -677,7 +677,7 @@ msgstr "Condizione"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Condition false for this record: content hidden"
 msgstr "Condizione falsa per questo record: contenuto nascosto"
 
@@ -1022,7 +1022,7 @@ msgstr "Sezione vuota: selezionala e aggiungi blocchi"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Empty zone: add blocks from the left column"
 msgstr "Zona vuota: aggiungi blocchi dalla colonna a sinistra"
 
@@ -1288,7 +1288,7 @@ msgstr "Icona per indicare un'attività eccezione."
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "If %(path)s %(op)s %(value)s"
 msgstr "Se %(path)s %(op)s %(value)s"
 
@@ -1305,7 +1305,7 @@ msgstr "Se selezionata, alcuni messaggi presentano un errore di consegna."
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 #: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Image height (mm)"
 msgstr "Altezza immagine (mm)"
@@ -1484,7 +1484,7 @@ msgstr "Struttura documento non valida: %s"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Invalid field label"
 msgstr "Etichetta del campo non valida"
 
@@ -1528,7 +1528,7 @@ msgstr "Nome del modulo non valido: lettere minuscole, cifre e trattini bassi, i
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Invalid page number label"
 msgstr "Testo del numero di pagina non valido"
 
@@ -2227,7 +2227,7 @@ msgstr "Operatore"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Operator not allowed: %r"
 msgstr "Operatore non ammesso: %r"
 
@@ -2304,7 +2304,7 @@ msgstr "Vista QWeb della pagina"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Page break"
 msgstr "Interruzione di pagina"
 
@@ -2877,13 +2877,13 @@ msgstr "Separatore"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Separator style not allowed: %r"
 msgstr "Stile del separatore non ammesso: %r"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Separator thickness (px)"
 msgstr "Spessore del separatore (px)"
 
@@ -2987,7 +2987,7 @@ msgstr "Spaziatore"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Spacer height (mm)"
 msgstr "Altezza dello spaziatore (mm)"
 
@@ -3308,7 +3308,7 @@ msgstr "La definizione deve essere un oggetto JSON"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "The document content exists only in document layouts"
 msgstr "Il contenuto del documento esiste solo nelle strutture documento"
 
@@ -3649,7 +3649,7 @@ msgstr "Campi sconosciuti: %s"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Unknown zone: %r"
 msgstr "Zona sconosciuta: %r"
 
@@ -3881,7 +3881,7 @@ msgstr "Zona"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "Zones exist only in document layouts"
 msgstr "Le zone esistono solo nelle strutture documento"
 
@@ -4043,7 +4043,7 @@ msgstr "testo dell'intestazione"
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 #: code:addons/report_studio/lib/compiler/sections.py:0
 #: code:addons/report_studio/static/src/js/report_studio_languages.esm.js:0
 msgid "label"
@@ -4169,7 +4169,7 @@ msgstr "stile della tabella"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "text"
 msgstr "testo"
 
@@ -4199,7 +4199,7 @@ msgstr "← Indietro"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/basic.py:0
 msgid "'date_only' must be true or false"
 msgstr "'date_only' deve essere true o false"
 

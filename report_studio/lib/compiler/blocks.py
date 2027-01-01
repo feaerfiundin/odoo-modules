@@ -4,33 +4,17 @@
 
 from xml.sax.saxutils import escape
 
+from . import basic
 from .common import (
-    IMAGE_HEIGHT,
-    LAYOUT_ZONES,
     MARGIN_SIDES,
     MAX_CHILDREN,
     MAX_DEPTH,
-    MAX_LABEL,
-    MAX_TEXT,
-    OPERATORS,
-    SEPARATOR_STYLES,
-    SEPARATOR_THICKNESS,
-    SPACER_RANGE,
     VALIGNS,
     CompileError,
     _,
-    _align_css,
     _attr,
-    _by_lang,
-    _check_path,
-    _css_attr,
-    _font_css,
-    _literal,
     _margins_css,
-    _number,
     _style_attr,
-    _text_html,
-    _translations,
 )
 from .grids import (
     _render_columns,
@@ -218,6 +202,31 @@ def _render_annotated(block, model, var, depth, ctx, tree_path):
     )
 
 
+# Renderer of each block type, all called with
+# (block, model, var, depth, ctx, tree_path).
+_RENDERERS = {
+    "section": _render_section,
+    "template": lambda block, model, var, depth, ctx, tree_path: (
+        _render_template_ref(block, model, var, depth, ctx)
+    ),
+    "shape": lambda block, model, var, depth, ctx, tree_path: _render_shape(block, ctx),
+    "page_number": basic._render_page_number,
+    "zone": basic._render_zone,
+    "doc_content": basic._render_doc_content,
+    "separator": basic._render_separator,
+    "spacer": basic._render_spacer,
+    "page_break": basic._render_page_break,
+    "columns": _render_columns,
+    "grid": _render_grid,
+    "text": basic._render_text,
+    "field": basic._render_field,
+    "table": lambda block, model, var, depth, ctx, tree_path: _render_table(
+        block, model, var, ctx
+    ),
+    "if": basic._render_if,
+}
+
+
 def _render_block(block, model, var, depth, ctx, tree_path=""):
     """
     Summary: QWeb of one block by its type (section, template, shape, text, field,
@@ -238,213 +247,11 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
     if not isinstance(block, dict):
         raise CompileError(_("Every block must be an object"))
     btype = block.get("type")
-
-    if btype == "section":
-        return _render_section(block, model, var, depth, ctx, tree_path)
-
-    if btype == "template":
-        return _render_template_ref(block, model, var, depth, ctx)
-
-    if btype == "shape":
-        return _render_shape(block, ctx)
-
-    if btype == "page_number":
-        label = block.get("label") or ""
-        if not isinstance(label, str) or len(label) > MAX_LABEL:
-            raise CompileError(_("Invalid page number label"))
-        translations = _translations(block.get("translations"), MAX_LABEL, _("label"))
-        numbers = (
-            "<span>1</span> / <span>1</span>"
-            if ctx.annotate
-            else '<span class="page"/> / <span class="topage"/>'
-        )
-        return [
-            '<div class="o_rs_page_number text-nowrap"{}>{} {}</div>'.format(
-                _style_attr(
-                    _align_css(block.get("align")), _font_css(block.get("font"))
-                ),
-                _by_lang(label, translations, escape),
-                numbers,
-            )
-        ]
-
-    if btype == "zone":
-        if not ctx.layout or depth != 0:
-            raise CompileError(_("Zones exist only in document layouts"))
-        if block.get("zone") not in LAYOUT_ZONES:
-            raise CompileError(_("Unknown zone: %r"), block.get("zone"))
-        children = block.get("children", [])
-        return _empty_placeholder(
-            children, ctx, _("Empty zone: add blocks from the left column")
-        ) + _render_children(children, model, var, depth + 1, ctx, tree_path)
-
-    if btype == "doc_content":
-        if not ctx.layout or depth != 0:
-            raise CompileError(
-                _("The document content exists only in document layouts")
-            )
-        lines = [
-            '<t t-call="web.address_layout"/>',
-            '<h2 t-out="layout_document_title"/>',
-            '<t t-out="0"/>',
-        ]
-        return lines
-
-    if btype == "separator":
-        style = block.get("style", "solid")
-        if style not in SEPARATOR_STYLES:
-            raise CompileError(_("Separator style not allowed: %r"), style)
-        thickness = _number(
-            block.get("thickness", 1),
-            *SEPARATOR_THICKNESS,
-            what=_("Separator thickness (px)"),
-        )
-        return [
-            f'<div style="border-top: {thickness:g}px {style} #333; margin: 2mm 0; '
-            'height: 0"></div>'
-        ]
-
-    if btype == "spacer":
-        height = _number(
-            block.get("height", 10), *SPACER_RANGE, what=_("Spacer height (mm)")
-        )
-        return [f'<div style="height: {height:g}mm"></div>']
-
-    if btype == "page_break":
-        lines = ['<div style="page-break-after: always; break-after: page"></div>']
-        if ctx.annotate:
-            lines.insert(
-                0,
-                '<div class="o_rs_cv_page_break">{}</div>'.format(
-                    escape(ctx.gettext(_("Page break")))
-                ),
-            )
-        return lines
-
-    if btype == "columns":
-        return _render_columns(block, model, var, depth, ctx, tree_path)
-
     if btype == "column":
         raise CompileError(_("A column can only be inside a Columns block"))
-
-    if btype == "grid":
-        return _render_grid(block, model, var, depth, ctx, tree_path)
-
     if btype == "cell":
         raise CompileError(_("A cell can only be inside a Grid block"))
-
-    if btype == "text":
-        content = block.get("content", "")
-        if not isinstance(content, str) or len(content) > MAX_TEXT:
-            raise CompileError(_("'content' must be a string"))
-        translations = _translations(block.get("translations"), MAX_TEXT, _("text"))
-        # Every line break of the text becomes a <br/> in the document.
-        return [
-            "<p{}{}>{}</p>".format(
-                _css_attr(block.get("class")),
-                _style_attr(
-                    _align_css(block.get("align")), _font_css(block.get("font"))
-                ),
-                _by_lang(content, translations, _text_html),
-            )
-        ]
-
-    if btype == "field":
-        path = block.get("path")
-        ftype, comodel = _check_path(path, model, ctx)
-        if not isinstance(block.get("address", False), bool):
-            raise CompileError(_("'address' must be true or false"))
-        if not isinstance(block.get("date_only", False), bool):
-            raise CompileError(_("'date_only' must be true or false"))
-        if ftype == "binary":
-            # Images (e.g. the company logo).
-            height = _number(
-                block.get("height") or 15, *IMAGE_HEIGHT, what=_("Image height (mm)")
-            )
-            value = (
-                f'<img t-if="{var}.{path}" t-att-src="image_data_uri({var}.{path})" '
-                f'style="max-height: {height:g}mm; max-width: 100%" alt=""/>'
-            )
-        elif block.get("address") and ftype == "many2one" and comodel == "res.partner":
-            value = (
-                "<span t-field=\"{}.{}\" t-options=\"{{'widget': 'contact', "
-                "'fields': ['address', 'name'], 'no_marker': True}}\"{}/>".format(
-                    var, path, _style_attr(_font_css(block.get("font")))
-                )
-            )
-        else:
-            # Date and time printed without the time.
-            options = (
-                " t-options=\"{'date_only': True}\""
-                if block.get("date_only") and ftype == "datetime"
-                else ""
-            )
-            value = '<span t-field="{}.{}"{}{}/>'.format(
-                var,
-                path,
-                options,
-                _style_attr(_font_css(block.get("font"))),
-            )
-        label = block.get("label") or ""
-        if not isinstance(label, str) or len(label) > MAX_LABEL:
-            raise CompileError(_("Invalid field label"))
-        if label.strip():
-            # Label + non-breaking space + value, on the same line.
-            translations = _translations(
-                block.get("label_translations"), MAX_LABEL, _("label")
-            )
-            value = '<span><span class="o_rs_label"{}>{}</span>&#160;{}</span>'.format(
-                _style_attr(_font_css(block.get("label_font"))),
-                _by_lang(label, translations, escape),
-                value,
-            )
-        # text-align does not apply to an inline element: with its own
-        # alignment the field goes on a line of its own, aligned.
-        align = _align_css(block.get("align"))
-        if align:
-            value = f'<div style="{align}">{value}</div>'
-        if ctx.layout and var == "company":
-            # The preview of Configure Document Layout renders the layout on
-            # the wizard, which has only some of the company fields.
-            value = "<t t-if=\"'{}' in company._fields\">{}</t>".format(
-                path.split(".")[0],
-                value,
-            )
-        return [value]
-
-    if btype == "table":
-        return _render_table(block, model, var, ctx)
-
-    if btype == "if":
-        path = block.get("path")
-        op = block.get("op")
-        value = block.get("value")
-        _check_path(path, model, ctx)
-        if op not in OPERATORS:
-            raise CompileError(_("Operator not allowed: %r"), op)
-        expression = f"{var}.{path} {op} {_literal(value)}"
-        opening = f'<t t-if="{_attr(expression)}">'
-        children = _render_children(
-            block.get("children", []), model, var, depth + 1, ctx, tree_path
-        )
-        if ctx.annotate:
-            # In the editor the block stays selectable when the condition is false.
-            label = ctx.gettext(_("If %(path)s %(op)s %(value)s")) % {
-                "path": path,
-                "op": op,
-                "value": _literal(value),
-            }
-            hidden = ctx.gettext(_("Condition false for this record: content hidden"))
-            return (
-                [f'<div class="o_rs_cv_if_label">{escape(label)}</div>']
-                + [opening]
-                + children
-                + [
-                    "</t>",
-                    '<t t-else=""><div class="o_rs_cv_if_false">'
-                    f"{escape(hidden)}</div></t>",
-                ]
-            )
-        return [opening] + children + ["</t>"]
-
-    raise CompileError(_("Unknown block type: %r"), btype)
+    render = _RENDERERS.get(btype) if isinstance(btype, str) else None
+    if render is None:
+        raise CompileError(_("Unknown block type: %r"), btype)
+    return render(block, model, var, depth, ctx, tree_path)

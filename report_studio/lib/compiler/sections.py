@@ -161,6 +161,49 @@ def _section_box(block):
     return [f"width: {value:g}{unit}", "box-sizing: border-box", margins]
 
 
+def _section_slots(parts, valign, margins):
+    """
+    Summary: Blocks of a fixed height section grouped by vertical position: top in the
+             flow, middle and bottom in boxes placed over the section
+    Parameters: parts   - list of (vpos, lines) of the children; vpos None follows
+                          the alignment of the section
+                valign  - vertical alignment of the section (top, middle, bottom)
+                margins - CSS padding of the section
+    Return: List of QWeb lines
+    """
+    groups = {"top": [], "middle": [], "bottom": []}
+    for vpos, lines in parts:
+        groups[vpos or valign].extend(lines)
+    pad = _style_attr(margins)
+    result = []
+    if groups["top"]:
+        result += [f"<div{pad}>"] + groups["top"] + ["</div>"]
+    if groups["middle"]:
+        result += (
+            [
+                '<div class="o_rs_slot_middle" style="position: absolute; top: 0; '
+                "left: 0; "
+                'width: 100%; height: 100%; display: table">',
+                '<div style="display: table-cell; vertical-align: middle">',
+                f"<div{pad}>",
+            ]
+            + groups["middle"]
+            + ["</div>", "</div>", "</div>"]
+        )
+    if groups["bottom"]:
+        result += (
+            [
+                '<div class="o_rs_slot_bottom" style="position: absolute; bottom: '
+                "0; "
+                'left: 0; right: 0">',
+                f"<div{pad}>",
+            ]
+            + groups["bottom"]
+            + ["</div>", "</div>"]
+        )
+    return result
+
+
 def _render_section(block, model, var, depth, ctx, tree_path):
     """
     Summary: Section: container with optional source, label bar, borders, size and
@@ -274,42 +317,14 @@ def _render_section(block, model, var, depth, ctx, tree_path):
             align,
             *box,
         )
-        groups = {"top": [], "middle": [], "bottom": []}
-        for vpos, lines in parts:
-            groups[vpos or valign].extend(lines)
-        pad = _style_attr(margins)
-        result = (
+        return (
             before
             + [f"<div{_section_classes(block, extra_classes)}{outer}{data}>"]
             + marker
             + title
+            + _section_slots(parts, valign, margins)
+            + ["</div>"]
         )
-        if groups["top"]:
-            result += [f"<div{pad}>"] + groups["top"] + ["</div>"]
-        if groups["middle"]:
-            result += (
-                [
-                    '<div class="o_rs_slot_middle" style="position: absolute; top: 0; '
-                    "left: 0; "
-                    'width: 100%; height: 100%; display: table">',
-                    '<div style="display: table-cell; vertical-align: middle">',
-                    f"<div{pad}>",
-                ]
-                + groups["middle"]
-                + ["</div>", "</div>", "</div>"]
-            )
-        if groups["bottom"]:
-            result += (
-                [
-                    '<div class="o_rs_slot_bottom" style="position: absolute; bottom: '
-                    "0; "
-                    'left: 0; right: 0">',
-                    f"<div{pad}>",
-                ]
-                + groups["bottom"]
-                + ["</div>", "</div>"]
-            )
-        return result + ["</div>"]
     # Fixed height: a CSS table, so the content can be aligned vertically
     # (wkhtmltopdf does not handle flexbox well).
     outer = _style_attr(

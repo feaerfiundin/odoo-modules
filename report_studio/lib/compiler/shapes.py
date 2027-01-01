@@ -39,6 +39,58 @@ def _svg_local(tag):
     return tag.rsplit("}", 1)[-1].lower() if isinstance(tag, str) else ""
 
 
+def _svg_strip_attributes(element):
+    """
+    Summary: Remove from an SVG element the event handlers, unsafe links, scripts in
+             values, external url() references and QWeb attributes; changes the
+             element in place
+    Parameters: element - ElementTree element of the SVG
+    """
+    for name in list(element.attrib):
+        local = _svg_local(name)
+        value = element.attrib[name]
+        lowered = value.lower().replace(" ", "")
+        if (
+            local.startswith("on")
+            or (local == "href" and not SVG_SAFE_HREF_RE.match(value.strip()))
+            or "javascript:" in lowered
+            or "expression(" in lowered
+            or ("url(" in lowered and "url(#" not in lowered)
+            or local.startswith("t-")
+        ):
+            del element.attrib[name]
+
+
+def _svg_recolor(element, recolor):
+    """
+    Summary: Replace the fill and stroke colors of an SVG element, attributes and
+             inline style, except none, transparent and url() references; changes the
+             element in place
+    Parameters: element - ElementTree element of the SVG
+                recolor - the new color
+    """
+    for key in ("fill", "stroke"):
+        value = element.get(key)
+        if (
+            value
+            and value.strip().lower() not in ("none", "transparent")
+            and not value.strip().startswith("url(")
+        ):
+            element.set(key, recolor)
+    style = element.get("style")
+    if style:
+        element.set(
+            "style",
+            SVG_COLOR_STYLE_RE.sub(
+                lambda m: m.group(0)
+                if m.group(2).strip().lower() in ("none", "transparent")
+                or m.group(2).strip().startswith("url(")
+                else f"{m.group(1)}: {recolor}",
+                style,
+            ),
+        )
+
+
 def _clean_svg(text, recolor=None):
     """
     Summary: Imported SVG without scripts, events, external links and entities; raise
@@ -66,40 +118,9 @@ def _clean_svg(text, recolor=None):
             if parent is not None:
                 parent.remove(element)
             continue
-        for name in list(element.attrib):
-            local = _svg_local(name)
-            value = element.attrib[name]
-            lowered = value.lower().replace(" ", "")
-            if (
-                local.startswith("on")
-                or (local == "href" and not SVG_SAFE_HREF_RE.match(value.strip()))
-                or "javascript:" in lowered
-                or "expression(" in lowered
-                or ("url(" in lowered and "url(#" not in lowered)
-                or local.startswith("t-")
-            ):
-                del element.attrib[name]
+        _svg_strip_attributes(element)
         if recolor:
-            for key in ("fill", "stroke"):
-                value = element.get(key)
-                if (
-                    value
-                    and value.strip().lower() not in ("none", "transparent")
-                    and not value.strip().startswith("url(")
-                ):
-                    element.set(key, recolor)
-            style = element.get("style")
-            if style:
-                element.set(
-                    "style",
-                    SVG_COLOR_STYLE_RE.sub(
-                        lambda m: m.group(0)
-                        if m.group(2).strip().lower() in ("none", "transparent")
-                        or m.group(2).strip().startswith("url(")
-                        else f"{m.group(1)}: {recolor}",
-                        style,
-                    ),
-                )
+            _svg_recolor(element, recolor)
     # The image fills the box of the block, keeping its proportions.
     width, height = root.get("width"), root.get("height")
     if not root.get("viewBox") and width and height:
