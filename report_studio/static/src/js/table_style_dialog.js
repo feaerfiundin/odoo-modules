@@ -1,10 +1,10 @@
 /** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import { Component, useState } from "@odoo/owl";
-import { Dialog } from "@web/core/dialog/dialog";
-import { _t } from "@web/core/l10n/translation";
-import { CompanyColorInput } from "./company_color";
+import {Component, useState} from "@odoo/owl";
+import {Dialog} from "@web/core/dialog/dialog";
+import {_t} from "@web/core/l10n/translation";
+import {CompanyColorInput} from "./company_color";
 
 const BORDER_STYLES = ["solid", "double", "dashed", "dotted"];
 const PRESETS = ["all", "none", "outer", "horizontal", "vertical", "header"];
@@ -18,9 +18,21 @@ const VALIGNS = ["top", "middle", "bottom"];
 export function tableStyleState(block) {
     const style = block.style || {};
     return {
-        head: { background: "", color: "", height: null, ...(style.head || {}) },
-        rows: { background: "", alt_background: "", height: null, valign: "", ...(style.rows || {}) },
-        borders: { preset: "", style: "solid", width: 1, color: "#333333", ...(style.borders || {}) },
+        head: {background: "", color: "", height: null, ...(style.head || {})},
+        rows: {
+            background: "",
+            alt_background: "",
+            height: null,
+            valign: "",
+            ...(style.rows || {}),
+        },
+        borders: {
+            preset: "",
+            style: "solid",
+            width: 1,
+            color: "#333333",
+            ...(style.borders || {}),
+        },
     };
 }
 
@@ -39,7 +51,8 @@ export function cleanTableStyle(style, keepLine = false) {
     for (const part of ["head", "rows"]) {
         const values = Object.fromEntries(
             Object.entries(style[part] || {}).filter(
-                ([, value]) => value !== "" && value !== null && value !== undefined && value !== 0
+                ([, value]) =>
+                    value !== "" && value !== null && value !== undefined && value !== 0
             )
         );
         if (Object.keys(values).length) {
@@ -47,10 +60,10 @@ export function cleanTableStyle(style, keepLine = false) {
         }
     }
     if (style.borders?.preset) {
-        out.borders = { ...style.borders };
+        out.borders = {...style.borders};
     } else if (style.borders && keepLine) {
         // Only the line, used by the column borders.
-        const { preset: _p, ...line } = style.borders;
+        const {preset: _p, ...line} = style.borders;
         out.borders = line;
     }
     return Object.keys(out).length ? out : undefined;
@@ -60,7 +73,7 @@ export function cleanTableStyle(style, keepLine = false) {
 // scheme and per column, row heights. Changes are applied on "Apply".
 export class TableStyleDialog extends Component {
     static template = "report_studio.TableStyleDialog";
-    static components = { Dialog, CompanyColorInput };
+    static components = {Dialog, CompanyColorInput};
     static props = {
         close: Function,
         block: Object,
@@ -112,10 +125,10 @@ export class TableStyleDialog extends Component {
      * Summary: Apply: style and columns go to the editor, then the dialog closes
      */
     apply() {
-        const { head, rows, borders, columns } = this.state;
+        const {head, rows, borders, columns} = this.state;
         this.props.onApply({
-            style: { head: { ...head }, rows: { ...rows }, borders: { ...borders } },
-            columns: columns.map((col) => ({ ...col })),
+            style: {head: {...head}, rows: {...rows}, borders: {...borders}},
+            columns: columns.map((col) => ({...col})),
         });
         this.props.close();
     }

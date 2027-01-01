@@ -7,6 +7,7 @@ End migration: it runs when all the modules are loaded, so the models of the
 blocks (e.g. account.move, not a dependency) are in the registry. Each block
 in a savepoint; the old rs_block table is dropped only when all the blocks
 are migrated."""
+
 import json
 import logging
 
@@ -31,7 +32,9 @@ def migrate(cr, version):
     for name, model_name, definition, user_id in cr.fetchall():
         model = env["ir.model"]._get(model_name)
         if not model or model_name not in env:
-            _logger.warning("Reusable block %s not migrated: model %s not found", name, model_name)
+            _logger.warning(
+                "Reusable block %s not migrated: model %s not found", name, model_name
+            )
             failed += 1
             continue
         try:

@@ -190,9 +190,22 @@ MAX_SVG = 300000  # characters
 SVG_NS = "http://www.w3.org/2000/svg"
 XLINK_NS = "http://www.w3.org/1999/xlink"
 SVG_FORBIDDEN = {
-    "script", "foreignobject", "iframe", "object", "embed", "audio", "video",
-    "canvas", "animate", "animatemotion", "animatetransform", "set", "handler",
-    "listener", "a", "style",
+    "script",
+    "foreignobject",
+    "iframe",
+    "object",
+    "embed",
+    "audio",
+    "video",
+    "canvas",
+    "animate",
+    "animatemotion",
+    "animatetransform",
+    "set",
+    "handler",
+    "listener",
+    "a",
+    "style",
 }
 SVG_SAFE_HREF_RE = re.compile(r"^(#|data:image/(png|jpe?g|gif);base64,)", re.I)
 SVG_COLOR_STYLE_RE = re.compile(r"(?<![-\w])(fill|stroke)\s*:\s*([^;]+)")
@@ -256,6 +269,7 @@ class CompileError(ValueError):
         Parameters: gettext - translation function, default none
         Return: String
         """
+
         def value(arg):
             """
             Summary: A value of the message, translated if it is a _Term
@@ -281,8 +295,15 @@ class CompileError(ValueError):
 
 
 class _Context:
-    def __init__(self, resolver, annotate=False, gettext=None, root_model=None, templates=None,
-                 layout=False):
+    def __init__(
+        self,
+        resolver,
+        annotate=False,
+        gettext=None,
+        root_model=None,
+        templates=None,
+        layout=False,
+    ):
         """
         Summary: State shared by the compile functions
         Parameters: resolver   - callable (model, path) -> (type, comodel) | None, or None
@@ -585,7 +606,9 @@ def _render_children_parts(children, model, var, depth, ctx, tree_path=""):
             if vpos and vpos not in VALIGNS:
                 raise CompileError(_("Vertical alignment not allowed: %r"), vpos)
         render = _render_annotated if ctx.annotate else _render_block
-        parts.append((vpos, render(child, child_model, child_var, depth, ctx, child_path)))
+        parts.append(
+            (vpos, render(child, child_model, child_var, depth, ctx, child_path))
+        )
     return parts
 
 
@@ -627,20 +650,30 @@ def _slots(parts, default, height, padding=""):
     for vpos, lines in parts:
         groups[vpos or default].extend(lines)
     pad = _style_attr(padding)
-    lines = ['<div class="o_rs_slots" style="position: relative; height: %gmm">' % height]
+    lines = [
+        '<div class="o_rs_slots" style="position: relative; height: %gmm">' % height
+    ]
     lines += ["<div%s>" % pad] + groups["top"] + ["</div>"] if groups["top"] else []
     if groups["middle"]:
-        lines += [
-            '<div class="o_rs_slot_middle" style="position: absolute; top: 0; left: 0; '
-            'width: 100%; height: 100%; display: table">',
-            '<div style="display: table-cell; vertical-align: middle">',
-            "<div%s>" % pad,
-        ] + groups["middle"] + ["</div>", "</div>", "</div>"]
+        lines += (
+            [
+                '<div class="o_rs_slot_middle" style="position: absolute; top: 0; left: 0; '
+                'width: 100%; height: 100%; display: table">',
+                '<div style="display: table-cell; vertical-align: middle">',
+                "<div%s>" % pad,
+            ]
+            + groups["middle"]
+            + ["</div>", "</div>", "</div>"]
+        )
     if groups["bottom"]:
-        lines += [
-            '<div class="o_rs_slot_bottom" style="position: absolute; bottom: 0; left: 0; right: 0">',
-            "<div%s>" % pad,
-        ] + groups["bottom"] + ["</div>", "</div>"]
+        lines += (
+            [
+                '<div class="o_rs_slot_bottom" style="position: absolute; bottom: 0; left: 0; right: 0">',
+                "<div%s>" % pad,
+            ]
+            + groups["bottom"]
+            + ["</div>", "</div>"]
+        )
     return lines + ["</div>"]
 
 
@@ -747,7 +780,9 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
         return [
             '<div class="o_rs_page_number text-nowrap"%s>%s %s</div>'
             % (
-                _style_attr(_align_css(block.get("align")), _font_css(block.get("font"))),
+                _style_attr(
+                    _align_css(block.get("align")), _font_css(block.get("font"))
+                ),
                 _by_lang(label, translations, escape),
                 numbers,
             )
@@ -765,7 +800,9 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
 
     if btype == "doc_content":
         if not ctx.layout or depth != 0:
-            raise CompileError(_("The document content exists only in document layouts"))
+            raise CompileError(
+                _("The document content exists only in document layouts")
+            )
         lines = [
             '<t t-call="web.address_layout"/>',
             '<h2 t-out="layout_document_title"/>',
@@ -851,7 +888,7 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
             )
         elif block.get("address") and ftype == "many2one" and comodel == "res.partner":
             value = (
-                '<span t-field="%s.%s" t-options="{\'widget\': \'contact\', '
+                "<span t-field=\"%s.%s\" t-options=\"{'widget': 'contact', "
                 "'fields': ['address', 'name'], 'no_marker': True}\"%s/>"
                 % (var, path, _style_attr(_font_css(block.get("font"))))
             )
@@ -889,7 +926,10 @@ def _render_block(block, model, var, depth, ctx, tree_path=""):
         if ctx.layout and var == "company":
             # The preview of Configure Document Layout renders the layout on
             # the wizard, which has only some of the company fields.
-            value = "<t t-if=\"'%s' in company._fields\">%s</t>" % (path.split(".")[0], value)
+            value = "<t t-if=\"'%s' in company._fields\">%s</t>" % (
+                path.split(".")[0],
+                value,
+            )
         return [value]
 
     if btype == "table":
@@ -982,21 +1022,32 @@ def _clean_svg(text, recolor=None):
         if recolor:
             for key in ("fill", "stroke"):
                 value = element.get(key)
-                if value and value.strip().lower() not in ("none", "transparent") \
-                        and not value.strip().startswith("url("):
+                if (
+                    value
+                    and value.strip().lower() not in ("none", "transparent")
+                    and not value.strip().startswith("url(")
+                ):
                     element.set(key, recolor)
             style = element.get("style")
             if style:
-                element.set("style", SVG_COLOR_STYLE_RE.sub(
-                    lambda m: m.group(0) if m.group(2).strip().lower() in ("none", "transparent")
-                    or m.group(2).strip().startswith("url(") else "%s: %s" % (m.group(1), recolor),
-                    style,
-                ))
+                element.set(
+                    "style",
+                    SVG_COLOR_STYLE_RE.sub(
+                        lambda m: m.group(0)
+                        if m.group(2).strip().lower() in ("none", "transparent")
+                        or m.group(2).strip().startswith("url(")
+                        else "%s: %s" % (m.group(1), recolor),
+                        style,
+                    ),
+                )
     # The image fills the box of the block, keeping its proportions.
     width, height = root.get("width"), root.get("height")
     if not root.get("viewBox") and width and height:
         try:
-            root.set("viewBox", "0 0 %g %g" % (float(width.rstrip("px")), float(height.rstrip("px"))))
+            root.set(
+                "viewBox",
+                "0 0 %g %g" % (float(width.rstrip("px")), float(height.rstrip("px"))),
+            )
         except ValueError:
             pass
     root.set("width", "100%")
@@ -1025,7 +1076,8 @@ def _shape_svg(shape, color, color2, opacity, flip, mirror):
     fill = 'fill="%s" fill-opacity="%g"' % (color, opacity)
     fill2 = 'fill="%s" fill-opacity="%g"' % (color2 or color, opacity)
     body = {
-        "wave": '<path d="M0 0H1000V55C850 95 650 25 450 60C280 90 120 80 0 50Z" %s/>' % fill,
+        "wave": '<path d="M0 0H1000V55C850 95 650 25 450 60C280 90 120 80 0 50Z" %s/>'
+        % fill,
         "bubbles": (
             '<ellipse cx="930" cy="15" rx="110" ry="85" %s/>'
             '<ellipse cx="790" cy="0" rx="60" ry="45" %s/>'
@@ -1058,11 +1110,15 @@ def _render_shape(block, ctx):
     shape = block.get("shape", "wave")
     if shape not in SHAPES:
         raise CompileError(_("Shape not allowed: %r"), shape)
-    height = _number(block.get("height", 20), *SHAPE_HEIGHT, what=_("Shape height (mm)"))
+    height = _number(
+        block.get("height", 20), *SHAPE_HEIGHT, what=_("Shape height (mm)")
+    )
     width = _number(block.get("width", 100), *SHAPE_WIDTH, what=_("Shape width (%)"))
     opacity = block.get("opacity", 1)
-    if isinstance(opacity, bool) or not isinstance(opacity, (int, float)) or not (
-        SHAPE_OPACITY[0] <= opacity <= SHAPE_OPACITY[1]
+    if (
+        isinstance(opacity, bool)
+        or not isinstance(opacity, (int, float))
+        or not (SHAPE_OPACITY[0] <= opacity <= SHAPE_OPACITY[1])
     ):
         raise CompileError(_("Invalid shape opacity: %r"), opacity)
     for key in ("flip", "mirror", "behind", "recolor"):
@@ -1071,17 +1127,28 @@ def _render_shape(block, ctx):
     color = _color(block.get("color"), _("shape")) or "#000000"
     color2 = _color(block.get("color2"), _("shape"))
     if shape == "svg":
-        svg = _clean_svg(block.get("svg"), recolor=color if block.get("recolor") else None)
+        svg = _clean_svg(
+            block.get("svg"), recolor=color if block.get("recolor") else None
+        )
     else:
-        svg = _shape_svg(shape, color, color2, opacity, block.get("flip"), block.get("mirror"))
+        svg = _shape_svg(
+            shape, color, color2, opacity, block.get("flip"), block.get("mirror")
+        )
     halign = block.get("align") or "left"
     if halign not in SECTION_HALIGNS:
         raise CompileError(_("Alignment not allowed: %r"), halign)
-    margin = {"left": "", "center": "margin-left: auto; margin-right: auto",
-              "right": "margin-left: auto"}[halign]
+    margin = {
+        "left": "",
+        "center": "margin-left: auto; margin-right: auto",
+        "right": "margin-left: auto",
+    }[halign]
     opacity_css = "opacity: %g" % opacity if shape == "svg" and opacity < 1 else ""
     box = _style_attr(
-        "height: %gmm" % height, "width: %g%%" % width, margin, opacity_css, "line-height: 0"
+        "height: %gmm" % height,
+        "width: %g%%" % width,
+        margin,
+        opacity_css,
+        "line-height: 0",
     )
     if block.get("behind"):
         # Behind the next content: no room taken in the flow.
@@ -1109,7 +1176,9 @@ def _render_template_ref(block, model, var, depth, ctx):
     Return: List of QWeb lines
     """
     if depth != 0:
-        raise CompileError(_("A template can only be on the page, not inside other blocks"))
+        raise CompileError(
+            _("A template can only be on the page, not inside other blocks")
+        )
     if ctx.templates is None:
         raise CompileError(_("A template cannot contain other templates"))
     template_id = block.get("template_id")
@@ -1123,7 +1192,9 @@ def _render_template_ref(block, model, var, depth, ctx):
         ftype, comodel = _check_path(link, model, ctx)
         if ftype is not None and (ftype != "many2one" or comodel != info["model"]):
             raise CompileError(
-                _("The field %(link)r does not lead to %(model)s, the model of the template"),
+                _(
+                    "The field %(link)r does not lead to %(model)s, the model of the template"
+                ),
                 {"link": link, "model": info["model"]},
             )
         record = "%s.%s" % (var, link)
@@ -1136,7 +1207,8 @@ def _render_template_ref(block, model, var, depth, ctx):
         record = var
     lines = [
         '<t t-if="%s">' % _attr(record),
-        '<t t-call="%s"><t t-set="o" t-value="%s"/></t>' % (_attr(info["key"]), _attr(record)),
+        '<t t-call="%s"><t t-set="o" t-value="%s"/></t>'
+        % (_attr(info["key"]), _attr(record)),
         "</t>",
     ]
     if ctx.annotate:
@@ -1254,7 +1326,9 @@ def _section_classes(block, extra):
     """
     classes = []
     css_class = block.get("class")
-    if css_class is not None and not (isinstance(css_class, str) and not css_class.strip()):
+    if css_class is not None and not (
+        isinstance(css_class, str) and not css_class.strip()
+    ):
         if not isinstance(css_class, str) or not CSS_CLASS_RE.match(css_class):
             raise CompileError(_("Invalid CSS class: %r"), css_class)
         classes.append(css_class.strip())
@@ -1319,7 +1393,9 @@ def _render_section(block, model, var, depth, ctx, tree_path):
     if source not in (None, ""):
         ftype, comodel = _check_path(source, model, ctx)
         if ftype is not None and ftype != "many2one":
-            raise CompileError(_("The section source %r must be a many2one field"), source)
+            raise CompileError(
+                _("The section source %r must be a many2one field"), source
+            )
         inner_model, inner_var = comodel, ctx.new_var("section")
         before.append('<t t-set="%s" t-value="%s.%s"/>' % (inner_var, var, source))
     parts = _render_children_parts(
@@ -1346,9 +1422,7 @@ def _render_section(block, model, var, depth, ctx, tree_path):
     if position not in SECTION_POSITIONS:
         raise CompileError(_("Section position in the page not allowed: %r"), position)
     if position != "flow" and not height:
-        raise CompileError(
-            _("A section repeated on every page needs a height in mm")
-        )
+        raise CompileError(_("A section repeated on every page needs a height in mm"))
     skip_first = block.get("skip_first", False)
     if not isinstance(skip_first, bool):
         raise CompileError(_("'skip_first' must be true or false"))
@@ -1370,14 +1444,21 @@ def _render_section(block, model, var, depth, ctx, tree_path):
             if position == "header"
             else _("Repeated at the bottom of every page (%s mm)")
         )
-        marker = ['<div class="o_rs_cv_repeat">%s</div>' % escape(ctx.gettext(text) % ("%g" % height))]
+        marker = [
+            '<div class="o_rs_cv_repeat">%s</div>'
+            % escape(ctx.gettext(text) % ("%g" % height))
+        ]
     data = ' data-rs-height="%g"' % height if extra_classes else ""
     if not height:
         return (
             before
             + [
                 "<div%s%s%s>"
-                % (_section_classes(block, extra_classes), _style_attr(*borders, align, *box), data)
+                % (
+                    _section_classes(block, extra_classes),
+                    _style_attr(*borders, align, *box),
+                    data,
+                )
             ]
             + marker
             + title
@@ -1400,24 +1481,35 @@ def _render_section(block, model, var, depth, ctx, tree_path):
         for vpos, lines in parts:
             groups[vpos or valign].extend(lines)
         pad = _style_attr(margins)
-        result = before + [
-            "<div%s%s%s>" % (_section_classes(block, extra_classes), outer, data)
-        ] + marker + title
+        result = (
+            before
+            + ["<div%s%s%s>" % (_section_classes(block, extra_classes), outer, data)]
+            + marker
+            + title
+        )
         if groups["top"]:
             result += ["<div%s>" % pad] + groups["top"] + ["</div>"]
         if groups["middle"]:
-            result += [
-                '<div class="o_rs_slot_middle" style="position: absolute; top: 0; left: 0; '
-                'width: 100%; height: 100%; display: table">',
-                '<div style="display: table-cell; vertical-align: middle">',
-                "<div%s>" % pad,
-            ] + groups["middle"] + ["</div>", "</div>", "</div>"]
+            result += (
+                [
+                    '<div class="o_rs_slot_middle" style="position: absolute; top: 0; left: 0; '
+                    'width: 100%; height: 100%; display: table">',
+                    '<div style="display: table-cell; vertical-align: middle">',
+                    "<div%s>" % pad,
+                ]
+                + groups["middle"]
+                + ["</div>", "</div>", "</div>"]
+            )
         if groups["bottom"]:
-            result += [
-                '<div class="o_rs_slot_bottom" style="position: absolute; bottom: 0; '
-                'left: 0; right: 0">',
-                "<div%s>" % pad,
-            ] + groups["bottom"] + ["</div>", "</div>"]
+            result += (
+                [
+                    '<div class="o_rs_slot_bottom" style="position: absolute; bottom: 0; '
+                    'left: 0; right: 0">',
+                    "<div%s>" % pad,
+                ]
+                + groups["bottom"]
+                + ["</div>", "</div>"]
+            )
         return result + ["</div>"]
     # Fixed height: a CSS table, so the content can be aligned vertically
     # (wkhtmltopdf does not handle flexbox well).
@@ -1432,9 +1524,18 @@ def _render_section(block, model, var, depth, ctx, tree_path):
     )
     rows = []
     if title:
-        rows += ['<div style="display: table-row; height: 1px"><div style="display: table-cell">'] + title + ["</div></div>"]
+        rows += (
+            [
+                '<div style="display: table-row; height: 1px"><div style="display: table-cell">'
+            ]
+            + title
+            + ["</div></div>"]
+        )
     rows += (
-        ['<div style="display: table-row"><div%s>' % _style_attr("display: table-cell", "vertical-align: %s" % valign, margins)]
+        [
+            '<div style="display: table-row"><div%s>'
+            % _style_attr("display: table-cell", "vertical-align: %s" % valign, margins)
+        ]
         + children
         + ["</div></div>"]
     )
@@ -1458,7 +1559,9 @@ def _check_keys(value, allowed, what):
     if value is None:
         return {}
     if not isinstance(value, dict) or set(value) - set(allowed):
-        raise CompileError(_("Invalid %(what)s: %(value)r"), {"what": what, "value": value})
+        raise CompileError(
+            _("Invalid %(what)s: %(value)r"), {"what": what, "value": value}
+        )
     return value
 
 
@@ -1469,7 +1572,9 @@ def _table_style(block):
     Parameters: block - table block dict
     Return: Dict of ready CSS pieces
     """
-    style = _check_keys(block.get("style"), ("head", "rows", "borders"), _("table style"))
+    style = _check_keys(
+        block.get("style"), ("head", "rows", "borders"), _("table style")
+    )
     head = _check_keys(
         style.get("head"), ("background", "color", "height"), _("header style")
     )
@@ -1596,7 +1701,9 @@ def _table_text_rows(line, comodel, columns, body_css, style, ctx):
                 line,
                 kind,
                 len(columns),
-                _style_attr("text-align: left", body_css, css, *_cell_borders(style, False)),
+                _style_attr(
+                    "text-align: left", body_css, css, *_cell_borders(style, False)
+                ),
                 line,
             )
         )
@@ -1729,7 +1836,9 @@ def _grid_line(border):
     Parameters: border - dict with preset, style, width and color, or None
     Return: Tuple (preset, CSS border value)
     """
-    border = _check_keys(border, ("preset", "style", "width", "color"), _("grid borders"))
+    border = _check_keys(
+        border, ("preset", "style", "width", "color"), _("grid borders")
+    )
     preset = border.get("preset") or "none"
     if preset not in BORDER_PRESETS:
         raise CompileError(_("Border scheme not allowed: %r"), preset)
@@ -1835,8 +1944,10 @@ def _render_grid(block, model, var, depth, ctx, tree_path):
             or row + rowspan > n_rows
             or col + colspan > n_cols
         ):
-            raise CompileError(_("Cell outside the grid: row %(row)d, column %(col)d"),
-                               {"row": row + 1, "col": col + 1})
+            raise CompileError(
+                _("Cell outside the grid: row %(row)d, column %(col)d"),
+                {"row": row + 1, "col": col + 1},
+            )
         for r in range(row, row + rowspan):
             for c in range(col, col + colspan):
                 if (r, c) in covered:
@@ -1849,7 +1960,12 @@ def _render_grid(block, model, var, depth, ctx, tree_path):
     if len(covered) != n_rows * n_cols:
         raise CompileError(_("The cells do not cover the whole grid"))
 
-    lines = ["<div%s>" % _style_attr(_margins_css(block.get("margins")), _align_css(block.get("align")))]
+    lines = [
+        "<div%s>"
+        % _style_attr(
+            _margins_css(block.get("margins")), _align_css(block.get("align"))
+        )
+    ]
     lines.append(
         '<table class="o_rs_grid" style="width: 100%; table-layout: fixed; '
         'border-collapse: collapse; border: 0">'
@@ -1863,7 +1979,10 @@ def _render_grid(block, model, var, depth, ctx, tree_path):
     lines.append('<tbody style="border: 0">')
     for r in range(n_rows):
         lines.append(
-            "<tr%s>" % _style_attr("border: 0", "height: %gmm" % heights[r] if heights[r] else "")
+            "<tr%s>"
+            % _style_attr(
+                "border: 0", "height: %gmm" % heights[r] if heights[r] else ""
+            )
         )
         for c in range(n_cols):
             if (r, c) not in starts:
@@ -1871,7 +1990,9 @@ def _render_grid(block, model, var, depth, ctx, tree_path):
             index, cell, rowspan, colspan = starts[(r, c)]
             own = cell.get("borders")
             if own is None:
-                sides = _grid_preset_sides(preset, r, c, rowspan, colspan, n_rows, n_cols)
+                sides = _grid_preset_sides(
+                    preset, r, c, rowspan, colspan, n_rows, n_cols
+                )
             else:
                 own = _check_keys(own, MARGIN_SIDES, _("cell borders"))
                 if any(not isinstance(v, bool) for v in own.values()):
@@ -1883,7 +2004,11 @@ def _render_grid(block, model, var, depth, ctx, tree_path):
             background = _color(cell.get("background"), _("cell background"))
             css = [
                 "border: 0",
-                *("border-%s: %s" % (side, line) for side in MARGIN_SIDES if side in sides),
+                *(
+                    "border-%s: %s" % (side, line)
+                    for side in MARGIN_SIDES
+                    if side in sides
+                ),
                 "vertical-align: %s" % valign,
                 _margins_css(cell.get("margins")) or "padding: 0",
                 _align_css(cell.get("align")),
@@ -1914,7 +2039,9 @@ def _render_grid(block, model, var, depth, ctx, tree_path):
             if colspan > 1:
                 spans += ' colspan="%d"' % colspan
             lines.extend(
-                ["<td%s%s%s>" % (marks, spans, _style_attr(*css))] + children + ["</td>"]
+                ["<td%s%s%s>" % (marks, spans, _style_attr(*css))]
+                + children
+                + ["</td>"]
             )
         lines.append("</tr>")
     lines += ["</tbody>", "</table>", "</div>"]
@@ -1982,9 +2109,7 @@ def _render_columns(block, model, var, depth, ctx, tree_path):
             column.get("children", []), model, var, depth + 2, ctx, column_path
         )
         children = children or _empty_placeholder(children, ctx, _("Empty column"))
-        cells.extend(
-            ["<td%s%s>" % (marks, _style_attr(*css))] + children + ["</td>"]
-        )
+        cells.extend(["<td%s%s>" % (marks, _style_attr(*css))] + children + ["</td>"])
     return (
         [
             "<div%s>"
@@ -2015,9 +2140,7 @@ def _compile_qweb(definition, report_key):
     arch = definition.get("arch")
     if not isinstance(arch, str) or not arch.strip():
         raise CompileError(_("The QWeb template is empty"))
-    arch, count = re.subn(
-        r't-name="[^"]*"', 't-name="%s"' % report_key, arch, count=1
-    )
+    arch, count = re.subn(r't-name="[^"]*"', 't-name="%s"' % report_key, arch, count=1)
     if count == 0:
         arch = '<t t-name="%s">%s</t>' % (report_key, arch)
     return arch
@@ -2111,9 +2234,14 @@ def _layout_parts(definition, ctx):
     children = definition.get("children", [])
     if not isinstance(children, list):
         raise CompileError(_("'children' must be a list"))
-    kinds = [c.get("zone") if c.get("type") == "zone" else c.get("type")
-             for c in children if isinstance(c, dict)]
-    if len(kinds) != len(children) or any(k not in LAYOUT_ZONES + ("doc_content",) for k in kinds):
+    kinds = [
+        c.get("zone") if c.get("type") == "zone" else c.get("type")
+        for c in children
+        if isinstance(c, dict)
+    ]
+    if len(kinds) != len(children) or any(
+        k not in LAYOUT_ZONES + ("doc_content",) for k in kinds
+    ):
         raise CompileError(
             _("A document layout contains only its zones and the document content")
         )
@@ -2121,7 +2249,7 @@ def _layout_parts(definition, ctx):
         raise CompileError(_("Each zone and the document content must appear once"))
     parts = dict.fromkeys(LAYOUT_ZONES + ("doc_content",), [])
     render = _render_annotated if ctx.annotate else _render_block
-    for index, (kind, child) in enumerate(zip(kinds, children)):
+    for index, (kind, child) in enumerate(zip(kinds, children, strict=False)):
         parts[kind] = render(child, LAYOUT_MODEL, "company", 0, ctx, str(index))
     return parts
 
@@ -2142,8 +2270,13 @@ def compile_layout(definition, key, resolver=None, annotate=False, gettext=None)
     definition = _parse(definition, key)
     if definition.get("mode") == "qweb":
         raise CompileError(_("A document layout cannot be free QWeb"))
-    ctx = _Context(resolver, annotate=annotate, gettext=gettext, root_model=LAYOUT_MODEL,
-                   layout=True)
+    ctx = _Context(
+        resolver,
+        annotate=annotate,
+        gettext=gettext,
+        root_model=LAYOUT_MODEL,
+        layout=True,
+    )
     parts = _layout_parts(definition, ctx)
     lines = (
         [
@@ -2171,7 +2304,7 @@ def compile_layout(definition, key, resolver=None, annotate=False, gettext=None)
         + parts["after"]
         + [
             "</div>",
-            "<div t-attf-class=\"footer o_company_#{company.id}_layout "
+            '<div t-attf-class="footer o_company_#{company.id}_layout '
             "{{report_type != 'pdf' and 'mt-auto'}}\">",
         ]
         + parts["footer"]
@@ -2180,7 +2313,9 @@ def compile_layout(definition, key, resolver=None, annotate=False, gettext=None)
     return _company_colors("\n".join(lines))
 
 
-def compile_layout_templates(definition, report_key, resolver=None, annotate=False, gettext=None):
+def compile_layout_templates(
+    definition, report_key, resolver=None, annotate=False, gettext=None
+):
     """
     Summary: Templates of a version of a document layout: the layout and a page showing
              it on a company (editor view, QWeb tab), with a sample content in place of
@@ -2193,9 +2328,14 @@ def compile_layout_templates(definition, report_key, resolver=None, annotate=Fal
     Return: List of (key, xml), the page first
     """
     layout_key = "%s_layout" % report_key
-    layout = compile_layout(definition, layout_key, resolver=resolver, annotate=annotate,
-                            gettext=gettext)
-    sample = escape((gettext or _identity)(_("Content of the document (e.g. the lines of an invoice)")))
+    layout = compile_layout(
+        definition, layout_key, resolver=resolver, annotate=annotate, gettext=gettext
+    )
+    sample = escape(
+        (gettext or _identity)(
+            _("Content of the document (e.g. the lines of an invoice)")
+        )
+    )
     main = "\n".join(
         [
             '<t t-name="%s">' % report_key,
@@ -2214,7 +2354,12 @@ def compile_layout_templates(definition, report_key, resolver=None, annotate=Fal
 
 
 def compile_templates(
-    definition, model, report_key, resolver=None, annotate=False, gettext=None,
+    definition,
+    model,
+    report_key,
+    resolver=None,
+    annotate=False,
+    gettext=None,
     templates=None,
 ):
     """
@@ -2243,7 +2388,11 @@ def compile_templates(
         raise CompileError(_("Layout not allowed: %r"), layout)
 
     ctx = _Context(
-        resolver, annotate=annotate, gettext=gettext, root_model=model, templates=templates
+        resolver,
+        annotate=annotate,
+        gettext=gettext,
+        root_model=model,
+        templates=templates,
     )
     lang_field = _print_lang(definition, model, ctx)
     body = _render_children(definition.get("children", []), model, "o", 0, ctx)
@@ -2288,12 +2437,19 @@ def compile_templates(
             "</t>",
         ]
     )
-    document = _company_colors("\n".join(['<t t-name="%s">' % document_key] + page + ["</t>"]))
+    document = _company_colors(
+        "\n".join(['<t t-name="%s">' % document_key] + page + ["</t>"])
+    )
     return [(report_key, main), (document_key, document)]
 
 
 def compile_definition(
-    definition, model, report_key, resolver=None, annotate=False, gettext=None,
+    definition,
+    model,
+    report_key,
+    resolver=None,
+    annotate=False,
+    gettext=None,
     templates=None,
 ):
     """

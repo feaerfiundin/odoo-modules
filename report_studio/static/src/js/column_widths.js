@@ -20,7 +20,8 @@ export function distribute(total, weights, min = 1) {
     const floor = total >= n * min ? min : 0;
     const free = total - floor * n;
     let sum = weights.reduce((a, w) => a + Math.max(0, w || 0), 0);
-    const base = sum > 0 ? weights.map((w) => Math.max(0, w || 0)) : weights.map(() => 1);
+    const base =
+        sum > 0 ? weights.map((w) => Math.max(0, w || 0)) : weights.map(() => 1);
     sum = sum > 0 ? sum : n;
     const exact = base.map((w) => (free * w) / sum);
     const result = exact.map((x) => Math.floor(x));
@@ -43,7 +44,10 @@ const lockedSum = (columns, except) =>
  */
 export function ensureWidths(columns) {
     if (columns.length && columns.some((c) => !(c.width > 0))) {
-        distribute(100, columns.map(() => 1)).forEach((w, i) => {
+        distribute(
+            100,
+            columns.map(() => 1)
+        ).forEach((w, i) => {
             columns[i].width = w;
             columns[i].locked = Boolean(columns[i].locked);
         });
@@ -67,7 +71,10 @@ export function setWidth(columns, column, value) {
     }
     const wanted = Math.round(Number(value) || 0);
     column.width = Math.min(Math.max(wanted, 1), available - others.length);
-    distribute(available - column.width, others.map((c) => c.width)).forEach((w, i) => {
+    distribute(
+        available - column.width,
+        others.map((c) => c.width)
+    ).forEach((w, i) => {
         others[i].width = w;
     });
     return column.width;
@@ -86,7 +93,10 @@ export function addColumn(columns, column) {
     const share = Math.round(available / (free.length + 1));
     column.width = share;
     column.locked = false;
-    distribute(available - share, free.map((c) => c.width)).forEach((w, i) => {
+    distribute(
+        available - share,
+        free.map((c) => c.width)
+    ).forEach((w, i) => {
         free[i].width = w;
     });
     columns.push(column);
@@ -103,7 +113,10 @@ export function removeColumn(columns, column) {
     columns.splice(index, 1);
     const free = columns.filter((c) => !c.locked);
     if (!free.length) return;
-    distribute(100 - lockedSum(columns, null), free.map((c) => c.width)).forEach((w, i) => {
+    distribute(
+        100 - lockedSum(columns, null),
+        free.map((c) => c.width)
+    ).forEach((w, i) => {
         free[i].width = w;
     });
 }

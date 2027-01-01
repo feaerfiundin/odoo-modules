@@ -139,7 +139,11 @@
                                 options="{'no_create': True, 'no_open': True}"
                                 groups="base.group_system"
                             />
-                            <field name="model_name" string="Model" invisible="not id" />
+                            <field
+                                name="model_name"
+                                string="Model"
+                                invisible="not id"
+                            />
                             <field
                                 name="report_mode"
                                 invisible="not id or report_kind != 'report'"
@@ -216,7 +220,11 @@
                                     decoration-bf="is_active"
                                 >
                                     <field name="version_no" readonly="1" />
-                                    <field name="create_date" string="Date" readonly="1" />
+                                    <field
+                                        name="create_date"
+                                        string="Date"
+                                        readonly="1"
+                                    />
                                     <field name="user_id" readonly="1" />
                                     <field name="comment" placeholder="no comment" />
                                     <field name="is_active" readonly="1" />
@@ -402,12 +410,7 @@
         <field name="model">rs.report</field>
         <field name="priority">20</field>
         <field name="arch" type="xml">
-            <list
-                string="Reports"
-                create="0"
-                delete="0"
-                decoration-muted="not enabled"
-            >
+            <list string="Reports" create="0" delete="0" decoration-muted="not enabled">
                 <field name="name" string="Report" />
                 <field name="print_name" optional="show" />
                 <field name="model_name" string="Model" />
@@ -448,7 +451,11 @@
                     <div class="alert alert-warning" role="alert" invisible="active">
                         Archived report: it is not listed in the Print menu. Restore it from Saved Layouts (Actions &gt; Unarchive).
                     </div>
-                    <div class="alert alert-warning o_rs_inactive_notice" role="alert" invisible="not active or enabled">
+                    <div
+                        class="alert alert-warning o_rs_inactive_notice"
+                        role="alert"
+                        invisible="not active or enabled"
+                    >
                         Inactive report: it is not listed in the Print menu. Activate it from Saved Layouts.
                     </div>
                     <div
@@ -457,10 +464,10 @@
                         invisible="not in_print_menu or not active or not enabled"
                     >
                         The report is in the Print menu of the model <field
-                            name="model_name"
-                            class="fw-bold"
-                            readonly="1"
-                        />.
+                        name="model_name"
+                        class="fw-bold"
+                        readonly="1"
+                    />.
                     </div>
                     <div class="oe_title">
                         <h1>
@@ -576,7 +583,8 @@
         <field name="context">{'default_report_kind': 'block'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No reusable block</p>
-            <p>Create one with New, or in the editor select a block and press "Save as Block".</p>
+            <p
+            >Create one with New, or in the editor select a block and press "Save as Block".</p>
         </field>
     </record>
     <!-- Templates: Report Studio records of type "template" (page level
@@ -628,7 +636,8 @@
         <field name="context">{'default_report_kind': 'template'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No template</p>
-            <p>Create one with New, or in the editor of a report press "Save as Template".</p>
+            <p
+            >Create one with New, or in the editor of a report press "Save as Template".</p>
         </field>
     </record>
     <!-- Document layouts: Report Studio records of type "layout", offered in
@@ -644,7 +653,11 @@
                 decoration-muted="not enabled"
             >
                 <field name="name" string="Document Layout" />
-                <field name="layout_company_ids" widget="many2many_tags" string="Used by" />
+                <field
+                    name="layout_company_ids"
+                    widget="many2many_tags"
+                    string="Used by"
+                />
                 <field name="version_count" string="Versions" optional="show" />
                 <field name="create_uid" string="Author" optional="show" />
                 <field name="write_date" string="Last Modified" optional="show" />
@@ -679,7 +692,8 @@
         <field name="context">{'default_report_kind': 'layout'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No document layout</p>
-            <p>Create one with New: while active it is offered in Configure Document Layout, for every printed document of a company.</p>
+            <p
+            >Create one with New: while active it is offered in Configure Document Layout, for every printed document of a company.</p>
         </field>
     </record>
 
@@ -713,6 +727,8 @@
         <field name="view_mode">form</field>
         <field name="target">new</field>
         <field name="view_id" ref="web.view_base_document_layout" />
-        <field name="context">{'dialog_size': 'extra-large', 'rs_layout_admin': True}</field>
+        <field
+            name="context"
+        >{'dialog_size': 'extra-large', 'rs_layout_admin': True}</field>
     </record>
 </odoo>

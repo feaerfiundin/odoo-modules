@@ -36,10 +36,14 @@ class BaseDocumentLayout(models.TransientModel):
         for vals in vals_list:
             company_id = vals.get("company_id") or self.env.company.id
             if company_id not in allowed:
-                raise AccessError(self.env._("You cannot configure the layout of this company."))
+                raise AccessError(
+                    self.env._("You cannot configure the layout of this company.")
+                )
         for wizard in self:
             if wizard.company_id.id not in allowed:
-                raise AccessError(self.env._("You cannot configure the layout of this company."))
+                raise AccessError(
+                    self.env._("You cannot configure the layout of this company.")
+                )
 
     def _rs_check_fields(self, vals_list):
         """
@@ -50,7 +54,9 @@ class BaseDocumentLayout(models.TransientModel):
         for vals in vals_list:
             unknown = set(vals) - set(self._fields)
             if unknown:
-                raise AccessError(self.env._("Unknown fields: %s", ", ".join(sorted(unknown))))
+                raise AccessError(
+                    self.env._("Unknown fields: %s", ", ".join(sorted(unknown)))
+                )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -86,7 +92,9 @@ class BaseDocumentLayout(models.TransientModel):
                  AccessError otherwise
         """
         if self.sudo().filtered(lambda w: w.create_uid != self.env.user):
-            raise AccessError(self.env._("You cannot configure the layout of this company."))
+            raise AccessError(
+                self.env._("You cannot configure the layout of this company.")
+            )
 
     # The web client also reads the many2one fields of the wizard (e.g. the
     # current layout, an ir.ui.view): read and save as superuser too.
@@ -102,7 +110,9 @@ class BaseDocumentLayout(models.TransientModel):
         if not self._rs_needs_sudo():
             return super().onchange(values, field_names, fields_spec)
         self._rs_check_fields([{k: v for k, v in values.items() if k in self._fields}])
-        return super(BaseDocumentLayout, self.sudo()).onchange(values, field_names, fields_spec)
+        return super(BaseDocumentLayout, self.sudo()).onchange(
+            values, field_names, fields_spec
+        )
 
     def web_read(self, specification):
         """
@@ -130,9 +140,13 @@ class BaseDocumentLayout(models.TransientModel):
         if self:
             self._rs_check_owner()
             self._rs_check_companies([vals])
-            return super(BaseDocumentLayout, self.sudo()).web_save(vals, specification, next_id=next_id)
+            return super(BaseDocumentLayout, self.sudo()).web_save(
+                vals, specification, next_id=next_id
+            )
         self._rs_check_companies([vals])
-        return super(BaseDocumentLayout, self.sudo()).web_save(vals, specification, next_id=next_id)
+        return super(BaseDocumentLayout, self.sudo()).web_save(
+            vals, specification, next_id=next_id
+        )
 
     def rs_document_layout_save(self):
         """

@@ -7,9 +7,10 @@ from contextlib import contextmanager
 from lxml import etree
 
 from odoo import api, fields, models
-from odoo.addons.base.models.ir_qweb import QWebException
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools.safe_eval import test_python_expr
+
+from odoo.addons.base.models.ir_qweb import QWebException
 
 from ..lib.compiler import CompileError, compile_layout_templates, compile_templates
 
@@ -144,9 +145,7 @@ class RsReport(models.Model):
         "E.g.: (object.name + '.pdf')",
     )
 
-    version_ids = fields.One2many(
-        "rs.report.version", "report_id", string="Versions"
-    )
+    version_ids = fields.One2many("rs.report.version", "report_id", string="Versions")
     current_version_id = fields.Many2one(
         "rs.report.version",
         string="Active Version",
@@ -198,9 +197,7 @@ class RsReport(models.Model):
         help="Contact field (many2one to res.partner) whose language is used, "
         "e.g. partner_id.",
     )
-    definition_json = fields.Text(
-        string="JSON", compute="_compute_sources_preview"
-    )
+    definition_json = fields.Text(string="JSON", compute="_compute_sources_preview")
     qweb_xml = fields.Text(string="QWeb / XML", compute="_compute_sources_preview")
 
     # Work in progress saved without a new version: the editor opens it, the
@@ -226,7 +223,9 @@ class RsReport(models.Model):
         """
         self.ensure_one()
         try:
-            return json.loads(self.draft_definition or self.current_version_id.definition or "{}")
+            return json.loads(
+                self.draft_definition or self.current_version_id.definition or "{}"
+            )
         except (TypeError, ValueError):
             return {}
 
@@ -239,7 +238,11 @@ class RsReport(models.Model):
         for report in self:
             definition = report._current_definition() if report.id else {}
             options = definition.get("print_lang") or {}
-            report.base_lang = definition.get("base_lang") or (report.id and self._main_lang()) or False
+            report.base_lang = (
+                definition.get("base_lang")
+                or (report.id and self._main_lang())
+                or False
+            )
             report.print_lang_enabled = bool(options.get("enabled"))
             report.print_lang_field = options.get("field") or "partner_id"
 
@@ -329,14 +332,18 @@ class RsReport(models.Model):
         Return: The rs.report created
         """
         reports = self.browse()
-        default_definition = self.env.context.get("rs_initial_definition") or EMPTY_DEFINITION
+        default_definition = (
+            self.env.context.get("rs_initial_definition") or EMPTY_DEFINITION
+        )
         default_comment = self.env.context.get("rs_initial_comment") or self.env._(
             "Initial version"
         )
         for vals in vals_list:
             vals = dict(vals)
             definition, comment = default_definition, default_comment
-            kind = vals.get("report_kind") or self.env.context.get("default_report_kind")
+            kind = vals.get("report_kind") or self.env.context.get(
+                "default_report_kind"
+            )
             if kind == "layout":
                 # Document layouts always work on the company, with their zones.
                 vals["model_id"] = self._get_model("res.company").id
@@ -445,7 +452,11 @@ class RsReport(models.Model):
         if vals.get("active") is False:
             # Archiving suspends the report.
             vals["enabled"] = False
-        elif vals.get("enabled") and "active" not in vals and self.filtered(lambda r: not r.active):
+        elif (
+            vals.get("enabled")
+            and "active" not in vals
+            and self.filtered(lambda r: not r.active)
+        ):
             raise UserError(
                 self.env._(
                     "An archived report cannot be activated: restore it from the "
@@ -467,7 +478,9 @@ class RsReport(models.Model):
         """
         self.check_access("write")
         if self.filtered(lambda r: r.report_kind != "report"):
-            raise UserError(self.env._("Only reports can be printed, not blocks or templates."))
+            raise UserError(
+                self.env._("Only reports can be printed, not blocks or templates.")
+            )
         if self.filtered(lambda r: not r.active):
             raise UserError(
                 self.env._(
@@ -476,9 +489,7 @@ class RsReport(models.Model):
                 )
             )
         if self.filtered(lambda r: not r.enabled):
-            raise UserError(
-                self.env._("The report is not active: activate it first.")
-            )
+            raise UserError(self.env._("The report is not active: activate it first."))
         self.write({"in_print_menu": True})
         return True
 
@@ -606,7 +617,9 @@ class RsReport(models.Model):
                 )
             except CompileError as exc:
                 raise UserError(
-                    self.env._("Invalid document layout: %s", exc.translate(self._gettext))
+                    self.env._(
+                        "Invalid document layout: %s", exc.translate(self._gettext)
+                    )
                 ) from exc
         try:
             return compile_templates(
@@ -634,7 +647,9 @@ class RsReport(models.Model):
         Return: List of ir.ui.view
         """
         return [
-            self._create_qweb_view(name if index == 0 else "%s - page" % name, key, arch)
+            self._create_qweb_view(
+                name if index == 0 else "%s - page" % name, key, arch
+            )
             for index, (key, arch) in enumerate(templates)
         ]
 
@@ -989,8 +1004,11 @@ class RsReport(models.Model):
         Return: List of dicts {model, name}
         """
         options = []
-        models_ = self.env["ir.model"].sudo().with_context(rs_report_models=False).search(
-            [("transient", "=", False)], order="model"
+        models_ = (
+            self.env["ir.model"]
+            .sudo()
+            .with_context(rs_report_models=False)
+            .search([("transient", "=", False)], order="model")
         )
         for model in models_:
             if model.model not in self.env:
@@ -1125,8 +1143,12 @@ class RsReport(models.Model):
             action = self.env["ir.actions.report"].browse(source_id).exists()
             if not action:
                 raise UserError(self.env._("Starting document not found."))
-            view = self.env["ir.ui.view"].sudo().search(
-                [("key", "=", action.report_name), ("type", "=", "qweb")], limit=1
+            view = (
+                self.env["ir.ui.view"]
+                .sudo()
+                .search(
+                    [("key", "=", action.report_name), ("type", "=", "qweb")], limit=1
+                )
             )
             if not view:
                 raise UserError(
@@ -1179,8 +1201,11 @@ class RsReport(models.Model):
             }
         )
         self._log(
-            self.env._("Version %(version)s copied into the new report %(name)s",
-                       version=version.version_no, name=copy.name)
+            self.env._(
+                "Version %(version)s copied into the new report %(name)s",
+                version=version.version_no,
+                name=copy.name,
+            )
         )
         return copy
 
@@ -1196,8 +1221,11 @@ class RsReport(models.Model):
             comment=self.env._("Restored from version %s", version.version_no),
         )
         self._log(
-            self.env._("Version %(old)s restored as version %(new)s",
-                       old=version.version_no, new=restored.version_no)
+            self.env._(
+                "Version %(old)s restored as version %(new)s",
+                old=version.version_no,
+                new=restored.version_no,
+            )
         )
         return restored
 
@@ -1234,8 +1262,11 @@ class RsReport(models.Model):
         version = self._create_version(definition, comment=comment)
         self.write({"draft_definition": False, "draft_comment": False})
         self._log(
-            self.env._("New version %(version)s saved: %(comment)s",
-                       version=version.version_no, comment=comment or "-")
+            self.env._(
+                "New version %(version)s saved: %(comment)s",
+                version=version.version_no,
+                comment=comment or "-",
+            )
         )
         return version.id
 

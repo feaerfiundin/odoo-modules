@@ -44,9 +44,13 @@ class IrActionsReport(models.Model):
             header = article.xpath("preceding::div[%s][1]" % _klass("header"))
             footer = article.xpath("following::div[%s][1]" % _klass("footer"))
             # Printing many documents: not the header / footer of another one.
-            if header and header[0].xpath("following::div[%s][1]" % _klass("article")) != [article]:
+            if header and header[0].xpath(
+                "following::div[%s][1]" % _klass("article")
+            ) != [article]:
                 header = []
-            if footer and footer[0].xpath("preceding::div[%s][1]" % _klass("article")) != [article]:
+            if footer and footer[0].xpath(
+                "preceding::div[%s][1]" % _klass("article")
+            ) != [article]:
                 footer = []
             for node in article.xpath(".//div[%s]" % _klass(HEADER_CLASS)):
                 if not header:
@@ -85,7 +89,10 @@ class IrActionsReport(models.Model):
         if specific is None and len(args) > 2:
             specific = args[2]
         specific = specific or {}
-        for flag, key in (("--margin-top", EXTRA_TOP), ("--margin-bottom", EXTRA_BOTTOM)):
+        for flag, key in (
+            ("--margin-top", EXTRA_TOP),
+            ("--margin-bottom", EXTRA_BOTTOM),
+        ):
             extra = float(specific.get(key) or 0)
             if extra and flag in command_args:
                 index = command_args.index(flag) + 1

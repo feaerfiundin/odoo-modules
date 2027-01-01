@@ -20,7 +20,9 @@
 // before the class existed (their compiled templates never change).
 .o_rs_columns,
 .o_rs_grid,
-table:not(.table)[style^="width: 100%; table-layout: fixed; border-collapse: collapse"] {
+table:not(
+        .table
+    )[style^="width: 100%; table-layout: fixed; border-collapse: collapse"] {
     border: 0 none;
     > tbody,
     > tbody > tr,

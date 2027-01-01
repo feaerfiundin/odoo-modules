@@ -43,7 +43,9 @@ class RsReport(models.Model):
         ids = set()
         for report in self:
             ids |= _template_ids(report.current_version_id.definition)
-        templates = self.sudo().with_context(active_test=False).browse(sorted(ids)).exists()
+        templates = (
+            self.sudo().with_context(active_test=False).browse(sorted(ids)).exists()
+        )
         return templates.filtered(lambda r: r.report_kind == "template") - self
 
     def _export_json_data(self):
@@ -73,7 +75,9 @@ class RsReport(models.Model):
                     "definition": json.loads(report.current_version_id.definition),
                     "print": {
                         "print_name": report.print_name or False,
-                        "paperformat": paper.get_external_id().get(paper.id) or paper.name or False,
+                        "paperformat": paper.get_external_id().get(paper.id)
+                        or paper.name
+                        or False,
                         "print_report_name": report.print_report_name or False,
                         "attachment": report.attachment or False,
                         "attachment_use": report.attachment_use,
@@ -99,12 +103,17 @@ class RsReport(models.Model):
         """
         mapping = {}
         for item in items or []:
-            if not isinstance(item, dict) or not isinstance(item.get("definition"), dict):
+            if not isinstance(item, dict) or not isinstance(
+                item.get("definition"), dict
+            ):
                 raise UserError(self.env._("Invalid template in the file."))
             model = self._get_model(item.get("model"))
             template = self.search(
-                [("report_kind", "=", "template"), ("name", "=", item.get("name")),
-                 ("model_id", "=", model.id)],
+                [
+                    ("report_kind", "=", "template"),
+                    ("name", "=", item.get("name")),
+                    ("model_id", "=", model.id),
+                ],
                 limit=1,
             )
             if not template:
@@ -112,8 +121,11 @@ class RsReport(models.Model):
                     rs_initial_definition=json.dumps(item["definition"]),
                     rs_initial_comment=self.env._("Imported from a file"),
                 ).create(
-                    {"name": item.get("name") or self.env._("Imported template"),
-                     "report_kind": "template", "model_id": model.id}
+                    {
+                        "name": item.get("name") or self.env._("Imported template"),
+                        "report_kind": "template",
+                        "model_id": model.id,
+                    }
                 )
             mapping[item.get("id")] = template.id
         return mapping
@@ -131,7 +143,9 @@ class RsReport(models.Model):
             if isinstance(child, dict) and child.get("type") == "template":
                 if child.get("template_id") not in mapping:
                     raise UserError(
-                        self.env._("The file does not contain a template used by a report.")
+                        self.env._(
+                            "The file does not contain a template used by a report."
+                        )
                     )
                 child["template_id"] = mapping[child["template_id"]]
         return definition
@@ -155,7 +169,9 @@ class RsReport(models.Model):
             raise UserError(self.env._("This is not a Report Studio export file."))
         if data.get("format_version", 0) > JSON_FORMAT_VERSION:
             raise UserError(
-                self.env._("The file comes from a newer Report Studio: update the module.")
+                self.env._(
+                    "The file comes from a newer Report Studio: update the module."
+                )
             )
         items = data.get("reports")
         if not isinstance(items, list) or not items:
@@ -164,7 +180,9 @@ class RsReport(models.Model):
         template_ids = self._import_templates(data.get("templates"))
         ids = []
         for item in items:
-            if not isinstance(item, dict) or not isinstance(item.get("definition"), dict):
+            if not isinstance(item, dict) or not isinstance(
+                item.get("definition"), dict
+            ):
                 raise UserError(self.env._("Invalid report in the file."))
             name = (item.get("name") or "").strip() or self.env._("Imported report")
             if name in existing:
@@ -185,9 +203,15 @@ class RsReport(models.Model):
             }
             paper = settings.get("paperformat")
             if paper:
-                record = self.env.ref(paper, raise_if_not_found=False) if "." in paper else None
+                record = (
+                    self.env.ref(paper, raise_if_not_found=False)
+                    if "." in paper
+                    else None
+                )
                 if not record or record._name != "report.paperformat":
-                    record = self.env["report.paperformat"].search([("name", "=", paper)], limit=1)
+                    record = self.env["report.paperformat"].search(
+                        [("name", "=", paper)], limit=1
+                    )
                 vals["paperformat_id"] = record.id or False
             report = self.with_context(
                 rs_initial_definition=json.dumps(
@@ -227,11 +251,16 @@ class RsReport(models.Model):
             root.append(
                 etree.Comment(
                     " Template %s (%s), Report Studio version %s "
-                    % (template.name.replace("--", "-"), template.model_name,
-                       template.current_version_id.version_no)
+                    % (
+                        template.name.replace("--", "-"),
+                        template.model_name,
+                        template.current_version_id.version_no,
+                    )
                 )
             )
-            root.append(self._xml_template(template.sudo()._fresh_arch(), ident, {}, module))
+            root.append(
+                self._xml_template(template.sudo()._fresh_arch(), ident, {}, module)
+            )
         for report in self:
             if report.report_kind == "layout":
                 root.extend(report.sudo()._xml_layout(used, module))
@@ -249,7 +278,11 @@ class RsReport(models.Model):
             root.append(
                 etree.Comment(
                     " %s (%s), Report Studio version %s "
-                    % (report.name.replace("--", "-"), report.model_name, version.version_no)
+                    % (
+                        report.name.replace("--", "-"),
+                        report.model_name,
+                        version.version_no,
+                    )
                 )
             )
             # Compiled again from the active definition: the exported file gets
@@ -264,12 +297,17 @@ class RsReport(models.Model):
                         "'o_rs_keep_together' class need Report Studio at print time. "
                     )
                 )
-            keys = {view.key: "%s%s" % (ident, "_document" if view == version.document_view_id else "")
-                    for view in views}
+            keys = {
+                view.key: "%s%s"
+                % (ident, "_document" if view == version.document_view_id else "")
+                for view in views
+            }
             keys.update(template_keys)
             # The page first: the main template calls it.
             for view in version.document_view_id | version.view_id:
-                root.append(self._xml_template(archs[view.key], keys[view.key], keys, module))
+                root.append(
+                    self._xml_template(archs[view.key], keys[view.key], keys, module)
+                )
             if report.report_kind == "report":
                 root.append(report.sudo()._xml_action(ident, module))
         etree.indent(root, space="    ")
@@ -341,10 +379,19 @@ class RsReport(models.Model):
         definition = self.current_version_id.definition
         try:
             if self.report_kind == "layout":
-                return compile_layout(definition, self.template_view_id.key or "x",
-                                      resolver=self._resolve_field, gettext=self._gettext)
-            return compile_fragment(definition, self.model_name, TEMPLATE_KEY % self.id,
-                                    resolver=self._resolve_field, gettext=self._gettext)
+                return compile_layout(
+                    definition,
+                    self.template_view_id.key or "x",
+                    resolver=self._resolve_field,
+                    gettext=self._gettext,
+                )
+            return compile_fragment(
+                definition,
+                self.model_name,
+                TEMPLATE_KEY % self.id,
+                resolver=self._resolve_field,
+                gettext=self._gettext,
+            )
         except CompileError:
             return self.template_view_id.arch_db
 
@@ -356,7 +403,10 @@ class RsReport(models.Model):
         Return: Dict {view key: arch}
         """
         self.ensure_one()
-        saved = {view.key: view.arch_db for view in version.view_id | version.document_view_id}
+        saved = {
+            view.key: view.arch_db
+            for view in version.view_id | version.document_view_id
+        }
         try:
             fresh = dict(self._compile(version.definition, version.view_id.key))
         except UserError:
@@ -371,7 +421,9 @@ class RsReport(models.Model):
         Return: lxml element
         """
         self.ensure_one()
-        record = etree.Element("record", id="action_%s" % ident, model="ir.actions.report")
+        record = etree.Element(
+            "record", id="action_%s" % ident, model="ir.actions.report"
+        )
 
         def field(name, value=None, **attrs):
             """
@@ -439,7 +491,10 @@ class RsReportExport(models.TransientModel):
         """
         values = super().default_get(fields_list)
         ids = self.env.context.get("active_ids") or []
-        if "report_ids" in fields_list and self.env.context.get("active_model") == "rs.report":
+        if (
+            "report_ids" in fields_list
+            and self.env.context.get("active_model") == "rs.report"
+        ):
             values["report_ids"] = [(6, 0, ids)]
         return values
 
@@ -456,12 +511,16 @@ class RsReportExport(models.TransientModel):
         reports.check_access("read")
         stem = _slug(reports.name) if len(reports) == 1 else "reports"
         if self.export_format == "json":
-            content = json.dumps(reports._export_json_data(), indent=2, ensure_ascii=False)
+            content = json.dumps(
+                reports._export_json_data(), indent=2, ensure_ascii=False
+            )
             filename = "%s.report_studio.json" % stem
         else:
             content = reports._export_xml(self.module_name)
             filename = "%s.xml" % stem
-        self.write({"data": base64.b64encode(content.encode("utf-8")), "filename": filename})
+        self.write(
+            {"data": base64.b64encode(content.encode("utf-8")), "filename": filename}
+        )
         return {
             "type": "ir.actions.act_url",
             "url": "/web/content/?model=%s&id=%s&field=data&filename_field=filename&download=true"

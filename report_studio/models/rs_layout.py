@@ -40,7 +40,10 @@ class RsReport(models.Model):
     _inherit = "rs.report"
 
     report_layout_id = fields.Many2one(
-        "report.layout", string="Layout in Configure Document Layout", readonly=True, copy=False
+        "report.layout",
+        string="Layout in Configure Document Layout",
+        readonly=True,
+        copy=False,
     )
     layout_company_ids = fields.Many2many(
         "res.company", string="Used by", compute="_compute_layout_company_ids"
@@ -92,7 +95,11 @@ class RsReport(models.Model):
                     "children": [
                         {"type": "separator", "style": "solid", "thickness": 1},
                         {"type": "field", "path": "report_footer"},
-                        {"type": "page_number", "label": self.env._("Page"), "align": "right"},
+                        {
+                            "type": "page_number",
+                            "label": self.env._("Page"),
+                            "align": "right",
+                        },
                     ],
                 },
             ]
@@ -104,11 +111,17 @@ class RsReport(models.Model):
         Summary: Group "Document Layout" of the field selector (editor of a layout)
         Return: List of dicts {name, string, type, relation}
         """
-        info = self.env["res.company"].fields_get(LAYOUT_FIELDS, attributes=["type", "string", "relation"])
+        info = self.env["res.company"].fields_get(
+            LAYOUT_FIELDS, attributes=["type", "string", "relation"]
+        )
         wizard = self.env["base.document.layout"]._fields
         return [
-            {"name": name, "string": info[name]["string"], "type": info[name]["type"],
-             "relation": info[name].get("relation") or False}
+            {
+                "name": name,
+                "string": info[name]["string"],
+                "type": info[name]["type"],
+                "relation": info[name].get("relation") or False,
+            }
             for name in LAYOUT_FIELDS
             if name in info and name in wizard
         ]
@@ -133,7 +146,9 @@ class RsReport(models.Model):
                 )
             except CompileError as exc:
                 raise UserError(
-                    self.env._("Invalid document layout: %s", exc.translate(layout._gettext))
+                    self.env._(
+                        "Invalid document layout: %s", exc.translate(layout._gettext)
+                    )
                 ) from exc
             values = {"arch": arch, "name": "Report Studio layout - %s" % layout.name}
             if layout.template_view_id:

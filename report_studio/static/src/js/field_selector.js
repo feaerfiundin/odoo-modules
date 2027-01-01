@@ -1,11 +1,11 @@
 /** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import { Component, useState, onWillStart } from "@odoo/owl";
-import { AutoComplete } from "@web/core/autocomplete/autocomplete";
-import { Dialog } from "@web/core/dialog/dialog";
-import { useService } from "@web/core/utils/hooks";
-import { _t } from "@web/core/l10n/translation";
+import {Component, useState, onWillStart} from "@odoo/owl";
+import {AutoComplete} from "@web/core/autocomplete/autocomplete";
+import {Dialog} from "@web/core/dialog/dialog";
+import {useService} from "@web/core/utils/hooks";
+import {_t} from "@web/core/l10n/translation";
 
 // Number of suggestions before "Search More...", as in Odoo many2one fields.
 const SUGGESTIONS = 4;
@@ -53,7 +53,7 @@ async function resolvePath(rootModel, text, loadFields) {
         }
         model = field.relation;
     }
-    return { model, prefix: parts.length ? parts.join(".") + "." : "", term };
+    return {model, prefix: parts.length ? parts.join(".") + "." : "", term};
 }
 
 // Search dialog of "Search More...": list of fields with a search bar, the
@@ -61,15 +61,15 @@ async function resolvePath(rootModel, text, loadFields) {
 // fields are never created or changed here.
 export class FieldSearchDialog extends Component {
     static template = "report_studio.FieldSearchDialog";
-    static components = { Dialog };
+    static components = {Dialog};
     static props = {
         close: Function,
         model: String,
         loadFields: Function,
         onSelect: Function,
-        filter: { type: Function, optional: true },
-        prefix: { type: String, optional: true },
-        search: { type: String, optional: true },
+        filter: {type: Function, optional: true},
+        prefix: {type: String, optional: true},
+        search: {type: String, optional: true},
     };
 
     /*
@@ -79,7 +79,7 @@ export class FieldSearchDialog extends Component {
     setup() {
         this.state = useState({
             // Path walked so far: [{model, label, prefix}]
-            stack: [{ model: this.props.model, label: this.props.model, prefix: "" }],
+            stack: [{model: this.props.model, label: this.props.model, prefix: ""}],
             search: this.props.search || "",
             fields: [],
         });
@@ -108,13 +108,15 @@ export class FieldSearchDialog extends Component {
         let model = this.props.model;
         let path = "";
         for (const part of prefix.split(".").filter(Boolean)) {
-            const field = (await this.props.loadFields(model)).find((f) => f.name === part);
+            const field = (await this.props.loadFields(model)).find(
+                (f) => f.name === part
+            );
             if (!field?.relation) {
                 return;
             }
             path += part + ".";
             model = field.relation;
-            this.state.stack.push({ model, label: field.string, prefix: path });
+            this.state.stack.push({model, label: field.string, prefix: path});
         }
     }
 
@@ -187,18 +189,18 @@ export class FieldSearchDialog extends Component {
 // (partner_id.name); typed text is kept as it is when leaving the input.
 export class FieldSelector extends Component {
     static template = "report_studio.FieldSelector";
-    static components = { AutoComplete };
+    static components = {AutoComplete};
     static props = {
-        value: { type: String, optional: true },
-        model: { type: String, optional: true },
+        value: {type: String, optional: true},
+        model: {type: String, optional: true},
         loadFields: Function,
         onChange: Function,
-        filter: { type: Function, optional: true },
-        placeholder: { type: String, optional: true },
-        class: { type: String, optional: true },
+        filter: {type: Function, optional: true},
+        placeholder: {type: String, optional: true},
+        class: {type: String, optional: true},
         // Fields shown first in a group of their own (e.g. Document Layout).
-        featured: { type: Array, optional: true },
-        featuredLabel: { type: String, optional: true },
+        featured: {type: Array, optional: true},
+        featuredLabel: {type: String, optional: true},
     };
 
     /*
@@ -213,7 +215,7 @@ export class FieldSelector extends Component {
      * Return: Array
      */
     get sources() {
-        return [{ options: (request) => this.loadOptions(request) }];
+        return [{options: (request) => this.loadOptions(request)}];
     }
 
     /*
@@ -245,13 +247,21 @@ export class FieldSelector extends Component {
             }
             if (featured.length) {
                 options.unshift(
-                    { label: this.props.featuredLabel || "", header: true, classList: "o_rs_fs_group" },
+                    {
+                        label: this.props.featuredLabel || "",
+                        header: true,
+                        classList: "o_rs_fs_group",
+                    },
                     ...featured.map((field) => ({
                         label: `${field.string} (${field.name})`,
                         path: field.name,
                         classList: "o_rs_fs_featured",
                     })),
-                    { label: _t("Other fields"), header: true, classList: "o_rs_fs_group" }
+                    {
+                        label: _t("Other fields"),
+                        header: true,
+                        classList: "o_rs_fs_group",
+                    }
                 );
             }
         }
@@ -292,7 +302,7 @@ export class FieldSelector extends Component {
      * Summary: Text typed and confirmed: the path as it is
      * Parameters: event - {inputValue}
      */
-    onChange({ inputValue }) {
+    onChange({inputValue}) {
         this.props.onChange((inputValue || "").trim());
     }
 }

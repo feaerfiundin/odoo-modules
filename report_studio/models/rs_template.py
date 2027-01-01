@@ -53,7 +53,9 @@ class RsReport(models.Model):
         Parameters: template_id - id of the rs.report of kind template
         Return: Dict {key, model, name}, None if missing
         """
-        template = self.sudo().with_context(active_test=False).browse(template_id).exists()
+        template = (
+            self.sudo().with_context(active_test=False).browse(template_id).exists()
+        )
         if not template or template.report_kind != "template":
             return None
         if not template.template_view_id:
@@ -82,7 +84,10 @@ class RsReport(models.Model):
                 raise UserError(
                     self.env._("Invalid template: %s", exc.translate(template._gettext))
                 ) from exc
-            values = {"arch": arch, "name": "Report Studio template - %s" % template.name}
+            values = {
+                "arch": arch,
+                "name": "Report Studio template - %s" % template.name,
+            }
             if template.template_view_id:
                 template.template_view_id.write(values)
             else:
@@ -108,9 +113,15 @@ class RsReport(models.Model):
         """
         ids = set(self.ids)
         users = self.browse()
-        reports = self.sudo().with_context(active_test=False).search([("report_kind", "=", "report")])
+        reports = (
+            self.sudo()
+            .with_context(active_test=False)
+            .search([("report_kind", "=", "report")])
+        )
         for report in reports:
-            definitions = report.version_ids.mapped("definition") + [report.draft_definition]
+            definitions = report.version_ids.mapped("definition") + [
+                report.draft_definition
+            ]
             if any(_template_ids(definition) & ids for definition in definitions):
                 users |= report
         return users
@@ -150,14 +161,19 @@ class RsReport(models.Model):
         """
         if report_model not in self.env:
             return []
-        fields_info = self.env[report_model].fields_get(attributes=["type", "relation", "string"])
+        fields_info = self.env[report_model].fields_get(
+            attributes=["type", "relation", "string"]
+        )
         result = []
-        for template in self.search([("report_kind", "=", "template"), ("enabled", "=", True)]):
+        for template in self.search(
+            [("report_kind", "=", "template"), ("enabled", "=", True)]
+        ):
             links = sorted(
                 (
                     {"name": name, "string": info.get("string") or name}
                     for name, info in fields_info.items()
-                    if info["type"] == "many2one" and info.get("relation") == template.model_name
+                    if info["type"] == "many2one"
+                    and info.get("relation") == template.model_name
                 ),
                 key=lambda link: link["string"],
             )
@@ -191,7 +207,8 @@ class RsReport(models.Model):
         if isinstance(children, str):
             children = json.loads(children)
         children = [
-            child for child in children or []
+            child
+            for child in children or []
             if isinstance(child, dict) and child.get("type") != "template"
         ]
         if not children:

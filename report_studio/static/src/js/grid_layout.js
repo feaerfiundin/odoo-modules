@@ -5,7 +5,7 @@
 // row/column spans. Pure functions on {rows, columns, children: cells}: they
 // change the given grid and do not depend on the editor, so they can be
 // tested alone. makeCell(row, col) creates an empty cell.
-import { addColumn, removeColumn } from "./column_widths";
+import {addColumn, removeColumn} from "./column_widths";
 
 export const covers = (cell, row, col) =>
     row >= cell.row &&
@@ -55,8 +55,9 @@ export function setSize(grid, rows, cols, makeCell, makeColumn = () => ({})) {
     rows = Math.max(1, Math.round(rows));
     cols = Math.max(1, Math.round(cols));
     while (grid.columns.length < cols) addColumn(grid.columns, makeColumn());
-    while (grid.columns.length > cols) removeColumn(grid.columns, grid.columns[grid.columns.length - 1]);
-    while (grid.rows.length < rows) grid.rows.push({ height: null });
+    while (grid.columns.length > cols)
+        removeColumn(grid.columns, grid.columns[grid.columns.length - 1]);
+    while (grid.rows.length < rows) grid.rows.push({height: null});
     grid.rows.splice(rows);
     const kept = [];
     const orphans = [];
@@ -72,7 +73,11 @@ export function setSize(grid, rows, cols, makeCell, makeColumn = () => ({})) {
     grid.children.splice(0, grid.children.length, ...kept);
     fill(grid, makeCell);
     for (const cell of orphans) {
-        const target = cellAt(grid, Math.min(cell.row, rows - 1), Math.min(cell.col, cols - 1));
+        const target = cellAt(
+            grid,
+            Math.min(cell.row, rows - 1),
+            Math.min(cell.col, cols - 1)
+        );
         target.children.push(...(cell.children || []));
     }
 }
@@ -91,7 +96,10 @@ export function setSize(grid, rows, cols, makeCell, makeColumn = () => ({})) {
 export function setSpan(grid, cell, rowspan, colspan, makeCell) {
     rowspan = Math.max(1, Math.round(rowspan));
     colspan = Math.max(1, Math.round(colspan));
-    if (cell.row + rowspan > grid.rows.length || cell.col + colspan > grid.columns.length) {
+    if (
+        cell.row + rowspan > grid.rows.length ||
+        cell.col + colspan > grid.columns.length
+    ) {
         return "outside";
     }
     const inside = (c) =>
@@ -99,7 +107,7 @@ export function setSpan(grid, cell, rowspan, colspan, makeCell) {
         c.col >= cell.col &&
         c.row + (c.rowspan || 1) <= cell.row + rowspan &&
         c.col + (c.colspan || 1) <= cell.col + colspan;
-    const area = { row: cell.row, col: cell.col, rowspan, colspan };
+    const area = {row: cell.row, col: cell.col, rowspan, colspan};
     const touched = grid.children.filter(
         (c) =>
             c !== cell &&

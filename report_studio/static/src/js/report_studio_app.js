@@ -1,20 +1,33 @@
 /** @odoo-module **/
 // Copyright 2026 feaerfiundin
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import { Component, useState, useRef, useEffect, onWillStart, onWillUnmount } from "@odoo/owl";
-import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
-import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { Dialog } from "@web/core/dialog/dialog";
-import { Dropdown } from "@web/core/dropdown/dropdown";
-import { DropdownItem } from "@web/core/dropdown/dropdown_item";
-import { user } from "@web/core/user";
-import { _t } from "@web/core/l10n/translation";
-import { addColumn, ensureWidths, removeColumn, setWidth, totalWidth } from "./column_widths";
-import { setSize as setGridSize, setSpan as setCellSpan } from "./grid_layout";
-import { FieldSelector } from "./field_selector";
-import { CompanyColorInput } from "./company_color";
-import { TableStyleDialog, cleanTableStyle } from "./table_style_dialog";
+import {
+    Component,
+    useState,
+    useRef,
+    useEffect,
+    onWillStart,
+    onWillUnmount,
+} from "@odoo/owl";
+import {registry} from "@web/core/registry";
+import {useService} from "@web/core/utils/hooks";
+import {ConfirmationDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
+import {Dialog} from "@web/core/dialog/dialog";
+import {Dropdown} from "@web/core/dropdown/dropdown";
+import {DropdownItem} from "@web/core/dropdown/dropdown_item";
+import {user} from "@web/core/user";
+import {_t} from "@web/core/l10n/translation";
+import {
+    addColumn,
+    ensureWidths,
+    removeColumn,
+    setWidth,
+    totalWidth,
+} from "./column_widths";
+import {setSize as setGridSize, setSpan as setCellSpan} from "./grid_layout";
+import {FieldSelector} from "./field_selector";
+import {CompanyColorInput} from "./company_color";
+import {TableStyleDialog, cleanTableStyle} from "./table_style_dialog";
 import {
     LinkDialog,
     SaveBlockDialog,
@@ -43,23 +56,23 @@ const BLOCK_GROUPS = [
     {
         key: "content",
         items: [
-            { type: "text", icon: "fa-font" },
-            { type: "field", icon: "fa-database" },
-            { type: "table", icon: "fa-table" },
-            { type: "grid", icon: "fa-th" },
-            { type: "shape", icon: "fa-star-o" },
+            {type: "text", icon: "fa-font"},
+            {type: "field", icon: "fa-database"},
+            {type: "table", icon: "fa-table"},
+            {type: "grid", icon: "fa-th"},
+            {type: "shape", icon: "fa-star-o"},
         ],
     },
     {
         key: "layout",
         items: [
-            { type: "section", icon: "fa-square-o" },
-            { type: "columns", icon: "fa-columns" },
-            { type: "if", icon: "fa-code-fork" },
-            { type: "separator", icon: "fa-minus" },
-            { type: "spacer", icon: "fa-arrows-v" },
-            { type: "page_break", icon: "fa-file-o" },
-            { type: "page_number", icon: "fa-hashtag" },
+            {type: "section", icon: "fa-square-o"},
+            {type: "columns", icon: "fa-columns"},
+            {type: "if", icon: "fa-code-fork"},
+            {type: "separator", icon: "fa-minus"},
+            {type: "spacer", icon: "fa-arrows-v"},
+            {type: "page_break", icon: "fa-file-o"},
+            {type: "page_number", icon: "fa-hashtag"},
         ],
     },
 ];
@@ -68,7 +81,16 @@ const MARGIN_TYPES = ["section", "columns", "column", "table", "grid", "cell"];
 const MARGIN_SIDES = ["top", "right", "bottom", "left"];
 const COLUMN_COUNTS = [2, 3, 4];
 // Text alignment: empty = as the container (the document is left aligned).
-const ALIGN_TYPES = ["text", "field", "section", "columns", "column", "table", "grid", "cell"];
+const ALIGN_TYPES = [
+    "text",
+    "field",
+    "section",
+    "columns",
+    "column",
+    "table",
+    "grid",
+    "cell",
+];
 // Blocks that only exist inside another one (no move, drag or delete).
 // Blocks that cannot be moved or deleted: columns, cells and the zones and
 // document content of a document layout.
@@ -86,10 +108,15 @@ const newCell = (row, col) => ({
     valign: "top",
     align: "",
     borders: null,
-    margins: { top: 1, right: 1, bottom: 1, left: 1 },
+    margins: {top: 1, right: 1, bottom: 1, left: 1},
     children: [],
 });
-const newGridBorder = () => ({ preset: "all", style: "solid", width: 1, color: "#333333" });
+const newGridBorder = () => ({
+    preset: "all",
+    style: "solid",
+    width: 1,
+    color: "#333333",
+});
 const ALIGNMENTS = [
     ["left", "fa-align-left"],
     ["center", "fa-align-center"],
@@ -104,7 +131,8 @@ const ALIGNMENTS = [
  */
 function ensureEditorKeys(block) {
     if (ALIGN_TYPES.includes(block.type) && block.align === undefined) block.align = "";
-    if (block.vpos === undefined && !["column", "cell"].includes(block.type)) block.vpos = "";
+    if (block.vpos === undefined && !["column", "cell"].includes(block.type))
+        block.vpos = "";
     if (block.type === "column" && !block.valign) block.valign = "top";
     for (const column of block.type === "table" ? block.columns || [] : []) {
         if (column.align === undefined) column.align = "";
@@ -112,7 +140,7 @@ function ensureEditorKeys(block) {
     return block;
 }
 const SEPARATOR_STYLES = ["solid", "dashed", "dotted"];
-const zeroMargins = () => ({ top: 0, right: 0, bottom: 0, left: 0 });
+const zeroMargins = () => ({top: 0, right: 0, bottom: 0, left: 0});
 // Section label (bar on top) and borders: defaults of the editor.
 const newSectionTitle = () => ({
     text: "",
@@ -122,7 +150,7 @@ const newSectionTitle = () => ({
     font: {},
     align: "",
 });
-const newBorder = () => ({ sides: [], style: "solid", width: 1, color: "#333333" });
+const newBorder = () => ({sides: [], style: "solid", width: 1, color: "#333333"});
 const BORDER_STYLES = ["solid", "double", "dashed", "dotted"];
 const BORDER_WIDTHS = [1, 2, 3, 4, 5, 6];
 // New column: some side margin, so the text does not touch the vertical line.
@@ -130,7 +158,7 @@ const newColumn = () => ({
     _uid: nextUid(),
     type: "column",
     align: "",
-    margins: { top: 0, right: 2, bottom: 0, left: 2 },
+    margins: {top: 0, right: 2, bottom: 0, left: 2},
     children: [],
 });
 
@@ -181,17 +209,21 @@ td.o_rs_cv_column, td.o_rs_cv_cell { outline-offset: -2px; }
 function walkRootPaths(block, fn, inSource = false) {
     const root = !inSource || block.use_document;
     if (root) {
-        if ((block.type === "field" || block.type === "if") && block.path) fn(block, "path");
-        if ((block.type === "table" || block.type === "section") && block.source) fn(block, "source");
+        if ((block.type === "field" || block.type === "if") && block.path)
+            fn(block, "path");
+        if ((block.type === "table" || block.type === "section") && block.source)
+            fn(block, "source");
     }
-    const childrenInSource = block.type === "section" && block.source ? true : root ? false : inSource;
-    for (const child of block.children || []) walkRootPaths(child, fn, childrenInSource);
+    const childrenInSource =
+        block.type === "section" && block.source ? true : root ? false : inSource;
+    for (const child of block.children || [])
+        walkRootPaths(child, fn, childrenInSource);
 }
 
 // Section: size, position in the page and source (editor defaults).
 const sectionLayout = (block) => ({
     source: block.source || "",
-    width: { mode: "full", value: null, ...(block.width || {}) },
+    width: {mode: "full", value: null, ...(block.width || {})},
     halign: block.halign || "left",
     height: block.height || null,
     valign: block.valign || "top",
@@ -212,7 +244,8 @@ function withPathPrefix(block, prefix, remove = false) {
         walkRootPaths(copy, (b, key) => {
             if (remove) {
                 // A section whose source is the link itself loses its source.
-                b[key] = b[key] === prefix.slice(0, -1) ? "" : b[key].slice(prefix.length);
+                b[key] =
+                    b[key] === prefix.slice(0, -1) ? "" : b[key].slice(prefix.length);
             } else {
                 b[key] = prefix + b[key];
             }
@@ -252,7 +285,7 @@ function defaultBlock(type) {
  * Return: Block
  */
 function baseBlock(type) {
-    const base = { _uid: nextUid(), type };
+    const base = {_uid: nextUid(), type};
     switch (type) {
         case "section":
             return {
@@ -265,21 +298,34 @@ function baseBlock(type) {
                 children: [],
             };
         case "columns":
-            return { ...base, divider: false, margins: zeroMargins(), children: [newColumn(), newColumn()] };
+            return {
+                ...base,
+                divider: false,
+                margins: zeroMargins(),
+                children: [newColumn(), newColumn()],
+            };
         case "separator":
-            return { ...base, style: "solid", thickness: 1 };
+            return {...base, style: "solid", thickness: 1};
         case "spacer":
-            return { ...base, height: 10 };
+            return {...base, height: 10};
         case "page_break":
             return base;
         case "page_number":
-            return { ...base, label: "Page", align: "right", font: {} };
+            return {...base, label: "Page", align: "right", font: {}};
         case "shape":
-            return { ...base, shape: "wave", height: 20, width: 100, color: "primary", opacity: 0.3, align: "left" };
+            return {
+                ...base,
+                shape: "wave",
+                height: 20,
+                width: 100,
+                color: "primary",
+                opacity: 0.3,
+                align: "left",
+            };
         case "text":
-            return { ...base, content: "", class: "", font: {} };
+            return {...base, content: "", class: "", font: {}};
         case "field":
-            return { ...base, path: "", label: "", label_font: {}, font: {} };
+            return {...base, path: "", label: "", label_font: {}, font: {}};
         case "table":
             return {
                 ...base,
@@ -287,13 +333,22 @@ function baseBlock(type) {
                 head_font: {},
                 body_font: {},
                 margins: zeroMargins(),
-                columns: [{ _uid: nextUid(), path: "", label: "", width: 100, locked: false }],
+                columns: [
+                    {_uid: nextUid(), path: "", label: "", width: 100, locked: false},
+                ],
             };
         case "if":
-            return { ...base, path: "", op: "==", value: "", children: [] };
+            return {...base, path: "", op: "==", value: "", children: []};
         case "grid": {
-            const grid = { ...base, columns: [], rows: [], border: newGridBorder(), margins: zeroMargins(), children: [] };
-            setGridSize(grid, 2, 3, newCell, () => ({ _uid: nextUid() }));
+            const grid = {
+                ...base,
+                columns: [],
+                rows: [],
+                border: newGridBorder(),
+                margins: zeroMargins(),
+                children: [],
+            };
+            setGridSize(grid, 2, 3, newCell, () => ({_uid: nextUid()}));
             return grid;
         }
     }
@@ -307,34 +362,37 @@ function baseBlock(type) {
  * Return: The block
  */
 function withUids(block) {
-    const copy = { ...block, _uid: nextUid() };
+    const copy = {...block, _uid: nextUid()};
     if (Array.isArray(block.children)) copy.children = block.children.map(withUids);
     if (Array.isArray(block.columns)) {
-        copy.columns = block.columns.map((c) => ({ ...c, _uid: nextUid() }));
+        copy.columns = block.columns.map((c) => ({...c, _uid: nextUid()}));
         ensureWidths(copy.columns);
     }
     for (const key of FONT_KEYS[block.type] || []) {
-        copy[key] = { ...(block[key] || {}) };
+        copy[key] = {...(block[key] || {})};
     }
     if (block.type === "field" && copy.label === undefined) copy.label = "";
-    if (MARGIN_TYPES.includes(block.type)) copy.margins = { ...zeroMargins(), ...(block.margins || {}) };
+    if (MARGIN_TYPES.includes(block.type))
+        copy.margins = {...zeroMargins(), ...(block.margins || {})};
     if (block.type === "grid") {
-        copy.rows = (block.rows || []).map((row) => ({ height: row.height || null }));
-        copy.border = { ...newGridBorder(), preset: "none", ...(block.border || {}) };
+        copy.rows = (block.rows || []).map((row) => ({height: row.height || null}));
+        copy.border = {...newGridBorder(), preset: "none", ...(block.border || {})};
     }
     if (block.type === "cell") {
         copy.rowspan = block.rowspan || 1;
         copy.colspan = block.colspan || 1;
         copy.background = block.background || "";
         copy.valign = block.valign || "top";
-        copy.borders = block.borders ? { top: false, right: false, bottom: false, left: false, ...block.borders } : null;
+        copy.borders = block.borders
+            ? {top: false, right: false, bottom: false, left: false, ...block.borders}
+            : null;
     }
     if (block.type === "section") {
-        const title = { ...newSectionTitle(), ...(block.title || {}) };
-        title.translations = { ...(title.translations || {}) };
-        title.font = { ...(title.font || {}) };
+        const title = {...newSectionTitle(), ...(block.title || {})};
+        title.translations = {...(title.translations || {})};
+        title.font = {...(title.font || {})};
         copy.title = title;
-        copy.border = { ...newBorder(), ...(block.border || {}) };
+        copy.border = {...newBorder(), ...(block.border || {})};
         copy.border.sides = [...(copy.border.sides || [])];
         Object.assign(copy, sectionLayout(block));
     }
@@ -376,7 +434,9 @@ function parseLiteral(text) {
  */
 function cleanTranslations(translations) {
     const out = Object.fromEntries(
-        Object.entries(translations || {}).filter(([, text]) => typeof text === "string" && text.trim())
+        Object.entries(translations || {}).filter(
+            ([, text]) => typeof text === "string" && text.trim()
+        )
     );
     return Object.keys(out).length ? out : undefined;
 }
@@ -397,8 +457,12 @@ const TRANSLATION_KEY = {
  */
 function translatedLangs(blocks, found = new Set()) {
     for (const block of blocks) {
-        for (const tr of [block.translations, block.label_translations, block.title?.translations,
-                          ...(block.columns || []).map((c) => c.label_translations)]) {
+        for (const tr of [
+            block.translations,
+            block.label_translations,
+            block.title?.translations,
+            ...(block.columns || []).map((c) => c.label_translations),
+        ]) {
             Object.keys(cleanTranslations(tr) || {}).forEach((code) => found.add(code));
         }
         if (block.children) translatedLangs(block.children, found);
@@ -412,11 +476,11 @@ function translatedLangs(blocks, found = new Set()) {
  * Return: Block ready for the server
  */
 function cleanBlock(block) {
-    const { _uid, ...rest } = block;
-    const out = { ...rest };
+    const {_uid, ...rest} = block;
+    const out = {...rest};
     if (Array.isArray(block.children)) out.children = block.children.map(cleanBlock);
     if (Array.isArray(block.columns)) {
-        out.columns = block.columns.map(({ _uid: _c, ...col }) => {
+        out.columns = block.columns.map(({_uid: _c, ...col}) => {
             if (!col.align) delete col.align;
             if (!col.background) delete col.background;
             if (!col.border_left) delete col.border_left;
@@ -427,7 +491,9 @@ function cleanBlock(block) {
         });
     }
     if (block.type === "table") {
-        const columnBorders = (block.columns || []).some((c) => c.border_left || c.border_right);
+        const columnBorders = (block.columns || []).some(
+            (c) => c.border_left || c.border_right
+        );
         out.style = cleanTableStyle(block.style, columnBorders);
         if (!out.style) delete out.style;
     }
@@ -440,10 +506,13 @@ function cleanBlock(block) {
     if (!out.align) delete out.align;
     if (!out.use_document) delete out.use_document;
     if (!out.vpos) delete out.vpos;
-    if (block.type === "column" && (!out.valign || out.valign === "top")) delete out.valign;
+    if (block.type === "column" && (!out.valign || out.valign === "top"))
+        delete out.valign;
     if (block.type === "grid") {
-        out.rows = block.rows.map((row) => (Number(row.height) > 0 ? { height: Number(row.height) } : {}));
-        out.border = { ...block.border };
+        out.rows = block.rows.map((row) =>
+            Number(row.height) > 0 ? {height: Number(row.height)} : {}
+        );
+        out.border = {...block.border};
     }
     if (block.type === "cell") {
         for (const key of ["rowspan", "colspan"]) {
@@ -461,7 +530,7 @@ function cleanBlock(block) {
     }
     if (block.type === "field" && !block.label?.trim()) delete out.label;
     if (block.type === "section") {
-        const title = { ...(block.title || {}) };
+        const title = {...(block.title || {})};
         title.translations = cleanTranslations(title.translations);
         title.font = cleanFont(title.font);
         for (const key of ["translations", "font", "background", "color", "align"]) {
@@ -472,7 +541,7 @@ function cleanBlock(block) {
         if (!block.source) delete out.source;
         const width = block.width || {};
         if (width.mode && width.mode !== "full" && Number(width.value) > 0) {
-            out.width = { mode: width.mode, value: Number(width.value) };
+            out.width = {mode: width.mode, value: Number(width.value)};
             if (block.halign && block.halign !== "left") out.halign = block.halign;
             else delete out.halign;
         } else {
@@ -522,7 +591,10 @@ function cleanDefinition(definition) {
     };
     if (definition.base_lang) out.base_lang = definition.base_lang;
     if (definition.print_lang?.enabled) {
-        out.print_lang = { enabled: true, field: definition.print_lang.field || "partner_id" };
+        out.print_lang = {
+            enabled: true,
+            field: definition.print_lang.field || "partner_id",
+        };
     }
     return out;
 }
@@ -534,7 +606,11 @@ function cleanDefinition(definition) {
  * Return: String
  */
 function errorMessage(error, fallback) {
-    return error?.data?.message || (typeof error?.message === "string" && error.message) || fallback;
+    return (
+        error?.data?.message ||
+        (typeof error?.message === "string" && error.message) ||
+        fallback
+    );
 }
 
 /*
@@ -546,7 +622,7 @@ function errorMessage(error, fallback) {
 function findNode(children, target) {
     for (let index = 0; index < children.length; index++) {
         const node = children[index];
-        if (node._uid === target) return { node, list: children, index };
+        if (node._uid === target) return {node, list: children, index};
         if (node.children) {
             const found = findNode(node.children, target);
             if (found) return found;
@@ -558,7 +634,7 @@ function findNode(children, target) {
 // PDF preview in a popup, with the choice of the record.
 class PreviewDialog extends Component {
     static template = "report_studio.PreviewDialog";
-    static components = { Dialog };
+    static components = {Dialog};
     static props = {
         close: Function,
         reportId: Number,
@@ -573,7 +649,12 @@ class PreviewDialog extends Component {
      */
     setup() {
         this.notification = useService("notification");
-        this.state = useState({ recordId: this.props.recordId, url: null, loading: false, error: "" });
+        this.state = useState({
+            recordId: this.props.recordId,
+            url: null,
+            loading: false,
+            error: "",
+        });
         onWillStart(() => this.load());
         onWillUnmount(() => this.state.url && URL.revokeObjectURL(this.state.url));
     }
@@ -605,11 +686,14 @@ class PreviewDialog extends Component {
         body.append("definition", this.props.definition);
         body.append("csrf_token", odoo.csrf_token);
         try {
-            const response = await fetch("/report_studio/preview", { method: "POST", body });
+            const response = await fetch("/report_studio/preview", {
+                method: "POST",
+                body,
+            });
             if (!response.ok) {
                 const err = await response.json().catch(() => ({}));
                 this.state.error = err.error || _t("Preview failed");
-                this.notification.add(this.state.error, { type: "danger" });
+                this.notification.add(this.state.error, {type: "danger"});
                 return;
             }
             const blob = await response.blob();
@@ -623,7 +707,7 @@ class PreviewDialog extends Component {
 
 export class ReportStudioApp extends Component {
     static template = "report_studio.App";
-    static components = { Dropdown, DropdownItem, FieldSelector, CompanyColorInput };
+    static components = {Dropdown, DropdownItem, FieldSelector, CompanyColorInput};
     static props = ["*"];
 
     /*
@@ -662,7 +746,7 @@ export class ReportStudioApp extends Component {
             archived: false,
             canWrite: false,
             qwebText: "",
-            definition: { children: [] },
+            definition: {children: []},
             selectedUid: null,
             fieldCache: {},
             fields: [],
@@ -743,14 +827,33 @@ export class ReportStudioApp extends Component {
         this.blockLabels = labels.blocks;
         this.baseBlockGroups = BLOCK_GROUPS.map((group) => ({
             label: labels.groups[group.key],
-            items: group.items.map((item) => ({ ...item, label: labels.blocks[item.type] })),
+            items: group.items.map((item) => ({
+                ...item,
+                label: labels.blocks[item.type],
+            })),
         }));
         this.marginSides = MARGIN_SIDES.map((side) => [side, labels.margins[side]]);
-        this.alignments = ALIGNMENTS.map(([key, icon]) => [key, labels.aligns[key], icon]);
-        this.separatorStyles = SEPARATOR_STYLES.map((key) => [key, labels.separators[key]]);
-        this.sectionPositions = ["flow", "header", "footer"].map((key) => [key, labels.section_positions[key]]);
-        this.widthModes = ["full", "percent", "mm"].map((key) => [key, labels.width_modes[key]]);
-        this.valigns = ["top", "middle", "bottom"].map((key) => [key, labels.valigns[key]]);
+        this.alignments = ALIGNMENTS.map(([key, icon]) => [
+            key,
+            labels.aligns[key],
+            icon,
+        ]);
+        this.separatorStyles = SEPARATOR_STYLES.map((key) => [
+            key,
+            labels.separators[key],
+        ]);
+        this.sectionPositions = ["flow", "header", "footer"].map((key) => [
+            key,
+            labels.section_positions[key],
+        ]);
+        this.widthModes = ["full", "percent", "mm"].map((key) => [
+            key,
+            labels.width_modes[key],
+        ]);
+        this.valigns = ["top", "middle", "bottom"].map((key) => [
+            key,
+            labels.valigns[key],
+        ]);
         this.borderStyles = BORDER_STYLES.map((key) => [key, labels.borders[key]]);
         this.borderWidths = BORDER_WIDTHS;
         this.cssPresets = labels.css_classes;
@@ -771,10 +874,14 @@ export class ReportStudioApp extends Component {
         }));
         const groups = this.baseBlockGroups.map((g) => ({
             ...g,
-            items: g.items.map((i) => ({ ...i, key: i.type })),
+            items: g.items.map((i) => ({...i, key: i.type})),
         }));
         if (!custom.length) return groups;
-        return [groups[0], { label: this.labels.groups.custom, items: custom }, ...groups.slice(1)];
+        return [
+            groups[0],
+            {label: this.labels.groups.custom, items: custom},
+            ...groups.slice(1),
+        ];
     }
 
     // ----- list -----
@@ -794,7 +901,9 @@ export class ReportStudioApp extends Component {
                 // no previous controller: open the list from scratch
             }
         }
-        await this.action.doAction("report_studio.action_rs_report_list", { clearBreadcrumbs: true });
+        await this.action.doAction("report_studio.action_rs_report_list", {
+            clearBreadcrumbs: true,
+        });
     }
 
     /*
@@ -851,7 +960,7 @@ export class ReportStudioApp extends Component {
      */
     onOpenVisualEditor() {
         if (!this.state.newName) {
-            this.notification.add(_t("Enter the report name"), { type: "warning" });
+            this.notification.add(_t("Enter the report name"), {type: "warning"});
             return;
         }
         if (this.state.newSource) {
@@ -868,7 +977,7 @@ export class ReportStudioApp extends Component {
      */
     async createNew() {
         if (!this.state.newModel) {
-            this.notification.add(_t("Choose the model"), { type: "warning" });
+            this.notification.add(_t("Choose the model"), {type: "warning"});
             return;
         }
         const newId = await this.orm.call("rs.report", "create_new_report", [], {
@@ -890,10 +999,15 @@ export class ReportStudioApp extends Component {
             ),
             confirmLabel: _t("Create Copy"),
             confirm: async () => {
-                const newId = await this.orm.call("rs.report", "create_from_source", [], {
-                    name: this.state.newName,
-                    source_key: this.state.newSource,
-                });
+                const newId = await this.orm.call(
+                    "rs.report",
+                    "create_from_source",
+                    [],
+                    {
+                        name: this.state.newName,
+                        source_key: this.state.newSource,
+                    }
+                );
                 await this.openEditor(newId);
             },
             cancel: () => {},
@@ -919,7 +1033,11 @@ export class ReportStudioApp extends Component {
      */
     async fetchFields(model) {
         if (!this.state.fieldCache[model]) {
-            this.state.fieldCache[model] = await this.orm.call("rs.report", "get_model_fields", [model]);
+            this.state.fieldCache[model] = await this.orm.call(
+                "rs.report",
+                "get_model_fields",
+                [model]
+            );
         }
         return this.state.fieldCache[model];
     }
@@ -938,7 +1056,10 @@ export class ReportStudioApp extends Component {
                 await this.loadPath(block.source, base);
             }
             if (block.children) {
-                const inner = block.type === "section" && block.source ? this.relationOf(block.source, base) : base;
+                const inner =
+                    block.type === "section" && block.source
+                        ? this.relationOf(block.source, base)
+                        : base;
                 await this.loadTableFields(block.children, inner || base);
             }
         }
@@ -1030,7 +1151,8 @@ export class ReportStudioApp extends Component {
      *             ev    - change event of the input
      */
     onSectionWidth(block, key, ev) {
-        block.width[key] = key === "value" ? Number(ev.target.value) || null : ev.target.value;
+        block.width[key] =
+            key === "value" ? Number(ev.target.value) || null : ev.target.value;
         if (key === "mode" && block.width.mode !== "full" && !block.width.value) {
             block.width.value = block.width.mode === "percent" ? 50 : 80;
         }
@@ -1056,7 +1178,10 @@ export class ReportStudioApp extends Component {
      */
     async loadCustomBlocks() {
         this.state.customBlocks = await this.orm
-            .call("rs.report", "get_blocks_for_model", [this.state.modelName, this.state.reportId || false])
+            .call("rs.report", "get_blocks_for_model", [
+                this.state.modelName,
+                this.state.reportId || false,
+            ])
             .catch(() => []);
     }
 
@@ -1068,13 +1193,18 @@ export class ReportStudioApp extends Component {
     async loadRecords() {
         try {
             this.state.records = await this.orm.searchRead(
-                this.state.modelName, [], ["display_name"], { limit: 50 }
+                this.state.modelName,
+                [],
+                ["display_name"],
+                {limit: 50}
             );
         } catch {
             this.state.records = [];
         }
         if (!this.state.records.find((r) => r.id === this.state.recordId)) {
-            this.state.recordId = this.state.records.length ? this.state.records[0].id : false;
+            this.state.recordId = this.state.records.length
+                ? this.state.records[0].id
+                : false;
         }
     }
 
@@ -1088,8 +1218,16 @@ export class ReportStudioApp extends Component {
         const [report] = await this.orm.read(
             "rs.report",
             [reportId],
-            ["name", "model_name", "current_version_id", "report_mode", "active", "enabled", "report_kind"],
-            { context: { active_test: false } }
+            [
+                "name",
+                "model_name",
+                "current_version_id",
+                "report_mode",
+                "active",
+                "enabled",
+                "report_kind",
+            ],
+            {context: {active_test: false}}
         );
         this.state.reportId = reportId;
         this.state.reportName = report.name;
@@ -1101,12 +1239,21 @@ export class ReportStudioApp extends Component {
         this.state.enabled = report.enabled;
         this.state.fields = await this.fetchFields(report.model_name);
         this.state.layoutFields =
-            report.report_kind === "layout" ? await this.orm.call("rs.report", "get_layout_fields", []) : [];
-        const [extra] = await this.orm.read("rs.report", [reportId], ["draft_definition", "draft_comment"], {
-            context: { active_test: false },
-        });
+            report.report_kind === "layout"
+                ? await this.orm.call("rs.report", "get_layout_fields", [])
+                : [];
+        const [extra] = await this.orm.read(
+            "rs.report",
+            [reportId],
+            ["draft_definition", "draft_comment"],
+            {
+                context: {active_test: false},
+            }
+        );
         const [version] = await this.orm.read(
-            "rs.report.version", [report.current_version_id[0]], ["definition"]
+            "rs.report.version",
+            [report.current_version_id[0]],
+            ["definition"]
         );
         // A draft (work saved without a new version) wins over the active version.
         this.state.hasDraft = Boolean(extra.draft_definition);
@@ -1117,13 +1264,17 @@ export class ReportStudioApp extends Component {
         if (parsed.mode === "qweb") {
             this.state.mode = "qweb";
             this.state.qwebText = parsed.arch || "";
-            this.state.definition = { children: [] };
+            this.state.definition = {children: []};
         } else {
             this.state.definition = {
                 layout: parsed.layout,
                 // Reports without base language (created before): the main Odoo one.
                 base_lang: parsed.base_lang || this.state.mainLang,
-                print_lang: { enabled: false, field: "partner_id", ...(parsed.print_lang || {}) },
+                print_lang: {
+                    enabled: false,
+                    field: "partner_id",
+                    ...(parsed.print_lang || {}),
+                },
                 children: (parsed.children || []).map(withUids),
             };
             await this.loadTableFields(this.state.definition.children);
@@ -1149,7 +1300,7 @@ export class ReportStudioApp extends Component {
      */
     currentDefinitionJson() {
         if (this.state.mode === "qweb") {
-            return JSON.stringify({ mode: "qweb", arch: this.state.qwebText });
+            return JSON.stringify({mode: "qweb", arch: this.state.qwebText});
         }
         return JSON.stringify(cleanDefinition(this.state.definition));
     }
@@ -1182,10 +1333,12 @@ export class ReportStudioApp extends Component {
         }
         this.state.canvasLoading = true;
         try {
-            const html = await this.orm.call(
-                "rs.report", "render_canvas",
-                [[this.state.reportId], this.currentDefinitionJson(), this.state.recordId, this.state.editLang]
-            );
+            const html = await this.orm.call("rs.report", "render_canvas", [
+                [this.state.reportId],
+                this.currentDefinitionJson(),
+                this.state.recordId,
+                this.state.editLang,
+            ]);
             this.state.canvasError = "";
             this.state.canvasHtml = html;
         } catch (error) {
@@ -1225,7 +1378,9 @@ export class ReportStudioApp extends Component {
     highlightSelection() {
         const doc = this.canvasRef.el?.contentDocument;
         if (!doc) return;
-        doc.querySelectorAll(".o_rs_cv_selected").forEach((el) => el.classList.remove("o_rs_cv_selected"));
+        doc.querySelectorAll(".o_rs_cv_selected").forEach((el) =>
+            el.classList.remove("o_rs_cv_selected")
+        );
         const path = this.pathOfUid(this.state.selectedUid);
         const el = path !== null ? doc.querySelector(`[data-rs-path="${path}"]`) : null;
         el?.classList.add("o_rs_cv_selected");
@@ -1246,13 +1401,20 @@ export class ReportStudioApp extends Component {
         else if (block.type === "text") detail = (block.content || "").split("\n")[0];
         else if (block.type === "section") detail = block.title?.text;
         else if (block.type === "table") detail = block.source;
-        else if (block.type === "if" && block.path) detail = `${block.path} ${block.op} ${block.value ?? ""}`;
+        else if (block.type === "if" && block.path)
+            detail = `${block.path} ${block.op} ${block.value ?? ""}`;
         else if (block.type === "columns") detail = String(block.children.length);
-        else if (block.type === "grid") detail = `${block.rows.length} × ${block.columns.length}`;
-        else if (block.type === "template") detail = this.templateName(block.template_id);
+        else if (block.type === "grid")
+            detail = `${block.rows.length} × ${block.columns.length}`;
+        else if (block.type === "template")
+            detail = this.templateName(block.template_id);
         else if (block.type === "zone") detail = this.labels.zones[block.zone];
         else if (block.type === "shape") detail = this.labels.shapes[block.shape];
-        else if (block.type === "cell") detail = _t("row %(row)s, column %(col)s", { row: block.row + 1, col: block.col + 1 });
+        else if (block.type === "cell")
+            detail = _t("row %(row)s, column %(col)s", {
+                row: block.row + 1,
+                col: block.col + 1,
+            });
         detail = (detail || "").trim();
         if (detail.length > 40) detail = detail.slice(0, 40) + "…";
         return detail ? `${name} · ${detail}` : name;
@@ -1276,13 +1438,33 @@ export class ReportStudioApp extends Component {
         };
         const bar = make("div", "o_rs_cv_toolbar");
         bar.style.display = "none";
-        const grip = make("span", "o_rs_cv_grip", _t("Drag to move the block"), "fa-arrows");
+        const grip = make(
+            "span",
+            "o_rs_cv_grip",
+            _t("Drag to move the block"),
+            "fa-arrows"
+        );
         grip.draggable = true;
         const caption = make("span", "o_rs_cv_caption");
         const up = make("button", "o_rs_cv_up", _t("Move the block up"), "fa-arrow-up");
-        const down = make("button", "o_rs_cv_down", _t("Move the block down"), "fa-arrow-down");
-        const parent = make("button", "o_rs_cv_parent", _t("Select the container"), "fa-level-up");
-        const remove = make("button", "o_rs_cv_delete", _t("Delete the block"), "fa-trash");
+        const down = make(
+            "button",
+            "o_rs_cv_down",
+            _t("Move the block down"),
+            "fa-arrow-down"
+        );
+        const parent = make(
+            "button",
+            "o_rs_cv_parent",
+            _t("Select the container"),
+            "fa-level-up"
+        );
+        const remove = make(
+            "button",
+            "o_rs_cv_delete",
+            _t("Delete the block"),
+            "fa-trash"
+        );
         for (const button of [up, down, parent, remove]) button.type = "button";
         bar.append(grip, caption, up, down, parent, remove);
         parent.addEventListener("click", () => this.selectParent());
@@ -1290,7 +1472,7 @@ export class ReportStudioApp extends Component {
         down.addEventListener("click", () => this.moveSelected(1));
         remove.addEventListener("click", () => this.onDelete());
         grip.addEventListener("dragstart", (ev) => {
-            this.dragPayload = { kind: "move", uid: this.state.selectedUid };
+            this.dragPayload = {kind: "move", uid: this.state.selectedUid};
             ev.dataTransfer.setData("text/plain", "report_studio");
             ev.dataTransfer.effectAllowed = "move";
         });
@@ -1299,15 +1481,22 @@ export class ReportStudioApp extends Component {
         const drop = make("div", "o_rs_cv_drop");
         drop.style.display = "none";
         doc.body.append(bar, hover, drop);
-        this.canvasTools = { bar, caption, up, down, parent, remove, grip, hover, drop };
+        this.canvasTools = {bar, caption, up, down, parent, remove, grip, hover, drop};
 
         doc.addEventListener("mouseover", (ev) => {
             const el = ev.target.closest?.("[data-rs-path]");
-            if (!el || el.classList.contains("o_rs_cv_selected") || ev.target.closest(".o_rs_cv_toolbar")) {
+            if (
+                !el ||
+                el.classList.contains("o_rs_cv_selected") ||
+                ev.target.closest(".o_rs_cv_toolbar")
+            ) {
                 hover.style.display = "none";
                 return;
             }
-            const found = findNode(this.state.definition.children, this.uidAtPath(el.dataset.rsPath));
+            const found = findNode(
+                this.state.definition.children,
+                this.uidAtPath(el.dataset.rsPath)
+            );
             if (!found) return;
             hover.textContent = this.blockCaption(found.node);
             this.placeAbove(doc, hover, el);
@@ -1345,15 +1534,19 @@ export class ReportStudioApp extends Component {
     placeToolbar(doc, el) {
         const tools = this.canvasTools;
         if (!tools || tools.bar.ownerDocument !== doc) return;
-        const found = el && findNode(this.state.definition.children, this.state.selectedUid);
+        const found =
+            el && findNode(this.state.definition.children, this.state.selectedUid);
         if (!found) {
             tools.bar.style.display = "none";
             return;
         }
         const isColumn = FIXED_TYPES.includes(found.node.type);
         tools.caption.textContent = this.blockCaption(found.node);
-        tools.grip.style.display = tools.up.style.display = tools.down.style.display =
-            tools.remove.style.display = isColumn ? "none" : "";
+        tools.grip.style.display =
+            tools.up.style.display =
+            tools.down.style.display =
+            tools.remove.style.display =
+                isColumn ? "none" : "";
         tools.parent.disabled = !this.selectedParentUid;
         tools.up.disabled = found.index === 0;
         tools.down.disabled = found.index === found.list.length - 1;
@@ -1371,7 +1564,7 @@ export class ReportStudioApp extends Component {
     dropTarget(ev) {
         const root = this.state.definition.children;
         const el = ev.target.closest?.("[data-rs-path]");
-        if (!el) return { list: root, index: root.length, el: null, mode: "end" };
+        if (!el) return {list: root, index: root.length, el: null, mode: "end"};
         const found = findNode(root, this.uidAtPath(el.dataset.rsPath));
         if (!found) return null;
         const node = found.node;
@@ -1379,12 +1572,26 @@ export class ReportStudioApp extends Component {
         if (node.type === "doc_content") return null;
         const rect = el.getBoundingClientRect();
         const ratio = rect.height ? (ev.clientY - rect.top) / rect.height : 0.5;
-        const container = Array.isArray(node.children) && !["columns", "grid"].includes(node.type);
-        if (FIXED_TYPES.includes(node.type) || (container && ratio > 0.25 && ratio < 0.75)) {
-            return { list: node.children, index: node.children.length, el, mode: "inside" };
+        const container =
+            Array.isArray(node.children) && !["columns", "grid"].includes(node.type);
+        if (
+            FIXED_TYPES.includes(node.type) ||
+            (container && ratio > 0.25 && ratio < 0.75)
+        ) {
+            return {
+                list: node.children,
+                index: node.children.length,
+                el,
+                mode: "inside",
+            };
         }
         const after = ratio >= 0.5;
-        return { list: found.list, index: found.index + (after ? 1 : 0), el, mode: after ? "after" : "before" };
+        return {
+            list: found.list,
+            index: found.index + (after ? 1 : 0),
+            el,
+            mode: after ? "after" : "before",
+        };
     }
 
     /*
@@ -1397,12 +1604,26 @@ export class ReportStudioApp extends Component {
         const payload = this.dragPayload;
         if (!payload) return;
         const target = this.dropTarget(ev);
-        const moving = payload.kind === "move" && findNode(this.state.definition.children, payload.uid);
+        const moving =
+            payload.kind === "move" &&
+            findNode(this.state.definition.children, payload.uid);
         // A block cannot go inside itself; columns live only in Columns blocks;
         // a template stays on the page.
-        const pageOnly = moving && moving.node.type === "template" && target?.list !== this.state.definition.children;
-        const layoutRoot = this.state.reportKind === "layout" && target?.list === this.state.definition.children;
-        if (!target || pageOnly || layoutRoot || (moving && (FIXED_TYPES.includes(moving.node.type) || ownsList(moving.node, target.list)))) {
+        const pageOnly =
+            moving &&
+            moving.node.type === "template" &&
+            target?.list !== this.state.definition.children;
+        const layoutRoot =
+            this.state.reportKind === "layout" &&
+            target?.list === this.state.definition.children;
+        if (
+            !target ||
+            pageOnly ||
+            layoutRoot ||
+            (moving &&
+                (FIXED_TYPES.includes(moving.node.type) ||
+                    ownsList(moving.node, target.list)))
+        ) {
             this.dropInfo = null;
             this.canvasTools.drop.style.display = "none";
             return;
@@ -1412,7 +1633,9 @@ export class ReportStudioApp extends Component {
         this.dropInfo = target;
         const drop = this.canvasTools.drop;
         const win = doc.defaultView;
-        const rect = target.el ? target.el.getBoundingClientRect() : doc.querySelector(".page")?.getBoundingClientRect();
+        const rect = target.el
+            ? target.el.getBoundingClientRect()
+            : doc.querySelector(".page")?.getBoundingClientRect();
         if (!rect) return;
         drop.style.display = "block";
         drop.className = `o_rs_cv_drop ${target.mode === "inside" ? "o_rs_box" : "o_rs_line"}`;
@@ -1448,7 +1671,8 @@ export class ReportStudioApp extends Component {
         } else if (payload.kind === "new") {
             block = defaultBlock(payload.type);
             if (payload.type === "text") block.content = this.labels.blocks.text;
-            if (payload.type === "page_number") block.label = this.labels.blocks.page_word;
+            if (payload.type === "page_number")
+                block.label = this.labels.blocks.page_word;
         } else {
             const found = findNode(this.state.definition.children, payload.uid);
             if (!found || ownsList(found.node, target.list)) return;
@@ -1478,8 +1702,8 @@ export class ReportStudioApp extends Component {
     onToolDragStart(ev, item) {
         this.dragPayload =
             item.type === "custom"
-                ? { kind: "custom", id: item.customId }
-                : { kind: "new", type: item.type };
+                ? {kind: "custom", id: item.customId}
+                : {kind: "new", type: item.type};
         ev.dataTransfer.setData("text/plain", "report_studio");
         ev.dataTransfer.effectAllowed = "copy";
     }
@@ -1553,7 +1777,9 @@ export class ReportStudioApp extends Component {
     relationOf(path, base = this.state.modelName) {
         let model = base;
         for (const part of (path || "").split(".").filter(Boolean)) {
-            const field = (this.state.fieldCache[model] || []).find((f) => f.name === part);
+            const field = (this.state.fieldCache[model] || []).find(
+                (f) => f.name === part
+            );
             if (!field?.relation) return "";
             model = field.relation;
         }
@@ -1570,7 +1796,9 @@ export class ReportStudioApp extends Component {
     async loadPath(path, base = this.state.modelName) {
         let model = base;
         for (const part of (path || "").split(".").filter(Boolean)) {
-            const field = (await this.fetchFields(model).catch(() => [])).find((f) => f.name === part);
+            const field = (await this.fetchFields(model).catch(() => [])).find(
+                (f) => f.name === part
+            );
             if (!field?.relation) return;
             model = field.relation;
             await this.fetchFields(model).catch(() => {});
@@ -1620,11 +1848,16 @@ export class ReportStudioApp extends Component {
             target = found.list;
             index = found.index + 1;
         }
-        if (this.state.reportKind === "layout" && target === this.state.definition.children) {
+        if (
+            this.state.reportKind === "layout" &&
+            target === this.state.definition.children
+        ) {
             // Document layout: into the zone after the document content when it
             // is selected, otherwise into the header.
             const zone = sel?.type === "doc_content" ? "after" : "header";
-            target = this.state.definition.children.find((c) => c.type === "zone" && c.zone === zone).children;
+            target = this.state.definition.children.find(
+                (c) => c.type === "zone" && c.zone === zone
+            ).children;
             index = null;
         }
         if (index === null) target.push(block);
@@ -1659,8 +1892,12 @@ export class ReportStudioApp extends Component {
     fieldInfo(block) {
         const parts = (block.path || "").split(".");
         const name = parts.pop();
-        const model = parts.length ? this.relationOf(parts.join("."), this.contextModel(block._uid)) : this.contextModel(block._uid);
-        return (this.state.fieldCache[model] || []).find((f) => f.name === name) || null;
+        const model = parts.length
+            ? this.relationOf(parts.join("."), this.contextModel(block._uid))
+            : this.contextModel(block._uid);
+        return (
+            (this.state.fieldCache[model] || []).find((f) => f.name === name) || null
+        );
     }
 
     /*
@@ -1686,7 +1923,9 @@ export class ReportStudioApp extends Component {
         ev.target.value = "";
         if (!file) return;
         if (file.size > 300000) {
-            this.notification.add(_t("The SVG image is too large (300 KB at most)"), { type: "danger" });
+            this.notification.add(_t("The SVG image is too large (300 KB at most)"), {
+                type: "danger",
+            });
             return;
         }
         block.svg = await file.text();
@@ -1700,7 +1939,7 @@ export class ReportStudioApp extends Component {
      * Return: Promise
      */
     async onAddBlock(ev) {
-        const { type, customId } = ev.currentTarget.dataset;
+        const {type, customId} = ev.currentTarget.dataset;
         if (type === "custom") {
             const block = await this.customBlockCopy(parseInt(customId));
             if (block) this.insertAtSelection(block);
@@ -1725,7 +1964,11 @@ export class ReportStudioApp extends Component {
     async loadTemplates() {
         this.state.templates =
             this.state.reportKind === "report"
-                ? await this.orm.call("rs.report", "get_templates_for_model", [this.state.modelName]).catch(() => [])
+                ? await this.orm
+                      .call("rs.report", "get_templates_for_model", [
+                          this.state.modelName,
+                      ])
+                      .catch(() => [])
                 : [];
     }
 
@@ -1735,7 +1978,10 @@ export class ReportStudioApp extends Component {
      * Return: String, "#id" when unknown
      */
     templateName(templateId) {
-        return this.state.templates?.find((t) => t.id === templateId)?.name || `#${templateId}`;
+        return (
+            this.state.templates?.find((t) => t.id === templateId)?.name ||
+            `#${templateId}`
+        );
     }
 
     /*
@@ -1764,15 +2010,19 @@ export class ReportStudioApp extends Component {
                 choice = await new Promise((resolve) => {
                     this.dialog.add(
                         LinkDialog,
-                        { blockName: template.name, links: template.links, onChoose: resolve },
-                        { onClose: () => resolve(null) }
+                        {
+                            blockName: template.name,
+                            links: template.links,
+                            onChoose: resolve,
+                        },
+                        {onClose: () => resolve(null)}
                     );
                 });
             }
             if (!choice) return;
             link = choice.name;
         }
-        const block = withUids({ type: "template", template_id: template.id, link });
+        const block = withUids({type: "template", template_id: template.id, link});
         const root = this.state.definition.children;
         const path = this.pathOfUid(this.state.selectedUid);
         const index = path === null ? root.length : Number(path.split(".")[0]) + 1;
@@ -1794,13 +2044,18 @@ export class ReportStudioApp extends Component {
                         cleanDefinition(this.state.definition).children,
                     ]);
                 } catch (error) {
-                    this.notification.add(errorMessage(error, _t("Save failed")), { type: "danger" });
+                    this.notification.add(errorMessage(error, _t("Save failed")), {
+                        type: "danger",
+                    });
                     return false;
                 }
                 await this.loadTemplates();
-                this.notification.add(_t("Template saved: insert it with the Template button"), {
-                    type: "success",
-                });
+                this.notification.add(
+                    _t("Template saved: insert it with the Template button"),
+                    {
+                        type: "success",
+                    }
+                );
                 return true;
             },
         });
@@ -1822,7 +2077,9 @@ export class ReportStudioApp extends Component {
         if (!this.state.dirty) return open();
         this.dialog.add(ConfirmationDialog, {
             title: _t("Unsaved changes"),
-            body: _t("The changes of the report not saved yet will be lost. Open the template anyway?"),
+            body: _t(
+                "The changes of the report not saved yet will be lost. Open the template anyway?"
+            ),
             confirmLabel: _t("Open the template"),
             confirm: open,
             cancel: () => {},
@@ -1845,8 +2102,12 @@ export class ReportStudioApp extends Component {
                 link = await new Promise((resolve) => {
                     this.dialog.add(
                         LinkDialog,
-                        { blockName: custom.name, links: custom.links, onChoose: resolve },
-                        { onClose: () => resolve(null) }
+                        {
+                            blockName: custom.name,
+                            links: custom.links,
+                            onChoose: resolve,
+                        },
+                        {onClose: () => resolve(null)}
                     );
                 });
             }
@@ -1858,7 +2119,9 @@ export class ReportStudioApp extends Component {
         const definition = custom.definition;
         const asSource = prefix && definition.type === "section" && !definition.source;
         const block = withUids(
-            asSource ? { ...definition, source: prefix.slice(0, -1) } : withPathPrefix(definition, prefix)
+            asSource
+                ? {...definition, source: prefix.slice(0, -1)}
+                : withPathPrefix(definition, prefix)
         );
         const sources = [];
         walkRootPaths(block, (b, key) => key === "source" && sources.push(b.source));
@@ -1877,26 +2140,36 @@ export class ReportStudioApp extends Component {
         const paths = [];
         walkRootPaths(block, (b, key) => paths.push(b[key]));
         const models = [
-            { model: this.state.modelName, prefix: "", label: _t("Fields of the document (%s)", this.state.modelName) },
+            {
+                model: this.state.modelName,
+                prefix: "",
+                label: _t("Fields of the document (%s)", this.state.modelName),
+            },
         ];
         const first = paths.length ? paths[0].split(".")[0] : "";
-        const link = first && paths.every((p) => p === first || p.startsWith(first + "."))
-            ? this.state.fields.find((f) => f.name === first && f.type === "many2one")
-            : null;
+        const link =
+            first && paths.every((p) => p === first || p.startsWith(first + "."))
+                ? this.state.fields.find(
+                      (f) => f.name === first && f.type === "many2one"
+                  )
+                : null;
         if (link) {
             models.push({
                 model: link.relation,
                 prefix: `${first}.`,
-                label: _t("Fields of %(field)s (%(model)s): reusable in every document linked to it", {
-                    field: link.string,
-                    model: link.relation,
-                }),
+                label: _t(
+                    "Fields of %(field)s (%(model)s): reusable in every document linked to it",
+                    {
+                        field: link.string,
+                        model: link.relation,
+                    }
+                ),
             });
         }
         this.dialog.add(SaveBlockDialog, {
             caption: this.blockCaption(sel),
             models,
-            onSave: async ({ name, option }) => {
+            onSave: async ({name, option}) => {
                 try {
                     await this.orm.call("rs.report", "create_block_from_editor", [
                         name,
@@ -1904,13 +2177,18 @@ export class ReportStudioApp extends Component {
                         withPathPrefix(block, option.prefix, true),
                     ]);
                 } catch (error) {
-                    this.notification.add(errorMessage(error, _t("Save failed")), { type: "danger" });
+                    this.notification.add(errorMessage(error, _t("Save failed")), {
+                        type: "danger",
+                    });
                     return false;
                 }
                 await this.loadCustomBlocks();
-                this.notification.add(_t("Block saved: you find it in the Blocks column"), {
-                    type: "success",
-                });
+                this.notification.add(
+                    _t("Block saved: you find it in the Blocks column"),
+                    {
+                        type: "success",
+                    }
+                );
                 return true;
             },
         });
@@ -1937,7 +2215,7 @@ export class ReportStudioApp extends Component {
         this.dialog.add(TableStyleDialog, {
             block,
             labels: this.labels,
-            onApply: ({ style, columns }) => {
+            onApply: ({style, columns}) => {
                 block.style = style;
                 for (const values of columns) {
                     const column = block.columns.find((c) => c._uid === values._uid);
@@ -1958,7 +2236,7 @@ export class ReportStudioApp extends Component {
     onAddColumn() {
         const sel = this.selected;
         if (!sel || sel.type !== "table") return;
-        addColumn(sel.columns, { _uid: nextUid(), path: "", label: "", align: "" });
+        addColumn(sel.columns, {_uid: nextUid(), path: "", label: "", align: ""});
         this.markDirty();
     }
 
@@ -2050,7 +2328,9 @@ export class ReportStudioApp extends Component {
         while (sel.children.length < count) sel.children.push(newColumn());
         if (sel.children.length > count) {
             const removed = sel.children.splice(count);
-            sel.children[count - 1].children.push(...removed.flatMap((c) => c.children));
+            sel.children[count - 1].children.push(
+                ...removed.flatMap((c) => c.children)
+            );
         }
         this.markDirty();
     }
@@ -2115,8 +2395,8 @@ export class ReportStudioApp extends Component {
                 (l.code === this.baseLang
                     ? " " + _t("(main)")
                     : translated.has(l.code)
-                    ? " ✓"
-                    : ""),
+                      ? " ✓"
+                      : ""),
         }));
     }
 
@@ -2163,7 +2443,10 @@ export class ReportStudioApp extends Component {
             obj[key] = ev.target.value;
         } else {
             const trKey = TRANSLATION_KEY[key];
-            obj[trKey] = { ...(obj[trKey] || {}), [this.state.editLang]: ev.target.value };
+            obj[trKey] = {
+                ...(obj[trKey] || {}),
+                [this.state.editLang]: ev.target.value,
+            };
         }
         this.markDirty();
     }
@@ -2173,7 +2456,9 @@ export class ReportStudioApp extends Component {
      * Return: Array of fields
      */
     get partnerFields() {
-        return this.state.fields.filter((f) => f.type === "many2one" && f.relation === "res.partner");
+        return this.state.fields.filter(
+            (f) => f.type === "many2one" && f.relation === "res.partner"
+        );
     }
 
     /*
@@ -2270,7 +2555,10 @@ export class ReportStudioApp extends Component {
     get translatingNotice() {
         return _t(
             "Translation in %(lang)s: texts, labels and headers are written in this language. When left empty, the text in %(base)s is printed (in grey).",
-            { lang: this.langName(this.state.editLang), base: this.langName(this.baseLang) }
+            {
+                lang: this.langName(this.state.editLang),
+                base: this.langName(this.baseLang),
+            }
         );
     }
 
@@ -2303,7 +2591,9 @@ export class ReportStudioApp extends Component {
      * Return: String
      */
     get archivedToggleTitle() {
-        return _t("Archived report: restore it from the list (Actions > Unarchive) to activate it");
+        return _t(
+            "Archived report: restore it from the list (Actions > Unarchive) to activate it"
+        );
     }
 
     /*
@@ -2330,7 +2620,9 @@ export class ReportStudioApp extends Component {
      * Return: String
      */
     sectionSourceHint(block) {
-        const model = this.relationOf(block.source, this.contextModel(block._uid)) || block.source;
+        const model =
+            this.relationOf(block.source, this.contextModel(block._uid)) ||
+            block.source;
         return _t("The blocks inside use the fields of %s.", model);
     }
 
@@ -2435,13 +2727,19 @@ export class ReportStudioApp extends Component {
         const parent = this.vposContainer(uid);
         if (!parent) return "";
         if (parent.type === "section") {
-            return parent.height ? "" : _t("It takes effect when the section has a height.");
+            return parent.height
+                ? ""
+                : _t("It takes effect when the section has a height.");
         }
         const grid = this.gridOf(parent);
-        const rows = grid ? grid.rows.slice(parent.row, parent.row + (parent.rowspan || 1)) : [];
+        const rows = grid
+            ? grid.rows.slice(parent.row, parent.row + (parent.rowspan || 1))
+            : [];
         return rows.length && rows.every((row) => Number(row.height) > 0)
             ? ""
-            : _t("It takes effect when the rows of the cell have a height (grid properties).");
+            : _t(
+                  "It takes effect when the rows of the cell have a height (grid properties)."
+              );
     }
 
     // ----- grid -----
@@ -2466,11 +2764,14 @@ export class ReportStudioApp extends Component {
      *             ev   - change event of the input
      */
     onGridSize(grid, key, ev) {
-        const value = Math.min(Math.max(parseInt(ev.target.value) || 1, 1), key === "rows" ? 50 : 12);
+        const value = Math.min(
+            Math.max(parseInt(ev.target.value) || 1, 1),
+            key === "rows" ? 50 : 12
+        );
         ev.target.value = value;
         const rows = key === "rows" ? value : grid.rows.length;
         const cols = key === "cols" ? value : grid.columns.length;
-        setGridSize(grid, rows, cols, newCell, () => ({ _uid: nextUid() }));
+        setGridSize(grid, rows, cols, newCell, () => ({_uid: nextUid()}));
         this.markDirty();
     }
 
@@ -2506,7 +2807,7 @@ export class ReportStudioApp extends Component {
                 error === "outside"
                     ? _t("The cell would go outside the grid.")
                     : _t("The cell would cut a merged cell: split that one first."),
-                { type: "warning" }
+                {type: "warning"}
             );
             return;
         }
@@ -2519,7 +2820,9 @@ export class ReportStudioApp extends Component {
      *             ev   - change event of the input
      */
     onCellOwnBorders(cell, ev) {
-        cell.borders = ev.target.checked ? { top: false, right: false, bottom: false, left: false } : null;
+        cell.borders = ev.target.checked
+            ? {top: false, right: false, bottom: false, left: false}
+            : null;
         this.markDirty();
     }
 
@@ -2559,10 +2862,9 @@ export class ReportStudioApp extends Component {
      * Return: Array of [key, label]
      */
     get gridPresets() {
-        return ["all", "none", "outer", "horizontal", "vertical", "header"].map((key) => [
-            key,
-            this.labels.border_presets[key],
-        ]);
+        return ["all", "none", "outer", "horizontal", "vertical", "header"].map(
+            (key) => [key, this.labels.border_presets[key]]
+        );
     }
 
     // ----- section: label, borders, CSS classes -----
@@ -2708,7 +3010,10 @@ export class ReportStudioApp extends Component {
         if (!found) return;
         const target = found.index + direction;
         if (target < 0 || target >= found.list.length) return;
-        [found.list[found.index], found.list[target]] = [found.list[target], found.list[found.index]];
+        [found.list[found.index], found.list[target]] = [
+            found.list[target],
+            found.list[found.index],
+        ];
         this.markDirty();
     }
 
@@ -2743,14 +3048,19 @@ export class ReportStudioApp extends Component {
     async onToggleActive(ev) {
         const enabled = ev.target.checked;
         try {
-            await this.orm.write("rs.report", [this.state.reportId], { enabled });
+            await this.orm.write("rs.report", [this.state.reportId], {enabled});
             this.state.enabled = enabled;
-            this.notification.add(enabled ? _t("Report activated") : _t("Report deactivated"), {
-                type: "info",
-            });
+            this.notification.add(
+                enabled ? _t("Report activated") : _t("Report deactivated"),
+                {
+                    type: "info",
+                }
+            );
         } catch (error) {
             ev.target.checked = this.state.enabled;
-            this.notification.add(errorMessage(error, _t("Change failed")), { type: "danger" });
+            this.notification.add(errorMessage(error, _t("Change failed")), {
+                type: "danger",
+            });
         }
     }
 
@@ -2760,29 +3070,44 @@ export class ReportStudioApp extends Component {
     saveVersion() {
         this.dialog.add(SaveDialog, {
             comment: this.state.draftComment,
-            onSave: async ({ newVersion, comment }) => {
+            onSave: async ({newVersion, comment}) => {
                 try {
                     if (newVersion) {
-                        await this.orm.call("rs.report", "action_save_version", [[this.state.reportId]], {
-                            definition: this.currentDefinitionJson(),
-                            comment: comment || false,
-                        });
+                        await this.orm.call(
+                            "rs.report",
+                            "action_save_version",
+                            [[this.state.reportId]],
+                            {
+                                definition: this.currentDefinitionJson(),
+                                comment: comment || false,
+                            }
+                        );
                     } else {
-                        await this.orm.call("rs.report", "save_draft", [[this.state.reportId]], {
-                            definition: this.currentDefinitionJson(),
-                            comment: comment || false,
-                        });
+                        await this.orm.call(
+                            "rs.report",
+                            "save_draft",
+                            [[this.state.reportId]],
+                            {
+                                definition: this.currentDefinitionJson(),
+                                comment: comment || false,
+                            }
+                        );
                     }
                 } catch (error) {
-                    this.notification.add(errorMessage(error, _t("Save failed")), { type: "danger" });
+                    this.notification.add(errorMessage(error, _t("Save failed")), {
+                        type: "danger",
+                    });
                     return false;
                 }
                 this.state.dirty = false;
                 this.state.hasDraft = !newVersion;
                 this.state.draftComment = newVersion ? "" : comment;
-                this.notification.add(newVersion ? _t("Version saved") : _t("Draft saved"), {
-                    type: "success",
-                });
+                this.notification.add(
+                    newVersion ? _t("Version saved") : _t("Draft saved"),
+                    {
+                        type: "success",
+                    }
+                );
                 return true;
             },
         });

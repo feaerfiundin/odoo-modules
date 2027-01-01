@@ -5,6 +5,7 @@
 Tests usually run as superuser and do not see access right issues: here every
 operation goes through with_user() with the real roles.
 """
+
 import json
 from unittest.mock import patch
 
@@ -23,17 +24,25 @@ class TestRoles(TransactionCase):
         """
         super().setUpClass()
         cls.viewer = new_test_user(
-            cls.env, login="rs_viewer", groups="base.group_user,%s,report_studio.group_rs_viewer" % SALES
+            cls.env,
+            login="rs_viewer",
+            groups="base.group_user,%s,report_studio.group_rs_viewer" % SALES,
         )
         cls.editor = new_test_user(
-            cls.env, login="rs_editor", groups="base.group_user,%s,report_studio.group_rs_editor" % SALES
+            cls.env,
+            login="rs_editor",
+            groups="base.group_user,%s,report_studio.group_rs_editor" % SALES,
         )
         cls.manager = new_test_user(
-            cls.env, login="rs_manager", groups="base.group_user,%s,report_studio.group_rs_manager" % SALES
+            cls.env,
+            login="rs_manager",
+            groups="base.group_user,%s,report_studio.group_rs_manager" % SALES,
         )
         partner = cls.env["res.partner"].create({"name": "Roles customer"})
         # Salesman "own documents only": the order must belong to the editor.
-        cls.order = cls.env["sale.order"].create({"partner_id": partner.id, "user_id": cls.editor.id})
+        cls.order = cls.env["sale.order"].create(
+            {"partner_id": partner.id, "user_id": cls.editor.id}
+        )
 
     def _rs(self, user):
         """
@@ -56,19 +65,31 @@ class TestRoles(TransactionCase):
 
         report = Report.browse(Report.create_new_report("Report editor", "sale.order"))
         self.assertEqual(report.model_name, "sale.order")
-        rows = Report.search_read([("id", "=", report.id)], ["name", "model_name", "report_mode"])
+        rows = Report.search_read(
+            [("id", "=", report.id)], ["name", "model_name", "report_mode"]
+        )
         self.assertEqual(rows[0]["model_name"], "sale.order")
 
-        definition = json.dumps({"children": [
-            {"type": "text", "content": "Hello"},
-            {"type": "field", "path": "partner_id.name"},
-            {"type": "table", "source": "order_line", "columns": [{"path": "name", "label": ""}]},
-        ]})
+        definition = json.dumps(
+            {
+                "children": [
+                    {"type": "text", "content": "Hello"},
+                    {"type": "field", "path": "partner_id.name"},
+                    {
+                        "type": "table",
+                        "source": "order_line",
+                        "columns": [{"path": "name", "label": ""}],
+                    },
+                ]
+            }
+        )
         report.action_save_version(definition, comment="editor")
         self.assertEqual(report.version_count, 2)
         html = report._render_preview_pdf(definition, self.order.id)
         self.assertIn(b"Hello", html)
-        report.restore_version_by_id(report.version_ids.filtered(lambda v: v.version_no == 1).id)
+        report.restore_version_by_id(
+            report.version_ids.filtered(lambda v: v.version_no == 1).id
+        )
         self.assertEqual(report.version_count, 3)
         copy_id = report.copy_version_by_id(report.current_version_id.id, "Editor copy")
         self.assertEqual(Report.browse(copy_id).version_count, 1)
@@ -112,9 +133,12 @@ class TestRoles(TransactionCase):
         """
         Summary: Check: viewer is read only
         """
-        report = self.env["rs.report"].create({
-            "name": "Read only", "model_id": self.env["ir.model"]._get("sale.order").id,
-        })
+        report = self.env["rs.report"].create(
+            {
+                "name": "Read only",
+                "model_id": self.env["ir.model"]._get("sale.order").id,
+            }
+        )
         as_viewer = report.with_user(self.viewer)
         self.assertEqual(as_viewer.model_name, "sale.order")
         with self.assertRaises(AccessError):
@@ -139,8 +163,11 @@ class TestRoles(TransactionCase):
             self._rs(self.manager).create_from_source("No", "action:%s" % action.id)
 
         admin = new_test_user(
-            self.env, login="rs_sysadmin",
-            groups="base.group_user,base.group_system,%s,report_studio.group_rs_manager" % SALES)
+            self.env,
+            login="rs_sysadmin",
+            groups="base.group_user,base.group_system,%s,report_studio.group_rs_manager"
+            % SALES,
+        )
         admin_catalog = self._rs(admin).get_source_catalog()
         self.assertIn("action:%s" % action.id, [i["key"] for i in admin_catalog])
         report_id = self._rs(admin).create_from_source("Order", "action:%s" % action.id)
@@ -151,15 +178,23 @@ class TestRoles(TransactionCase):
         Summary: Check: activate qweb version only for system
         """
         admin = new_test_user(
-            self.env, login="rs_sysadmin2",
-            groups="base.group_user,base.group_system,%s,report_studio.group_rs_manager" % SALES)
+            self.env,
+            login="rs_sysadmin2",
+            groups="base.group_user,base.group_system,%s,report_studio.group_rs_manager"
+            % SALES,
+        )
         action = self.env.ref("sale.action_report_saleorder")
         report = self._rs(admin).browse(
-            self._rs(admin).create_from_source("Order", "action:%s" % action.id))
+            self._rs(admin).create_from_source("Order", "action:%s" % action.id)
+        )
         qweb_version = report.current_version_id
-        report.action_save_version(json.dumps({"mode": "qweb", "arch": "<div>v2</div>"}))
+        report.action_save_version(
+            json.dumps({"mode": "qweb", "arch": "<div>v2</div>"})
+        )
         with self.assertRaises(UserError):
-            self._rs(self.editor).browse(report.id).activate_version_by_id(qweb_version.id)
+            self._rs(self.editor).browse(report.id).activate_version_by_id(
+                qweb_version.id
+            )
         report.activate_version_by_id(qweb_version.id)
         self.assertEqual(report.current_version_id, qweb_version)
 
@@ -184,14 +219,17 @@ class TestRoles(TransactionCase):
         user = new_test_user(self.env, login="rs_target", groups="base.group_user")
         # "Access rights" without Report Studio role: cannot assign RS roles.
         access_admin = new_test_user(
-            self.env, login="rs_access_admin", groups="base.group_user,base.group_erp_manager"
+            self.env,
+            login="rs_access_admin",
+            groups="base.group_user,base.group_erp_manager",
         )
         with self.assertRaises(AccessError):
             user.with_user(access_admin).report_studio_role = "editor"
         self.assertEqual(user.report_studio_role, "none")
         # With the Report Studio Administrator role too, it can.
         rs_admin = new_test_user(
-            self.env, login="rs_access_admin_rs",
+            self.env,
+            login="rs_access_admin_rs",
             groups="base.group_user,base.group_erp_manager,report_studio.group_rs_manager",
         )
         user.with_user(rs_admin).report_studio_role = "viewer"

@@ -33,7 +33,9 @@ class RsReport(models.Model):
             raise UserError(self.env._("Model %s not found.", model_name))
         self.env[model_name].check_access("read")
         if not isinstance(block, dict) or block.get("type") in (None, "column"):
-            raise UserError(self.env._("This block cannot be saved as a reusable block."))
+            raise UserError(
+                self.env._("This block cannot be saved as a reusable block.")
+            )
         try:
             compile_templates(
                 {"children": [block]},
@@ -115,7 +117,11 @@ class RsReport(models.Model):
         )
         result = []
         blocks = self.search(
-            [("report_kind", "=", "block"), ("enabled", "=", True), ("id", "!=", exclude_id)]
+            [
+                ("report_kind", "=", "block"),
+                ("enabled", "=", True),
+                ("id", "!=", exclude_id),
+            ]
         )
         for block in blocks:
             if block.report_mode != "blocks" or not block._current_version_children():
