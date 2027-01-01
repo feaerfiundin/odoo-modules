@@ -1,5 +1,5 @@
-import { registry } from "@web/core/registry";
-import { session } from "@web/session";
+import {registry} from "@web/core/registry";
+import {session} from "@web/session";
 
 /*
  * Summary: Web client service: starts the idle timer with the parameters that

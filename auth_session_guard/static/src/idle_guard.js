@@ -18,28 +18,38 @@
     var PING_EVERY = 60000;
     var WRITE_EVERY = 5000;
     var DEFAULT_TEXTS = {
-        "continue": "Continue",
-        "warning": "No activity: the session will close in %s seconds."
+        continue: "Continue",
+        warning: "No activity: the session will close in %s seconds.",
     };
 
     /*
      * Summary: Current time
      * Return: Milliseconds since the epoch
      */
-    function now() { return new Date().getTime(); }
+    function now() {
+        return new Date().getTime();
+    }
     /*
      * Summary: Last activity shared by all the tabs
      * Return: Milliseconds, 0 if missing or unreadable
      */
     function readLast() {
-        try { return parseInt(window.localStorage.getItem(KEY_LAST), 10) || 0; } catch (e) { return 0; }
+        try {
+            return parseInt(window.localStorage.getItem(KEY_LAST), 10) || 0;
+        } catch (e) {
+            return 0;
+        }
     }
     /*
      * Summary: Share the last activity with the other tabs
      * Parameters: t - time in milliseconds
      */
     function writeLast(t) {
-        try { window.localStorage.setItem(KEY_LAST, String(t)); } catch (e) { /* private mode */ }
+        try {
+            window.localStorage.setItem(KEY_LAST, String(t));
+        } catch (e) {
+            /* Private mode */
+        }
     }
 
     var started = false;
@@ -64,7 +74,7 @@
         var box = null;
         var boxText = null;
         var texts = cfg.texts || {};
-        var continueText = texts["continue"] || DEFAULT_TEXTS["continue"];
+        var continueText = texts.continue || DEFAULT_TEXTS.continue;
         var warningText = texts.warning || DEFAULT_TEXTS.warning;
 
         // Opening the page counts as activity
@@ -81,7 +91,9 @@
                 xhr.open("GET", cfg.ping_url, true);
                 xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
                 xhr.send();
-            } catch (e) { /* no network */ }
+            } catch (e) {
+                /* No network */
+            }
         }
 
         /*
@@ -121,7 +133,11 @@
             if (done) {
                 return;
             }
-            try { window.localStorage.setItem(KEY_OUT, String(now())); } catch (e) { /* private mode */ }
+            try {
+                window.localStorage.setItem(KEY_OUT, String(now()));
+            } catch (e) {
+                /* Private mode */
+            }
             goToLogout();
         }
 
@@ -133,16 +149,21 @@
             if (!box) {
                 box = document.createElement("div");
                 box.setAttribute("role", "alertdialog");
-                box.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483647;" +
+                box.style.cssText =
+                    "position:fixed;left:0;right:0;bottom:0;z-index:2147483647;" +
                     "background:#fff3cd;color:#664d03;border-top:3px solid #ffc107;padding:14px;" +
                     "font:16px Arial,Helvetica,sans-serif;text-align:center;box-shadow:0 -2px 8px rgba(0,0,0,.25)";
                 boxText = document.createElement("span");
                 var btn = document.createElement("button");
                 btn.type = "button";
                 btn.appendChild(document.createTextNode(continueText));
-                btn.style.cssText = "margin-left:12px;padding:8px 18px;font-size:16px;font-weight:bold;" +
+                btn.style.cssText =
+                    "margin-left:12px;padding:8px 18px;font-size:16px;font-weight:bold;" +
                     "background:#714b67;color:#fff;border:0;border-radius:4px;cursor:pointer";
-                btn.onclick = function () { activity(); ping(); };
+                btn.onclick = function () {
+                    activity();
+                    ping();
+                };
                 box.appendChild(boxText);
                 box.appendChild(btn);
                 document.body.appendChild(box);
@@ -179,7 +200,14 @@
         }
 
         // Activity events of the page, captured before the page handles them
-        var events = ["mousedown", "mousemove", "keydown", "touchstart", "wheel", "scroll"];
+        var events = [
+            "mousedown",
+            "mousemove",
+            "keydown",
+            "touchstart",
+            "wheel",
+            "scroll",
+        ];
         for (var i = 0; i < events.length; i++) {
             window.addEventListener(events[i], activity, true);
         }
@@ -202,6 +230,10 @@
     // Simple pages: <script src="idle_guard.js" data-config='{...}'>
     var me = document.currentScript;
     if (me && me.getAttribute("data-config")) {
-        try { start(JSON.parse(me.getAttribute("data-config"))); } catch (e) { /* invalid config */ }
+        try {
+            start(JSON.parse(me.getAttribute("data-config")));
+        } catch (e) {
+            /* Invalid config */
+        }
     }
 })();

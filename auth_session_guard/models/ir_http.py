@@ -20,13 +20,17 @@ class IrHttp(models.AbstractModel):
         """
         if request.session.uid is not None and request.db:
             try:
-                valid = request.env["auth.session.guard.session"]._guard_check_request(request)
+                valid = request.env["auth.session.guard.session"]._guard_check_request(
+                    request
+                )
             except Exception:  # the check must never block Odoo
                 _logger.exception("auth_session_guard: session check failed")
                 valid = True
             if not valid:
                 request.session.logout(keep_db=True)
-                request.env = api.Environment(request.env.cr, None, request.session.context)
+                request.env = api.Environment(
+                    request.env.cr, None, request.session.context
+                )
         return super()._authenticate_explicit(auth)
 
     def session_info(self):
@@ -41,5 +45,6 @@ class IrHttp(models.AbstractModel):
             # timeout, so the browser timer of the backend must use it too.
             Guard = self.env["auth.session.guard.session"]
             info["session_guard"] = Guard._guard_client_config(
-                self.env.user, terminal=Guard._guard_session_terminal(request))
+                self.env.user, terminal=Guard._guard_session_terminal(request)
+            )
         return info

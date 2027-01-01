@@ -24,7 +24,11 @@ class ResUsers(models.Model):
         # With a second factor (TOTP) the password alone is not a login yet: the first request
         # after the second step registers the session (and applies the limit per IP).
         session = getattr(request, "session", None) if request else None
-        if session is not None and getattr(session, "can_save", True) and not self._mfa_url():
+        if (
+            session is not None
+            and getattr(session, "can_save", True)
+            and not self._mfa_url()
+        ):
             try:
                 self.env["auth.session.guard.session"]._guard_login(self, request)
             except Exception:

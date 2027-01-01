@@ -5,8 +5,14 @@ from odoo.addons.web.controllers.session import Session
 
 
 class SessionGuard(http.Controller):
-    @http.route("/auth_session_guard/ping", type="http", auth="user", methods=["GET"],
-                sitemap=False, readonly=False)
+    @http.route(
+        "/auth_session_guard/ping",
+        type="http",
+        auth="user",
+        methods=["GET"],
+        sitemap=False,
+        readonly=False,
+    )
     def ping(self, **kw):
         """
         Summary: User activity reported by the browser; ir.http updates the last activity
@@ -14,8 +20,9 @@ class SessionGuard(http.Controller):
         Parameters: kw - ignored
         Return: JSON response {"ok": true}, not cached
         """
-        return request.make_json_response({"ok": True},
-                                          headers=[("Cache-Control", "no-store")])
+        return request.make_json_response(
+            {"ok": True}, headers=[("Cache-Control", "no-store")]
+        )
 
 
 class SessionGuardLogout(Session):

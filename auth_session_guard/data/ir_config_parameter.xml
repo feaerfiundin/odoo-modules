@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo noupdate="1">
     <record id="param_timeout" model="ir.config_parameter">
         <field name="key">auth_session_guard.timeout</field>
@@ -22,6 +22,8 @@
     </record>
     <record id="param_ignore_paths" model="ir.config_parameter">
         <field name="key">auth_session_guard.ignore_paths</field>
-        <field name="value">/websocket,/bus/,/longpolling/,/web/assets/,/web/static/,/web/image,/web/binary/company_logo,/web/webclient/version_info,/mail/data,/discuss/channel/notify_typing</field>
+        <field
+            name="value"
+        >/websocket,/bus/,/longpolling/,/web/assets/,/web/static/,/web/image,/web/binary/company_logo,/web/webclient/version_info,/mail/data,/discuss/channel/notify_typing</field>
     </record>
 </odoo>

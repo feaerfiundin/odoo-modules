@@ -84,22 +84,32 @@ class TestSessionGuardModel(TransactionCase):
         cfg = self.Session._guard_config()
         rec = self._open("e1")
         now = fields.Datetime.now()
-        valid, vals = self.Session._guard_evaluate(rec, "/odoo", cfg, now + timedelta(minutes=10))
+        valid, vals = self.Session._guard_evaluate(
+            rec, "/odoo", cfg, now + timedelta(minutes=10)
+        )
         self.assertTrue(valid)
         self.assertEqual(vals, {"last_activity": now + timedelta(minutes=10)})
-        valid, vals = self.Session._guard_evaluate(rec, "/websocket", cfg, now + timedelta(minutes=10))
+        valid, vals = self.Session._guard_evaluate(
+            rec, "/websocket", cfg, now + timedelta(minutes=10)
+        )
         self.assertTrue(valid)
         self.assertIsNone(vals, "Automatic requests are not activity")
-        valid, vals = self.Session._guard_evaluate(rec, "/odoo", cfg, now + timedelta(minutes=18))
+        valid, vals = self.Session._guard_evaluate(
+            rec, "/odoo", cfg, now + timedelta(minutes=18)
+        )
         self.assertFalse(valid)
         self.assertEqual(vals["state"], "expired")
         # Terminal: its own timeout
         term = self._open("e2", terminal=True)
-        valid, _vals = self.Session._guard_evaluate(term, "/magazzino", cfg, now + timedelta(minutes=30))
+        valid, _vals = self.Session._guard_evaluate(
+            term, "/magazzino", cfg, now + timedelta(minutes=30)
+        )
         self.assertTrue(valid)
         # Exempt from the timeout
         self.user.company_id.session_guard_no_timeout_user_ids = [(4, self.user.id)]
-        valid, _vals = self.Session._guard_evaluate(rec, "/odoo", cfg, now + timedelta(days=3))
+        valid, _vals = self.Session._guard_evaluate(
+            rec, "/odoo", cfg, now + timedelta(days=3)
+        )
         self.assertTrue(valid)
 
     def test_client_config(self):
@@ -111,11 +121,19 @@ class TestSessionGuardModel(TransactionCase):
         self.assertEqual(cfg["warning"], 60)
         self.assertEqual(cfg["texts"]["continue"], "Continue")
         self.assertIn("%s", cfg["texts"]["warning"])
-        self.assertEqual(self.Session._guard_client_config(self.user, terminal=True)["timeout"], 3600)
+        self.assertEqual(
+            self.Session._guard_client_config(self.user, terminal=True)["timeout"], 3600
+        )
         self.ICP.set_param("auth_session_guard.timeout", 0)
         self.assertEqual(self.Session._guard_client_config(self.user), {})
-        self.assertFalse(self.Session._guard_is_terminal("/magazzinox", self.Session._guard_config()))
-        self.assertTrue(self.Session._guard_is_terminal("/magazzino/doc/3", self.Session._guard_config()))
+        self.assertFalse(
+            self.Session._guard_is_terminal("/magazzinox", self.Session._guard_config())
+        )
+        self.assertTrue(
+            self.Session._guard_is_terminal(
+                "/magazzino/doc/3", self.Session._guard_config()
+            )
+        )
 
     def _fake_request(self, path="/web/login", uid=None, token=None):
         """
@@ -128,8 +146,11 @@ class TestSessionGuardModel(TransactionCase):
         session = _FakeSession(uid=uid, sid="sid-test")
         if token:
             session["auth_session_guard_token"] = token
-        httpreq = SimpleNamespace(remote_addr="10.0.0.7", path=path,
-                                  user_agent=SimpleNamespace(string="Browser/1.0"))
+        httpreq = SimpleNamespace(
+            remote_addr="10.0.0.7",
+            path=path,
+            user_agent=SimpleNamespace(string="Browser/1.0"),
+        )
         return SimpleNamespace(session=session, httprequest=httpreq)
 
     def test_login_opens_session(self):
@@ -142,15 +163,21 @@ class TestSessionGuardModel(TransactionCase):
         token = request.session["auth_session_guard_token"]
         rec = self.Session.sudo().search([("token", "=", token)])
         self.assertEqual(len(rec), 1)
-        self.assertEqual((rec.state, rec.ip, rec.user_agent, rec.terminal),
-                         ("active", "10.0.0.7", "Browser/1.0", False))
-        self.assertNotEqual(token, hashlib.sha256(b"asg:sid-test").hexdigest(),
-                            "The login uses a random token")
+        self.assertEqual(
+            (rec.state, rec.ip, rec.user_agent, rec.terminal),
+            ("active", "10.0.0.7", "Browser/1.0", False),
+        )
+        self.assertNotEqual(
+            token,
+            hashlib.sha256(b"asg:sid-test").hexdigest(),
+            "The login uses a random token",
+        )
         # login from the terminal pages
         term_request = self._fake_request(path="/magazzino/login")
         self.Session._guard_login(self.user, term_request)
         term = self.Session.sudo().search(
-            [("token", "=", term_request.session["auth_session_guard_token"])])
+            [("token", "=", term_request.session["auth_session_guard_token"])]
+        )
         self.assertTrue(term.terminal)
 
     def test_check_request_other_user(self):
@@ -171,8 +198,10 @@ class TestSessionGuardModel(TransactionCase):
         token = request.session["auth_session_guard_token"]
         self.Session.sudo().search([("token", "=", token)]).unlink()
         request.httprequest.path = "/odoo"
-        self.assertFalse(self.Session._guard_check_request(request),
-                         "A login session whose record was deleted is closed")
+        self.assertFalse(
+            self.Session._guard_check_request(request),
+            "A login session whose record was deleted is closed",
+        )
 
     def test_deleted_derived_session_closed(self):
         """
@@ -184,8 +213,10 @@ class TestSessionGuardModel(TransactionCase):
         request.session["auth_session_guard_token"] = token
         self.assertTrue(self.Session._guard_check_request(request))
         self.Session.sudo().search([("token", "=", token)]).unlink()
-        self.assertFalse(self.Session._guard_check_request(request),
-                         "A registered session whose record was deleted is closed")
+        self.assertFalse(
+            self.Session._guard_check_request(request),
+            "A registered session whose record was deleted is closed",
+        )
 
     def test_mfa_pending_not_registered(self):
         """
@@ -193,15 +224,22 @@ class TestSessionGuardModel(TransactionCase):
                  complete login does
         """
         from unittest.mock import patch
+
         from odoo.addons.base.models.res_users import Users
+
         request = self._fake_request()
         request.session.can_save = True
         guard = "odoo.addons.auth_session_guard.models.res_users.request"
-        with patch(guard, request), \
-                patch.object(Users, "_mfa_url", lambda self: "/web/login/totp"):
+        with (
+            patch(guard, request),
+            patch.object(Users, "_mfa_url", lambda self: "/web/login/totp"),
+        ):
             self.user._update_last_login()
-        self.assertNotIn("auth_session_guard_token", request.session,
-                         "The password step of a two-factor login opens no session")
+        self.assertNotIn(
+            "auth_session_guard_token",
+            request.session,
+            "The password step of a two-factor login opens no session",
+        )
         with patch(guard, request):
             self.user._update_last_login()
         self.assertIn("auth_session_guard_token", request.session)
@@ -247,8 +285,9 @@ class TestSessionGuardHttp(HttpCase):
         Summary: A user with a password and the settings for the HTTP flow
         """
         super().setUp()
-        self.user = new_test_user(self.env, login="asg_web", password="asg_web_pwd",
-                                  groups="base.group_user")
+        self.user = new_test_user(
+            self.env, login="asg_web", password="asg_web_pwd", groups="base.group_user"
+        )
         ICP = self.env["ir.config_parameter"].sudo()
         ICP.set_param("auth_session_guard.max_per_ip", 2)
         ICP.set_param("auth_session_guard.timeout", 15)
@@ -290,7 +329,9 @@ class TestSessionGuardHttp(HttpCase):
         recs = self.Session.search([("user_id", "=", self.user.id)], order="id")
         self.assertEqual(recs.mapped("state"), ["revoked", "active", "active"])
         # session without a login token: stable token derived from the sid
-        self.assertEqual(recs[0].token, hashlib.sha256(("asg:" + sid1).encode()).hexdigest())
+        self.assertEqual(
+            recs[0].token, hashlib.sha256(("asg:" + sid1).encode()).hexdigest()
+        )
         res = self._get(sid1)
         self.assertEqual(res.status_code, 303)
         self.assertIn("/web/login", res.headers["Location"])

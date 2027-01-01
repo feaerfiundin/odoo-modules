@@ -14,14 +14,14 @@ TOKEN_KEY = "auth_session_guard_token"
 SEEN_KEY = "auth_session_guard_seen"
 PARAM = "auth_session_guard."
 DEFAULTS = {
-    "timeout": 15,            # idle minutes, 0 = no limit
-    "warning": 60,            # warning seconds in the browser
-    "terminal_timeout": 15,   # minutes for the terminal pages
-    "max_per_ip": 2,          # sessions per user and IP, 0 = no limit
+    "timeout": 15,  # idle minutes, 0 = no limit
+    "warning": 60,  # warning seconds in the browser
+    "terminal_timeout": 15,  # minutes for the terminal pages
+    "max_per_ip": 2,  # sessions per user and IP, 0 = no limit
 }
 DEFAULT_TERMINAL_PATHS = "/magazzino"
-ACTIVITY_THROTTLE = 60        # seconds between two updates of the last activity
-PING_INTERVAL = 60            # seconds between two browser pings (PING_EVERY in idle_guard.js)
+ACTIVITY_THROTTLE = 60  # seconds between two updates of the last activity
+PING_INTERVAL = 60  # seconds between two browser pings (PING_EVERY in idle_guard.js)
 # Server-side tolerance in seconds: the recorded last activity can lag the browser by up to
 # ACTIVITY_THROTTLE + PING_INTERVAL, so the server must not expire before the browser timer.
 GRACE = ACTIVITY_THROTTLE + PING_INTERVAL + 30
@@ -42,21 +42,39 @@ class AuthSessionGuardSession(models.Model):
     _order = "last_activity desc, id desc"
     _rec_name = "user_id"
 
-    user_id = fields.Many2one("res.users", "User", required=True, index=True,
-                              ondelete="cascade", readonly=True)
-    token = fields.Char(required=True, index=True, readonly=True, copy=False,
-                        groups="base.group_system")
+    user_id = fields.Many2one(
+        "res.users",
+        "User",
+        required=True,
+        index=True,
+        ondelete="cascade",
+        readonly=True,
+    )
+    token = fields.Char(
+        required=True, index=True, readonly=True, copy=False, groups="base.group_system"
+    )
     ip = fields.Char("IP Address", readonly=True, index=True)
     user_agent = fields.Char("Browser", readonly=True)
     login_date = fields.Datetime("Login", readonly=True, default=fields.Datetime.now)
-    last_activity = fields.Datetime("Last Activity", readonly=True,
-                                    default=fields.Datetime.now)
-    terminal = fields.Boolean("Terminal", readonly=True,
-                              help="Login from the warehouse terminal pages.")
+    last_activity = fields.Datetime(
+        "Last Activity", readonly=True, default=fields.Datetime.now
+    )
+    terminal = fields.Boolean(
+        "Terminal", readonly=True, help="Login from the warehouse terminal pages."
+    )
     state = fields.Selection(
-        [("active", "Active"), ("closed", "Logged out"), ("revoked", "Closed by limit"),
-         ("expired", "Expired")],
-        "Status", default="active", required=True, readonly=True, index=True)
+        [
+            ("active", "Active"),
+            ("closed", "Logged out"),
+            ("revoked", "Closed by limit"),
+            ("expired", "Expired"),
+        ],
+        "Status",
+        default="active",
+        required=True,
+        readonly=True,
+        index=True,
+    )
     end_date = fields.Datetime("End", readonly=True)
     end_reason = fields.Char("Reason", readonly=True)
 
@@ -80,7 +98,9 @@ class AuthSessionGuardSession(models.Model):
                 cfg[key] = max(int(ICP.get_param(PARAM + key, default)), 0)
             except (TypeError, ValueError):
                 cfg[key] = default
-        cfg["terminal_paths"] = _paths(ICP.get_param(PARAM + "terminal_paths", DEFAULT_TERMINAL_PATHS))
+        cfg["terminal_paths"] = _paths(
+            ICP.get_param(PARAM + "terminal_paths", DEFAULT_TERMINAL_PATHS)
+        )
         cfg["ignore_paths"] = _paths(ICP.get_param(PARAM + "ignore_paths", ""))
         return cfg
 
@@ -93,7 +113,11 @@ class AuthSessionGuardSession(models.Model):
                     now    - closing time, default now
         Return: Dict for write
         """
-        return {"state": state, "end_date": now or fields.Datetime.now(), "end_reason": reason}
+        return {
+            "state": state,
+            "end_date": now or fields.Datetime.now(),
+            "end_reason": reason,
+        }
 
     @api.model
     def _guard_is_terminal(self, path, cfg):
@@ -103,7 +127,10 @@ class AuthSessionGuardSession(models.Model):
                     cfg  - settings from _guard_config
         Return: Boolean
         """
-        return any(path == p or path.startswith(p.rstrip("/") + "/") for p in cfg["terminal_paths"])
+        return any(
+            path == p or path.startswith(p.rstrip("/") + "/")
+            for p in cfg["terminal_paths"]
+        )
 
     @api.model
     def _guard_is_ignored(self, path, cfg):
@@ -128,8 +155,11 @@ class AuthSessionGuardSession(models.Model):
         # Sessions are not tied to a company: the exemption set in any of the user's
         # companies applies (the settings edit the lists of the admin's current company).
         companies = user.sudo().company_ids | user.sudo().company_id
-        field = ("session_guard_no_timeout_user_ids" if what == "timeout"
-                 else "session_guard_no_limit_user_ids")
+        field = (
+            "session_guard_no_timeout_user_ids"
+            if what == "timeout"
+            else "session_guard_no_limit_user_ids"
+        )
         return user in companies.mapped(field)
 
     @api.model
@@ -146,7 +176,9 @@ class AuthSessionGuardSession(models.Model):
         return cfg["terminal_timeout"] if terminal else cfg["timeout"]
 
     @api.model
-    def _guard_client_config(self, user, terminal=False, logout_url="/web/session/logout"):
+    def _guard_client_config(
+        self, user, terminal=False, logout_url="/web/session/logout"
+    ):
         """
         Summary: Parameters of the browser timer, with its texts in the user's language
         Parameters: user       - res.users of the session
@@ -171,7 +203,9 @@ class AuthSessionGuardSession(models.Model):
         }
 
     @api.model
-    def _guard_client_config_json(self, user, terminal=False, logout_url="/web/session/logout"):
+    def _guard_client_config_json(
+        self, user, terminal=False, logout_url="/web/session/logout"
+    ):
         """
         Summary: Same as _guard_client_config, as JSON for the data-config attribute of
                  the terminal pages
@@ -201,18 +235,34 @@ class AuthSessionGuardSession(models.Model):
         cfg = self._guard_config()
         Session = self.sudo()
         if cfg["max_per_ip"] and not self._guard_exempt(user, "limit"):
-            others = Session.search([
-                ("user_id", "=", user.id), ("ip", "=", ip or False), ("state", "=", "active"),
-            ], order="last_activity asc, id asc")
+            others = Session.search(
+                [
+                    ("user_id", "=", user.id),
+                    ("ip", "=", ip or False),
+                    ("state", "=", "active"),
+                ],
+                order="last_activity asc, id asc",
+            )
             excess = len(others) - (cfg["max_per_ip"] - 1)
             if excess > 0:
-                others[:excess].write(self._guard_end_vals(
-                    "revoked", _("New login from the same IP address (limit %s)",
-                                 cfg["max_per_ip"])))
-        return Session.create({
-            "user_id": user.id, "token": token, "ip": ip or False,
-            "user_agent": (user_agent or "")[:250] or False, "terminal": terminal,
-        })
+                others[:excess].write(
+                    self._guard_end_vals(
+                        "revoked",
+                        _(
+                            "New login from the same IP address (limit %s)",
+                            cfg["max_per_ip"],
+                        ),
+                    )
+                )
+        return Session.create(
+            {
+                "user_id": user.id,
+                "token": token,
+                "ip": ip or False,
+                "user_agent": (user_agent or "")[:250] or False,
+                "terminal": terminal,
+            }
+        )
 
     @api.model
     def _guard_expired_vals(self, rec, cfg, now):
@@ -225,9 +275,14 @@ class AuthSessionGuardSession(models.Model):
         Return: Dict for write, or None if the session is still valid
         """
         timeout = self._guard_timeout(rec.user_id, rec.terminal, cfg)
-        if timeout and rec.last_activity and \
-                now - rec.last_activity > timedelta(minutes=timeout, seconds=GRACE):
-            return self._guard_end_vals("expired", _("Idle for more than %s minutes", timeout), now)
+        if (
+            timeout
+            and rec.last_activity
+            and now - rec.last_activity > timedelta(minutes=timeout, seconds=GRACE)
+        ):
+            return self._guard_end_vals(
+                "expired", _("Idle for more than %s minutes", timeout), now
+            )
         return None
 
     @api.model
@@ -252,7 +307,9 @@ class AuthSessionGuardSession(models.Model):
 
         # Real activity: last activity at most every ACTIVITY_THROTTLE seconds
         vals = {}
-        if not rec.last_activity or now - rec.last_activity > timedelta(seconds=ACTIVITY_THROTTLE):
+        if not rec.last_activity or now - rec.last_activity > timedelta(
+            seconds=ACTIVITY_THROTTLE
+        ):
             vals["last_activity"] = now
 
         # Session opened elsewhere (e.g. /web/login) that reaches the terminal pages: their
@@ -304,9 +361,12 @@ class AuthSessionGuardSession(models.Model):
                     terminal   - True for the terminal pages
         """
         # Parallel requests of the same session: the token may already exist.
-        self._guard_apart(lambda model: model._guard_open(
-            model.env["res.users"].browse(user_id), token, ip, user_agent, terminal),
-            "registration")
+        self._guard_apart(
+            lambda model: model._guard_open(
+                model.env["res.users"].browse(user_id), token, ip, user_agent, terminal
+            ),
+            "registration",
+        )
 
     @api.model
     def _guard_request_info(self, request, cfg):
@@ -318,7 +378,11 @@ class AuthSessionGuardSession(models.Model):
         """
         httpreq = request.httprequest
         user_agent = httpreq.user_agent.string if httpreq.user_agent else ""
-        return httpreq.remote_addr, user_agent, self._guard_is_terminal(httpreq.path, cfg)
+        return (
+            httpreq.remote_addr,
+            user_agent,
+            self._guard_is_terminal(httpreq.path, cfg),
+        )
 
     @api.model
     def _guard_find(self, token):
@@ -360,7 +424,9 @@ class AuthSessionGuardSession(models.Model):
                 # record has been deleted by an administrator: close it instead of
                 # registering it again.
                 return False
-            self._guard_open_apart(session.uid, token, *self._guard_request_info(request, cfg))
+            self._guard_open_apart(
+                session.uid, token, *self._guard_request_info(request, cfg)
+            )
             return True
         if not session.get(SEEN_KEY):
             session[SEEN_KEY] = True
@@ -382,7 +448,9 @@ class AuthSessionGuardSession(models.Model):
                     request - current odoo.http request
         """
         token = secrets.token_urlsafe(32)
-        self._guard_open(user, token, *self._guard_request_info(request, self._guard_config()))
+        self._guard_open(
+            user, token, *self._guard_request_info(request, self._guard_config())
+        )
         request.session[TOKEN_KEY] = token
         request.session[SEEN_KEY] = True
 
@@ -404,7 +472,9 @@ class AuthSessionGuardSession(models.Model):
         """
         rec = self._guard_find(request.session.get(TOKEN_KEY))
         if rec.state == "active":
-            self._guard_write_apart(rec.id, self._guard_end_vals("closed", _("Logged out")))
+            self._guard_write_apart(
+                rec.id, self._guard_end_vals("closed", _("Logged out"))
+            )
 
     # ------------------------------------------------------------------
     # Actions and maintenance
@@ -415,7 +485,8 @@ class AuthSessionGuardSession(models.Model):
                  out at the next request
         """
         self.filtered(lambda s: s.state == "active").write(
-            self._guard_end_vals("revoked", _("Closed by %s", self.env.user.name)))
+            self._guard_end_vals("revoked", _("Closed by %s", self.env.user.name))
+        )
 
     @api.model
     def _guard_cron_cleanup(self):
@@ -431,5 +502,6 @@ class AuthSessionGuardSession(models.Model):
                 rec.write(expired)
 
         # History: closed sessions older than 90 days
-        self.search([("state", "!=", "active"),
-                     ("end_date", "<", now - timedelta(days=90))]).unlink()
+        self.search(
+            [("state", "!=", "active"), ("end_date", "<", now - timedelta(days=90))]
+        ).unlink()

@@ -1,20 +1,34 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="auth_session_guard_session_view_list" model="ir.ui.view">
         <field name="name">auth.session.guard.session.list</field>
         <field name="model">auth.session.guard.session</field>
         <field name="arch" type="xml">
-            <list create="false" decoration-muted="state != 'active'" decoration-warning="state == 'revoked'">
-                <field name="user_id"/>
-                <field name="ip"/>
-                <field name="terminal" optional="show"/>
-                <field name="user_agent" optional="hide"/>
-                <field name="login_date"/>
-                <field name="last_activity"/>
-                <field name="state" widget="badge" decoration-success="state == 'active'"/>
-                <field name="end_reason" optional="show"/>
-                <button name="action_revoke" type="object" string="Close" icon="fa-sign-out"
-                        invisible="state != 'active'" confirm="Close the session? The user will have to log in again."/>
+            <list
+                create="false"
+                decoration-muted="state != 'active'"
+                decoration-warning="state == 'revoked'"
+            >
+                <field name="user_id" />
+                <field name="ip" />
+                <field name="terminal" optional="show" />
+                <field name="user_agent" optional="hide" />
+                <field name="login_date" />
+                <field name="last_activity" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-success="state == 'active'"
+                />
+                <field name="end_reason" optional="show" />
+                <button
+                    name="action_revoke"
+                    type="object"
+                    string="Close"
+                    icon="fa-sign-out"
+                    invisible="state != 'active'"
+                    confirm="Close the session? The user will have to log in again."
+                />
             </list>
         </field>
     </record>
@@ -24,14 +38,34 @@
         <field name="model">auth.session.guard.session</field>
         <field name="arch" type="xml">
             <search>
-                <field name="user_id"/>
-                <field name="ip"/>
-                <filter name="active_sessions" string="Active" domain="[('state', '=', 'active')]"/>
-                <filter name="terminal" string="Terminal" domain="[('terminal', '=', True)]"/>
-                <separator/>
-                <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
-                <filter name="group_ip" string="IP Address" context="{'group_by': 'ip'}"/>
-                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <field name="user_id" />
+                <field name="ip" />
+                <filter
+                    name="active_sessions"
+                    string="Active"
+                    domain="[('state', '=', 'active')]"
+                />
+                <filter
+                    name="terminal"
+                    string="Terminal"
+                    domain="[('terminal', '=', True)]"
+                />
+                <separator />
+                <filter
+                    name="group_user"
+                    string="User"
+                    context="{'group_by': 'user_id'}"
+                />
+                <filter
+                    name="group_ip"
+                    string="IP Address"
+                    context="{'group_by': 'ip'}"
+                />
+                <filter
+                    name="group_state"
+                    string="Status"
+                    context="{'group_by': 'state'}"
+                />
             </search>
         </field>
     </record>
@@ -43,6 +77,11 @@
         <field name="context">{'search_default_active_sessions': 1}</field>
     </record>
 
-    <menuitem id="menu_auth_session_guard_session" name="Sessions" parent="base.menu_users"
-              action="action_auth_session_guard_session" sequence="90"/>
+    <menuitem
+        id="menu_auth_session_guard_session"
+        name="Sessions"
+        parent="base.menu_users"
+        action="action_auth_session_guard_session"
+        sequence="90"
+    />
 </odoo>
