@@ -1,5 +1,6 @@
 """Attendances: the kiosks where they started and ended, and the sign in / out
 alerts they trigger."""
+
 from datetime import timedelta
 
 import pytz
@@ -14,37 +15,53 @@ ALERT_MAX_AGE = timedelta(hours=12)
 
 
 class HrAttendance(models.Model):
-    _inherit = 'hr.attendance'
+    _inherit = "hr.attendance"
 
     in_kiosk_id = fields.Many2one(
-        'attendance.kiosk', string='Signed In At', readonly=True, index=True, ondelete='set null',
+        "attendance.kiosk",
+        string="Signed In At",
+        readonly=True,
+        index=True,
+        ondelete="set null",
     )
     out_kiosk_id = fields.Many2one(
-        'attendance.kiosk', string='Signed Out At', readonly=True, ondelete='set null',
+        "attendance.kiosk",
+        string="Signed Out At",
+        readonly=True,
+        ondelete="set null",
     )
     kiosk_work_location_id = fields.Many2one(
-        'hr.work.location', string='Kiosk Work Location',
-        compute='_compute_kiosk_work_location_id', store=True, index=True,
+        "hr.work.location",
+        string="Kiosk Work Location",
+        compute="_compute_kiosk_work_location_id",
+        store=True,
+        index=True,
     )
     kiosk_out_work_location_id = fields.Many2one(
-        'hr.work.location', string='Kiosk Sign Out Location',
-        compute='_compute_kiosk_out_work_location_id', store=True, index=True,
+        "hr.work.location",
+        string="Kiosk Sign Out Location",
+        compute="_compute_kiosk_out_work_location_id",
+        store=True,
+        index=True,
     )
     kiosk_transferred = fields.Boolean(
-        string='Signed Out by Signing In Elsewhere', readonly=True,
-        help='Signed out because the worker signed in at another kiosk.',
+        string="Signed Out by Signing In Elsewhere",
+        readonly=True,
+        help="Signed out because the worker signed in at another kiosk.",
     )
-    kiosk_offline_in = fields.Boolean(string='Signed In Offline', readonly=True)
-    kiosk_offline_out = fields.Boolean(string='Signed Out Offline', readonly=True)
+    kiosk_offline_in = fields.Boolean(string="Signed In Offline", readonly=True)
+    kiosk_offline_out = fields.Boolean(string="Signed Out Offline", readonly=True)
     # Ids of the offline kiosk events that created / closed this attendance, so
     # an event that is synced twice is only applied once.
-    kiosk_event_in = fields.Char(readonly=True, copy=False, index='btree_not_null')
-    kiosk_event_out = fields.Char(readonly=True, copy=False, index='btree_not_null')
+    kiosk_event_in = fields.Char(readonly=True, copy=False, index="btree_not_null")
+    kiosk_event_out = fields.Char(readonly=True, copy=False, index="btree_not_null")
     kiosk_response_ids = fields.One2many(
-        'attendance.kiosk.response', 'attendance_id', string='Questionnaire Responses',
+        "attendance.kiosk.response",
+        "attendance_id",
+        string="Questionnaire Responses",
     )
 
-    @api.depends('in_kiosk_id')
+    @api.depends("in_kiosk_id")
     def _compute_kiosk_work_location_id(self):
         """
         Summary: Work location of the kiosk used to sign in, kept once set
@@ -52,10 +69,11 @@ class HrAttendance(models.Model):
         # Keep the location the worker signed in at, even if the kiosk moves later.
         for attendance in self:
             attendance.kiosk_work_location_id = (
-                attendance.kiosk_work_location_id or attendance.in_kiosk_id.work_location_id
+                attendance.kiosk_work_location_id
+                or attendance.in_kiosk_id.work_location_id
             )
 
-    @api.depends('out_kiosk_id', 'kiosk_work_location_id')
+    @api.depends("out_kiosk_id", "kiosk_work_location_id")
     def _compute_kiosk_out_work_location_id(self):
         """
         Summary: Work location of the kiosk used to sign out, or of the sign in when the
@@ -63,7 +81,8 @@ class HrAttendance(models.Model):
         """
         for attendance in self:
             attendance.kiosk_out_work_location_id = (
-                attendance.out_kiosk_id.work_location_id or attendance.kiosk_work_location_id
+                attendance.out_kiosk_id.work_location_id
+                or attendance.kiosk_work_location_id
             )
 
     # ── Sign in / out alerts ───────────────────────────────────────────────
@@ -76,8 +95,8 @@ class HrAttendance(models.Model):
         Return: hr.attendance recordset created
         """
         attendances = super().create(vals_list)
-        attendances._alert_notify('in')
-        attendances.filtered('check_out')._alert_notify('out')
+        attendances._alert_notify("in")
+        attendances.filtered("check_out")._alert_notify("out")
         return attendances
 
     def write(self, vals):
@@ -87,9 +106,13 @@ class HrAttendance(models.Model):
         Parameters: vals - value dictionary
         Return: Result of super().write
         """
-        open_before = self.filtered(lambda a: not a.check_out) if vals.get('check_out') else self.browse()
+        open_before = (
+            self.filtered(lambda a: not a.check_out)
+            if vals.get("check_out")
+            else self.browse()
+        )
         result = super().write(vals)
-        open_before.filtered('check_out')._alert_notify('out')
+        open_before.filtered("check_out")._alert_notify("out")
         return result
 
     def _alert_notify(self, direction):
@@ -99,10 +122,13 @@ class HrAttendance(models.Model):
         Parameters: direction - 'in' or 'out'
         """
         now = fields.Datetime.now()
-        recent = self.filtered(lambda a: now - ALERT_MAX_AGE <= (
-            a.check_in if direction == 'in' else a.check_out) <= now + timedelta(minutes=5))
+        recent = self.filtered(
+            lambda a: now - ALERT_MAX_AGE
+            <= (a.check_in if direction == "in" else a.check_out)
+            <= now + timedelta(minutes=5)
+        )
         if recent:
-            self.env['attendance.alert']._alert_dispatch(recent, direction)
+            self.env["attendance.alert"]._alert_dispatch(recent, direction)
 
     def _alert_site(self, direction):
         """
@@ -112,7 +138,11 @@ class HrAttendance(models.Model):
         Return: hr.work.location, possibly empty
         """
         self.ensure_one()
-        site = self.kiosk_work_location_id if direction == 'in' else self.kiosk_out_work_location_id
+        site = (
+            self.kiosk_work_location_id
+            if direction == "in"
+            else self.kiosk_out_work_location_id
+        )
         return site or self.employee_id.work_location_id
 
     def _alert_site_domain(self, site, field):
@@ -124,8 +154,8 @@ class HrAttendance(models.Model):
         Return: Domain as a list
         """
         if self.employee_id.work_location_id == site:
-            return ['|', (field, '=', site.id), (field, '=', False)]
-        return [(field, '=', site.id)]
+            return ["|", (field, "=", site.id), (field, "=", False)]
+        return [(field, "=", site.id)]
 
     def _alert_events(self, direction):
         """
@@ -135,35 +165,39 @@ class HrAttendance(models.Model):
         Return: Tuple (set of event codes, site, naive UTC time of the event)
         """
         self.ensure_one()
-        Attendance = self.env['hr.attendance'].sudo()
+        Attendance = self.env["hr.attendance"].sudo()
         employee = self.employee_id
         tz = pytz.timezone(employee._get_tz())
         site = self._alert_site(direction)
-        when = self.check_in if direction == 'in' else self.check_out
+        when = self.check_in if direction == "in" else self.check_out
         day_start, _day_end = _day_bounds_utc(when, tz)
-        others = [('employee_id', '=', employee.id), ('id', '!=', self.id)]
+        others = [("employee_id", "=", employee.id), ("id", "!=", self.id)]
 
         # A sign in is first today / at the site when no earlier sign in matches
-        if direction == 'in':
-            events = {'in_every'}
-            earlier = others + [('check_in', '<', when)]
-            today = earlier + [('check_in', '>=', day_start)]
+        if direction == "in":
+            events = {"in_every"}
+            earlier = others + [("check_in", "<", when)]
+            today = earlier + [("check_in", ">=", day_start)]
             if not Attendance.search_count(today, limit=1):
-                events.add('in_first_today')
+                events.add("in_first_today")
             if site:
-                at_site = self._alert_site_domain(site, 'kiosk_work_location_id')
+                at_site = self._alert_site_domain(site, "kiosk_work_location_id")
                 if not Attendance.search_count(earlier + at_site, limit=1):
-                    events.add('in_first_site')
+                    events.add("in_first_site")
                 if not Attendance.search_count(today + at_site, limit=1):
-                    events.add('in_first_site_today')
+                    events.add("in_first_site_today")
         # A sign out is first today / from the site when no earlier sign out matches
         else:
-            events = {'out_every'}
-            today = others + [('check_out', '!=', False), ('check_out', '<', when), ('check_out', '>=', day_start)]
+            events = {"out_every"}
+            today = others + [
+                ("check_out", "!=", False),
+                ("check_out", "<", when),
+                ("check_out", ">=", day_start),
+            ]
             if not Attendance.search_count(today, limit=1):
-                events.add('out_first_today')
+                events.add("out_first_today")
             if site:
-                at_site = self._alert_site_domain(site, 'kiosk_out_work_location_id')
+                at_site = self._alert_site_domain(site, "kiosk_out_work_location_id")
                 if not Attendance.search_count(today + at_site, limit=1):
-                    events.add('out_first_site_today')
+                    events.add("out_first_site_today")
         return events, site, when

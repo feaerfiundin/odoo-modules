@@ -1,24 +1,38 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <!-- Visits -->
     <record id="view_attendance_kiosk_visit_list" model="ir.ui.view">
         <field name="name">attendance.kiosk.visit.list</field>
         <field name="model">attendance.kiosk.visit</field>
         <field name="arch" type="xml">
-            <list string="Visits" create="false" decoration-info="on_site" decoration-warning="exit_not_recorded">
-                <field name="check_in"/>
-                <field name="check_out"/>
-                <field name="visitor_name"/>
-                <field name="visitor_company"/>
-                <field name="email" optional="hide"/>
-                <field name="host_id" widget="many2one_avatar_employee"/>
-                <field name="badge_id"/>
-                <field name="kiosk_id" optional="show"/>
-                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
-                <field name="on_site" column_invisible="True"/>
-                <field name="exit_not_recorded" optional="show"/>
-                <button name="action_check_out" type="object" string="Record Exit" icon="fa-sign-out"
-                        invisible="not on_site"/>
+            <list
+                string="Visits"
+                create="false"
+                decoration-info="on_site"
+                decoration-warning="exit_not_recorded"
+            >
+                <field name="check_in" />
+                <field name="check_out" />
+                <field name="visitor_name" />
+                <field name="visitor_company" />
+                <field name="email" optional="hide" />
+                <field name="host_id" widget="many2one_avatar_employee" />
+                <field name="badge_id" />
+                <field name="kiosk_id" optional="show" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="hide"
+                />
+                <field name="on_site" column_invisible="True" />
+                <field name="exit_not_recorded" optional="show" />
+                <button
+                    name="action_check_out"
+                    type="object"
+                    string="Record Exit"
+                    icon="fa-sign-out"
+                    invisible="not on_site"
+                />
             </list>
         </field>
     </record>
@@ -29,34 +43,61 @@
         <field name="arch" type="xml">
             <form string="Visit" create="false">
                 <header>
-                    <button name="action_check_out" type="object" string="Record Exit" class="btn-primary"
-                            invisible="not on_site"/>
+                    <button
+                        name="action_check_out"
+                        type="object"
+                        string="Record Exit"
+                        class="btn-primary"
+                        invisible="not on_site"
+                    />
                 </header>
                 <sheet>
-                    <widget name="web_ribbon" title="On Site" bg_color="text-bg-info" invisible="not on_site"/>
-                    <widget name="web_ribbon" title="Exit Not Recorded" bg_color="text-bg-warning"
-                            invisible="not exit_not_recorded"/>
+                    <widget
+                        name="web_ribbon"
+                        title="On Site"
+                        bg_color="text-bg-info"
+                        invisible="not on_site"
+                    />
+                    <widget
+                        name="web_ribbon"
+                        title="Exit Not Recorded"
+                        bg_color="text-bg-warning"
+                        invisible="not exit_not_recorded"
+                    />
                     <div class="oe_title">
-                        <label for="visitor_name"/>
-                        <h1><field name="visitor_name" readonly="not can_edit"/></h1>
+                        <label for="visitor_name" />
+                        <h1>
+                            <field name="visitor_name" readonly="not can_edit" />
+                        </h1>
                     </div>
                     <group>
                         <group>
-                            <field name="visitor_company" readonly="not can_edit"/>
-                            <field name="email" widget="email" readonly="not can_edit"/>
-                            <field name="host_id" widget="many2one_avatar_employee" readonly="not can_edit"/>
+                            <field name="visitor_company" readonly="not can_edit" />
+                            <field
+                                name="email"
+                                widget="email"
+                                readonly="not can_edit"
+                            />
+                            <field
+                                name="host_id"
+                                widget="many2one_avatar_employee"
+                                readonly="not can_edit"
+                            />
                         </group>
                         <group>
-                            <field name="kiosk_id" readonly="1"/>
-                            <field name="company_id" groups="base.group_multi_company"/>
-                            <field name="company_id" invisible="1"/>
-                            <field name="badge_id" readonly="not can_edit"/>
-                            <field name="check_in" readonly="not can_edit"/>
-                            <field name="check_out" readonly="not can_edit"/>
-                            <field name="exit_not_recorded"/>
-                            <field name="privacy_accepted"/>
-                            <field name="on_site" invisible="1"/>
-                            <field name="can_edit" invisible="1"/>
+                            <field name="kiosk_id" readonly="1" />
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                            <field name="company_id" invisible="1" />
+                            <field name="badge_id" readonly="not can_edit" />
+                            <field name="check_in" readonly="not can_edit" />
+                            <field name="check_out" readonly="not can_edit" />
+                            <field name="exit_not_recorded" />
+                            <field name="privacy_accepted" />
+                            <field name="on_site" invisible="1" />
+                            <field name="can_edit" invisible="1" />
                         </group>
                     </group>
                 </sheet>
@@ -69,21 +110,44 @@
         <field name="model">attendance.kiosk.visit</field>
         <field name="arch" type="xml">
             <search string="Visits">
-                <field name="visitor_name"/>
-                <field name="visitor_company"/>
-                <field name="host_id"/>
-                <field name="kiosk_id"/>
-                <field name="badge_id"/>
-                <filter string="On Site" name="on_site" domain="[('on_site', '=', True)]"/>
-                <filter string="Exit Not Recorded" name="exit_not_recorded" domain="[('exit_not_recorded', '=', True)]"/>
-                <separator/>
-                <filter string="Today" name="today"
-                        domain="[('check_in', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
-                <filter string="Check In" name="filter_check_in" date="check_in"/>
+                <field name="visitor_name" />
+                <field name="visitor_company" />
+                <field name="host_id" />
+                <field name="kiosk_id" />
+                <field name="badge_id" />
+                <filter
+                    string="On Site"
+                    name="on_site"
+                    domain="[('on_site', '=', True)]"
+                />
+                <filter
+                    string="Exit Not Recorded"
+                    name="exit_not_recorded"
+                    domain="[('exit_not_recorded', '=', True)]"
+                />
+                <separator />
+                <filter
+                    string="Today"
+                    name="today"
+                    domain="[('check_in', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"
+                />
+                <filter string="Check In" name="filter_check_in" date="check_in" />
                 <group>
-                    <filter string="Kiosk" name="group_kiosk" context="{'group_by': 'kiosk_id'}"/>
-                    <filter string="Host" name="group_host" context="{'group_by': 'host_id'}"/>
-                    <filter string="Visitor Company" name="group_visitor_company" context="{'group_by': 'visitor_company'}"/>
+                    <filter
+                        string="Kiosk"
+                        name="group_kiosk"
+                        context="{'group_by': 'kiosk_id'}"
+                    />
+                    <filter
+                        string="Host"
+                        name="group_host"
+                        context="{'group_by': 'host_id'}"
+                    />
+                    <filter
+                        string="Visitor Company"
+                        name="group_visitor_company"
+                        context="{'group_by': 'visitor_company'}"
+                    />
                 </group>
             </search>
         </field>
@@ -96,7 +160,8 @@
         <field name="context">{'search_default_on_site': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No visitors</p>
-            <p>Visitors register at a kiosk that takes visitors (kiosk, Visitors tab) when they enter
+            <p
+            >Visitors register at a kiosk that takes visitors (kiosk, Visitors tab) when they enter
                and pass their visitor badge again when they leave.</p>
         </field>
     </record>
@@ -107,10 +172,10 @@
         <field name="model">attendance.kiosk.visitor.badge</field>
         <field name="arch" type="xml">
             <list string="Visitor Badges" editable="bottom">
-                <field name="name"/>
-                <field name="code"/>
-                <field name="visit_id" readonly="1"/>
-                <field name="active" widget="boolean_toggle" optional="hide"/>
+                <field name="name" />
+                <field name="code" />
+                <field name="visit_id" readonly="1" />
+                <field name="active" widget="boolean_toggle" optional="hide" />
             </list>
         </field>
     </record>
@@ -121,7 +186,7 @@
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">attendance_kiosks.report_visitor_badges</field>
         <field name="report_file">attendance_kiosks.report_visitor_badges</field>
-        <field name="binding_model_id" ref="model_attendance_kiosk_visitor_badge"/>
+        <field name="binding_model_id" ref="model_attendance_kiosk_visitor_badge" />
         <field name="binding_type">report</field>
     </record>
 
@@ -129,14 +194,21 @@
         <t t-call="web.basic_layout">
             <div class="page">
                 <t t-foreach="docs" t-as="badge">
-                    <div style="display: inline-block; width: 85.6mm; height: 54mm; margin: 2mm;
+                    <div
+                        style="display: inline-block; width: 85.6mm; height: 54mm; margin: 2mm;
                                 border: 1px solid #444; border-radius: 3mm; padding: 4mm;
-                                text-align: center; vertical-align: top; page-break-inside: avoid;">
-                        <div style="font-size: 9pt;" t-out="badge.company_id.name"/>
-                        <div style="font-size: 20pt; font-weight: bold; margin: 2mm 0;">VISITOR</div>
-                        <div style="font-size: 14pt;" t-out="badge.name"/>
-                        <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=600&amp;height=120&amp;humanreadable=1' % badge.code"
-                             style="width: 70mm; height: 14mm; margin-top: 2mm;" alt="Badge code"/>
+                                text-align: center; vertical-align: top; page-break-inside: avoid;"
+                    >
+                        <div style="font-size: 9pt;" t-out="badge.company_id.name" />
+                        <div
+                            style="font-size: 20pt; font-weight: bold; margin: 2mm 0;"
+                        >VISITOR</div>
+                        <div style="font-size: 14pt;" t-out="badge.name" />
+                        <img
+                            t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=600&amp;height=120&amp;humanreadable=1' % badge.code"
+                            style="width: 70mm; height: 14mm; margin-top: 2mm;"
+                            alt="Badge code"
+                        />
                     </div>
                 </t>
             </div>

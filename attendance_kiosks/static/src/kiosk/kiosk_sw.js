@@ -5,37 +5,53 @@
  * worker photos only when the kiosk may work offline. Kiosk data (config, roster,
  * sign ins) is handled by the kiosk script (kiosk_core.js and the files after it).
  */
-const SCOPE = '__KIOSK_SCOPE__';
-const OFFLINE = '__KIOSK_OFFLINE__' === 'true';
-const CACHE = 'attendance-kiosk-' + SCOPE.split('/').pop().slice(0, 12) + '-v2';
+const SCOPE = "__KIOSK_SCOPE__";
+const OFFLINE = "__KIOSK_OFFLINE__" === "true";
+const CACHE = "attendance-kiosk-" + SCOPE.split("/").pop().slice(0, 12) + "-v2";
 const SHELL = [
     SCOPE,
-    '/attendance_kiosks/static/src/kiosk/kiosk.css',
-    '/attendance_kiosks/static/src/kiosk/kiosk_core.js',
-    '/attendance_kiosks/static/src/kiosk/kiosk_data.js',
-    '/attendance_kiosks/static/src/kiosk/kiosk_home.js',
-    '/attendance_kiosks/static/src/kiosk/kiosk_identify.js',
-    '/attendance_kiosks/static/src/kiosk/kiosk_signing.js',
-    '/attendance_kiosks/static/src/kiosk/kiosk_scanner.js',
-    '/attendance_kiosks/static/src/kiosk/kiosk_visitor.js',
-    '/attendance_kiosks/static/src/kiosk/kiosk.js',
-    '/attendance_kiosks/static/src/img/icon-192.png',
+    "/attendance_kiosks/static/src/kiosk/kiosk.css",
+    "/attendance_kiosks/static/src/kiosk/kiosk_core.js",
+    "/attendance_kiosks/static/src/kiosk/kiosk_data.js",
+    "/attendance_kiosks/static/src/kiosk/kiosk_home.js",
+    "/attendance_kiosks/static/src/kiosk/kiosk_identify.js",
+    "/attendance_kiosks/static/src/kiosk/kiosk_signing.js",
+    "/attendance_kiosks/static/src/kiosk/kiosk_scanner.js",
+    "/attendance_kiosks/static/src/kiosk/kiosk_visitor.js",
+    "/attendance_kiosks/static/src/kiosk/kiosk.js",
+    "/attendance_kiosks/static/src/img/icon-192.png",
 ];
 const NETWORK_TIMEOUT = 5000;
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
     self.skipWaiting();
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).catch(() => {}));
+    event.waitUntil(
+        caches
+            .open(CACHE)
+            .then((cache) => cache.addAll(SHELL))
+            .catch(() => {})
+    );
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
     event.waitUntil(
-        caches.keys()
-            .then((keys) => Promise.all(keys
-                .filter((key) => key.startsWith('attendance-kiosk-' + SCOPE.split('/').pop().slice(0, 12)) && key !== CACHE)
-                .map((key) => caches.delete(key))))
+        caches
+            .keys()
+            .then((keys) =>
+                Promise.all(
+                    keys
+                        .filter(
+                            (key) =>
+                                key.startsWith(
+                                    "attendance-kiosk-" +
+                                        SCOPE.split("/").pop().slice(0, 12)
+                                ) && key !== CACHE
+                        )
+                        .map((key) => caches.delete(key))
+                )
+            )
             .then(() => (OFFLINE ? null : forgetPhotos()))
-            .then(() => self.clients.claim()),
+            .then(() => self.clients.claim())
     );
 });
 
@@ -46,8 +62,17 @@ self.addEventListener('activate', (event) => {
  */
 function withTimeout(promise) {
     return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('timeout')), NETWORK_TIMEOUT);
-        promise.then((r) => { clearTimeout(timer); resolve(r); }, (e) => { clearTimeout(timer); reject(e); });
+        const timer = setTimeout(() => reject(new Error("timeout")), NETWORK_TIMEOUT);
+        promise.then(
+            (r) => {
+                clearTimeout(timer);
+                resolve(r);
+            },
+            (e) => {
+                clearTimeout(timer);
+                reject(e);
+            }
+        );
     });
 }
 
@@ -64,7 +89,7 @@ async function networkFirst(request) {
         if (response && response.ok) cache.put(request, response.clone());
         return response;
     } catch (e) {
-        const cached = await cache.match(request, { ignoreSearch: true });
+        const cached = await cache.match(request, {ignoreSearch: true});
         if (cached) return cached;
         throw e;
     }
@@ -78,10 +103,12 @@ async function networkFirst(request) {
 async function cacheFirst(request) {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
-    const network = fetch(request).then((response) => {
-        if (response && response.ok) cache.put(request, response.clone());
-        return response;
-    }).catch(() => cached);
+    const network = fetch(request)
+        .then((response) => {
+            if (response && response.ok) cache.put(request, response.clone());
+            return response;
+        })
+        .catch(() => cached);
     return cached || network;
 }
 
@@ -92,22 +119,26 @@ async function cacheFirst(request) {
 async function forgetPhotos() {
     const cache = await caches.open(CACHE);
     const requests = await cache.keys();
-    await Promise.all(requests
-        .filter((request) => new URL(request.url).pathname.startsWith(SCOPE + '/avatar/'))
-        .map((request) => cache.delete(request)));
+    await Promise.all(
+        requests
+            .filter((request) =>
+                new URL(request.url).pathname.startsWith(SCOPE + "/avatar/")
+            )
+            .map((request) => cache.delete(request))
+    );
 }
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
     const request = event.request;
-    if (request.method !== 'GET') return;
+    if (request.method !== "GET") return;
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
     const path = url.pathname;
-    if (path === SCOPE || path === SCOPE + '/') {
+    if (path === SCOPE || path === SCOPE + "/") {
         event.respondWith(networkFirst(request));
-    } else if (OFFLINE && path.startsWith(SCOPE + '/avatar/')) {
+    } else if (OFFLINE && path.startsWith(SCOPE + "/avatar/")) {
         event.respondWith(cacheFirst(request));
-    } else if (path.startsWith('/attendance_kiosks/static/')) {
+    } else if (path.startsWith("/attendance_kiosks/static/")) {
         event.respondWith(networkFirst(request));
     }
     // Everything else (config, roster, manifest) goes straight to the network.

@@ -16,18 +16,18 @@
  *   kiosk_visitor.js   visitors
  *   kiosk.js           PWA set up and start, loaded last
  */
-'use strict';
+"use strict";
 
 const TOKEN = document.body.dataset.token;
-const BASE = '/kiosk/' + TOKEN;
-const STORE = 'attendance-kiosk:' + TOKEN + ':';
+const BASE = "/kiosk/" + TOKEN;
+const STORE = "attendance-kiosk:" + TOKEN + ":";
 const HOME_TIMEOUT = 45 * 1000;
 const RESULT_TIMEOUT = 6 * 1000;
 const SYNC_INTERVAL = 30 * 1000;
 const OFFLINE_PIN_ATTEMPTS = 5;
-const PAGE_SIZE = 21;           // three rows of seven names on a tablet
+const PAGE_SIZE = 21; // Three rows of seven names on a tablet
 const SEARCH_LIMIT = 21;
-const LOCALE = document.documentElement.lang || 'en';
+const LOCALE = document.documentElement.lang || "en";
 
 const state = {
     config: null,
@@ -35,14 +35,14 @@ const state = {
     queue: [],
     online: null,
     lastRefresh: 0,
-    current: null,      // {employee, ticket, due}
-    pin: '',
+    current: null, // {employee, ticket, due}
+    pin: "",
     pinFailures: {},
     homeTimer: null,
     syncing: false,
     installPrompt: null,
-    page: 0,            // page of the name grid on the home screen
-    visitor: null,      // visitor registration waiting for the badge
+    page: 0, // Page of the name grid on the home screen
+    visitor: null, // Visitor registration waiting for the badge
 };
 
 class NetworkError extends Error {}
@@ -53,7 +53,7 @@ const $ = (id) => document.getElementById(id);
 // Translations of the texts below, rendered by the server in the kiosk's language
 const I18N = (() => {
     try {
-        return JSON.parse(document.body.dataset.i18n || '{}');
+        return JSON.parse(document.body.dataset.i18n || "{}");
     } catch (e) {
         return {};
     }
@@ -67,7 +67,9 @@ const I18N = (() => {
  */
 function T(text, ...args) {
     let i = 0;
-    return (I18N[text] || text).replace(/%s/g, () => String(i < args.length ? args[i++] : ''));
+    return (I18N[text] || text).replace(/%s/g, () =>
+        String(i < args.length ? args[i++] : "")
+    );
 }
 
 /*
@@ -82,13 +84,15 @@ function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
     for (const [key, value] of Object.entries(attrs || {})) {
         if (value === null || value === undefined || value === false) continue;
-        if (key === 'class') node.className = value;
-        else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-        else node.setAttribute(key, value === true ? '' : value);
+        if (key === "class") node.className = value;
+        else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+        else node.setAttribute(key, value === true ? "" : value);
     }
     for (const child of children.flat()) {
         if (child === null || child === undefined || child === false) continue;
-        node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+        node.append(
+            child instanceof Node ? child : document.createTextNode(String(child))
+        );
     }
     return node;
 }
@@ -116,7 +120,9 @@ function load(key, fallback) {
 function save(key, value) {
     try {
         localStorage.setItem(STORE + key, JSON.stringify(value));
-    } catch (e) { /* storage full or blocked: keep working in memory */ }
+    } catch (e) {
+        /* Storage full or blocked: keep working in memory */
+    }
 }
 
 /*
@@ -125,9 +131,9 @@ function save(key, value) {
  */
 function uuid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-        const r = Math.random() * 16 | 0;
-        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
     });
 }
 
@@ -139,16 +145,20 @@ function uuid() {
 async function sha256(text) {
     if (!(window.crypto && crypto.subtle)) return null;
     const data = new TextEncoder().encode(text);
-    const digest = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
 }
 
 // Dates at the device's time: pad(n) two digits, fmtTime 'hh:mm',
 // fmtDate 'dd/mm/yyyy', isoDate 'yyyy-mm-dd' (the form the server uses for days)
-const pad = (n) => String(n).padStart(2, '0');
-const fmtTime = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
-const fmtDate = (d) => pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
-const isoDate = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const pad = (n) => String(n).padStart(2, "0");
+const fmtTime = (d) => pad(d.getHours()) + ":" + pad(d.getMinutes());
+const fmtDate = (d) =>
+    pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear();
+const isoDate = (d) =>
+    d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 
 /*
  * Summary: Time of an ISO timestamp, with the date when it is not today (device time)
@@ -156,9 +166,11 @@ const isoDate = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad
  * Return: String 'hh:mm' or 'dd/mm/yyyy hh:mm', empty without a timestamp
  */
 function fmtStamp(iso) {
-    if (!iso) return '';
+    if (!iso) return "";
     const d = new Date(iso);
-    return isoDate(d) === isoDate(new Date()) ? fmtTime(d) : fmtDate(d) + ' ' + fmtTime(d);
+    return isoDate(d) === isoDate(new Date())
+        ? fmtTime(d)
+        : fmtDate(d) + " " + fmtTime(d);
 }
 
 /*
@@ -167,7 +179,12 @@ function fmtStamp(iso) {
  * Return: String of one or two capital letters
  */
 function initials(name) {
-    return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+    return (name || "?")
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0].toUpperCase())
+        .join("");
 }
 
 /*
@@ -177,8 +194,21 @@ function initials(name) {
  * Return: Element
  */
 function avatar(employee, size) {
-    const img = el('img', { class: 'k-avatar k-avatar-' + size, alt: '', src: employee.avatar, loading: 'lazy' });
-    img.addEventListener('error', () => img.replaceWith(el('div', { class: 'k-avatar k-avatar-' + size + ' k-avatar-initials' }, initials(employee.name))));
+    const img = el("img", {
+        class: "k-avatar k-avatar-" + size,
+        alt: "",
+        src: employee.avatar,
+        loading: "lazy",
+    });
+    img.addEventListener("error", () =>
+        img.replaceWith(
+            el(
+                "div",
+                {class: "k-avatar k-avatar-" + size + " k-avatar-initials"},
+                initials(employee.name)
+            )
+        )
+    );
     return img;
 }
 
@@ -194,14 +224,15 @@ function avatar(employee, size) {
 async function request(path, body, timeout) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout || 10000);
-    const options = body === undefined
-        ? { cache: 'no-store', signal: controller.signal }
-        : {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-            signal: controller.signal,
-        };
+    const options =
+        body === undefined
+            ? {cache: "no-store", signal: controller.signal}
+            : {
+                  method: "POST",
+                  headers: {"Content-Type": "application/json"},
+                  body: JSON.stringify(body),
+                  signal: controller.signal,
+              };
     let response;
     try {
         response = await fetch(BASE + path, options);
@@ -213,14 +244,16 @@ async function request(path, body, timeout) {
     }
     if (response.status >= 500) {
         setOnline(false);
-        throw new NetworkError('Server error ' + response.status);
+        throw new NetworkError("Server error " + response.status);
     }
     setOnline(true);
     let data = {};
     try {
         data = await response.json();
-    } catch (e) { /* not JSON */ }
-    return { ok: response.ok, status: response.status, data: data };
+    } catch (e) {
+        /* Not JSON */
+    }
+    return {ok: response.ok, status: response.status, data: data};
 }
 
 /*
@@ -242,9 +275,11 @@ function setOnline(online) {
  *             timeout - milliseconds, HOME_TIMEOUT by default
  */
 function show(screen, timeout) {
-    document.querySelectorAll('.k-screen').forEach((s) => s.classList.toggle('k-active', s.id === 'screen-' + screen));
+    document
+        .querySelectorAll(".k-screen")
+        .forEach((s) => s.classList.toggle("k-active", s.id === "screen-" + screen));
     clearTimeout(state.homeTimer);
-    if (screen !== 'home') {
+    if (screen !== "home") {
         state.homeTimer = setTimeout(goHome, timeout || HOME_TIMEOUT);
     }
     window.scrollTo(0, 0);
@@ -256,7 +291,7 @@ function show(screen, timeout) {
  * Return: Boolean
  */
 function isShown(screen) {
-    return $('screen-' + screen).classList.contains('k-active');
+    return $("screen-" + screen).classList.contains("k-active");
 }
 
 /*
@@ -265,18 +300,18 @@ function isShown(screen) {
 function goHome() {
     state.current = null;
     state.visitor = null;
-    state.pin = '';
+    state.pin = "";
     state.page = 0;
     closeSearch();
     renderGrid();
-    show('home');
+    show("home");
 }
 
 /*
  * Summary: Restart the countdown back to the home screen while someone uses the kiosk
  */
 function resetTimer() {
-    if (!isShown('home') && !isShown('result')) {
+    if (!isShown("home") && !isShown("result")) {
         clearTimeout(state.homeTimer);
         state.homeTimer = setTimeout(goHome, HOME_TIMEOUT);
     }
@@ -289,9 +324,9 @@ function resetTimer() {
  */
 function personCard(employee) {
     return [
-        avatar(employee, 'lg'),
-        el('div', { class: 'k-person-name' }, employee.name),
-        employee.job ? el('div', { class: 'k-person-job' }, employee.job) : null,
+        avatar(employee, "lg"),
+        el("div", {class: "k-person-name"}, employee.name),
+        employee.job ? el("div", {class: "k-person-job"}, employee.job) : null,
     ];
 }
 
@@ -302,10 +337,16 @@ function personCard(employee) {
  *             lines - more texts, empty ones skipped
  */
 function showResult(kind, title, lines) {
-    $('k-result').replaceChildren(
-        el('div', { class: 'k-result-icon k-result-' + kind }, kind === 'success' ? '✓' : kind === 'info' ? 'i' : '✕'),
-        el('div', { class: 'k-result-title' }, title),
-        ...(lines || []).filter(Boolean).map((line) => el('div', { class: 'k-result-line' }, line)),
+    $("k-result").replaceChildren(
+        el(
+            "div",
+            {class: "k-result-icon k-result-" + kind},
+            kind === "success" ? "✓" : kind === "info" ? "i" : "✕"
+        ),
+        el("div", {class: "k-result-title"}, title),
+        ...(lines || [])
+            .filter(Boolean)
+            .map((line) => el("div", {class: "k-result-line"}, line))
     );
-    show('result', kind === 'success' ? RESULT_TIMEOUT : RESULT_TIMEOUT * 2);
+    show("result", kind === "success" ? RESULT_TIMEOUT : RESULT_TIMEOUT * 2);
 }

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <!-- Questionnaires -->
     <record id="view_attendance_kiosk_questionnaire_list" model="ir.ui.view">
@@ -6,10 +6,14 @@
         <field name="model">attendance.kiosk.questionnaire</field>
         <field name="arch" type="xml">
             <list string="Kiosk Questionnaires">
-                <field name="sequence" widget="handle"/>
-                <field name="name"/>
-                <field name="question_count" string="Questions"/>
-                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="question_count" string="Questions" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="show"
+                />
             </list>
         </field>
     </record>
@@ -20,38 +24,56 @@
         <field name="arch" type="xml">
             <form string="Kiosk Questionnaire">
                 <sheet>
-                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <widget
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
                     <div class="oe_title">
-                        <label for="name"/>
-                        <h1><field name="name" placeholder="e.g. Fit for Work Declaration"/></h1>
+                        <label for="name" />
+                        <h1>
+                            <field
+                                name="name"
+                                placeholder="e.g. Fit for Work Declaration"
+                            />
+                        </h1>
                     </div>
                     <group>
                         <group>
-                            <field name="introduction" placeholder="Shown above the questions"/>
-                            <field name="blocked_message"/>
+                            <field
+                                name="introduction"
+                                placeholder="Shown above the questions"
+                            />
+                            <field name="blocked_message" />
                         </group>
                         <group>
-                            <field name="company_id" groups="base.group_multi_company"
-                                   placeholder="All companies"/>
-                            <field name="active" invisible="1"/>
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                                placeholder="All companies"
+                            />
+                            <field name="active" invisible="1" />
                         </group>
                     </group>
                     <notebook>
                         <page string="Questions" name="questions">
                             <field name="question_ids">
                                 <list string="Questions">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="name"/>
-                                    <field name="question_type"/>
-                                    <field name="required"/>
-                                    <field name="blocking_answer"
-                                           invisible="question_type != 'yes_no'"/>
+                                    <field name="sequence" widget="handle" />
+                                    <field name="name" />
+                                    <field name="question_type" />
+                                    <field name="required" />
+                                    <field
+                                        name="blocking_answer"
+                                        invisible="question_type != 'yes_no'"
+                                    />
                                 </list>
                             </field>
                         </page>
                     </notebook>
                 </sheet>
-                <chatter/>
+                <chatter />
             </form>
         </field>
     </record>
@@ -61,8 +83,12 @@
         <field name="model">attendance.kiosk.questionnaire</field>
         <field name="arch" type="xml">
             <search string="Kiosk Questionnaires">
-                <field name="name"/>
-                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <field name="name" />
+                <filter
+                    string="Archived"
+                    name="inactive"
+                    domain="[('active', '=', False)]"
+                />
             </search>
         </field>
     </record>
@@ -73,7 +99,8 @@
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create a kiosk questionnaire</p>
-            <p>Questionnaires pop up on the kiosk when workers sign in. Add them to a kiosk
+            <p
+            >Questionnaires pop up on the kiosk when workers sign in. Add them to a kiosk
                and choose when they are asked.</p>
         </field>
     </record>
@@ -86,18 +113,29 @@
             <form string="Question">
                 <sheet>
                     <group>
-                        <field name="name"/>
-                        <field name="help_text" placeholder="Optional extra guidance shown under the question"/>
-                        <field name="question_type" widget="radio" options="{'horizontal': true}"/>
-                        <field name="required"/>
-                        <field name="blocking_answer" widget="radio" options="{'horizontal': true}"
-                               invisible="question_type != 'yes_no'"/>
+                        <field name="name" />
+                        <field
+                            name="help_text"
+                            placeholder="Optional extra guidance shown under the question"
+                        />
+                        <field
+                            name="question_type"
+                            widget="radio"
+                            options="{'horizontal': true}"
+                        />
+                        <field name="required" />
+                        <field
+                            name="blocking_answer"
+                            widget="radio"
+                            options="{'horizontal': true}"
+                            invisible="question_type != 'yes_no'"
+                        />
                     </group>
                     <field name="option_ids" invisible="question_type != 'choice'">
                         <list editable="bottom">
-                            <field name="sequence" widget="handle"/>
-                            <field name="name"/>
-                            <field name="blocks_sign_in"/>
+                            <field name="sequence" widget="handle" />
+                            <field name="name" />
+                            <field name="blocks_sign_in" />
                         </list>
                     </field>
                 </sheet>
@@ -113,14 +151,17 @@
             <form string="Kiosk Questionnaire">
                 <sheet>
                     <group>
-                        <field name="kiosk_id" invisible="1"/>
-                        <field name="company_id" invisible="1"/>
-                        <field name="questionnaire_id"/>
-                        <field name="trigger" widget="radio"/>
+                        <field name="kiosk_id" invisible="1" />
+                        <field name="company_id" invisible="1" />
+                        <field name="questionnaire_id" />
+                        <field name="trigger" widget="radio" />
                     </group>
-                    <separator string="Ask"/>
-                    <field name="employee_domain" widget="domain"
-                           options="{'model': 'hr.employee', 'in_dialog': True}"/>
+                    <separator string="Ask" />
+                    <field
+                        name="employee_domain"
+                        widget="domain"
+                        options="{'model': 'hr.employee', 'in_dialog': True}"
+                    />
                 </sheet>
             </form>
         </field>

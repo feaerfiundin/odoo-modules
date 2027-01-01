@@ -1,7 +1,7 @@
 /* Attendance Kiosk - Identification by badge or name and PIN, the PIN pad and the employee screen.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
-'use strict';
+"use strict";
 
 // ── Identification ──────────────────────────────────────────────────────
 /*
@@ -10,7 +10,9 @@
  */
 function offlineAllowed() {
     if (state.config && state.config.offline) return true;
-    showResult('error', T('The kiosk is offline'), [T('Please try again shortly or see your supervisor.')]);
+    showResult("error", T("The kiosk is offline"), [
+        T("Please try again shortly or see your supervisor."),
+    ]);
     return false;
 }
 
@@ -29,17 +31,20 @@ async function identifyBadge(code) {
     }
     // Online first; offline, look for the hash of the badge in the roster
     try {
-        const response = await request('/identify', { method: 'badge', badge: code });
-        if (response.ok && response.data.status === 'visitor_badge') return visitorExit(code);
+        const response = await request("/identify", {method: "badge", badge: code});
+        if (response.ok && response.data.status === "visitor_badge")
+            return visitorExit(code);
         return handleIdentify(response);
     } catch (e) {
         if (!(e instanceof NetworkError)) throw e;
     }
     if (!offlineAllowed()) return;
-    const hash = await sha256(state.config.salt + ':' + code);
+    const hash = await sha256(state.config.salt + ":" + code);
     const employee = hash && state.roster.find((e) => e.badge === hash);
     if (!employee) {
-        showResult('error', T('Badge not recognised'), [T('Please try again or see your supervisor.')]);
+        showResult("error", T("Badge not recognised"), [
+            T("Please try again or see your supervisor."),
+        ]);
         return;
     }
     showEmployee(employee, null, null);
@@ -51,14 +56,14 @@ async function identifyBadge(code) {
  */
 function selectName(employee) {
     if (state.config.require_pin) {
-        state.current = { employee: employee };
-        state.pin = '';
-        $('k-pin-person').replaceChildren(...personCard(employee));
-        $('k-pin-message').textContent = '';
+        state.current = {employee: employee};
+        state.pin = "";
+        $("k-pin-person").replaceChildren(...personCard(employee));
+        $("k-pin-message").textContent = "";
         renderPin();
-        show('pin');
+        show("pin");
     } else {
-        identifyName(employee, '');
+        identifyName(employee, "");
     }
 }
 
@@ -71,8 +76,12 @@ function selectName(employee) {
 async function identifyName(employee, pin) {
     // Online: the server checks the PIN and counts the wrong ones
     try {
-        const response = await request('/identify', { method: 'name', employee_id: employee.id, pin: pin });
-        if (response.data.code === 'bad_pin' || response.status === 429) {
+        const response = await request("/identify", {
+            method: "name",
+            employee_id: employee.id,
+            pin: pin,
+        });
+        if (response.data.code === "bad_pin" || response.status === 429) {
             pinError(response.data.message);
             return;
         }
@@ -85,19 +94,25 @@ async function identifyName(employee, pin) {
     if (!offlineAllowed()) return;
     if (state.config.require_pin) {
         if (!employee.has_pin) {
-            showResult('error', T('You do not have a PIN yet'), [T('Please see your supervisor.')]);
+            showResult("error", T("You do not have a PIN yet"), [
+                T("Please see your supervisor."),
+            ]);
             return;
         }
-        const failures = (state.pinFailures[employee.id] || []).filter((t) => Date.now() - t < 5 * 60 * 1000);
+        const failures = (state.pinFailures[employee.id] || []).filter(
+            (t) => Date.now() - t < 5 * 60 * 1000
+        );
         if (failures.length >= OFFLINE_PIN_ATTEMPTS) {
-            pinError(T('Too many wrong PINs. Please wait a few minutes and try again.'));
+            pinError(
+                T("Too many wrong PINs. Please wait a few minutes and try again.")
+            );
             return;
         }
-        const hash = await sha256(state.config.salt + ':' + pin);
+        const hash = await sha256(state.config.salt + ":" + pin);
         if (!hash || hash !== employee.pin) {
             failures.push(Date.now());
             state.pinFailures[employee.id] = failures;
-            pinError(T('Wrong PIN. Please try again.'));
+            pinError(T("Wrong PIN. Please try again."));
             return;
         }
     }
@@ -110,7 +125,11 @@ async function identifyName(employee, pin) {
  */
 function handleIdentify(response) {
     if (!response.ok) {
-        showResult('error', response.data.message || T('Sign in is not available.'), []);
+        showResult(
+            "error",
+            response.data.message || T("Sign in is not available."),
+            []
+        );
         return;
     }
     const employee = mergeEmployee(response.data.employee);
@@ -122,8 +141,13 @@ function handleIdentify(response) {
  * Summary: Show one dot per digit typed, at least four
  */
 function renderPin() {
-    $('k-pin-dots').replaceChildren(...Array.from({ length: Math.max(4, state.pin.length) }, (_, i) =>
-        el('span', { class: 'k-pin-dot' + (i < state.pin.length ? ' k-pin-dot-full' : '') })));
+    $("k-pin-dots").replaceChildren(
+        ...Array.from({length: Math.max(4, state.pin.length)}, (_, i) =>
+            el("span", {
+                class: "k-pin-dot" + (i < state.pin.length ? " k-pin-dot-full" : ""),
+            })
+        )
+    );
 }
 
 /*
@@ -132,12 +156,12 @@ function renderPin() {
  */
 function pinKey(key) {
     resetTimer();
-    if (key === 'back') state.pin = state.pin.slice(0, -1);
-    else if (key === 'ok') {
+    if (key === "back") state.pin = state.pin.slice(0, -1);
+    else if (key === "ok") {
         if (state.pin && state.current) identifyName(state.current.employee, state.pin);
         return;
     } else if (state.pin.length < 12) state.pin += key;
-    $('k-pin-message').textContent = '';
+    $("k-pin-message").textContent = "";
     renderPin();
 }
 
@@ -146,26 +170,34 @@ function pinKey(key) {
  * Parameters: message - text to show, 'Wrong PIN.' by default
  */
 function pinError(message) {
-    state.pin = '';
+    state.pin = "";
     renderPin();
-    $('k-pin-message').textContent = message || T('Wrong PIN.');
-    const dots = $('k-pin-dots');
-    dots.classList.remove('k-shake');
+    $("k-pin-message").textContent = message || T("Wrong PIN.");
+    const dots = $("k-pin-dots");
+    dots.classList.remove("k-shake");
     void dots.offsetWidth;
-    dots.classList.add('k-shake');
-    if (!isShown('pin')) show('pin');
+    dots.classList.add("k-shake");
+    if (!isShown("pin")) show("pin");
 }
 
 /*
  * Summary: Create the keys of the PIN pad
  */
 function buildKeypad() {
-    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok'];
-    $('k-keypad').replaceChildren(...keys.map((key) => el('button', {
-        type: 'button',
-        class: 'k-key' + (key === 'ok' ? ' k-key-ok' : ''),
-        onclick: () => pinKey(key),
-    }, key === 'back' ? '⌫' : key === 'ok' ? T('OK') : key)));
+    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0", "ok"];
+    $("k-keypad").replaceChildren(
+        ...keys.map((key) =>
+            el(
+                "button",
+                {
+                    type: "button",
+                    class: "k-key" + (key === "ok" ? " k-key-ok" : ""),
+                    onclick: () => pinKey(key),
+                },
+                key === "back" ? "⌫" : key === "ok" ? T("OK") : key
+            )
+        )
+    );
 }
 
 // ── Employee ────────────────────────────────────────────────────────────
@@ -178,41 +210,68 @@ function buildKeypad() {
  *             due      - questionnaire ids due from the server, null to work them out
  */
 function showEmployee(employee, ticket, due) {
-    state.current = { employee: employee, ticket: ticket, due: due };
+    state.current = {employee: employee, ticket: ticket, due: due};
     const status = signInState(employee);
     const access = eligibility(employee);
-    $('k-emp-person').replaceChildren(...personCard(employee));
-
+    $("k-emp-person").replaceChildren(...personCard(employee));
 
     // Where the worker is signed in, and why they may be refused
     let statusText;
-    if (status.state === 'here') statusText = T('Signed in here since %s', fmtStamp(status.open.check_in));
-    else if (status.state === 'elsewhere') statusText = T('Signed in at %s since %s', status.open.kiosk_name, fmtStamp(status.open.check_in));
-    else statusText = T('Not signed in');
-    $('k-emp-status').textContent = statusText;
+    if (status.state === "here")
+        statusText = T("Signed in here since %s", fmtStamp(status.open.check_in));
+    else if (status.state === "elsewhere")
+        statusText = T(
+            "Signed in at %s since %s",
+            status.open.kiosk_name,
+            fmtStamp(status.open.check_in)
+        );
+    else statusText = T("Not signed in");
+    $("k-emp-status").textContent = statusText;
 
-    const showWarnings = status.state !== 'here' && access.ok;
-    $('k-emp-warnings').replaceChildren(...(showWarnings ? access.warnings : []).map((w) => el('li', {}, w)));
-    const needsAccess = status.state !== 'here';
-    $('k-emp-reasons').replaceChildren(...(needsAccess && !access.ok ? access.reasons : []).map((r) => el('li', {}, r)));
-
+    const showWarnings = status.state !== "here" && access.ok;
+    $("k-emp-warnings").replaceChildren(
+        ...(showWarnings ? access.warnings : []).map((w) => el("li", {}, w))
+    );
+    const needsAccess = status.state !== "here";
+    $("k-emp-reasons").replaceChildren(
+        ...(needsAccess && !access.ok ? access.reasons : []).map((r) => el("li", {}, r))
+    );
 
     // Buttons for what the worker may do from here
     const buttons = [];
-    if (status.state === 'here') {
-        buttons.push(actionButton(T('Sign Out'), 'k-btn-danger', () => doAction('sign_out')));
-    } else if (status.state === 'out') {
-        if (access.ok) buttons.push(actionButton(T('Sign In'), 'k-btn-primary', startSignIn));
+    if (status.state === "here") {
+        buttons.push(
+            actionButton(T("Sign Out"), "k-btn-danger", () => doAction("sign_out"))
+        );
+    } else if (status.state === "out") {
+        if (access.ok)
+            buttons.push(actionButton(T("Sign In"), "k-btn-primary", startSignIn));
     } else {
         if (access.ok) {
-            buttons.push(actionButton(T('Sign In Here'), 'k-btn-primary', startSignIn, status.open.block_in
-                ? T('Sign out at %s first.', status.open.kiosk_name) : null));
+            buttons.push(
+                actionButton(
+                    T("Sign In Here"),
+                    "k-btn-primary",
+                    startSignIn,
+                    status.open.block_in
+                        ? T("Sign out at %s first.", status.open.kiosk_name)
+                        : null
+                )
+            );
         }
-        buttons.push(actionButton(T('Sign Out'), 'k-btn-danger', () => doAction('sign_out'), status.open.block_out
-            ? T('You must sign out at %s.', status.open.kiosk_name) : null));
+        buttons.push(
+            actionButton(
+                T("Sign Out"),
+                "k-btn-danger",
+                () => doAction("sign_out"),
+                status.open.block_out
+                    ? T("You must sign out at %s.", status.open.kiosk_name)
+                    : null
+            )
+        );
     }
-    $('k-emp-actions').replaceChildren(...buttons);
-    show('employee');
+    $("k-emp-actions").replaceChildren(...buttons);
+    show("employee");
 }
 
 /*
@@ -224,14 +283,21 @@ function showEmployee(employee, ticket, due) {
  * Return: Element
  */
 function actionButton(label, kind, handler, blockedReason) {
-    return el('div', { class: 'k-action' },
-        el('button', {
-            type: 'button',
-            class: 'k-btn k-btn-lg ' + kind,
-            disabled: !!blockedReason,
-            onclick: handler,
-        }, label),
-        blockedReason ? el('div', { class: 'k-action-note' }, blockedReason) : null);
+    return el(
+        "div",
+        {class: "k-action"},
+        el(
+            "button",
+            {
+                type: "button",
+                class: "k-btn k-btn-lg " + kind,
+                disabled: Boolean(blockedReason),
+                onclick: handler,
+            },
+            label
+        ),
+        blockedReason ? el("div", {class: "k-action-note"}, blockedReason) : null
+    );
 }
 
 /*
@@ -242,5 +308,5 @@ function startSignIn() {
     const due = current.due || dueQuestionnaires(current.employee);
     const questionnaires = due.map(questionnaire).filter(Boolean);
     if (questionnaires.length) showQuestionnaires(questionnaires);
-    else doAction('sign_in', []);
+    else doAction("sign_in", []);
 }

@@ -18,18 +18,21 @@ class AttendanceKioskAttempt(models.Model):
     limits hold with several workers and after a restart. Only the kiosk routes
     write them, as superuser; rows older than KEEP_FOR are deleted.
     """
-    _name = 'attendance.kiosk.attempt'
-    _description = 'Attendance Kiosk Failed Identification'
-    _order = 'id desc'
+
+    _name = "attendance.kiosk.attempt"
+    _description = "Attendance Kiosk Failed Identification"
+    _order = "id desc"
     _log_access = False
 
-    kiosk_id = fields.Many2one('attendance.kiosk', required=True, ondelete='cascade', index=True)
-    employee_id = fields.Many2one('hr.employee', ondelete='cascade')
+    kiosk_id = fields.Many2one(
+        "attendance.kiosk", required=True, ondelete="cascade", index=True
+    )
+    employee_id = fields.Many2one("hr.employee", ondelete="cascade")
     kind = fields.Selection(
-        [('pin', 'Wrong PIN'), ('badge', 'Unknown Badge'), ('ticket', 'Used Ticket')],
+        [("pin", "Wrong PIN"), ("badge", "Unknown Badge"), ("ticket", "Used Ticket")],
         required=True,
     )
-    value = fields.Char(index='btree_not_null', help='Signature of a used ticket.')
+    value = fields.Char(index="btree_not_null", help="Signature of a used ticket.")
     date = fields.Datetime(required=True, default=fields.Datetime.now, index=True)
 
     @api.model
@@ -42,11 +45,12 @@ class AttendanceKioskAttempt(models.Model):
         Return: Integer
         """
         domain = [
-            ('kiosk_id', '=', kiosk.id), ('kind', '=', kind),
-            ('date', '>', fields.Datetime.now() - ATTEMPT_WINDOW),
+            ("kiosk_id", "=", kiosk.id),
+            ("kind", "=", kind),
+            ("date", ">", fields.Datetime.now() - ATTEMPT_WINDOW),
         ]
         if employee:
-            domain.append(('employee_id', '=', employee.id))
+            domain.append(("employee_id", "=", employee.id))
         return self.sudo().search_count(domain)
 
     @api.model
@@ -60,10 +64,17 @@ class AttendanceKioskAttempt(models.Model):
                     value    - signature of the ticket, for kind 'ticket'
         """
         Attempt = self.sudo()
-        Attempt.search([('kiosk_id', '=', kiosk.id), ('date', '<', fields.Datetime.now() - KEEP_FOR)]).unlink()
-        Attempt.create({
-            'kiosk_id': kiosk.id,
-            'employee_id': employee.id if employee else False,
-            'kind': kind,
-            'value': value or False,
-        })
+        Attempt.search(
+            [
+                ("kiosk_id", "=", kiosk.id),
+                ("date", "<", fields.Datetime.now() - KEEP_FOR),
+            ]
+        ).unlink()
+        Attempt.create(
+            {
+                "kiosk_id": kiosk.id,
+                "employee_id": employee.id if employee else False,
+                "kind": kind,
+                "value": value or False,
+            }
+        )

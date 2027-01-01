@@ -9,7 +9,7 @@ from odoo import models
 
 
 class AttendanceKiosk(models.Model):
-    _inherit = 'attendance.kiosk'
+    _inherit = "attendance.kiosk"
 
     # ── Time helpers ───────────────────────────────────────────────────────
     def _kiosk_tz(self):
@@ -19,7 +19,7 @@ class AttendanceKiosk(models.Model):
         """
         self.ensure_one()
         try:
-            return pytz.timezone(self.tz or 'UTC')
+            return pytz.timezone(self.tz or "UTC")
         except pytz.UnknownTimeZoneError:
             return pytz.utc
 
@@ -45,7 +45,7 @@ class AttendanceKiosk(models.Model):
         Parameters: dt - naive UTC datetime
         Return: String 'dd/mm/yyyy hh:mm'
         """
-        return self._kiosk_local(dt).strftime('%d/%m/%Y %H:%M')
+        return self._kiosk_local(dt).strftime("%d/%m/%Y %H:%M")
 
     def _kiosk_auto_sign_out_due(self, check_in):
         """
@@ -58,7 +58,7 @@ class AttendanceKiosk(models.Model):
         self.ensure_one()
         if not self.auto_sign_out:
             return None
-        if self.auto_sign_out_type == 'duration':
+        if self.auto_sign_out_type == "duration":
             if self.auto_sign_out_hours <= 0:
                 return None
             return check_in + timedelta(hours=self.auto_sign_out_hours)
@@ -80,5 +80,7 @@ class AttendanceKiosk(models.Model):
         at = time(minutes // 60, minutes % 60)
         due = tz.localize(datetime.combine(local_start.date(), at))
         if due <= local_start:
-            due = tz.localize(datetime.combine(local_start.date() + timedelta(days=1), at))
+            due = tz.localize(
+                datetime.combine(local_start.date() + timedelta(days=1), at)
+            )
         return due.astimezone(pytz.utc).replace(tzinfo=None)

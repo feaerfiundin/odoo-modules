@@ -1,46 +1,70 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <template id="kiosk_app" name="Attendance Kiosk">
         &lt;!DOCTYPE html&gt;
         <html t-att-lang="html_lang">
-            <head>
-                <meta charset="utf-8"/>
-                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-                <meta name="theme-color" content="#0f172a"/>
-                <meta name="mobile-web-app-capable" content="yes"/>
-                <meta name="apple-mobile-web-app-capable" content="yes"/>
-                <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-                <meta name="apple-mobile-web-app-title" t-att-content="kiosk.name"/>
-                <meta name="robots" content="noindex, nofollow"/>
-                <title t-out="kiosk.name + ' - Sign In'"/>
-                <link rel="manifest" t-att-href="'/kiosk/%s/manifest.webmanifest' % token"/>
-                <link rel="icon" type="image/png" href="/attendance_kiosks/static/src/img/icon-192.png"/>
-                <link rel="apple-touch-icon" href="/attendance_kiosks/static/src/img/icon-192.png"/>
-                <link rel="stylesheet" t-att-href="'/attendance_kiosks/static/src/kiosk/kiosk.css?v=%s' % asset_version"/>
-            </head>
-            <body t-att-data-token="token" t-att-data-i18n="i18n_json">
-                <!-- The visible page is a separate template: Odoo does not translate
+        <head>
+            <meta charset="utf-8" />
+            <meta
+                name="viewport"
+                content="width=device-width, initial-scale=1, viewport-fit=cover"
+            />
+            <meta name="theme-color" content="#0f172a" />
+            <meta name="mobile-web-app-capable" content="yes" />
+            <meta name="apple-mobile-web-app-capable" content="yes" />
+            <meta
+                name="apple-mobile-web-app-status-bar-style"
+                content="black-translucent"
+            />
+            <meta name="apple-mobile-web-app-title" t-att-content="kiosk.name" />
+            <meta name="robots" content="noindex, nofollow" />
+            <title t-out="kiosk.name + ' - Sign In'" />
+            <link
+                rel="manifest"
+                t-att-href="'/kiosk/%s/manifest.webmanifest' % token"
+            />
+            <link
+                rel="icon"
+                type="image/png"
+                href="/attendance_kiosks/static/src/img/icon-192.png"
+            />
+            <link
+                rel="apple-touch-icon"
+                href="/attendance_kiosks/static/src/img/icon-192.png"
+            />
+            <link
+                rel="stylesheet"
+                t-att-href="'/attendance_kiosks/static/src/kiosk/kiosk.css?v=%s' % asset_version"
+            />
+        </head>
+        <body t-att-data-token="token" t-att-data-i18n="i18n_json">
+            <!-- The visible page is a separate template: Odoo does not translate
                      the texts of a template that starts with <!DOCTYPE> -->
-                <t t-call="attendance_kiosks.kiosk_app_content"/>
+            <t t-call="attendance_kiosks.kiosk_app_content" />
 
-                <!-- The kiosk script is split in files that share one scope, in this order -->
-                <t t-foreach="scripts" t-as="script">
-                    <script t-att-src="'/attendance_kiosks%s?v=%s' % (script, asset_version)"/>
-                </t>
-            </body>
-        </html>
+            <!-- The kiosk script is split in files that share one scope, in this order -->
+            <t t-foreach="scripts" t-as="script">
+                <script
+                    t-att-src="'/attendance_kiosks%s?v=%s' % (script, asset_version)"
+                />
+            </t>
+        </body>
+    </html>
     </template>
 
     <template id="kiosk_app_content" name="Attendance Kiosk: Page">
         <header class="k-header">
             <div class="k-header-main">
-                <div class="k-kiosk-name" id="k-kiosk-name" t-out="kiosk.name"/>
-                <div class="k-kiosk-place" id="k-kiosk-place"
-                     t-out="'%s · %s' % (kiosk.work_location_id.name, kiosk.company_id.name)"/>
+                <div class="k-kiosk-name" id="k-kiosk-name" t-out="kiosk.name" />
+                <div
+                    class="k-kiosk-place"
+                    id="k-kiosk-place"
+                    t-out="'%s · %s' % (kiosk.work_location_id.name, kiosk.company_id.name)"
+                />
             </div>
             <div class="k-header-side">
-                <div class="k-clock" id="k-clock"/>
-                <div class="k-date" id="k-date"/>
+                <div class="k-clock" id="k-clock" />
+                <div class="k-date" id="k-date" />
             </div>
         </header>
 
@@ -48,29 +72,67 @@
             <!-- Home: one page of at most 21 names (three rows of seven),
                  the lens opens the name search, scanners work without any hint -->
             <section class="k-screen k-active" id="screen-home">
-                <div class="k-welcome" id="k-welcome"/>
+                <div class="k-welcome" id="k-welcome" />
                 <div class="k-toolbar">
-                    <div class="k-toolbar-title" id="k-home-title"/>
-                    <button type="button" class="k-btn k-btn-light k-visitor-btn" id="k-visitor-btn" hidden="hidden"
-                            title="Visitors: register when you enter" aria-label="Visitors: register when you enter">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/></svg>
+                    <div class="k-toolbar-title" id="k-home-title" />
+                    <button
+                        type="button"
+                        class="k-btn k-btn-light k-visitor-btn"
+                        id="k-visitor-btn"
+                        hidden="hidden"
+                        title="Visitors: register when you enter"
+                        aria-label="Visitors: register when you enter"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="5" y="3" width="14" height="18" rx="2" />
+                            <circle cx="12" cy="10" r="2.5" />
+                            <path d="M8 17c1-2 2.5-3 4-3s3 1 4 3" />
+                        </svg>
                         <span>Visitors</span>
                     </button>
-                    <button type="button" class="k-icon-btn" id="k-camera-btn" hidden="hidden"
-                            title="Scan your badge with the camera" aria-label="Scan your badge with the camera">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                    <button
+                        type="button"
+                        class="k-icon-btn"
+                        id="k-camera-btn"
+                        hidden="hidden"
+                        title="Scan your badge with the camera"
+                        aria-label="Scan your badge with the camera"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                            <circle cx="12" cy="13" r="3.5" />
+                        </svg>
                     </button>
-                    <button type="button" class="k-icon-btn" id="k-search-btn" hidden="hidden"
-                            title="Search your name" aria-label="Search your name">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+                    <button
+                        type="button"
+                        class="k-icon-btn"
+                        id="k-search-btn"
+                        hidden="hidden"
+                        title="Search your name"
+                        aria-label="Search your name"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="10.5" cy="10.5" r="6.5" />
+                            <path d="M15.5 15.5L21 21" />
+                        </svg>
                     </button>
                 </div>
                 <div class="k-name-select" id="k-name-select" hidden="hidden">
-                    <div class="k-grid k-grid-page" id="k-grid"/>
+                    <div class="k-grid k-grid-page" id="k-grid" />
                     <div class="k-pager" id="k-pager" hidden="hidden">
-                        <button type="button" class="k-icon-btn" id="k-page-prev" aria-label="Previous page">&#x2039;</button>
-                        <span class="k-page-label" id="k-page-label"/>
-                        <button type="button" class="k-icon-btn" id="k-page-next" aria-label="Next page">&#x203A;</button>
+                        <button
+                            type="button"
+                            class="k-icon-btn"
+                            id="k-page-prev"
+                            aria-label="Previous page"
+                        >&#x2039;</button>
+                        <span class="k-page-label" id="k-page-label" />
+                        <button
+                            type="button"
+                            class="k-icon-btn"
+                            id="k-page-next"
+                            aria-label="Next page"
+                        >&#x203A;</button>
                     </div>
                 </div>
             </section>
@@ -80,38 +142,47 @@
                  stacked in portrait: see .k-split in kiosk.css -->
             <section class="k-screen k-split" id="screen-pin">
                 <div class="k-split-side">
-                    <div class="k-person" id="k-pin-person"/>
+                    <div class="k-person" id="k-pin-person" />
                     <div class="k-pin-title">Enter your PIN, then press OK</div>
-                    <div class="k-pin-dots" id="k-pin-dots"/>
-                    <div class="k-pin-message" id="k-pin-message"/>
+                    <div class="k-pin-dots" id="k-pin-dots" />
+                    <div class="k-pin-message" id="k-pin-message" />
                 </div>
                 <div class="k-split-main">
-                    <div class="k-keypad" id="k-keypad"/>
-                    <button type="button" class="k-btn k-btn-light k-back">Cancel</button>
+                    <div class="k-keypad" id="k-keypad" />
+                    <button
+                        type="button"
+                        class="k-btn k-btn-light k-back"
+                    >Cancel</button>
                 </div>
             </section>
 
             <!-- Employee -->
             <section class="k-screen k-split" id="screen-employee">
                 <div class="k-split-side">
-                    <div class="k-person" id="k-emp-person"/>
-                    <div class="k-status" id="k-emp-status"/>
+                    <div class="k-person" id="k-emp-person" />
+                    <div class="k-status" id="k-emp-status" />
                 </div>
                 <div class="k-split-main">
-                    <ul class="k-notes k-notes-warning" id="k-emp-warnings"/>
-                    <ul class="k-notes k-notes-danger" id="k-emp-reasons"/>
-                    <div class="k-actions" id="k-emp-actions"/>
-                    <button type="button" class="k-btn k-btn-light k-back">Cancel</button>
+                    <ul class="k-notes k-notes-warning" id="k-emp-warnings" />
+                    <ul class="k-notes k-notes-danger" id="k-emp-reasons" />
+                    <div class="k-actions" id="k-emp-actions" />
+                    <button
+                        type="button"
+                        class="k-btn k-btn-light k-back"
+                    >Cancel</button>
                 </div>
             </section>
 
             <!-- Questionnaire -->
             <section class="k-screen" id="screen-questionnaire">
                 <form id="k-questionnaire-form" novalidate="novalidate">
-                    <div id="k-questionnaires"/>
-                    <div class="k-form-message" id="k-questionnaire-message"/>
+                    <div id="k-questionnaires" />
+                    <div class="k-form-message" id="k-questionnaire-message" />
                     <div class="k-actions">
-                        <button type="submit" class="k-btn k-btn-primary k-btn-lg">Sign In</button>
+                        <button
+                            type="submit"
+                            class="k-btn k-btn-primary k-btn-lg"
+                        >Sign In</button>
                     </div>
                 </form>
                 <button type="button" class="k-btn k-btn-light k-back">Cancel</button>
@@ -119,34 +190,69 @@
 
             <!-- Visitor registration: who, from which company, contact, host, privacy notice -->
             <section class="k-screen" id="screen-visitor">
-                <form id="k-visitor-form" class="k-visitor-form" novalidate="novalidate" autocomplete="off">
+                <form
+                    id="k-visitor-form"
+                    class="k-visitor-form"
+                    novalidate="novalidate"
+                    autocomplete="off"
+                >
                     <h2 class="k-screen-title">Visitor registration</h2>
                     <label class="k-question">
-                        <span class="k-question-text">Your company <span class="k-required">*</span></span>
-                        <input type="text" class="k-input" id="k-visitor-company" maxlength="128"/>
+                        <span class="k-question-text">Your company <span
+                            class="k-required"
+                        >*</span></span>
+                        <input
+                            type="text"
+                            class="k-input"
+                            id="k-visitor-company"
+                            maxlength="128"
+                        />
                     </label>
                     <label class="k-question">
-                        <span class="k-question-text">Your name <span class="k-required">*</span></span>
-                        <input type="text" class="k-input" id="k-visitor-name" maxlength="128" autocapitalize="words"/>
+                        <span class="k-question-text">Your name <span
+                            class="k-required"
+                        >*</span></span>
+                        <input
+                            type="text"
+                            class="k-input"
+                            id="k-visitor-name"
+                            maxlength="128"
+                            autocapitalize="words"
+                        />
                     </label>
                     <label class="k-question">
-                        <span class="k-question-text">Contact email <span class="k-required">*</span></span>
-                        <input type="email" class="k-input" id="k-visitor-email" maxlength="128" inputmode="email"/>
+                        <span class="k-question-text">Contact email <span
+                            class="k-required"
+                        >*</span></span>
+                        <input
+                            type="email"
+                            class="k-input"
+                            id="k-visitor-email"
+                            maxlength="128"
+                            inputmode="email"
+                        />
                     </label>
                     <label class="k-question">
-                        <span class="k-question-text">Who are you visiting? <span class="k-required">*</span></span>
-                        <div><select class="k-input" id="k-visitor-host"/></div>
+                        <span class="k-question-text">Who are you visiting? <span
+                            class="k-required"
+                        >*</span></span>
+                        <div>
+                            <select class="k-input" id="k-visitor-host" />
+                        </div>
                     </label>
                     <div class="k-question" id="k-visitor-privacy">
-                        <div class="k-privacy-text" id="k-visitor-privacy-text"/>
+                        <div class="k-privacy-text" id="k-visitor-privacy-text" />
                         <label class="k-choice">
-                            <input type="checkbox" id="k-visitor-privacy-ok"/>
+                            <input type="checkbox" id="k-visitor-privacy-ok" />
                             <span>I have read the privacy notice</span>
                         </label>
                     </div>
-                    <div class="k-form-message" id="k-visitor-message"/>
+                    <div class="k-form-message" id="k-visitor-message" />
                     <div class="k-actions">
-                        <button type="submit" class="k-btn k-btn-primary k-btn-lg">Continue</button>
+                        <button
+                            type="submit"
+                            class="k-btn k-btn-primary k-btn-lg"
+                        >Continue</button>
                     </div>
                 </form>
                 <button type="button" class="k-btn k-btn-light k-back">Cancel</button>
@@ -156,46 +262,84 @@
             <section class="k-screen" id="screen-visitor-badge">
                 <div class="k-result">
                     <div class="k-result-icon k-result-info">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="5" y="3" width="14" height="18" rx="2" />
+                            <circle cx="12" cy="10" r="2.5" />
+                            <path d="M8 17c1-2 2.5-3 4-3s3 1 4 3" />
+                        </svg>
                     </div>
-                    <div class="k-result-title">Take a visitor badge and pass it on the reader</div>
-                    <div class="k-result-line">Keep it with you and pass it again when you leave.</div>
-                    <div class="k-form-message" id="k-visitor-badge-message"/>
+                    <div
+                        class="k-result-title"
+                    >Take a visitor badge and pass it on the reader</div>
+                    <div
+                        class="k-result-line"
+                    >Keep it with you and pass it again when you leave.</div>
+                    <div class="k-form-message" id="k-visitor-badge-message" />
                 </div>
                 <div class="k-actions">
-                    <button type="button" class="k-btn k-btn-light k-btn-lg" id="k-visitor-camera-btn" hidden="hidden">Use the camera</button>
+                    <button
+                        type="button"
+                        class="k-btn k-btn-light k-btn-lg"
+                        id="k-visitor-camera-btn"
+                        hidden="hidden"
+                    >Use the camera</button>
                 </div>
                 <button type="button" class="k-btn k-btn-light k-back">Cancel</button>
             </section>
 
             <!-- Result -->
             <section class="k-screen" id="screen-result">
-                <div class="k-result" id="k-result"/>
+                <div class="k-result" id="k-result" />
                 <button type="button" class="k-btn k-btn-light k-back">Done</button>
             </section>
         </main>
 
         <footer class="k-footer">
             <span class="k-conn" id="k-conn">Connecting...</span>
-            <span class="k-pending" id="k-pending" hidden="hidden"/>
-            <button type="button" class="k-btn k-btn-link" id="k-install-btn" hidden="hidden">Install app</button>
+            <span class="k-pending" id="k-pending" hidden="hidden" />
+            <button
+                type="button"
+                class="k-btn k-btn-link"
+                id="k-install-btn"
+                hidden="hidden"
+            >Install app</button>
         </footer>
 
         <!-- Name search pop up, opened by the lens on the home screen -->
         <div class="k-modal" id="k-search-modal" hidden="hidden">
-            <div class="k-modal-box" role="dialog" aria-modal="true" aria-label="Search your name">
+            <div
+                class="k-modal-box"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Search your name"
+            >
                 <div class="k-modal-head">
-                    <input type="search" class="k-search" id="k-search" autocomplete="off"
-                           placeholder="Type your name" aria-label="Type your name"/>
-                    <button type="button" class="k-icon-btn" id="k-search-close" aria-label="Close">&#x2715;</button>
+                    <input
+                        type="search"
+                        class="k-search"
+                        id="k-search"
+                        autocomplete="off"
+                        placeholder="Type your name"
+                        aria-label="Type your name"
+                    />
+                    <button
+                        type="button"
+                        class="k-icon-btn"
+                        id="k-search-close"
+                        aria-label="Close"
+                    >&#x2715;</button>
                 </div>
-                <div class="k-grid k-grid-results" id="k-search-results"/>
+                <div class="k-grid k-grid-results" id="k-search-results" />
             </div>
         </div>
 
         <div class="k-camera" id="k-camera" hidden="hidden">
-            <video id="k-camera-video" playsinline="playsinline" muted="muted"/>
-            <button type="button" class="k-btn k-btn-light" id="k-camera-close">Close camera</button>
+            <video id="k-camera-video" playsinline="playsinline" muted="muted" />
+            <button
+                type="button"
+                class="k-btn k-btn-light"
+                id="k-camera-close"
+            >Close camera</button>
         </div>
     </template>
 </odoo>

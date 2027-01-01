@@ -1,5 +1,6 @@
 """Helpers used by several parts of the module: access checks, tokens, dates in UTC
 and the OdooBot chat for messages to users."""
+
 import uuid
 from datetime import datetime, time, timedelta
 
@@ -9,7 +10,7 @@ from odoo import Command
 from odoo.exceptions import AccessError
 
 # Group of the attendance administrators, who may do everything the officers may not
-ATTENDANCE_ADMIN_GROUP = 'hr_attendance.group_hr_attendance_manager'
+ATTENDANCE_ADMIN_GROUP = "hr_attendance.group_hr_attendance_manager"
 
 
 def _check_attendance_admin(env, message):
@@ -38,7 +39,7 @@ def _iso_utc(dt):
     Parameters: dt - naive UTC datetime, or a false value
     Return: String like '2026-12-31T08:00:00Z', or None without a datetime
     """
-    return dt.strftime('%Y-%m-%dT%H:%M:%SZ') if dt else None
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ") if dt else None
 
 
 def _day_bounds_utc(when, tz):
@@ -49,8 +50,16 @@ def _day_bounds_utc(when, tz):
     Return: Tuple (start, end) of naive UTC datetimes; end is the start of the next day
     """
     local_day = pytz.utc.localize(when).astimezone(tz).date()
-    start = tz.localize(datetime.combine(local_day, time.min)).astimezone(pytz.utc).replace(tzinfo=None)
-    end = tz.localize(datetime.combine(local_day + timedelta(days=1), time.min)).astimezone(pytz.utc).replace(tzinfo=None)
+    start = (
+        tz.localize(datetime.combine(local_day, time.min))
+        .astimezone(pytz.utc)
+        .replace(tzinfo=None)
+    )
+    end = (
+        tz.localize(datetime.combine(local_day + timedelta(days=1), time.min))
+        .astimezone(pytz.utc)
+        .replace(tzinfo=None)
+    )
     return start, end
 
 
@@ -62,16 +71,22 @@ def odoobot_chat(env, partner):
                 partner - res.partner of the user to message
     Return: discuss.channel (sudo)
     """
-    Channel = env['discuss.channel'].sudo()
-    members = partner | env.ref('base.partner_root')
-    for chat in Channel.search([
-        ('channel_type', '=', 'chat'),
-        ('channel_member_ids.partner_id', '=', partner.id),
-    ]):
+    Channel = env["discuss.channel"].sudo()
+    members = partner | env.ref("base.partner_root")
+    for chat in Channel.search(
+        [
+            ("channel_type", "=", "chat"),
+            ("channel_member_ids.partner_id", "=", partner.id),
+        ]
+    ):
         if chat.channel_member_ids.partner_id == members:
             return chat
-    return Channel.create({
-        'name': ', '.join(members.mapped('name')),
-        'channel_type': 'chat',
-        'channel_member_ids': [Command.create({'partner_id': member.id}) for member in members],
-    })
+    return Channel.create(
+        {
+            "name": ", ".join(members.mapped("name")),
+            "channel_type": "chat",
+            "channel_member_ids": [
+                Command.create({"partner_id": member.id}) for member in members
+            ],
+        }
+    )

@@ -1,7 +1,7 @@
 /* Attendance Kiosk - Questionnaires, and sign in and sign out online and offline.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
-'use strict';
+"use strict";
 
 // ── Questionnaires ──────────────────────────────────────────────────────
 /*
@@ -11,13 +11,18 @@
 function showQuestionnaires(questionnaires) {
     state.current.questionnaires = questionnaires;
     state.current.answers = {};
-    const blocks = questionnaires.map((q) => el('fieldset', { class: 'k-questionnaire' },
-        el('legend', {}, q.name),
-        q.introduction ? el('p', { class: 'k-intro' }, q.introduction) : null,
-        ...q.questions.map((question) => renderQuestion(q, question))));
-    $('k-questionnaires').replaceChildren(...blocks);
-    $('k-questionnaire-message').textContent = '';
-    show('questionnaire', HOME_TIMEOUT * 3);
+    const blocks = questionnaires.map((q) =>
+        el(
+            "fieldset",
+            {class: "k-questionnaire"},
+            el("legend", {}, q.name),
+            q.introduction ? el("p", {class: "k-intro"}, q.introduction) : null,
+            ...q.questions.map((question) => renderQuestion(q, question))
+        )
+    );
+    $("k-questionnaires").replaceChildren(...blocks);
+    $("k-questionnaire-message").textContent = "";
+    show("questionnaire", HOME_TIMEOUT * 3);
 }
 
 /*
@@ -41,37 +46,60 @@ function setAnswer(q, question, answer) {
  * Return: Element
  */
 function renderQuestion(q, question) {
-    const name = 'q' + question.id;
+    const name = "q" + question.id;
     let input;
-    const choice = (options) => el('div', { class: 'k-choices' }, ...options.map((option) =>
-        el('label', { class: 'k-choice' },
-            el('input', {
-                type: 'radio',
-                name: name,
-                value: option.value,
-                onchange: () => setAnswer(q, question, option.answer),
-            }),
-            el('span', {}, option.label))));
-    if (question.type === 'yes_no') {
+    const choice = (options) =>
+        el(
+            "div",
+            {class: "k-choices"},
+            ...options.map((option) =>
+                el(
+                    "label",
+                    {class: "k-choice"},
+                    el("input", {
+                        type: "radio",
+                        name: name,
+                        value: option.value,
+                        onchange: () => setAnswer(q, question, option.answer),
+                    }),
+                    el("span", {}, option.label)
+                )
+            )
+        );
+    if (question.type === "yes_no") {
         input = choice([
-            { value: 'yes', label: T('Yes'), answer: { value: 'yes' } },
-            { value: 'no', label: T('No'), answer: { value: 'no' } },
+            {value: "yes", label: T("Yes"), answer: {value: "yes"}},
+            {value: "no", label: T("No"), answer: {value: "no"}},
         ]);
-    } else if (question.type === 'choice') {
-        input = choice(question.options.map((o) => ({ value: o.id, label: o.name, answer: { option_id: o.id } })));
+    } else if (question.type === "choice") {
+        input = choice(
+            question.options.map((o) => ({
+                value: o.id,
+                label: o.name,
+                answer: {option_id: o.id},
+            }))
+        );
     } else {
-        input = el('input', {
-            type: question.type === 'number' ? 'number' : 'text',
-            inputmode: question.type === 'number' ? 'decimal' : null,
-            class: 'k-input',
+        input = el("input", {
+            type: question.type === "number" ? "number" : "text",
+            inputmode: question.type === "number" ? "decimal" : null,
+            class: "k-input",
             name: name,
-            oninput: (ev) => setAnswer(q, question, { value: ev.target.value }),
+            oninput: (ev) => setAnswer(q, question, {value: ev.target.value}),
         });
     }
-    return el('div', { class: 'k-question', 'data-question': question.id },
-        el('div', { class: 'k-question-text' }, question.name, question.required ? el('span', { class: 'k-required' }, ' *') : null),
-        question.help ? el('div', { class: 'k-question-help' }, question.help) : null,
-        input);
+    return el(
+        "div",
+        {class: "k-question", "data-question": question.id},
+        el(
+            "div",
+            {class: "k-question-text"},
+            question.name,
+            question.required ? el("span", {class: "k-required"}, " *") : null
+        ),
+        question.help ? el("div", {class: "k-question-help"}, question.help) : null,
+        input
+    );
 }
 
 /*
@@ -80,7 +108,11 @@ function renderQuestion(q, question) {
  * Return: Boolean
  */
 function answered(answer) {
-    return answer && ((answer.value !== undefined && String(answer.value).trim() !== '') || answer.option_id);
+    return (
+        answer &&
+        ((answer.value !== undefined && String(answer.value).trim() !== "") ||
+            answer.option_id)
+    );
 }
 
 /*
@@ -92,23 +124,32 @@ function submitQuestionnaires(ev) {
     ev.preventDefault();
     const current = state.current;
     let missing = false;
-    document.querySelectorAll('.k-question').forEach((node) => node.classList.remove('k-question-missing'));
+    document
+        .querySelectorAll(".k-question")
+        .forEach((node) => node.classList.remove("k-question-missing"));
     for (const q of current.questionnaires) {
         for (const question of q.questions) {
             const answer = (current.answers[q.id] || {})[question.id];
             if (question.required && !answered(answer)) {
                 missing = true;
-                const node = document.querySelector('[data-question="' + question.id + '"]');
-                if (node) node.classList.add('k-question-missing');
+                const node = document.querySelector(
+                    '[data-question="' + question.id + '"]'
+                );
+                if (node) node.classList.add("k-question-missing");
             }
         }
     }
     if (missing) {
-        $('k-questionnaire-message').textContent = T('Please answer every question marked *.');
+        $("k-questionnaire-message").textContent = T(
+            "Please answer every question marked *."
+        );
         return;
     }
-    const answers = current.questionnaires.map((q) => ({ questionnaire_id: q.id, answers: current.answers[q.id] || {} }));
-    doAction('sign_in', answers);
+    const answers = current.questionnaires.map((q) => ({
+        questionnaire_id: q.id,
+        answers: current.answers[q.id] || {},
+    }));
+    doAction("sign_in", answers);
 }
 
 /*
@@ -124,11 +165,18 @@ function blockedMessages(answers) {
         if (!q) continue;
         const blocks = q.questions.some((question) => {
             const answer = entry.answers[question.id] || {};
-            if (question.type === 'yes_no') return answer.value && answer.value === question.blocking_answer;
-            if (question.type === 'choice') return question.options.some((o) => o.id === answer.option_id && o.blocks);
+            if (question.type === "yes_no")
+                return answer.value && answer.value === question.blocking_answer;
+            if (question.type === "choice")
+                return question.options.some(
+                    (o) => o.id === answer.option_id && o.blocks
+                );
             return false;
         });
-        if (blocks) messages.push(q.blocked_message || T('Based on your answers you cannot sign in.'));
+        if (blocks)
+            messages.push(
+                q.blocked_message || T("Based on your answers you cannot sign in.")
+            );
     }
     return messages;
 }
@@ -146,8 +194,8 @@ async function doAction(action, answers) {
     const employee = current.employee;
     if (current.ticket) {
         try {
-            if (!(await syncNow())) throw new NetworkError('sync failed');
-            const response = await request('/action', {
+            if (!(await syncNow())) throw new NetworkError("sync failed");
+            const response = await request("/action", {
                 ticket: current.ticket,
                 employee_id: employee.id,
                 action: action,
@@ -173,38 +221,50 @@ function handleActionResult(response, action) {
     const employee = state.current.employee;
 
     // The identification expired: start again
-    if (data.code === 'ticket') {
-        showResult('error', T('Please scan your badge or select your name again.'), []);
+    if (data.code === "ticket") {
+        showResult("error", T("Please scan your badge or select your name again."), []);
         return;
     }
 
     // Result screen for each outcome of the server
     switch (data.status) {
-    case 'signed_in':
-        showWelcome(employee, T('Signed in at %s', fmtStamp(data.time)), data.transferred_from);
-        break;
-    case 'signed_out':
-        showGoodbye(employee, T('Signed out at %s', fmtStamp(data.time)));
-        break;
-    case 'questionnaire_required': {
-        const questionnaires = (data.questionnaire_ids || []).map(questionnaire).filter(Boolean);
-        if (questionnaires.length) {
-            showQuestionnaires(questionnaires);
-            $('k-questionnaire-message').textContent = data.message || '';
-        } else {
-            refresh(true);
-            showResult('error', T('Please try again'), [T('The kiosk has been updated.')]);
+        case "signed_in":
+            showWelcome(
+                employee,
+                T("Signed in at %s", fmtStamp(data.time)),
+                data.transferred_from
+            );
+            break;
+        case "signed_out":
+            showGoodbye(employee, T("Signed out at %s", fmtStamp(data.time)));
+            break;
+        case "questionnaire_required": {
+            const questionnaires = (data.questionnaire_ids || [])
+                .map(questionnaire)
+                .filter(Boolean);
+            if (questionnaires.length) {
+                showQuestionnaires(questionnaires);
+                $("k-questionnaire-message").textContent = data.message || "";
+            } else {
+                refresh(true);
+                showResult("error", T("Please try again"), [
+                    T("The kiosk has been updated."),
+                ]);
+            }
+            break;
         }
-        break;
-    }
-    case 'blocked':
-        showResult('error', T('You cannot sign in'), data.messages || []);
-        break;
-    case 'refused':
-        showResult('error', T('You cannot sign in here'), data.reasons || []);
-        break;
-    default:
-        showResult('error', data.message || T('Something went wrong. Please try again.'), []);
+        case "blocked":
+            showResult("error", T("You cannot sign in"), data.messages || []);
+            break;
+        case "refused":
+            showResult("error", T("You cannot sign in here"), data.reasons || []);
+            break;
+        default:
+            showResult(
+                "error",
+                data.message || T("Something went wrong. Please try again."),
+                []
+            );
     }
     renderGrid();
 }
@@ -216,9 +276,9 @@ function handleActionResult(response, action) {
  *             transferredFrom - name of the kiosk the worker was signed out of, or null
  */
 function showWelcome(employee, timeLine, transferredFrom) {
-    showResult('success', T('Welcome, %s', employee.name.split(' ')[0]), [
+    showResult("success", T("Welcome, %s", employee.name.split(" ")[0]), [
         timeLine,
-        transferredFrom ? T('You have been signed out of %s.', transferredFrom) : null,
+        transferredFrom ? T("You have been signed out of %s.", transferredFrom) : null,
         ...eligibility(employee).warnings,
     ]);
 }
@@ -229,7 +289,7 @@ function showWelcome(employee, timeLine, transferredFrom) {
  *             timeLine - translated line with the time of the sign out
  */
 function showGoodbye(employee, timeLine) {
-    showResult('success', T('Goodbye, %s', employee.name.split(' ')[0]), [timeLine]);
+    showResult("success", T("Goodbye, %s", employee.name.split(" ")[0]), [timeLine]);
 }
 
 /*
@@ -249,20 +309,23 @@ function offlineAction(employee, action, answers) {
         answers: answers,
     };
     const status = signInState(employee);
-    const blocked = action === 'sign_in' ? blockedMessages(answers) : [];
+    const blocked = action === "sign_in" ? blockedMessages(answers) : [];
     event.blocked = blocked.length > 0;
     state.queue.push(event);
-    save('queue', state.queue);
+    save("queue", state.queue);
     applyEventLocally(employee, event);
     storeRoster();
     renderFooter();
     renderGrid();
     if (blocked.length) {
-        showResult('error', T('You cannot sign in'), blocked);
-    } else if (action === 'sign_in') {
-        showWelcome(employee, T('Signed in at %s (offline)', fmtTime(now)),
-            status.state === 'elsewhere' ? status.open.kiosk_name : null);
+        showResult("error", T("You cannot sign in"), blocked);
+    } else if (action === "sign_in") {
+        showWelcome(
+            employee,
+            T("Signed in at %s (offline)", fmtTime(now)),
+            status.state === "elsewhere" ? status.open.kiosk_name : null
+        );
     } else {
-        showGoodbye(employee, T('Signed out at %s (offline)', fmtTime(now)));
+        showGoodbye(employee, T("Signed out at %s (offline)", fmtTime(now)));
     }
 }

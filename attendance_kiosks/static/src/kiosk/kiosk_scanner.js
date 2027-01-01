@@ -1,7 +1,7 @@
 /* Attendance Kiosk - Badge reading with a keyboard wedge scanner or the camera.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
-'use strict';
+"use strict";
 
 // ── Badge scanners ──────────────────────────────────────────────────────
 /*
@@ -11,26 +11,31 @@
  *          the visitor. Typing in fields is left alone, except in the name search
  */
 function setupKeyboardWedge() {
-    let buffer = '';
+    let buffer = "";
     let last = 0;
-    document.addEventListener('keydown', (ev) => {
+    document.addEventListener("keydown", (ev) => {
         const target = ev.target;
-        if (target && (target.tagName === 'INPUT' && target.id !== 'k-search' || ['TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+        if (
+            target &&
+            ((target.tagName === "INPUT" && target.id !== "k-search") ||
+                ["TEXTAREA", "SELECT"].includes(target.tagName))
+        )
+            return;
         const now = Date.now();
-        if (now - last > 100) buffer = '';
+        if (now - last > 100) buffer = "";
         last = now;
-        if (ev.key === 'Enter') {
-            if (buffer.length >= 3 && isShown('home')) {
+        if (ev.key === "Enter") {
+            if (buffer.length >= 3 && isShown("home")) {
                 ev.preventDefault();
                 const code = buffer;
-                buffer = '';
+                buffer = "";
                 closeSearch();
                 identifyBadge(code);
-            } else if (buffer.length >= 3 && isShown('visitor-badge')) {
+            } else if (buffer.length >= 3 && isShown("visitor-badge")) {
                 ev.preventDefault();
                 visitorSignIn(buffer);
             }
-            buffer = '';
+            buffer = "";
         } else if (ev.key.length === 1) {
             buffer += ev.key;
         }
@@ -42,7 +47,7 @@ function setupKeyboardWedge() {
  * Return: Boolean
  */
 function cameraAvailable() {
-    return 'BarcodeDetector' in window && !!navigator.mediaDevices;
+    return "BarcodeDetector" in window && Boolean(navigator.mediaDevices);
 }
 
 /*
@@ -51,13 +56,15 @@ function cameraAvailable() {
  * Parameters: onCode - function called with the code read
  */
 async function openCamera(onCode) {
-    const overlay = $('k-camera');
-    const video = $('k-camera-video');
+    const overlay = $("k-camera");
+    const video = $("k-camera-video");
     let stream;
     try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: {facingMode: "environment"},
+        });
     } catch (e) {
-        showResult('error', T('The camera is not available'), []);
+        showResult("error", T("The camera is not available"), []);
         return;
     }
 
@@ -72,7 +79,7 @@ async function openCamera(onCode) {
         overlay.hidden = true;
         stream.getTracks().forEach((t) => t.stop());
     };
-    $('k-camera-close').onclick = close;
+    $("k-camera-close").onclick = close;
     const scan = async () => {
         if (!active) return;
         try {
@@ -82,7 +89,9 @@ async function openCamera(onCode) {
                 onCode(codes[0].rawValue);
                 return;
             }
-        } catch (e) { /* frame not ready */ }
+        } catch (e) {
+            /* Frame not ready */
+        }
         setTimeout(scan, 250);
     };
     scan();

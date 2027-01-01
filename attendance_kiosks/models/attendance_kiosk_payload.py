@@ -9,7 +9,7 @@ from .kiosk_tools import _iso_utc
 
 
 class AttendanceKiosk(models.Model):
-    _inherit = 'attendance.kiosk'
+    _inherit = "attendance.kiosk"
 
     # ── Questionnaires ─────────────────────────────────────────────────────
     def _kiosk_active_questionnaire_lines(self):
@@ -19,8 +19,9 @@ class AttendanceKiosk(models.Model):
         Return: attendance.kiosk.questionnaire.line recordset
         """
         return self.questionnaire_line_ids.filtered(
-            lambda line: line.questionnaire_id.active and line.questionnaire_id.question_ids
-        ).sorted('sequence')
+            lambda line: line.questionnaire_id.active
+            and line.questionnaire_id.question_ids
+        ).sorted("sequence")
 
     def _kiosk_history(self, employees):
         """
@@ -31,14 +32,24 @@ class AttendanceKiosk(models.Model):
                 kiosk date of the last sign in anywhere and at this kiosk's work location
         """
         self.ensure_one()
-        Attendance = self.env['hr.attendance'].sudo()
-        last_any = dict(Attendance._read_group(
-            [('employee_id', 'in', employees.ids)], ['employee_id'], ['check_in:max'],
-        ))
-        last_loc = dict(Attendance._read_group(
-            [('employee_id', 'in', employees.ids), ('kiosk_work_location_id', '=', self.work_location_id.id)],
-            ['employee_id'], ['check_in:max'],
-        ))
+        Attendance = self.env["hr.attendance"].sudo()
+        last_any = dict(
+            Attendance._read_group(
+                [("employee_id", "in", employees.ids)],
+                ["employee_id"],
+                ["check_in:max"],
+            )
+        )
+        last_loc = dict(
+            Attendance._read_group(
+                [
+                    ("employee_id", "in", employees.ids),
+                    ("kiosk_work_location_id", "=", self.work_location_id.id),
+                ],
+                ["employee_id"],
+                ["check_in:max"],
+            )
+        )
 
         def as_date(dt):
             """
@@ -49,7 +60,10 @@ class AttendanceKiosk(models.Model):
             return self._kiosk_local_date(dt).isoformat() if dt else None
 
         return {
-            employee.id: {'any': as_date(last_any.get(employee)), 'loc': as_date(last_loc.get(employee))}
+            employee.id: {
+                "any": as_date(last_any.get(employee)),
+                "loc": as_date(last_loc.get(employee)),
+            }
             for employee in employees
         }
 
@@ -76,7 +90,7 @@ class AttendanceKiosk(models.Model):
         history = self._kiosk_history(employee)[employee.id]
         targets = self._kiosk_line_targets(employee)
         today = self._kiosk_local_date(now).isoformat()
-        due = self.env['attendance.kiosk.questionnaire']
+        due = self.env["attendance.kiosk.questionnaire"]
         for line in self._kiosk_active_questionnaire_lines():
             if employee.id not in targets[line.id]:
                 continue
@@ -94,7 +108,9 @@ class AttendanceKiosk(models.Model):
         """
         if not value:
             return None
-        return hashlib.sha256(f'{self.sudo().offline_salt}:{value}'.encode()).hexdigest()
+        return hashlib.sha256(
+            f"{self.sudo().offline_salt}:{value}".encode()
+        ).hexdigest()
 
     def _kiosk_open_payload(self, attendance):
         """
@@ -109,12 +125,16 @@ class AttendanceKiosk(models.Model):
         other = attendance.in_kiosk_id
         due = other._kiosk_auto_sign_out_due(attendance.check_in) if other else None
         return {
-            'kiosk_id': other.id or None,
-            'kiosk_name': other.name or _('Attendances app'),
-            'check_in': _iso_utc(attendance.check_in),
-            'auto_out': _iso_utc(due),
-            'block_in': bool(other and other.id != self.id and other.other_sign_in_action == 'block'),
-            'block_out': bool(other and other.id != self.id and other.other_sign_out_action == 'block'),
+            "kiosk_id": other.id or None,
+            "kiosk_name": other.name or _("Attendances app"),
+            "check_in": _iso_utc(attendance.check_in),
+            "auto_out": _iso_utc(due),
+            "block_in": bool(
+                other and other.id != self.id and other.other_sign_in_action == "block"
+            ),
+            "block_out": bool(
+                other and other.id != self.id and other.other_sign_out_action == "block"
+            ),
         }
 
     def _kiosk_employee_payloads(self, employees):
@@ -133,26 +153,39 @@ class AttendanceKiosk(models.Model):
         targets = self._kiosk_line_targets(employees)
         open_attendances = {
             attendance.employee_id.id: attendance
-            for attendance in self.env['hr.attendance'].sudo().search(
-                [('employee_id', 'in', employees.ids), ('check_out', '=', False)], order='check_in',
+            for attendance in self.env["hr.attendance"]
+            .sudo()
+            .search(
+                [("employee_id", "in", employees.ids), ("check_out", "=", False)],
+                order="check_in",
             )
         }
         # One entry per employee; the hashes are sent only when the kiosk may work offline
         payloads = []
         for employee in employees:
-            payloads.append({
-                'id': employee.id,
-                'name': employee.name,
-                'job': employee.job_title or '',
-                'avatar': f'/kiosk/{self.sudo().access_token}/avatar/{employee.id}',
-                'badge': self._kiosk_hash(employee.barcode) if self.offline_enabled else None,
-                'pin': self._kiosk_hash(employee.pin) if self.offline_enabled else None,
-                'has_pin': bool(employee.pin),
-                **evaluation[employee.id],
-                'open': self._kiosk_open_payload(open_attendances.get(employee.id)),
-                'history': history[employee.id],
-                'lines': [line_id for line_id, ids in targets.items() if employee.id in ids],
-            })
+            payloads.append(
+                {
+                    "id": employee.id,
+                    "name": employee.name,
+                    "job": employee.job_title or "",
+                    "avatar": f"/kiosk/{self.sudo().access_token}/avatar/{employee.id}",
+                    "badge": self._kiosk_hash(employee.barcode)
+                    if self.offline_enabled
+                    else None,
+                    "pin": self._kiosk_hash(employee.pin)
+                    if self.offline_enabled
+                    else None,
+                    "has_pin": bool(employee.pin),
+                    **evaluation[employee.id],
+                    "open": self._kiosk_open_payload(open_attendances.get(employee.id)),
+                    "history": history[employee.id],
+                    "lines": [
+                        line_id
+                        for line_id, ids in targets.items()
+                        if employee.id in ids
+                    ],
+                }
+            )
         return payloads
 
     def _kiosk_config(self):
@@ -164,29 +197,32 @@ class AttendanceKiosk(models.Model):
         self.ensure_one()
         lines = self._kiosk_active_questionnaire_lines()
         return {
-            'id': self.id,
-            'name': self.name,
-            'company': self.company_id.name,
-            'location': self.work_location_id.name,
-            'welcome': self.welcome_message or '',
-            'identify_badge': self.identify_badge,
-            'identify_name': self.identify_name,
-            'require_pin': self.require_pin,
-            'offline': self.offline_enabled,
-            'refresh_minutes': max(self.roster_refresh_minutes, 1),
-            'salt': self.sudo().offline_salt if self.offline_enabled else None,
-            'auto_sign_out': {
-                'enabled': self.auto_sign_out,
-                'type': self.auto_sign_out_type,
-                'hours': self.auto_sign_out_hours,
-                'time': self.auto_sign_out_time,
+            "id": self.id,
+            "name": self.name,
+            "company": self.company_id.name,
+            "location": self.work_location_id.name,
+            "welcome": self.welcome_message or "",
+            "identify_badge": self.identify_badge,
+            "identify_name": self.identify_name,
+            "require_pin": self.require_pin,
+            "offline": self.offline_enabled,
+            "refresh_minutes": max(self.roster_refresh_minutes, 1),
+            "salt": self.sudo().offline_salt if self.offline_enabled else None,
+            "auto_sign_out": {
+                "enabled": self.auto_sign_out,
+                "type": self.auto_sign_out_type,
+                "hours": self.auto_sign_out_hours,
+                "time": self.auto_sign_out_time,
             },
-            'lines': [{
-                'id': line.id,
-                'questionnaire_id': line.questionnaire_id.id,
-                'trigger': line.trigger,
-            } for line in lines],
-            'questionnaires': [q._kiosk_payload() for q in lines.questionnaire_id],
-            'visitors': self._kiosk_visitor_config(),
-            'server_time': _iso_utc(fields.Datetime.now()),
+            "lines": [
+                {
+                    "id": line.id,
+                    "questionnaire_id": line.questionnaire_id.id,
+                    "trigger": line.trigger,
+                }
+                for line in lines
+            ],
+            "questionnaires": [q._kiosk_payload() for q in lines.questionnaire_id],
+            "visitors": self._kiosk_visitor_config(),
+            "server_time": _iso_utc(fields.Datetime.now()),
         }

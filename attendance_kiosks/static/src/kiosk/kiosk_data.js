@@ -2,7 +2,7 @@
  * sign in rules mirrored from the server for offline use.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
-'use strict';
+"use strict";
 
 // ── Data ────────────────────────────────────────────────────────────────
 /*
@@ -21,11 +21,13 @@ function rosterById(id) {
  */
 function storeRoster() {
     if (state.config && state.config.offline) {
-        save('roster', state.roster);
+        save("roster", state.roster);
     } else {
         try {
-            localStorage.removeItem(STORE + 'roster');
-        } catch (e) { /* storage blocked: nothing saved anyway */ }
+            localStorage.removeItem(STORE + "roster");
+        } catch (e) {
+            /* Storage blocked: nothing saved anyway */
+        }
     }
 }
 
@@ -49,7 +51,9 @@ function mergeEmployee(fresh) {
     }
     // Re-apply anything this kiosk recorded that the server has not seen yet.
     const employee = rosterById(fresh.id);
-    state.queue.filter((ev) => ev.employee_id === employee.id).forEach((ev) => applyEventLocally(employee, ev));
+    state.queue
+        .filter((ev) => ev.employee_id === employee.id)
+        .forEach((ev) => applyEventLocally(employee, ev));
     storeRoster();
     return employee;
 }
@@ -65,10 +69,13 @@ async function refresh(force) {
     try {
         // Queued events first, so the roster comes back with them applied
         await syncNow();
-        const [config, roster] = await Promise.all([request('/config.json'), request('/roster.json', undefined, 30000)]);
+        const [config, roster] = await Promise.all([
+            request("/config.json"),
+            request("/roster.json", undefined, 30000),
+        ]);
         if (config.ok && roster.ok) {
             state.config = config.data;
-            save('config', state.config);
+            save("config", state.config);
             state.roster = roster.data.employees || [];
             state.queue.forEach((ev) => {
                 const employee = rosterById(ev.employee_id);
@@ -76,7 +83,7 @@ async function refresh(force) {
             });
             storeRoster();
             state.lastRefresh = Date.now();
-            save('refreshed', state.lastRefresh);
+            save("refreshed", state.lastRefresh);
             renderConfig();
             renderGrid();
         }
@@ -95,11 +102,15 @@ async function syncNow() {
     state.syncing = true;
     try {
         const batch = state.queue.slice();
-        const response = await request('/sync', { events: batch.map(({ blocked, ...ev }) => ev) }, 30000);
+        const response = await request(
+            "/sync",
+            {events: batch.map(({blocked, ...ev}) => ev)},
+            30000
+        );
         if (!response.ok) return false;
         const done = new Set((response.data.results || []).map((r) => r.id));
         state.queue = state.queue.filter((ev) => !done.has(ev.id));
-        save('queue', state.queue);
+        save("queue", state.queue);
         renderFooter();
         return true;
     } finally {
@@ -116,8 +127,10 @@ async function syncNow() {
 function autoSignOutAt(checkIn) {
     const auto = state.config && state.config.auto_sign_out;
     if (!auto || !auto.enabled) return null;
-    if (auto.type === 'duration') {
-        return auto.hours > 0 ? new Date(checkIn.getTime() + auto.hours * 3600 * 1000) : null;
+    if (auto.type === "duration") {
+        return auto.hours > 0
+            ? new Date(checkIn.getTime() + auto.hours * 3600 * 1000)
+            : null;
     }
     const minutes = Math.min(Math.round(auto.time * 60), 24 * 60 - 1);
     const due = new Date(checkIn);
@@ -145,9 +158,9 @@ function openAttendance(employee) {
  */
 function signInState(employee) {
     const open = openAttendance(employee);
-    if (!open) return { state: 'out' };
-    if (open.kiosk_id === state.config.id) return { state: 'here', open: open };
-    return { state: 'elsewhere', open: open };
+    if (!open) return {state: "out"};
+    if (open.kiosk_id === state.config.id) return {state: "here", open: open};
+    return {state: "elsewhere", open: open};
 }
 
 /*
@@ -157,7 +170,7 @@ function signInState(employee) {
  */
 function eligibility(employee) {
     const reasons = (employee.reasons || []).slice();
-    return { ok: !reasons.length, reasons: reasons, warnings: employee.warnings || [] };
+    return {ok: !reasons.length, reasons: reasons, warnings: employee.warnings || []};
 }
 
 /*
@@ -178,7 +191,8 @@ function dueQuestionnaires(employee) {
             first_of_day_location: !history.loc || history.loc < today,
             first_at_location: !history.loc,
         }[line.trigger];
-        if (fires && !due.includes(line.questionnaire_id)) due.push(line.questionnaire_id);
+        if (fires && !due.includes(line.questionnaire_id))
+            due.push(line.questionnaire_id);
     }
     return due;
 }
@@ -200,7 +214,7 @@ function questionnaire(id) {
  *             event    - queued event
  */
 function applyEventLocally(employee, event) {
-    if (event.action === 'sign_in') {
+    if (event.action === "sign_in") {
         if (event.blocked) return;
         const time = new Date(event.time);
         const due = autoSignOutAt(time);
@@ -212,7 +226,7 @@ function applyEventLocally(employee, event) {
             block_in: false,
             block_out: false,
         };
-        employee.history = { any: isoDate(time), loc: isoDate(time) };
+        employee.history = {any: isoDate(time), loc: isoDate(time)};
     } else {
         employee.open = null;
     }

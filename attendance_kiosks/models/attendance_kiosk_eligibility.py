@@ -11,7 +11,7 @@ from odoo.tools.safe_eval import time as safe_time
 
 
 class AttendanceKiosk(models.Model):
-    _inherit = 'attendance.kiosk'
+    _inherit = "attendance.kiosk"
 
     # ── Domains ────────────────────────────────────────────────────────────
     def _kiosk_eval_domain(self, domain):
@@ -21,15 +21,15 @@ class AttendanceKiosk(models.Model):
         Parameters: domain - domain as a string, '[]' or empty for no filter
         Return: Domain as a list
         """
-        if not domain or domain.strip() in ('[]', ''):
+        if not domain or domain.strip() in ("[]", ""):
             return []
         context = {
-            'uid': self.env.uid,
-            'user': self.env.user,
-            'context_today': lambda: fields.Date.context_today(self),
-            'datetime': safe_datetime,
-            'relativedelta': relativedelta,
-            'time': safe_time,
+            "uid": self.env.uid,
+            "user": self.env.user,
+            "context_today": lambda: fields.Date.context_today(self),
+            "datetime": safe_datetime,
+            "relativedelta": relativedelta,
+            "time": safe_time,
         }
         return safe_eval(domain, context)
 
@@ -40,9 +40,13 @@ class AttendanceKiosk(models.Model):
         Parameters: domain - domain as a string
         """
         try:
-            self.env['hr.employee'].sudo().search_count(self._kiosk_eval_domain(domain), limit=1)
+            self.env["hr.employee"].sudo().search_count(
+                self._kiosk_eval_domain(domain), limit=1
+            )
         except Exception as error:  # noqa: BLE001 - surface any domain problem to the user
-            raise ValidationError(_('The employee filter is not valid: %s', error)) from error
+            raise ValidationError(
+                _("The employee filter is not valid: %s", error)
+            ) from error
 
     def _kiosk_base_domain(self):
         """
@@ -51,9 +55,9 @@ class AttendanceKiosk(models.Model):
         Return: Domain as a list
         """
         self.ensure_one()
-        domain = [('active', '=', True)]
+        domain = [("active", "=", True)]
         if self.restrict_to_company:
-            domain.append(('company_id', '=', self.company_id.id))
+            domain.append(("company_id", "=", self.company_id.id))
         return domain + self._kiosk_eval_domain(self.employee_domain)
 
     def _kiosk_filter_ids(self, domain, employees):
@@ -67,9 +71,15 @@ class AttendanceKiosk(models.Model):
             return set(employees.ids)
         if not employees:
             return set()
-        return set(self.env['hr.employee'].sudo().with_context(active_test=False).search(
-            domain + [('id', 'in', employees.ids)],
-        ).ids)
+        return set(
+            self.env["hr.employee"]
+            .sudo()
+            .with_context(active_test=False)
+            .search(
+                domain + [("id", "in", employees.ids)],
+            )
+            .ids
+        )
 
     def _kiosk_matching_ids(self, domain, employees):
         """
@@ -89,7 +99,9 @@ class AttendanceKiosk(models.Model):
         Return: Boolean
         """
         self.ensure_one()
-        return bool(employee) and bool(self._kiosk_filter_ids(self._kiosk_base_domain(), employee))
+        return bool(employee) and bool(
+            self._kiosk_filter_ids(self._kiosk_base_domain(), employee)
+        )
 
     def _kiosk_base_employees(self):
         """
@@ -98,7 +110,11 @@ class AttendanceKiosk(models.Model):
         Return: hr.employee recordset (sudo)
         """
         self.ensure_one()
-        return self.env['hr.employee'].sudo().search(self._kiosk_base_domain(), order='name')
+        return (
+            self.env["hr.employee"]
+            .sudo()
+            .search(self._kiosk_base_domain(), order="name")
+        )
 
     def _kiosk_eligible_employees(self):
         """
@@ -107,10 +123,10 @@ class AttendanceKiosk(models.Model):
         """
         self.ensure_one()
         if not self.id:
-            return self.env['hr.employee']
+            return self.env["hr.employee"]
         employees = self._kiosk_base_employees()
         evaluation = self._kiosk_evaluate(employees)
-        return employees.filtered(lambda e: evaluation[e.id]['ok'])
+        return employees.filtered(lambda e: evaluation[e.id]["ok"])
 
     def _kiosk_evaluate(self, employees):
         """
@@ -127,12 +143,13 @@ class AttendanceKiosk(models.Model):
         # Match the base filter and every rule once for all the employees, not per employee
         employees = employees.sudo()
         base_ids = self._kiosk_filter_ids(self._kiosk_base_domain(), employees)
-        rules = self.rule_ids.filtered('active').sorted('sequence')
+        rules = self.rule_ids.filtered("active").sorted("sequence")
         rule_matches = {
             rule.id: (
                 self._kiosk_matching_ids(rule.applies_domain, employees),
                 self._kiosk_matching_ids(rule.requirement_domain, employees)
-                if rule.rule_type == 'require' else set(),
+                if rule.rule_type == "require"
+                else set(),
             )
             for rule in rules
         }
@@ -142,20 +159,25 @@ class AttendanceKiosk(models.Model):
         for employee in employees:
             reasons = []
             if employee.id not in base_ids:
-                reasons.append(_('You are not permitted to sign in at this kiosk.'))
+                reasons.append(_("You are not permitted to sign in at this kiosk."))
             else:
                 for rule in rules:
                     applies, meets = rule_matches[rule.id]
                     if employee.id not in applies:
                         continue
-                    if rule.rule_type == 'deny':
-                        reasons.append(rule.message or _('Sign in refused: %s', rule.name))
+                    if rule.rule_type == "deny":
+                        reasons.append(
+                            rule.message or _("Sign in refused: %s", rule.name)
+                        )
                     elif employee.id not in meets:
-                        reasons.append(rule.message or '%s - %s' % (rule.name, _('requirements not met')))
+                        reasons.append(
+                            rule.message
+                            or "%s - %s" % (rule.name, _("requirements not met"))
+                        )
             result[employee.id] = {
-                'ok': not reasons,
-                'reasons': reasons,
-                'warnings': [],
-                'until': None,
+                "ok": not reasons,
+                "reasons": reasons,
+                "warnings": [],
+                "until": None,
             }
         return result

@@ -1,7 +1,7 @@
 /* Attendance Kiosk - Home screen: header, name grid with pages, name search pop up, footer and clock.
  * Part of the kiosk script: see kiosk_core.js for the order of the files.
  */
-'use strict';
+"use strict";
 
 // ── Home ────────────────────────────────────────────────────────────────
 /*
@@ -11,16 +11,21 @@
 function renderConfig() {
     const config = state.config;
     if (!config) return;
-    $('k-kiosk-name').textContent = config.name;
-    $('k-kiosk-place').textContent = config.location + ' · ' + config.company;
-    $('k-welcome').textContent = config.welcome || '';
-    $('k-welcome').hidden = !config.welcome;
-    $('k-name-select').hidden = !config.identify_name;
-    $('k-search-btn').hidden = !config.identify_name;
-    $('k-camera-btn').hidden = !((config.identify_badge || config.visitors) && cameraAvailable());
-    $('k-visitor-btn').hidden = !config.visitors;
-    $('k-visitor-camera-btn').hidden = !cameraAvailable();
-    $('k-home-title').textContent = config.identify_name ? T('Select your name') : T('Scan your badge to sign in or out');
+    $("k-kiosk-name").textContent = config.name;
+    $("k-kiosk-place").textContent = config.location + " · " + config.company;
+    $("k-welcome").textContent = config.welcome || "";
+    $("k-welcome").hidden = !config.welcome;
+    $("k-name-select").hidden = !config.identify_name;
+    $("k-search-btn").hidden = !config.identify_name;
+    $("k-camera-btn").hidden = !(
+        (config.identify_badge || config.visitors) &&
+        cameraAvailable()
+    );
+    $("k-visitor-btn").hidden = !config.visitors;
+    $("k-visitor-camera-btn").hidden = !cameraAvailable();
+    $("k-home-title").textContent = config.identify_name
+        ? T("Select your name")
+        : T("Scan your badge to sign in or out");
 }
 
 /*
@@ -29,18 +34,21 @@ function renderConfig() {
  * Return: Button element that opens the PIN or the sign in screen
  */
 function nameTile(employee) {
-    const here = signInState(employee).state === 'here';
-    return el('button', {
-        type: 'button',
-        class: 'k-tile' + (here ? ' k-tile-in' : ''),
-        onclick: () => {
-            closeSearch();
-            selectName(employee);
+    const here = signInState(employee).state === "here";
+    return el(
+        "button",
+        {
+            type: "button",
+            class: "k-tile" + (here ? " k-tile-in" : ""),
+            onclick: () => {
+                closeSearch();
+                selectName(employee);
+            },
         },
-    },
-    avatar(employee, 'sm'),
-    el('span', { class: 'k-tile-name' }, employee.name),
-    here ? el('span', { class: 'k-tile-status' }, T('Signed in')) : null);
+        avatar(employee, "sm"),
+        el("span", {class: "k-tile-name"}, employee.name),
+        here ? el("span", {class: "k-tile-status"}, T("Signed in")) : null
+    );
 }
 
 /*
@@ -57,15 +65,16 @@ function renderGrid() {
     // Names of the page, or a message while the roster is still loading
     const start = state.page * PAGE_SIZE;
     const tiles = roster.slice(start, start + PAGE_SIZE).map(nameTile);
-    if (!tiles.length) tiles.push(el('div', { class: 'k-empty' }, T('Loading workers...')));
-    $('k-grid').replaceChildren(...tiles);
+    if (!tiles.length)
+        tiles.push(el("div", {class: "k-empty"}, T("Loading workers...")));
+    $("k-grid").replaceChildren(...tiles);
 
     // Pager
-    $('k-pager').hidden = pages < 2;
-    $('k-page-label').textContent = T('Page %s of %s', state.page + 1, pages);
-    $('k-page-prev').disabled = state.page === 0;
-    $('k-page-next').disabled = state.page >= pages - 1;
-    if ($('k-search-modal').hidden === false) renderSearch();
+    $("k-pager").hidden = pages < 2;
+    $("k-page-label").textContent = T("Page %s of %s", state.page + 1, pages);
+    $("k-page-prev").disabled = state.page === 0;
+    $("k-page-next").disabled = state.page >= pages - 1;
+    if ($("k-search-modal").hidden === false) renderSearch();
 }
 
 /*
@@ -82,18 +91,18 @@ function turnPage(delta) {
  * Summary: Open the name search pop up with an empty field, ready to type
  */
 function openSearch() {
-    $('k-search').value = '';
-    $('k-search-modal').hidden = false;
+    $("k-search").value = "";
+    $("k-search-modal").hidden = false;
     renderSearch();
-    $('k-search').focus();
+    $("k-search").focus();
 }
 
 /*
  * Summary: Close the name search pop up and clear its field
  */
 function closeSearch() {
-    $('k-search-modal').hidden = true;
-    $('k-search').value = '';
+    $("k-search-modal").hidden = true;
+    $("k-search").value = "";
 }
 
 /*
@@ -101,24 +110,30 @@ function closeSearch() {
  *          at most SEARCH_LIMIT of them
  */
 function renderSearch() {
-    const term = $('k-search').value.trim().toLowerCase();
-    const found = term ? state.roster.filter((e) => e.name.toLowerCase().includes(term)) : [];
+    const term = $("k-search").value.trim().toLowerCase();
+    const found = term
+        ? state.roster.filter((e) => e.name.toLowerCase().includes(term))
+        : [];
     const tiles = found.slice(0, SEARCH_LIMIT).map(nameTile);
-    if (!term) tiles.push(el('div', { class: 'k-empty' }, T('Type part of your name.')));
-    else if (!tiles.length) tiles.push(el('div', { class: 'k-empty' }, T('No one matches that name.')));
-    else if (found.length > SEARCH_LIMIT) tiles.push(el('div', { class: 'k-empty' }, T('Keep typing to find your name.')));
-    $('k-search-results').replaceChildren(...tiles);
+    if (!term) tiles.push(el("div", {class: "k-empty"}, T("Type part of your name.")));
+    else if (!tiles.length)
+        tiles.push(el("div", {class: "k-empty"}, T("No one matches that name.")));
+    else if (found.length > SEARCH_LIMIT)
+        tiles.push(el("div", {class: "k-empty"}, T("Keep typing to find your name.")));
+    $("k-search-results").replaceChildren(...tiles);
 }
 
 /*
  * Summary: Turn the page of the name grid with a horizontal swipe, as on a phone gallery
  */
 function setupSwipe() {
-    const grid = $('k-grid');
+    const grid = $("k-grid");
     let startX = null;
     let swiped = false;
-    grid.addEventListener('pointerdown', (ev) => { startX = ev.clientX; });
-    grid.addEventListener('pointerup', (ev) => {
+    grid.addEventListener("pointerdown", (ev) => {
+        startX = ev.clientX;
+    });
+    grid.addEventListener("pointerup", (ev) => {
         if (startX === null) return;
         const dx = ev.clientX - startX;
         startX = null;
@@ -127,25 +142,36 @@ function setupSwipe() {
     });
 
     // A swipe that ends on a name must not also select that worker
-    grid.addEventListener('click', (ev) => {
-        if (!swiped) return;
-        swiped = false;
-        ev.stopPropagation();
-        ev.preventDefault();
-    }, true);
+    grid.addEventListener(
+        "click",
+        (ev) => {
+            if (!swiped) return;
+            swiped = false;
+            ev.stopPropagation();
+            ev.preventDefault();
+        },
+        true
+    );
 }
 
 /*
  * Summary: Show the connection state, the events waiting to sync and the install button
  */
 function renderFooter() {
-    const conn = $('k-conn');
-    conn.textContent = state.online === false ? T('Offline') : state.online ? T('Online') : T('Connecting...');
-    conn.className = 'k-conn' + (state.online === false ? ' k-conn-off' : state.online ? ' k-conn-on' : '');
-    const pending = $('k-pending');
+    const conn = $("k-conn");
+    conn.textContent =
+        state.online === false
+            ? T("Offline")
+            : state.online
+              ? T("Online")
+              : T("Connecting...");
+    conn.className =
+        "k-conn" +
+        (state.online === false ? " k-conn-off" : state.online ? " k-conn-on" : "");
+    const pending = $("k-pending");
     pending.hidden = !state.queue.length;
-    pending.textContent = T('%s waiting to sync', state.queue.length);
-    $('k-install-btn').hidden = !state.installPrompt;
+    pending.textContent = T("%s waiting to sync", state.queue.length);
+    $("k-install-btn").hidden = !state.installPrompt;
 }
 
 /*
@@ -153,6 +179,7 @@ function renderFooter() {
  */
 function tickClock() {
     const now = new Date();
-    $('k-clock').textContent = fmtTime(now);
-    $('k-date').textContent = now.toLocaleDateString(LOCALE, { weekday: 'long' }) + ' ' + fmtDate(now);
+    $("k-clock").textContent = fmtTime(now);
+    $("k-date").textContent =
+        now.toLocaleDateString(LOCALE, {weekday: "long"}) + " " + fmtDate(now);
 }

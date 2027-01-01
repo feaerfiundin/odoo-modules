@@ -1,5 +1,6 @@
 """Helpers of the kiosk routes: JSON answers and errors, the kiosk of a token and
 the JSON body of a request."""
+
 import json
 
 from odoo.http import request
@@ -8,7 +9,7 @@ from odoo.http import request
 MAX_BODY_BYTES = 2 * 1024 * 1024
 
 
-def _json(data, status=200, cache='no-store'):
+def _json(data, status=200, cache="no-store"):
     """
     Summary: JSON response for the kiosk script
     Parameters: data   - value to serialise
@@ -18,7 +19,7 @@ def _json(data, status=200, cache='no-store'):
     """
     return request.make_response(
         json.dumps(data),
-        headers=[('Content-Type', 'application/json'), ('Cache-Control', cache)],
+        headers=[("Content-Type", "application/json"), ("Cache-Control", cache)],
         status=status,
     )
 
@@ -31,7 +32,7 @@ def _error(message, status=400, **extra):
                 extra   - more keys, e.g. code='bad_pin' for the script
     Return: HTTP response
     """
-    return _json({'status': 'error', 'message': message, **extra}, status=status)
+    return _json({"status": "error", "message": message, **extra}, status=status)
 
 
 def _get_kiosk(token):
@@ -43,7 +44,11 @@ def _get_kiosk(token):
     """
     if not token or len(token) < 16:
         return None
-    kiosk = request.env['attendance.kiosk'].sudo().search([('access_token', '=', token)], limit=1)
+    kiosk = (
+        request.env["attendance.kiosk"]
+        .sudo()
+        .search([("access_token", "=", token)], limit=1)
+    )
     if not kiosk:
         return None
     if kiosk.lang:
@@ -67,7 +72,7 @@ def _body():
     if len(raw) > MAX_BODY_BYTES:
         return None
     try:
-        data = json.loads(raw.decode() or '{}')
+        data = json.loads(raw.decode() or "{}")
     except ValueError:
         return None
     return data if isinstance(data, dict) else None
