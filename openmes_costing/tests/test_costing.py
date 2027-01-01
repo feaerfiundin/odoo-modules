@@ -24,9 +24,15 @@ class TestCosting(OpenmesCase):
         cls.currency = cls.company.currency_id
         cls.config = cls.env["openmes.costing.config"]._get(cls.company)
         cls.Update = cls.env["openmes.cost.update"]
-        cls.manager = new_test_user(cls.env, "oc_manager", groups="mrp.group_mrp_manager")
-        cls.mrp_user = new_test_user(cls.env, "oc_mrp_user", groups="mrp.group_mrp_user")
-        cls.salesman = new_test_user(cls.env, "oc_salesman", groups="sales_team.group_sale_salesman")
+        cls.manager = new_test_user(
+            cls.env, "oc_manager", groups="mrp.group_mrp_manager"
+        )
+        cls.mrp_user = new_test_user(
+            cls.env, "oc_mrp_user", groups="mrp.group_mrp_user"
+        )
+        cls.salesman = new_test_user(
+            cls.env, "oc_salesman", groups="sales_team.group_sale_salesman"
+        )
         cls.product = cls.bread
         cls._counter = 0
         # One unconfirmed sale order is the source of every work order of the tests.
@@ -34,8 +40,18 @@ class TestCosting(OpenmesCase):
 
     # ── Helpers ──────────────────────────────────────────────────────────────
 
-    def _wo(self, unit_cost, qty=10, product=None, days_ago=10, material=None, labor=0.0, additional=0.0,
-            currency=None, **extra):
+    def _wo(
+        self,
+        unit_cost,
+        qty=10,
+        product=None,
+        days_ago=10,
+        material=None,
+        labor=0.0,
+        additional=0.0,
+        currency=None,
+        **extra,
+    ):
         """
         Summary: A settled work order of qty pieces at unit_cost per piece
         Parameters: unit_cost  - cost per piece
@@ -54,13 +70,23 @@ class TestCosting(OpenmesCase):
         total = unit_cost * qty
         material = total - labor - additional if material is None else material
         vals = {
-            "name": f"ODOO-C{self._counter}", "product_id": (product or self.product).id,
-            "company_id": self.company.id, "sale_order_id": self.source_order.id, "planned_qty": qty, "produced_qty": qty,
-            "state": "sent", "mes_id": 5000 + self._counter, "mes_status": "DONE",
+            "name": f"ODOO-C{self._counter}",
+            "product_id": (product or self.product).id,
+            "company_id": self.company.id,
+            "sale_order_id": self.source_order.id,
+            "planned_qty": qty,
+            "produced_qty": qty,
+            "state": "sent",
+            "mes_id": 5000 + self._counter,
+            "mes_status": "DONE",
             "completed_at": fields.Datetime.now() - relativedelta(days=days_ago),
-            "settlement_state": "done", "settlement_total_cost": total, "settlement_material_cost": material,
-            "settlement_labor_cost": labor, "settlement_additional_cost": additional,
-            "settlement_currency_id": currency.id, "settlement_currency_code": currency.name,
+            "settlement_state": "done",
+            "settlement_total_cost": total,
+            "settlement_material_cost": material,
+            "settlement_labor_cost": labor,
+            "settlement_additional_cost": additional,
+            "settlement_currency_id": currency.id,
+            "settlement_currency_code": currency.name,
         }
         vals.update(extra)
         return self.env["openmes.work.order"].sudo().create(vals)
@@ -80,7 +106,9 @@ class TestCosting(OpenmesCase):
         Parameters: value   - new cost
                     product - product.product, bread by default
         """
-        (product or self.product).with_company(self.company).sudo().standard_price = value
+        (product or self.product).with_company(
+            self.company
+        ).sudo().standard_price = value
 
     def _cost(self, product=None):
         """
@@ -88,7 +116,9 @@ class TestCosting(OpenmesCase):
         Parameters: product - product.product, bread by default
         Return: Float
         """
-        return (product or self.product).with_company(self.company).sudo().standard_price
+        return (
+            (product or self.product).with_company(self.company).sudo().standard_price
+        )
 
     def _updates(self, state=None, product=None):
         """
@@ -97,7 +127,9 @@ class TestCosting(OpenmesCase):
                     product - product.product, bread by default
         Return: openmes.cost.update
         """
-        domain = [("product_id", "=", (product or self.product).id)] + ([("state", "=", state)] if state else [])
+        domain = [("product_id", "=", (product or self.product).id)] + (
+            [("state", "=", state)] if state else []
+        )
         return self.Update.sudo().search(domain)
 
     # ── Statistics ───────────────────────────────────────────────────────────
@@ -119,15 +151,22 @@ class TestCosting(OpenmesCase):
         self.assertEqual(median, 12)
         self.assertAlmostEqual(mean, statistics.fmean([10, 11, 12, 13, 100]))
 
-    def test_orders_outside_the_window_without_cost_or_in_another_currency_do_not_count(self):
+    def test_orders_outside_the_window_without_cost_or_in_another_currency_do_not_count(
+        self,
+    ):
         """
         Summary: Check: orders outside the window without cost or in another currency do not count
         """
         self._wo(10)
-        self._wo(50, days_ago=400)                                  # older than 6 months
-        self._wo(0)                                                  # no cost
-        self._wo(60, produced_qty=0)                                 # nothing produced
-        self._wo(70, currency=self.env.ref("base.JPY" if self.currency.name != "JPY" else "base.EUR"))
+        self._wo(50, days_ago=400)  # older than 6 months
+        self._wo(0)  # no cost
+        self._wo(60, produced_qty=0)  # nothing produced
+        self._wo(
+            70,
+            currency=self.env.ref(
+                "base.JPY" if self.currency.name != "JPY" else "base.EUR"
+            ),
+        )
         self._wo(80, settlement_mixed_currency=True)
         self._wo(90, settlement_state="pending")
         self.assertEqual(self.config._unit_costs(self.product), [10.0])
@@ -160,7 +199,9 @@ class TestCosting(OpenmesCase):
         Summary: Check: up to three orders a person always decides
         """
         for count in (1, 2, 3):
-            action, _reason = self.config._decide(count, current=100.0, new=100.5)  # +0.5%
+            action, _reason = self.config._decide(
+                count, current=100.0, new=100.5
+            )  # +0.5%
             self.assertEqual(action, "propose", count)
 
     def test_four_and_five_orders_use_the_tight_tolerance(self):
@@ -168,34 +209,57 @@ class TestCosting(OpenmesCase):
         Summary: Check: four and five orders use the tight tolerance
         """
         for count in (4, 5):
-            self.assertEqual(self.config._decide(count, 100.0, 103.0)[0], "apply", count)    # exactly 3%
+            self.assertEqual(
+                self.config._decide(count, 100.0, 103.0)[0], "apply", count
+            )  # exactly 3%
             self.assertEqual(self.config._decide(count, 100.0, 97.0)[0], "apply", count)
-            self.assertEqual(self.config._decide(count, 100.0, 103.5)[0], "propose", count)
-            self.assertEqual(self.config._decide(count, 100.0, 95.0)[0], "propose", count)
+            self.assertEqual(
+                self.config._decide(count, 100.0, 103.5)[0], "propose", count
+            )
+            self.assertEqual(
+                self.config._decide(count, 100.0, 95.0)[0], "propose", count
+            )
 
     def test_six_orders_and_more_use_the_wide_tolerance(self):
         """
         Summary: Check: six orders and more use the wide tolerance
         """
         for count in (6, 7, 40):
-            self.assertEqual(self.config._decide(count, 100.0, 105.0)[0], "apply", count)    # exactly 5%
-            self.assertEqual(self.config._decide(count, 100.0, 104.0)[0], "apply", count)
-            self.assertEqual(self.config._decide(count, 100.0, 105.5)[0], "propose", count)
-            self.assertEqual(self.config._decide(count, 100.0, 90.0)[0], "propose", count)
+            self.assertEqual(
+                self.config._decide(count, 100.0, 105.0)[0], "apply", count
+            )  # exactly 5%
+            self.assertEqual(
+                self.config._decide(count, 100.0, 104.0)[0], "apply", count
+            )
+            self.assertEqual(
+                self.config._decide(count, 100.0, 105.5)[0], "propose", count
+            )
+            self.assertEqual(
+                self.config._decide(count, 100.0, 90.0)[0], "propose", count
+            )
 
     def test_no_change_and_no_current_cost(self):
         """
         Summary: Check: no change and no current cost
         """
         self.assertEqual(self.config._decide(10, 100.0, 100.0)[0], "none")
-        self.assertEqual(self.config._decide(10, 0.0, 12.0)[0], "propose", "nothing to compare with")
+        self.assertEqual(
+            self.config._decide(10, 0.0, 12.0)[0], "propose", "nothing to compare with"
+        )
         self.assertEqual(self.config._decide(10, 12.0, 0.0)[0], "none")
 
     def test_the_numbers_are_settings(self):
         """
         Summary: Check: the numbers are settings
         """
-        self.config.write({"low_orders": 1, "mid_orders": 2, "tolerance_mid": 10, "tolerance_high": 20})
+        self.config.write(
+            {
+                "low_orders": 1,
+                "mid_orders": 2,
+                "tolerance_mid": 10,
+                "tolerance_high": 20,
+            }
+        )
         self.assertEqual(self.config._decide(2, 100.0, 109.0)[0], "apply")
         self.assertEqual(self.config._decide(3, 100.0, 119.0)[0], "apply")
         self.assertEqual(self.config._decide(3, 100.0, 121.0)[0], "propose")
@@ -218,7 +282,7 @@ class TestCosting(OpenmesCase):
         Summary: Check: six orders within tolerance update the cost by themselves
         """
         self._set_cost(10.0)
-        self._orders([10.1, 10.2, 10.3, 10.4, 10.5, 10.6])           # median 10.35: +3.5%
+        self._orders([10.1, 10.2, 10.3, 10.4, 10.5, 10.6])  # median 10.35: +3.5%
         self.Update._recompute(self.product, self.company)
 
         self.assertAlmostEqual(self._cost(), 10.35)
@@ -234,7 +298,7 @@ class TestCosting(OpenmesCase):
         Summary: Check: a large change is proposed and waits
         """
         self._set_cost(10.0)
-        self._orders([12, 12.2, 12.4, 12.6, 12.8, 13])               # median 12.5: +25%
+        self._orders([12, 12.2, 12.4, 12.6, 12.8, 13])  # median 12.5: +25%
         self.Update._recompute(self.product, self.company)
 
         self.assertEqual(self._cost(), 10.0, "not applied by itself")
@@ -254,7 +318,10 @@ class TestCosting(OpenmesCase):
         pending = self._updates("pending")
         self.assertEqual(len(pending.activity_ids), 1)
         self.assertIn(self.product.display_name, pending.activity_ids.summary)
-        self.assertTrue(pending.activity_ids.user_id.has_group("mrp.group_mrp_manager") or pending.activity_ids.user_id.id == self.env.ref("base.user_admin").id)
+        self.assertTrue(
+            pending.activity_ids.user_id.has_group("mrp.group_mrp_manager")
+            or pending.activity_ids.user_id.id == self.env.ref("base.user_admin").id
+        )
 
     def test_a_new_order_refreshes_the_same_proposal(self):
         """
@@ -271,7 +338,9 @@ class TestCosting(OpenmesCase):
         self.assertEqual(pending.order_count, 2)
         self.assertAlmostEqual(pending.new_cost, 25.0)
         self.assertEqual(len(pending.activity_ids), 1)
-        self.assertIn("2 order(s)", pending.activity_ids.note, "the to-do shows the new figures")
+        self.assertIn(
+            "2 order(s)", pending.activity_ids.note, "the to-do shows the new figures"
+        )
 
     def test_the_same_figures_keep_the_to_do(self):
         """
@@ -281,8 +350,14 @@ class TestCosting(OpenmesCase):
         self._orders([20])
         self.Update._recompute(self.product, self.company)
         activity = self._updates("pending").activity_ids
-        self.Update._recompute(self.product, self.company)                # e.g. another product's settlement
-        self.assertEqual(self._updates("pending").activity_ids, activity, "no new to-do, no new notice to the manager")
+        self.Update._recompute(
+            self.product, self.company
+        )  # e.g. another product's settlement
+        self.assertEqual(
+            self._updates("pending").activity_ids,
+            activity,
+            "no new to-do, no new notice to the manager",
+        )
 
     def test_an_automatic_update_replaces_a_waiting_proposal(self):
         """
@@ -294,12 +369,15 @@ class TestCosting(OpenmesCase):
         self.assertTrue(self._updates("pending"))
 
         self._set_cost(20.0)
-        self._orders([20.1, 20.2, 20.0, 19.9])                       # 6 orders, median 20: nothing to do
+        self._orders([20.1, 20.2, 20.0, 19.9])  # 6 orders, median 20: nothing to do
         self.Update._recompute(self.product, self.company)
 
         self.assertFalse(self._updates("pending"))
         self.assertEqual(self._updates("superseded")[:1].state, "superseded")
-        self.assertFalse(self._updates("superseded").activity_ids, "no to-do left on a replaced proposal")
+        self.assertFalse(
+            self._updates("superseded").activity_ids,
+            "no to-do left on a replaced proposal",
+        )
 
     def test_no_change_creates_nothing(self):
         """
@@ -335,7 +413,9 @@ class TestCosting(OpenmesCase):
         """
         Summary: Check: other companies are separate
         """
-        other = self.env["res.company"].create({"name": "Other bakery", "currency_id": self.currency.id})
+        other = self.env["res.company"].create(
+            {"name": "Other bakery", "currency_id": self.currency.id}
+        )
         self._set_cost(10.0)
         self._orders([20] * 3)
         self.Update._recompute(self.product, other)
@@ -363,7 +443,10 @@ class TestCosting(OpenmesCase):
         proposal.with_user(self.manager).action_approve()
 
         self.assertAlmostEqual(self._cost(), 20.0)
-        self.assertEqual((proposal.state, proposal.mode, proposal.decided_by), ("applied", "manual", self.manager))
+        self.assertEqual(
+            (proposal.state, proposal.mode, proposal.decided_by),
+            ("applied", "manual", self.manager),
+        )
         self.assertFalse(proposal.activity_ids)
 
     def test_the_change_follows_the_cost_at_approval(self):
@@ -371,10 +454,12 @@ class TestCosting(OpenmesCase):
         Summary: Check: the change follows the cost at approval
         """
         proposal = self._proposal()
-        self._set_cost(16.0)                                          # changed by hand meanwhile
+        self._set_cost(16.0)  # changed by hand meanwhile
         proposal.with_user(self.manager).action_approve()
         self.assertAlmostEqual(proposal.old_cost, 16.0)
-        self.assertAlmostEqual(proposal.variation_pct, (proposal.new_cost - 16.0) / 16.0 * 100, places=2)
+        self.assertAlmostEqual(
+            proposal.variation_pct, (proposal.new_cost - 16.0) / 16.0 * 100, places=2
+        )
 
     def test_a_manager_rejects_and_the_cost_stays(self):
         """
@@ -432,10 +517,17 @@ class TestCosting(OpenmesCase):
         """
         self._set_cost(2.0, self.flour)
         self._orders([2.04] * 6, product=self.flour)
-        with patch.object(self.env.registry["openmes.sync"], "_sync_materials", side_effect=RuntimeError("down")):
+        with patch.object(
+            self.env.registry["openmes.sync"],
+            "_sync_materials",
+            side_effect=RuntimeError("down"),
+        ):
             self.Update._recompute(self.flour, self.company)
         self.assertAlmostEqual(self._cost(self.flour), 2.04)
-        self.assertIn("could not be sent", self._updates("applied", self.flour).message_ids[0].body)
+        self.assertIn(
+            "could not be sent",
+            self._updates("applied", self.flour).message_ids[0].body,
+        )
 
     # ── The settlement triggers the calculation ──────────────────────────────
 
@@ -445,11 +537,27 @@ class TestCosting(OpenmesCase):
         """
         self._set_cost(10.0)
         order = self._wo(30, settlement_state="pending")
-        data = {"status": "DONE", "produced_qty": 10, "planned_qty": 10, "consumption": [], "scrap": {"total_qty": 0},
-                "costs": {"currency": self.currency.name, "mixed_currency": False, "total_cost": 300, "cost_per_unit": 30,
-                          "materials": {"total": 300, "items": []}, "labor": {"total": 0, "items": []},
-                          "additional": {"total": 0, "items": []}}}
-        with patch.object(self.env.registry["openmes.client"], "_get_work_order_settlement", return_value=data):
+        data = {
+            "status": "DONE",
+            "produced_qty": 10,
+            "planned_qty": 10,
+            "consumption": [],
+            "scrap": {"total_qty": 0},
+            "costs": {
+                "currency": self.currency.name,
+                "mixed_currency": False,
+                "total_cost": 300,
+                "cost_per_unit": 30,
+                "materials": {"total": 300, "items": []},
+                "labor": {"total": 0, "items": []},
+                "additional": {"total": 0, "items": []},
+            },
+        }
+        with patch.object(
+            self.env.registry["openmes.client"],
+            "_get_work_order_settlement",
+            return_value=data,
+        ):
             order._openmes_fetch_settlement()
 
         self.assertEqual(order.settlement_state, "done")
@@ -461,12 +569,34 @@ class TestCosting(OpenmesCase):
         Summary: Check: a failure in the costing never breaks the settlement
         """
         order = self._wo(30, settlement_state="pending")
-        data = {"status": "DONE", "produced_qty": 10, "planned_qty": 10, "consumption": [], "scrap": {"total_qty": 0},
-                "costs": {"currency": self.currency.name, "total_cost": 300, "cost_per_unit": 30,
-                          "materials": {"total": 300, "items": []}, "labor": {"total": 0, "items": []}, "additional": {"total": 0, "items": []}}}
-        with patch.object(self.env.registry["openmes.sync"], "_manufactured_products"), patch.object(
-            self.env.registry["openmes.client"], "_get_work_order_settlement", return_value=data), patch.object(
-            self.env.registry["openmes.cost.update"], "_recompute_product", side_effect=RuntimeError("boom")):
+        data = {
+            "status": "DONE",
+            "produced_qty": 10,
+            "planned_qty": 10,
+            "consumption": [],
+            "scrap": {"total_qty": 0},
+            "costs": {
+                "currency": self.currency.name,
+                "total_cost": 300,
+                "cost_per_unit": 30,
+                "materials": {"total": 300, "items": []},
+                "labor": {"total": 0, "items": []},
+                "additional": {"total": 0, "items": []},
+            },
+        }
+        with (
+            patch.object(self.env.registry["openmes.sync"], "_manufactured_products"),
+            patch.object(
+                self.env.registry["openmes.client"],
+                "_get_work_order_settlement",
+                return_value=data,
+            ),
+            patch.object(
+                self.env.registry["openmes.cost.update"],
+                "_recompute_product",
+                side_effect=RuntimeError("boom"),
+            ),
+        ):
             order._openmes_fetch_settlement()
         self.assertEqual(order.settlement_state, "done")
 
@@ -480,7 +610,11 @@ class TestCosting(OpenmesCase):
         """
         self.env.flush_all()
         self.env.invalidate_all()  # the view is read, not stored: nothing it showed before is still true
-        return self.env["openmes.cost.analysis"].sudo().search([("product_id", "=", self.product.id)])
+        return (
+            self.env["openmes.cost.analysis"]
+            .sudo()
+            .search([("product_id", "=", self.product.id)])
+        )
 
     def test_the_analysis_view_agrees_with_the_engine(self):
         """
@@ -494,12 +628,16 @@ class TestCosting(OpenmesCase):
         self.assertAlmostEqual(rows[0].mean_cost, mean, places=4)
         self.assertEqual(set(rows.mapped("orders_in_window")), {6})
 
-    def test_an_order_far_from_the_median_is_an_anomaly_with_its_driver_and_extra_cost(self):
+    def test_an_order_far_from_the_median_is_an_anomaly_with_its_driver_and_extra_cost(
+        self,
+    ):
         """
         Summary: Check: an order far from the median is an anomaly with its driver and extra cost
         """
         self._orders([10.0, 10.2, 9.9, 10.1, 10.0], material=None)
-        bad = self._wo(25.0, qty=10, material=100.0, labor=150.0)    # labour is what moved
+        bad = self._wo(
+            25.0, qty=10, material=100.0, labor=150.0
+        )  # labour is what moved
         rows = self._analysis()
 
         flagged = rows.filtered("is_anomaly")
@@ -509,7 +647,9 @@ class TestCosting(OpenmesCase):
         self.assertAlmostEqual(flagged.excess_cost, (25.0 - median) * 10, places=2)
         self.assertGreater(flagged.z_score, 3)
         self.assertEqual(sum(rows.mapped("anomaly_count")), 1)
-        self.assertEqual(sum(rows.filtered(lambda r: not r.is_anomaly).mapped("excess_cost")), 0)
+        self.assertEqual(
+            sum(rows.filtered(lambda r: not r.is_anomaly).mapped("excess_cost")), 0
+        )
 
     def test_a_cheap_order_is_an_anomaly_but_costs_no_extra(self):
         """
@@ -526,7 +666,9 @@ class TestCosting(OpenmesCase):
         Summary: Check: the driver of a cheap order is what fell
         """
         self._orders([10.0, 10.2, 9.9, 10.1, 10.0], labor=4.0, additional=2.0)
-        cheap = self._wo(6.5, labor=4.0, additional=2.0)             # material fell from about 4 to 0.5
+        cheap = self._wo(
+            6.5, labor=4.0, additional=2.0
+        )  # material fell from about 4 to 0.5
         flagged = self._analysis().filtered("is_anomaly")
         self.assertEqual(flagged.work_order_id, cheap)
         self.assertEqual((flagged.direction, flagged.driver), ("low", "material"))
@@ -576,16 +718,26 @@ class TestCosting(OpenmesCase):
         self._orders([10.0, 10.2, 9.9, 10.1, 10.0])
         self._wo(25.0)
         self.env.flush_all()
-        stat = self.env["openmes.cost.product"].sudo().search([("product_id", "=", self.product.id)])
+        stat = (
+            self.env["openmes.cost.product"]
+            .sudo()
+            .search([("product_id", "=", self.product.id)])
+        )
         self.assertEqual(len(stat), 1)
         self.assertEqual(stat.order_count, 6)
-        self.assertAlmostEqual(stat.median_cost, statistics.median([10.0, 10.2, 9.9, 10.1, 10.0, 25.0]), places=4)
+        self.assertAlmostEqual(
+            stat.median_cost,
+            statistics.median([10.0, 10.2, 9.9, 10.1, 10.0, 25.0]),
+            places=4,
+        )
         self.assertEqual((stat.min_cost, stat.max_cost), (9.9, 25.0))
         self.assertEqual(stat.anomaly_count, 1)
         self._set_cost(10.0)
         stat.invalidate_recordset()
         self.assertAlmostEqual(stat.current_cost, 10.0)
-        self.assertAlmostEqual(stat.variation_pct, (stat.median_cost - 10.0) / 10.0 * 100, places=2)
+        self.assertAlmostEqual(
+            stat.variation_pct, (stat.median_cost - 10.0) / 10.0 * 100, places=2
+        )
 
     # ── Access ───────────────────────────────────────────────────────────────
 
@@ -601,7 +753,9 @@ class TestCosting(OpenmesCase):
             self.env["openmes.cost.analysis"].with_user(self.salesman).search([])
         with self.assertRaises(AccessError):
             self.config.with_user(self.mrp_user).write({"window_months": 3})
-        self.config.with_user(self.env.ref("base.user_admin")).write({"window_months": 3})
+        self.config.with_user(self.env.ref("base.user_admin")).write(
+            {"window_months": 3}
+        )
 
     def test_recompute_all_from_the_settings(self):
         """

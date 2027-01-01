@@ -18,7 +18,9 @@ class OpenmesWorkOrder(models.Model):
         settled = self.filtered(lambda order: order.settlement_state == "done")
         # Each product once per company, however many of its orders were fetched.
         for company in settled.company_id:
-            products = settled.filtered(lambda order: order.company_id == company).product_id
+            products = settled.filtered(
+                lambda order: order.company_id == company
+            ).product_id
             try:
                 with self.env.cr.savepoint():
                     self.env["openmes.cost.update"].sudo()._recompute(products, company)

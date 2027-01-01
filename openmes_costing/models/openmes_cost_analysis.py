@@ -1,4 +1,4 @@
-from odoo import _, fields, models, tools
+from odoo import fields, models, tools
 
 
 class OpenmesCostAnalysis(models.Model):
@@ -23,32 +23,81 @@ class OpenmesCostAnalysis(models.Model):
     date_done = fields.Datetime("Completed", readonly=True)
     qty = fields.Float("Produced", readonly=True, aggregator="sum")
     scrap_qty = fields.Float("Scrap", readonly=True, aggregator="sum")
-    scrap_rate = fields.Float("Scrap rate (%)", readonly=True, aggregator="avg", digits=(16, 2))
-    total_cost = fields.Float("Total cost", readonly=True, aggregator="sum", digits=(16, 2))
-    material_cost = fields.Float("Material cost", readonly=True, aggregator="sum", digits=(16, 2))
-    labor_cost = fields.Float("Labour cost", readonly=True, aggregator="sum", digits=(16, 2))
-    additional_cost = fields.Float("Additional costs", readonly=True, aggregator="sum", digits=(16, 2))
-    unit_cost = fields.Float("Unit cost", readonly=True, aggregator="avg", digits=(16, 4))
-    unit_material = fields.Float("Unit material", readonly=True, aggregator="avg", digits=(16, 4))
-    unit_labor = fields.Float("Unit labour", readonly=True, aggregator="avg", digits=(16, 4))
-    unit_additional = fields.Float("Unit additional", readonly=True, aggregator="avg", digits=(16, 4))
+    scrap_rate = fields.Float(
+        "Scrap rate (%)", readonly=True, aggregator="avg", digits=(16, 2)
+    )
+    total_cost = fields.Float(
+        "Total cost", readonly=True, aggregator="sum", digits=(16, 2)
+    )
+    material_cost = fields.Float(
+        "Material cost", readonly=True, aggregator="sum", digits=(16, 2)
+    )
+    labor_cost = fields.Float(
+        "Labour cost", readonly=True, aggregator="sum", digits=(16, 2)
+    )
+    additional_cost = fields.Float(
+        "Additional costs", readonly=True, aggregator="sum", digits=(16, 2)
+    )
+    unit_cost = fields.Float(
+        "Unit cost", readonly=True, aggregator="avg", digits=(16, 4)
+    )
+    unit_material = fields.Float(
+        "Unit material", readonly=True, aggregator="avg", digits=(16, 4)
+    )
+    unit_labor = fields.Float(
+        "Unit labour", readonly=True, aggregator="avg", digits=(16, 4)
+    )
+    unit_additional = fields.Float(
+        "Unit additional", readonly=True, aggregator="avg", digits=(16, 4)
+    )
     in_window = fields.Boolean("In the window", readonly=True)
-    orders_in_window = fields.Integer("Orders in the window", readonly=True, aggregator="avg")
-    median_cost = fields.Float("Median unit cost", readonly=True, aggregator="avg", digits=(16, 4))
-    mean_cost = fields.Float("Mean unit cost", readonly=True, aggregator="avg", digits=(16, 4))
-    mad = fields.Float("MAD", readonly=True, aggregator="avg", digits=(16, 4), help="Median absolute deviation of the unit cost.")
-    z_score = fields.Float("Robust deviation", readonly=True, aggregator="avg", digits=(16, 2),
-                           help="Distance from the median in robust standard deviations.")
-    deviation_pct = fields.Float("Deviation from the median (%)", readonly=True, aggregator="avg", digits=(16, 2))
+    orders_in_window = fields.Integer(
+        "Orders in the window", readonly=True, aggregator="avg"
+    )
+    median_cost = fields.Float(
+        "Median unit cost", readonly=True, aggregator="avg", digits=(16, 4)
+    )
+    mean_cost = fields.Float(
+        "Mean unit cost", readonly=True, aggregator="avg", digits=(16, 4)
+    )
+    mad = fields.Float(
+        "MAD",
+        readonly=True,
+        aggregator="avg",
+        digits=(16, 4),
+        help="Median absolute deviation of the unit cost.",
+    )
+    z_score = fields.Float(
+        "Robust deviation",
+        readonly=True,
+        aggregator="avg",
+        digits=(16, 2),
+        help="Distance from the median in robust standard deviations.",
+    )
+    deviation_pct = fields.Float(
+        "Deviation from the median (%)", readonly=True, aggregator="avg", digits=(16, 2)
+    )
     is_anomaly = fields.Boolean("Anomaly", readonly=True)
     anomaly_count = fields.Integer("Anomalies", readonly=True, aggregator="sum")
-    direction = fields.Selection([("high", "Above the median"), ("low", "Below the median")], readonly=True)
-    driver = fields.Selection(
-        [("material", "Materials"), ("labor", "Labour"), ("additional", "Additional costs (machines, energy…)")],
-        "Main driver", readonly=True,
+    direction = fields.Selection(
+        [("high", "Above the median"), ("low", "Below the median")], readonly=True
     )
-    excess_cost = fields.Float("Extra cost", readonly=True, aggregator="sum", digits=(16, 2),
-                               help="What an anomaly above the median cost beyond the median: (unit cost − median) × produced.")
+    driver = fields.Selection(
+        [
+            ("material", "Materials"),
+            ("labor", "Labour"),
+            ("additional", "Additional costs (machines, energy…)"),
+        ],
+        "Main driver",
+        readonly=True,
+    )
+    excess_cost = fields.Float(
+        "Extra cost",
+        readonly=True,
+        aggregator="sum",
+        digits=(16, 2),
+        help="What an anomaly above the median cost beyond the median: (unit cost − median) × produced.",
+    )
 
     def init(self):
         """
