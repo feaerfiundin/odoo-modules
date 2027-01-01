@@ -16,7 +16,7 @@ class RepairOrder(models.Model):
     name = fields.Char(readonly=False)
     # Note del preventivo della 14-16: il core 17-18 ha tolto il campo, la colonna
     # resta. Solo consultazione: nei nuovi documenti non si inseriscono.
-    quotation_notes = fields.Html("Note (storico 14-16)", readonly=True, copy=False)
+    quotation_notes = fields.Html("Notes (history 14-16)", readonly=True, copy=False)
 
     # La macchina di solito è già registrata presso il cliente: si propone quella
     # ubicazione invece dello stock del magazzino (default del tipo operazione).

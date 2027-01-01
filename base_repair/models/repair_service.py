@@ -9,7 +9,7 @@ class RepairService(models.Model):
     # memorizza, serve a segnare il servizio come consegnato a fine riparazione.
     sale_line_id = fields.Many2one(
         "sale.order.line",
-        "Riga ordine di vendita",
+        "Sales Order Line",
         readonly=True,
         copy=False,
         index="btree_not_null",

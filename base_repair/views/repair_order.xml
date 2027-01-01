@@ -20,7 +20,7 @@
             </xpath>
             <xpath expr="//field[@name='internal_notes']" position="after">
                 <div invisible="not quotation_notes">
-                    <separator string="Note (storico 14-16)" />
+                    <separator string="Notes (history 14-16)" />
                     <field name="quotation_notes" />
                 </div>
             </xpath>

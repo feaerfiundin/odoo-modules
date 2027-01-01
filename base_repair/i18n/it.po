@@ -33,3 +33,35 @@ msgstr "Responsabile"
 #: model_terms:ir.ui.view,arch_db:base_repair.view_repair_order_calendar
 msgid "Repair Orders Calendar"
 msgstr "Calendario riparazioni"
+
+#. module: base_repair
+#: model:ir.model.fields,field_description:base_repair.field_repair_order__quotation_notes
+#: model_terms:ir.ui.view,arch_db:base_repair.view_repair_order_calendar_form
+msgid "Notes (history 14-16)"
+msgstr "Note (storico 14-16)"
+
+#. module: base_repair
+#: model:ir.model,name:base_repair.model_repair_order
+msgid "Repair Order"
+msgstr "Ordine di riparazione"
+
+#. module: base_repair
+#: model:ir.model.fields,field_description:base_repair.field_repair_order__name
+msgid "Repair Reference"
+msgstr "Riferimento riparazione"
+
+#. module: base_repair
+#: model:ir.model,name:base_repair.model_repair_service
+msgid "Repair Service"
+msgstr "Servizio della riparazione"
+
+#. module: base_repair
+#: model:ir.model.fields,field_description:base_repair.field_sale_order_line__repair_service_ids
+msgid "Repair Services"
+msgstr "Servizi della riparazione"
+
+#. module: base_repair
+#: model:ir.model,name:base_repair.model_sale_order_line
+#: model:ir.model.fields,field_description:base_repair.field_repair_service__sale_line_id
+msgid "Sales Order Line"
+msgstr "Riga ordine di vendita"

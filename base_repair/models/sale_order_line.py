@@ -7,7 +7,7 @@ class SaleOrderLine(models.Model):
     repair_service_ids = fields.One2many(
         "repair.service",
         "sale_line_id",
-        "Servizi della riparazione",
+        "Repair Services",
         copy=False,
         groups="stock.group_stock_user",
     )
