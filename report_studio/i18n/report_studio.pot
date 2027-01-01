@@ -119,13 +119,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "+ Add a style…"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "+ column"
 msgstr ""
 
@@ -145,7 +145,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "A cell can replace the scheme with its own sides (select the cell)."
 msgstr ""
 
@@ -169,7 +169,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "A double line needs at least 3 px to show both lines."
 msgstr ""
 
@@ -260,7 +260,8 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Alignment"
 msgstr ""
 
@@ -279,7 +280,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "All borders"
 msgstr ""
 
@@ -357,7 +358,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "As the table"
 msgstr ""
 
@@ -403,7 +404,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/report_studio/static/src/js/table_style_dialog.esm.js:0
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Background"
 msgstr ""
 
@@ -415,7 +417,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Behind the next content"
 msgstr ""
 
@@ -446,7 +448,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "Bold"
 msgstr ""
 
@@ -459,13 +461,15 @@ msgstr ""
 #. module: report_studio
 #. odoo-javascript
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Border line color"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Border line style"
 msgstr ""
 
@@ -495,13 +499,13 @@ msgstr ""
 #. module: report_studio
 #. odoo-javascript
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Borders"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "Borders of the cells"
 msgstr ""
 
@@ -531,7 +535,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "CSS Class"
 msgstr ""
 
@@ -568,7 +572,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Choose an SVG file: scripts and external links are removed."
 msgstr ""
 
@@ -586,7 +590,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid ""
 "Choose the table source first: the column fields are the fields of its "
 "lines."
@@ -594,13 +598,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Classes separated by a space (Bootstrap classes work too)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid ""
 "Click a cell in the page to add blocks to it, merge it with the next ones or"
 " set its borders and background."
@@ -618,13 +622,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/report_studio/static/src/xml/editor_dialogs.xml:0
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "Close"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Color"
 msgstr ""
 
@@ -638,7 +642,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "Column widths"
 msgstr ""
 
@@ -647,7 +651,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/report_studio/models/rs_report_editor.py:0
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "Columns"
 msgstr ""
 
@@ -1090,7 +1095,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/report_studio/models/rs_report_editor.py:0
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Field"
 msgstr ""
 
@@ -1196,7 +1201,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "Generating the PDF…"
 msgstr ""
 
@@ -1244,7 +1249,8 @@ msgstr ""
 #. module: report_studio
 #. odoo-javascript
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Height (mm)"
 msgstr ""
 
@@ -1256,7 +1262,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid ""
 "Here Odoo prints the customer address, the title and the content of every "
 "document (invoice, order…). It cannot be changed or moved."
@@ -1270,7 +1276,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Horizontal position"
 msgstr ""
 
@@ -1311,7 +1317,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/report_studio/lib/compiler/blocks.py:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Image height (mm)"
 msgstr ""
 
@@ -1359,13 +1365,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "In the PDF the following content starts on a new page."
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid ""
 "In the PDF: \"Page 1 / 3\". The numbers appear only in the header or footer "
 "zone of a document layout."
@@ -1635,7 +1641,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "Italic"
 msgstr ""
 
@@ -1676,7 +1682,8 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Label"
 msgstr ""
 
@@ -1745,7 +1752,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "Layout default"
 msgstr ""
 
@@ -1787,19 +1794,20 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Line Style"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "Lock the width"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Lock: it does not change when the other columns change"
 msgstr ""
 
@@ -1823,7 +1831,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "Margins (mm)"
 msgstr ""
 
@@ -1835,13 +1843,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "Merge with the next columns"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "Merge with the next rows"
 msgstr ""
 
@@ -1863,7 +1871,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Mirrored"
 msgstr ""
 
@@ -1928,7 +1936,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid ""
 "More than 1: the cell is merged with the next ones (their blocks move into "
 "it). Back to 1: split."
@@ -1948,13 +1956,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Move the column left"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Move the column right"
 msgstr ""
 
@@ -2032,7 +2040,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "No border"
 msgstr ""
 
@@ -2109,7 +2117,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Number of Columns"
 msgstr ""
 
@@ -2205,7 +2213,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Opacity"
 msgstr ""
 
@@ -2218,13 +2226,13 @@ msgstr ""
 #. module: report_studio
 #. odoo-javascript
 #: code:addons/report_studio/static/src/js/report_studio_templates.esm.js:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Open the template"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Operator"
 msgstr ""
 
@@ -2268,13 +2276,14 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "Own borders (instead of the grid scheme)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "PDF Preview"
 msgstr ""
 
@@ -2312,7 +2321,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Paint it with the color below"
 msgstr ""
 
@@ -2329,7 +2338,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Position in the page"
 msgstr ""
 
@@ -2443,7 +2452,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "Record"
 msgstr ""
 
@@ -2467,13 +2476,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Record:"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "Refresh preview"
 msgstr ""
 
@@ -2484,13 +2493,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Remove"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Remove column"
 msgstr ""
 
@@ -2514,7 +2523,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid ""
 "Repeated on every page of the PDF, together with the company header/footer. "
 "It needs a height in mm: the page margins grow by it."
@@ -2749,13 +2758,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "Row heights (mm)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "Rows"
 msgstr ""
 
@@ -2858,7 +2867,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Second color"
 msgstr ""
 
@@ -2938,7 +2947,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/report_studio/models/rs_report_editor.py:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Shape"
 msgstr ""
 
@@ -2968,7 +2977,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Show the full address of the contact"
 msgstr ""
 
@@ -2980,13 +2989,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "Size (pt)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Size and position"
 msgstr ""
 
@@ -3004,13 +3013,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Source (many2one)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Source (one2many / many2many)"
 msgstr ""
 
@@ -3106,7 +3115,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Table style: backgrounds, borders, row height…"
 msgstr ""
 
@@ -3182,20 +3191,20 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/report_studio/models/rs_report_editor.py:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Text"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Text before the numbers"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
 #: code:addons/report_studio/static/src/js/table_style_dialog.esm.js:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Text color"
 msgstr ""
 
@@ -3257,13 +3266,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "The blocks added from the left column go into this cell."
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "The blocks added from the left column go into this column."
 msgstr ""
 
@@ -3556,7 +3565,9 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Thickness"
 msgstr ""
 
@@ -3574,7 +3585,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid ""
 "This template is not part of the report: it always prints its active version"
 " and can be changed only from the template itself."
@@ -3582,7 +3593,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid ""
 "This zone is printed once, around the content of the document. Add blocks "
 "from the left column."
@@ -3590,7 +3601,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid ""
 "This zone is repeated on every page of the printed documents. Add blocks "
 "from the left column."
@@ -3598,7 +3609,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid ""
 "To add blocks or set the margins of a column, click inside the column in the"
 " page."
@@ -3630,7 +3641,8 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
 msgid "Total"
 msgstr ""
 
@@ -3675,7 +3687,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "Underline"
 msgstr ""
 
@@ -3712,7 +3724,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Upside down"
 msgstr ""
 
@@ -3737,7 +3749,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Value"
 msgstr ""
 
@@ -3833,7 +3845,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "Vertical line between the columns"
 msgstr ""
 
@@ -3880,13 +3892,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "Width %"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
 msgid "Width (%)"
 msgstr ""
 
@@ -3943,14 +3955,15 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "as the container"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "auto"
 msgstr ""
 
@@ -3994,7 +4007,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "different from"
 msgstr ""
 
@@ -4025,7 +4038,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "equal to"
 msgstr ""
 
@@ -4037,13 +4050,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "greater or equal"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "greater than"
 msgstr ""
 
@@ -4106,19 +4119,19 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "less or equal"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_data.xml:0
 msgid "less than"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "mm"
 msgstr ""
 
@@ -4149,14 +4162,16 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_controls.xml:0
 msgid "pt"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
-#: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_grid.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_layout.xml:0
+#: code:addons/report_studio/static/src/xml/report_studio_props_section.xml:0
 msgid "px"
 msgstr ""
 

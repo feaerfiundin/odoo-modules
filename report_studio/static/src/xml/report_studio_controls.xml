@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 feaerfiundin
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<templates xml:space="preserve">
+
+    <!-- Font controls: size, bold, italic, underline.
+         Parameters: font (block object), title (group label). -->
+    <t t-name="report_studio.FontControls">
+        <div class="o_rs_font mt-2" t-att-data-font="title">
+            <label class="form-label small text-muted mb-1">
+                <t t-esc="title" />
+            </label>
+            <div class="d-flex gap-1">
+                <select
+                    class="form-select form-select-sm o_rs_font_size"
+                    title="Size (pt)"
+                    t-on-change="(ev) => this.onFontSize(font, ev)"
+                >
+                    <option value="" t-att-selected="!font.size">Layout default</option>
+                    <t t-foreach="fontSizes" t-as="size" t-key="size">
+                        <option
+                            t-att-value="size"
+                            t-att-selected="font.size === size"
+                        ><t t-esc="size" /> pt</option>
+                    </t>
+                </select>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button
+                        type="button"
+                        title="Bold"
+                        data-style="bold"
+                        t-attf-class="btn btn-outline-secondary {{ font.bold ? 'active' : '' }}"
+                        t-on-click="() => this.toggleFont(font, 'bold')"
+                    >
+                        <i class="fa fa-bold" />
+                    </button>
+                    <button
+                        type="button"
+                        title="Italic"
+                        data-style="italic"
+                        t-attf-class="btn btn-outline-secondary {{ font.italic ? 'active' : '' }}"
+                        t-on-click="() => this.toggleFont(font, 'italic')"
+                    >
+                        <i class="fa fa-italic" />
+                    </button>
+                    <button
+                        type="button"
+                        title="Underline"
+                        data-style="underline"
+                        t-attf-class="btn btn-outline-secondary {{ font.underline ? 'active' : '' }}"
+                        t-on-click="() => this.toggleFont(font, 'underline')"
+                    >
+                        <i class="fa fa-underline" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- Text alignment. Parameter: target (block). No active button = as the
+         container; the innermost block wins. -->
+    <t t-name="report_studio.AlignControls">
+        <div class="o_rs_align mt-2">
+            <label class="form-label small text-muted mb-1 d-block">Alignment</label>
+            <div class="btn-group btn-group-sm" role="group">
+                <t t-foreach="alignments" t-as="al" t-key="al[0]">
+                    <button
+                        type="button"
+                        t-att-title="al[1]"
+                        t-att-data-align="al[0]"
+                        t-attf-class="btn btn-outline-secondary {{ target.align === al[0] ? 'active' : '' }}"
+                        t-on-click="() => this.setAlign(target, al[0])"
+                    >
+                        <i t-attf-class="fa {{ al[2] }}" />
+                    </button>
+                </t>
+            </div>
+            <small t-if="!target.align" class="text-muted ms-2">as the container</small>
+        </div>
+    </t>
+
+    <!-- Vertical alignment with symbols. Parameters: target (block), key
+         ("vpos": own position of a block in its container, can be empty =
+         as the container; "valign": content of a container, top by default),
+         title (label), hint (optional text under the buttons). -->
+    <t t-name="report_studio.VAlignControls">
+        <div t-attf-class="o_rs_valign mt-2" t-att-data-key="key">
+            <label class="form-label small text-muted mb-1 d-block">
+                <t t-esc="title" />
+            </label>
+            <div class="btn-group btn-group-sm" role="group">
+                <t t-foreach="valigns" t-as="v" t-key="v[0]">
+                    <button
+                        type="button"
+                        t-att-title="v[1]"
+                        t-att-data-valign="v[0]"
+                        t-attf-class="btn btn-outline-secondary o_rs_valign_btn {{ (target[key] or (key === 'valign' ? 'top' : '')) === v[0] ? 'active' : '' }}"
+                        t-on-click="() => this.setVAlign(target, key, v[0])"
+                    >
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 14 14"
+                            aria-hidden="true"
+                        >
+                            <rect
+                                x="1"
+                                t-att-y="v[0] === 'top' ? 1 : v[0] === 'middle' ? 6 : 12"
+                                width="12"
+                                height="1.6"
+                                fill="currentColor"
+                            />
+                            <rect
+                                x="4"
+                                t-att-y="v[0] === 'top' ? 4 : v[0] === 'middle' ? 2 : 3"
+                                width="6"
+                                t-att-height="v[0] === 'middle' ? 10 : 7"
+                                fill="currentColor"
+                                opacity="0.55"
+                            />
+                        </svg>
+                    </button>
+                </t>
+            </div>
+            <small
+                t-if="key === 'vpos' and !target[key]"
+                class="text-muted ms-2"
+            >as the container</small>
+            <div t-if="hint" class="small text-muted mt-1 o_rs_valign_hint">
+                <t t-esc="hint" />
+            </div>
+        </div>
+    </t>
+
+    <!-- Inner margins in mm. Parameter: margins (block object). -->
+    <t t-name="report_studio.MarginControls">
+        <div class="o_rs_margins mt-3">
+            <div class="fw-bold mb-1"><i
+                class="fa fa-arrows-alt me-1"
+            />Margins (mm)</div>
+            <div class="row g-1">
+                <t t-foreach="marginSides" t-as="side" t-key="side[0]">
+                    <div class="col-6">
+                        <label class="form-label small text-muted mb-0">
+                            <t t-esc="side[1]" />
+                        </label>
+                        <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.5"
+                            class="form-control form-control-sm"
+                            t-att-data-side="side[0]"
+                            t-att-value="margins[side[0]]"
+                            t-on-change="(ev) => this.onMargin(margins, side[0], ev)"
+                        />
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="report_studio.PreviewDialog">
+        <Dialog
+            title.translate="PDF Preview"
+            size="'xl'"
+            bodyClass="'o_rs_preview_dialog'"
+        >
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <label class="mb-0">Record</label>
+                <select class="form-select w-auto" t-on-change="onRecordChange">
+                    <t t-foreach="props.records" t-as="rec" t-key="rec.id">
+                        <option
+                            t-att-value="rec.id"
+                            t-att-selected="rec.id === state.recordId"
+                        >
+                            <t t-esc="rec.display_name" />
+                        </option>
+                    </t>
+                </select>
+                <button
+                    class="btn btn-secondary"
+                    t-on-click="load"
+                    t-att-disabled="state.loading"
+                >
+                    <i class="fa fa-refresh me-1" />Refresh preview
+                </button>
+                <span t-if="state.loading" class="text-muted"><i
+                    class="fa fa-spinner fa-spin me-1"
+                />Generating the PDF…</span>
+            </div>
+            <iframe
+                t-if="state.url"
+                class="o_rs_preview_frame w-100 border"
+                t-att-src="state.url"
+            />
+            <div t-elif="state.error" class="alert alert-danger">
+                <t t-esc="state.error" />
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="props.close">Close</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

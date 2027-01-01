@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 feaerfiundin
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<templates xml:space="preserve">
+
+    <!-- Properties of separators, spacers, templates, document zones, page numbers, shapes and page breaks.
+         Rendered with t-call inside report_studio.App: same context. -->
+
+    <!-- Properties of the selected block of type separator. -->
+    <t t-name="report_studio.PropsSeparator">
+        <label class="form-label">Line Style</label>
+        <select
+            class="form-select o_rs_separator_style"
+            t-model="selected.style"
+            t-on-change="markDirty"
+        >
+            <t t-foreach="separatorStyles" t-as="st" t-key="st[0]">
+                <option t-att-value="st[0]">
+                    <t t-esc="st[1]" />
+                </option>
+            </t>
+        </select>
+        <label class="form-label mt-2">Thickness</label>
+        <select
+            class="form-select o_rs_separator_thickness"
+            t-model.number="selected.thickness"
+            t-on-change="markDirty"
+        >
+            <t t-foreach="[1, 2, 3, 4, 5]" t-as="px" t-key="px">
+                <option t-att-value="px"><t t-esc="px" /> px</option>
+            </t>
+        </select>
+    </t>
+
+    <!-- Properties of the selected block of type spacer. -->
+    <t t-name="report_studio.PropsSpacer">
+        <label class="form-label">Height (mm)</label>
+        <input
+            type="number"
+            min="1"
+            max="200"
+            step="1"
+            class="form-control o_rs_spacer_height"
+            t-model.number="selected.height"
+            t-on-change="markDirty"
+        />
+    </t>
+
+    <!-- Properties of the selected block of type template. -->
+    <t t-name="report_studio.PropsTemplate">
+        <div
+            class="text-muted mb-2 o_rs_template_props"
+        >This template is not part of the report: it always prints its active version and can be changed only from the template itself.</div>
+        <div t-if="selected.link" class="small mb-2">Record: <span
+            class="font-monospace"
+            t-esc="selected.link"
+        /></div>
+        <button
+            type="button"
+            class="btn btn-sm btn-outline-primary o_rs_open_template"
+            t-on-click="() => this.openTemplate(selected.template_id)"
+        >
+            <i class="fa fa-external-link me-1" />Open the template
+        </button>
+    </t>
+
+    <!-- Properties of the selected block of type zone. -->
+    <t t-name="report_studio.PropsZone">
+        <div
+            t-if="selected.zone === 'header' or selected.zone === 'footer'"
+            class="text-muted o_rs_zone_props"
+        >This zone is repeated on every page of the printed documents. Add blocks from the left column.</div>
+        <div
+            t-else=""
+            class="text-muted o_rs_zone_props"
+        >This zone is printed once, around the content of the document. Add blocks from the left column.</div>
+    </t>
+
+    <!-- Properties of the selected block of type doc_content. -->
+    <t t-name="report_studio.PropsDocContent">
+        <div
+            class="text-muted"
+        >Here Odoo prints the customer address, the title and the content of every document (invoice, order…). It cannot be changed or moved.</div>
+    </t>
+
+    <!-- Properties of the selected block of type page_number. -->
+    <t t-name="report_studio.PropsPageNumber">
+        <label class="form-label">Text before the numbers</label>
+        <input
+            class="form-control o_rs_page_number_label"
+            t-att-placeholder="trPlaceholder(selected, 'label', '') or ''"
+            t-att-value="trValue(selected, 'label')"
+            t-on-input="(ev) => this.setTr(selected, 'label', ev)"
+        />
+        <div
+            class="small text-muted mt-1"
+        >In the PDF: "Page 1 / 3". The numbers appear only in the header or footer zone of a document layout.</div>
+        <t t-call="report_studio.AlignControls">
+            <t t-set="target" t-value="selected" />
+        </t>
+        <t t-call="report_studio.FontControls">
+            <t t-set="font" t-value="selected.font" />
+            <t t-set="title" t-value="fontTitles.font" />
+        </t>
+    </t>
+
+    <!-- Properties of the selected block of type shape. -->
+    <t t-name="report_studio.PropsShape">
+        <label class="form-label">Shape</label>
+        <select
+            class="form-select form-select-sm o_rs_shape_type"
+            t-on-change="(ev) => this.setBlockValue(selected, 'shape', ev.target.value)"
+        >
+            <t t-foreach="Object.entries(labels.shapes)" t-as="opt" t-key="opt[0]">
+                <option t-att-value="opt[0]" t-att-selected="selected.shape === opt[0]">
+                    <t t-esc="opt[1]" />
+                </option>
+            </t>
+        </select>
+        <div t-if="selected.shape === 'svg'" class="mt-2">
+            <input
+                type="file"
+                accept=".svg,image/svg+xml"
+                class="form-control form-control-sm o_rs_svg_file"
+                t-on-change="(ev) => this.onSvgFile(selected, ev)"
+            />
+            <div class="small text-muted mt-1">
+                <t t-if="selected.svg_name">
+                    <i class="fa fa-file-image-o me-1" />
+                    <t t-esc="selected.svg_name" />
+                </t>
+                <t
+                    t-elif="!selected.svg"
+                >Choose an SVG file: scripts and external links are removed.</t>
+            </div>
+            <div class="form-check form-switch mt-1">
+                <input
+                    id="o_rs_shape_recolor"
+                    class="form-check-input o_rs_shape_recolor"
+                    type="checkbox"
+                    t-att-checked="selected.recolor"
+                    t-on-change="(ev) => this.setBlockValue(selected, 'recolor', ev.target.checked || null)"
+                />
+                <label
+                    class="form-check-label"
+                    for="o_rs_shape_recolor"
+                >Paint it with the color below</label>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <small class="text-muted">Color</small>
+            <CompanyColorInput
+                value="selected.color or ''"
+                colors="labels.company_colors"
+                onChange="(v) => this.setBlockValue(selected, 'color', v || '#000000')"
+            />
+            <t t-if="selected.shape === 'bubbles'">
+                <small class="text-muted">Second color</small>
+                <CompanyColorInput
+                    value="selected.color2 or ''"
+                    colors="labels.company_colors"
+                    allowNone="true"
+                    onChange="(v) => this.setBlockValue(selected, 'color2', v)"
+                />
+            </t>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <label class="form-label mb-0">Height (mm)</label>
+            <input
+                type="number"
+                min="1"
+                max="300"
+                class="form-control form-control-sm o_rs_shape_height"
+                style="width: 5rem"
+                t-att-value="selected.height"
+                t-on-change="(ev) => this.setBlockValue(selected, 'height', Number(ev.target.value) || 20)"
+            />
+            <label class="form-label mb-0">Width (%)</label>
+            <input
+                type="number"
+                min="1"
+                max="100"
+                class="form-control form-control-sm o_rs_shape_width"
+                style="width: 5rem"
+                t-att-value="selected.width"
+                t-on-change="(ev) => this.setBlockValue(selected, 'width', Number(ev.target.value) || 100)"
+            />
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-2">
+            <label class="form-label mb-0">Opacity</label>
+            <input
+                type="range"
+                min="0.05"
+                max="1"
+                step="0.05"
+                class="form-range o_rs_shape_opacity"
+                style="width: 9rem"
+                t-att-value="selected.opacity ?? 1"
+                t-on-change="(ev) => this.setBlockValue(selected, 'opacity', Number(ev.target.value))"
+            />
+            <small class="text-muted"><t
+                t-esc="Math.round((selected.opacity ?? 1) * 100)"
+            /> %</small>
+        </div>
+        <div class="d-flex flex-wrap gap-3 mt-2">
+            <div t-if="selected.shape !== 'svg'" class="form-check">
+                <input
+                    id="o_rs_shape_flip"
+                    class="form-check-input o_rs_shape_flip"
+                    type="checkbox"
+                    t-att-checked="selected.flip"
+                    t-on-change="(ev) => this.setBlockValue(selected, 'flip', ev.target.checked || null)"
+                />
+                <label
+                    class="form-check-label"
+                    for="o_rs_shape_flip"
+                >Upside down</label>
+            </div>
+            <div t-if="selected.shape !== 'svg'" class="form-check">
+                <input
+                    id="o_rs_shape_mirror"
+                    class="form-check-input o_rs_shape_mirror"
+                    type="checkbox"
+                    t-att-checked="selected.mirror"
+                    t-on-change="(ev) => this.setBlockValue(selected, 'mirror', ev.target.checked || null)"
+                />
+                <label class="form-check-label" for="o_rs_shape_mirror">Mirrored</label>
+            </div>
+            <div class="form-check">
+                <input
+                    id="o_rs_shape_behind"
+                    class="form-check-input o_rs_shape_behind"
+                    type="checkbox"
+                    t-att-checked="selected.behind"
+                    t-on-change="(ev) => this.setBlockValue(selected, 'behind', ev.target.checked || null)"
+                />
+                <label
+                    class="form-check-label"
+                    for="o_rs_shape_behind"
+                >Behind the next content</label>
+            </div>
+        </div>
+        <label class="form-label mt-2">Horizontal position</label>
+        <select
+            class="form-select form-select-sm o_rs_shape_align"
+            t-on-change="(ev) => this.setBlockValue(selected, 'align', ev.target.value)"
+        >
+            <t t-foreach="['left', 'center', 'right']" t-as="h" t-key="h">
+                <option
+                    t-att-value="h"
+                    t-att-selected="(selected.align or 'left') === h"
+                >
+                    <t t-esc="labels.aligns[h]" />
+                </option>
+            </t>
+        </select>
+    </t>
+
+    <!-- Properties of the selected block of type page_break. -->
+    <t t-name="report_studio.PropsPageBreak">
+        <div
+            class="text-muted"
+        >In the PDF the following content starts on a new page.</div>
+    </t>
+
+</templates>
