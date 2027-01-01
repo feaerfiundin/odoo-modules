@@ -3,10 +3,13 @@ from datetime import timedelta
 from odoo import Command, fields
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
+from odoo.tests.common import freeze_time
 
 from .test_attendance_kiosk import AttendanceKioskCase
 
 
+# Fixed noon: the tests sign in hours before 'now', which must stay on the same day
+@freeze_time('2026-06-15 12:00:00')
 @tagged('post_install', '-at_install')
 class TestAttendanceAlerts(AttendanceKioskCase):
 
