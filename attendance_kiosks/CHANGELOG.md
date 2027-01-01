@@ -113,3 +113,8 @@ First Odoo 18 version, forked from `attendance_kiosks` 19.0.1.1.0
   Visitor Badges_ only for attendance administrators; attendance officers only read
   visits and record exits. **Change of behaviour** for officers.
 - Kiosk requests longer than 2 MB are refused (they were read whole).
+
+### Upgrade
+
+- 18.0.1.2.1: no functional change; the kiosk model is now built from abstract mixins,
+  so the module must be updated (`-u attendance_kiosks`) together with the new code.

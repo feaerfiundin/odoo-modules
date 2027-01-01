@@ -1,6 +1,6 @@
 {
     "name": "Attendance Kiosks",
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.2.1",
     "category": "Human Resources/Attendances",
     "summary": "Multiple sign in kiosks with their own URL, sign in rules, "
     "auto sign out, questionnaires, visitors and offline PWA support",
