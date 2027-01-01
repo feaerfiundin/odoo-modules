@@ -19,7 +19,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid ""
 "%(count)s manufacturing order(s) could not be marked as done. See the error "
 "on each order."
@@ -77,7 +77,11 @@ msgid "Accepted"
 msgstr "Zaakceptowane"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__message_needaction
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_needaction
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_needaction
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__message_needaction
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__message_needaction
 msgid "Action Needed"
 msgstr "Wymagane działanie"
 
@@ -107,7 +111,11 @@ msgid "Approved"
 msgstr "Zatwierdzony"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__message_attachment_count
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_attachment_count
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_attachment_count
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__message_attachment_count
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__message_attachment_count
 msgid "Attachment Count"
 msgstr "Liczba załączników"
 
@@ -142,6 +150,7 @@ msgid "Cancellation to Send"
 msgstr "Anulowanie do wysłania"
 
 #. module: openmes_connector
+#: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_cancellation__state__done
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__mes_status__cancelled
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__state__cancelled
 msgid "Cancelled"
@@ -180,13 +189,13 @@ msgstr "Wstrzymane (zmiana)"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid "Changed in Odoo manufacturing order %(order)s."
 msgstr "Zmiana w zleceniu produkcyjnym Odoo %(order)s."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid "Changed in Odoo sale order %(order)s."
 msgstr "Zmieniono w zamówieniu sprzedaży Odoo %(order)s."
 
@@ -222,13 +231,15 @@ msgid "Code of the OpenMES production line the order is planned on."
 msgstr "Kod linii produkcyjnej OpenMES, na której zaplanowano zlecenie."
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_cancellation__company_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_line__company_id
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__company_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document__company_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__company_id
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_delivery__company_id
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__company_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__company_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__company_id
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__company_id
+#: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_webhook_event_search
 msgid "Company"
 msgstr "Firma"
 
@@ -279,22 +290,26 @@ msgid "Created"
 msgstr "Utworzono"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_cancellation__create_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_line__create_uid
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__create_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document__create_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__create_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__create_uid
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_delivery__create_uid
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__create_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__create_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__create_uid
 msgid "Created by"
 msgstr "Utworzone przez"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_cancellation__create_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_line__create_date
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__create_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document__create_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__create_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__create_date
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_delivery__create_date
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__create_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__create_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__create_date
 msgid "Created on"
@@ -339,18 +354,24 @@ msgstr ""
 "Domyślna jednostka miary używana we wszystkich operacjach magazynowych."
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_cancellation__display_name
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_line__display_name
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__display_name
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document__display_name
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__display_name
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__display_name
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_delivery__display_name
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__display_name
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__display_name
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__display_name
 msgid "Display Name"
 msgstr "Nazwa wyświetlana"
 
 #. module: openmes_connector
+#. odoo-python
+#: code:addons/openmes_connector/models/openmes_cancellation.py:0
+#: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_webhook_event__state__done
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__mes_status__done
+#: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_webhook_event_search
 #: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_work_order_search
 msgid "Done"
 msgstr "Zakończone"
@@ -373,14 +394,17 @@ msgstr "Przed włączeniem integracji podaj adres URL i klucz API OpenMES."
 
 #. module: openmes_connector
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_stock_document__state__error
+#: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_webhook_event__state__error
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__settlement_state__error
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__state__error
+#: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order_settlement_mixin__settlement_state__error
 msgid "Error"
 msgstr "Błąd"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__error_count
 #: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_stock_document_search
+#: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_webhook_event_search
 #: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_work_order_search
 msgid "Errors"
 msgstr "Błędy"
@@ -391,12 +415,20 @@ msgid "Failed"
 msgstr "Niepowodzenie"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__message_follower_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_follower_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_follower_ids
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__message_follower_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__message_follower_ids
 msgid "Followers"
 msgstr "Obserwatorzy"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__message_partner_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_partner_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_partner_ids
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__message_partner_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Obserwatorzy (partnerzy)"
 
@@ -411,29 +443,47 @@ msgid "From Sale Orders"
 msgstr "Z zamówień sprzedaży"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__has_message
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__has_message
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__has_message
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__has_message
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__has_message
 msgid "Has Message"
 msgstr "Ma wiadomość"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_cancellation__id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_line__id
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document__id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__id
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_delivery__id
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__id
 msgid "ID"
 msgstr "ID"
 
 #. module: openmes_connector
+#: model:ir.model.fields,help:openmes_connector.field_mrp_production__message_needaction
+#: model:ir.model.fields,help:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_needaction
+#: model:ir.model.fields,help:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_needaction
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__message_needaction
+#: model:ir.model.fields,help:openmes_connector.field_sale_order__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Jeśli zaznaczone, nowe wiadomości wymagają twojej uwagi."
 
 #. module: openmes_connector
+#: model:ir.model.fields,help:openmes_connector.field_mrp_production__message_has_error
+#: model:ir.model.fields,help:openmes_connector.field_mrp_production__message_has_sms_error
+#: model:ir.model.fields,help:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_has_error
+#: model:ir.model.fields,help:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_has_sms_error
+#: model:ir.model.fields,help:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_has_error
+#: model:ir.model.fields,help:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_has_sms_error
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__message_has_error
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__message_has_sms_error
+#: model:ir.model.fields,help:openmes_connector.field_sale_order__message_has_error
+#: model:ir.model.fields,help:openmes_connector.field_sale_order__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Jeśli zaznaczone, niektóre wiadomości mają błąd dostarczenia."
 
@@ -443,37 +493,49 @@ msgid "In Production"
 msgstr "W produkcji"
 
 #. module: openmes_connector
+#. odoo-python
+#: code:addons/openmes_connector/models/openmes_cancellation.py:0
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__mes_status__in_progress
 msgid "In progress"
 msgstr "W toku"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__message_is_follower
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_is_follower
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_is_follower
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__message_is_follower
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__message_is_follower
 msgid "Is Follower"
 msgstr "Obserwuje"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_cancellation__last_error
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__last_error
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__last_error
 msgid "Last Error"
 msgstr "Ostatni błąd"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_cancellation__write_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_line__write_uid
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__write_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document__write_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__write_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__write_uid
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_delivery__write_uid
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__write_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__write_uid
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__write_uid
 msgid "Last Updated by"
 msgstr "Ostatnio aktualizowane przez"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_cancellation__write_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_line__write_date
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__write_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document__write_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__write_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__write_date
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_delivery__write_date
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__write_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__write_date
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__write_date
 msgid "Last Updated on"
@@ -510,7 +572,7 @@ msgstr "Status zlecenia produkcyjnego"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid "Manufacturing order %(order)s was cancelled in Odoo."
 msgstr "Zlecenie produkcyjne %(order)s zostało anulowane w Odoo."
 
@@ -521,13 +583,13 @@ msgstr "Zlecenia produkcyjne"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid "Manufacturing orders marked as done."
 msgstr "Zlecenia produkcyjne oznaczono jako wykonane."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/mrp_production.py:0
+#: code:addons/openmes_connector/models/mrp_production_lifecycle.py:0
 msgid ""
 "Manufacturing orders with OpenMES work orders that are still open in OpenMES "
 "cannot be deleted: %(orders)s. Wait until OpenMES confirms the cancellation."
@@ -546,7 +608,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid ""
 "Marked as done with %(qty)s %(uom)s produced in OpenMES (work order %"
 "(order)s)."
@@ -570,18 +632,26 @@ msgid "Message"
 msgstr "Wiadomość"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__message_has_error
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_has_error
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_has_error
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__message_has_error
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__message_has_error
 msgid "Message Delivery error"
 msgstr "Błąd dostarczenia wiadomości"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__message_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_ids
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__message_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__message_ids
 msgid "Messages"
 msgstr "Wiadomości"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid ""
 "No OpenMES line code: set one on the product or a default line in Settings."
 msgstr ""
@@ -615,35 +685,51 @@ msgid "Nothing to synchronise."
 msgstr "Brak danych do synchronizacji."
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__message_needaction_counter
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_needaction_counter
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_needaction_counter
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__message_needaction_counter
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Liczba działań"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__message_has_error_counter
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_has_error_counter
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_has_error_counter
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__message_has_error_counter
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__message_has_error_counter
 msgid "Number of errors"
 msgstr "Liczba błędów"
 
 #. module: openmes_connector
+#: model:ir.model.fields,help:openmes_connector.field_mrp_production__message_needaction_counter
+#: model:ir.model.fields,help:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_needaction_counter
+#: model:ir.model.fields,help:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_needaction_counter
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__message_needaction_counter
+#: model:ir.model.fields,help:openmes_connector.field_sale_order__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Liczba wiadomości wymagających działania"
 
 #. module: openmes_connector
+#: model:ir.model.fields,help:openmes_connector.field_mrp_production__message_has_error_counter
+#: model:ir.model.fields,help:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_has_error_counter
+#: model:ir.model.fields,help:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_has_error_counter
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__message_has_error_counter
+#: model:ir.model.fields,help:openmes_connector.field_sale_order__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Liczba wiadomości z błędem dostarczenia"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid "Odoo could not mark the manufacturing order as done: %(error)s"
 msgstr ""
 "Odoo nie mogło oznaczyć zlecenia produkcyjnego jako wykonanego: %(error)s"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid "Odoo needs a manual confirmation to close it."
 msgstr "Odoo wymaga ręcznego potwierdzenia, aby je zamknąć."
 
@@ -700,6 +786,7 @@ msgid "OpenMES Line Code"
 msgstr "Kod linii OpenMES"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__order_no
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__name
 msgid "OpenMES Order No."
 msgstr "Nr zlecenia OpenMES"
@@ -756,25 +843,25 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_pull.py:0
 msgid "OpenMES applied the cancellation of work order %(order)s."
 msgstr "OpenMES zastosował anulowanie zlecenia %(order)s."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_pull.py:0
 msgid "OpenMES applied the change of work order %(order)s."
 msgstr "OpenMES zastosował zmianę zlecenia %(order)s."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_pull.py:0
 msgid "OpenMES approved the cancellation of work order %(order)s."
 msgstr "OpenMES zatwierdził anulowanie zlecenia %(order)s."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_pull.py:0
 msgid "OpenMES approved the change of work order %(order)s."
 msgstr "OpenMES zatwierdził zmianę zlecenia %(order)s."
 
@@ -786,7 +873,7 @@ msgstr "Nie udało się połączyć z OpenMES"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid "OpenMES did not cancel work order %(order)s: %(reason)s"
 msgstr "OpenMES nie anulował zlecenia %(order)s: %(reason)s"
 
@@ -802,7 +889,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid ""
 "OpenMES finished work order %(order)s (%(qty)s %(uom)s produced), but Odoo "
 "could not mark the manufacturing order as done: %(error)s"
@@ -812,7 +899,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid ""
 "OpenMES finished work order %(order)s with nothing produced; the "
 "manufacturing order was left open."
@@ -865,13 +952,13 @@ msgstr "OpenMES odrzucił klucz API (brak, nieaktywny lub wygasły)."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_pull.py:0
 msgid "OpenMES rejected the cancellation of work order %(order)s: %(reason)s"
 msgstr "OpenMES odrzucił anulowanie zlecenia %(order)s: %(reason)s"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_pull.py:0
 msgid "OpenMES rejected the change of work order %(order)s: %(reason)s"
 msgstr "OpenMES odrzucił zmianę zlecenia %(order)s: %(reason)s"
 
@@ -889,7 +976,7 @@ msgstr "Stany OpenMES"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid ""
 "OpenMES work order %(order)s is already in production, so the change "
 "(planned %(qty)s %(uom)s) was sent as a change request. It applies once a "
@@ -901,7 +988,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid ""
 "OpenMES work order %(order)s is in production, so its cancellation was sent "
 "as a change request. It is cancelled once a manager approves it."
@@ -912,7 +999,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_pull.py:0
 msgid ""
 "OpenMES work order %(order)s is now %(status)s (produced %(produced)s of %"
 "(planned)s %(uom)s)."
@@ -922,7 +1009,8 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_cancellation.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid "OpenMES work order %(order)s was cancelled."
 msgstr "Zlecenie OpenMES %(order)s zostało anulowane."
 
@@ -974,9 +1062,14 @@ msgid "Paused"
 msgstr "Wstrzymane"
 
 #. module: openmes_connector
+#. odoo-python
+#: code:addons/openmes_connector/models/openmes_cancellation.py:0
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_stock_document__state__pending
+#: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_webhook_event__state__pending
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__mes_status__pending
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__settlement_state__pending
+#: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order_settlement_mixin__settlement_state__pending
+#: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_webhook_event_search
 msgid "Pending"
 msgstr "Oczekujące"
 
@@ -992,7 +1085,7 @@ msgstr "Planowane w OpenMES"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid "Planned quantity must be at least 0.01."
 msgstr "Ilość planowana musi wynosić co najmniej 0,01."
 
@@ -1005,16 +1098,16 @@ msgstr "Ilość wyprodukowana"
 #. odoo-python
 #: code:addons/openmes_connector/models/openmes_sync.py:0
 #: model:ir.model,name:openmes_connector.model_product_template
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__product_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__product_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__product_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__product_id
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__product_id
 msgid "Product"
 msgstr "Produkt"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid ""
 "Product %(product)s has no Internal Reference. It is sent to OpenMES as the "
 "product type code."
@@ -1039,6 +1132,7 @@ msgstr ""
 "ustawienia."
 
 #. module: openmes_connector
+#: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_cancellation__state__rejected
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__change_request_status__rejected
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__mes_status__rejected
 msgid "Rejected"
@@ -1060,7 +1154,11 @@ msgid "Rows Sent"
 msgstr "Wysłane wiersze"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__message_has_sms_error
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__message_has_sms_error
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__message_has_sms_error
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__message_has_sms_error
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Błąd dostarczenia SMS"
 
@@ -1070,6 +1168,7 @@ msgid "Sale Line"
 msgstr "Pozycja zamówienia"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_cancellation__sale_order_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__sale_order_id
 msgid "Sale Order"
 msgstr "Zamówienie sprzedaży"
@@ -1081,7 +1180,7 @@ msgstr "Pozycja zamówienia sprzedaży"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid "Sale order %(order)s was cancelled in Odoo."
 msgstr "Zamówienie sprzedaży %(order)s zostało anulowane w Odoo."
 
@@ -1135,6 +1234,8 @@ msgid "Settings"
 msgstr "Ustawienia"
 
 #. module: openmes_connector
+#. odoo-python
+#: code:addons/openmes_connector/models/openmes_cancellation.py:0
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__skipped_count
 msgid "Skipped"
 msgstr "Pominięte"
@@ -1151,8 +1252,10 @@ msgid "Source Document"
 msgstr "Dokument źródłowy"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_cancellation__state
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document__state
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_sync_log__state
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__state
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__state
 #: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_stock_document_search
 #: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_work_order_search
@@ -1272,7 +1375,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid ""
 "The cancellation of OpenMES work orders %(orders)s is being sent to OpenMES."
 msgstr "Anulowanie zleceń OpenMES %(orders)s jest wysyłane do OpenMES."
@@ -1341,14 +1444,17 @@ msgstr "Do wysłania"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_cancellation.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid "Unexpected answer from OpenMES to the cancellation."
 msgstr "Nieoczekiwana odpowiedź OpenMES na anulowanie."
 
 #. module: openmes_connector
 #. odoo-python
+#: code:addons/openmes_connector/models/openmes_cancellation.py:0
 #: code:addons/openmes_connector/models/openmes_stock_document.py:0
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_webhook.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid "Unexpected error; see the server log."
 msgstr "Nieoczekiwany błąd; szczegóły w logu serwera."
 
@@ -1366,7 +1472,7 @@ msgstr "Jednostka miary"
 #. module: openmes_connector
 #. odoo-python
 #: code:addons/openmes_connector/models/openmes_sync.py:0
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid "Unknown error"
 msgstr "Nieznany błąd"
 
@@ -1387,19 +1493,27 @@ msgstr "Czeka na zatwierdzenie"
 
 #. module: openmes_connector
 #: model:ir.model,name:openmes_connector.model_stock_warehouse
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__warehouse_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document__warehouse_id
 #: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_stock_document_search
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__warehouse_id
 msgid "Warehouse"
 msgstr "Magazyn"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_mrp_production__website_message_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_mrp_production_cancellation_mixin__website_message_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_sale_order_cancellation_mixin__website_message_ids
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__website_message_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_sale_order__website_message_ids
 msgid "Website Messages"
 msgstr "Wiadomości z witryny"
 
 #. module: openmes_connector
+#: model:ir.model.fields,help:openmes_connector.field_mrp_production__website_message_ids
+#: model:ir.model.fields,help:openmes_connector.field_openmes_mrp_production_cancellation_mixin__website_message_ids
+#: model:ir.model.fields,help:openmes_connector.field_openmes_sale_order_cancellation_mixin__website_message_ids
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__website_message_ids
+#: model:ir.model.fields,help:openmes_connector.field_sale_order__website_message_ids
 msgid "Website communication history"
 msgstr "Historia komunikacji z witryny"
 
@@ -1446,8 +1560,8 @@ msgstr "https://mes.example.com"
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
 #: code:addons/openmes_connector/models/openmes_work_order_attention.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_pull.py:0
 msgid "no reason given"
 msgstr "bez podania powodu"
 
@@ -1467,9 +1581,8 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_line.py:0
-#: code:addons/openmes_connector/models/openmes_stock_document.py:0
-#: code:addons/openmes_connector/models/openmes_sync.py:0
+#: code:addons/openmes_connector/models/openmes_alert.py:0
+#: code:addons/openmes_connector/models/openmes_sync_log.py:0
 msgid "… and %s more."
 msgstr "… i %s więcej."
 
@@ -1589,8 +1702,8 @@ msgid "Lines"
 msgstr "Pozycje"
 
 #. module: openmes_connector
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__lot_number
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__lot_number
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__lot_number
 msgid "Lot Number"
 msgstr "Numer partii"
 
@@ -1600,9 +1713,9 @@ msgid "Manufacturing order"
 msgstr "Zlecenie produkcyjne"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__material_code
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__material_code
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__material_code
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__material_code
 msgid "Material Code"
 msgstr "Kod materiału"
 
@@ -1764,6 +1877,8 @@ msgstr "Ilość „%s” musi być większa od zera."
 #. module: openmes_connector
 #: model:ir.actions.server,name:openmes_connector.action_server_openmes_stock_document_retry
 #: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_stock_document_form
+#: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_webhook_event_form
+#: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_webhook_event_list
 msgid "Retry"
 msgstr "Ponów"
 
@@ -1923,9 +2038,9 @@ msgid "Type"
 msgstr "Typ"
 
 #. module: openmes_connector
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__unit_of_measure
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document_line__unit_of_measure
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__unit_of_measure
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_material_lot_sent__unit_of_measure
 msgid "Unit"
 msgstr "Jednostka"
 
@@ -1972,6 +2087,7 @@ msgid ""
 msgstr "Czeka na oznaczenie zlecenia produkcyjnego %s jako wykonane; zlecenie samo zaksięguje to zużycie."
 
 #. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_mrp_workorder
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_stock_document__work_order_id
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_consumption__work_order_id
 msgid "Work Order"
@@ -2017,16 +2133,19 @@ msgstr "OpenMES wyprodukował inną ilość"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__attention_change_request_id
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_attention_mixin__attention_change_request_id
 msgid "Change Request with Activity"
 msgstr "Wniosek o zmianę z zadaniem"
 
 #. module: openmes_connector
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__attention_change_request_id
+#: model:ir.model.fields,help:openmes_connector.field_openmes_work_order_attention_mixin__attention_change_request_id
 msgid "The rejected OpenMES change request an activity was already created for."
 msgstr "Odrzucony wniosek OpenMES, dla którego zadanie zostało już utworzone."
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__done_activity_scheduled
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_attention_mixin__done_activity_scheduled
 msgid "Production Difference Activity Created"
 msgstr "Utworzono zadanie dla różnicy produkcji"
 
@@ -2122,12 +2241,13 @@ msgid "A webhook is already registered."
 msgstr "Webhook jest już zarejestrowany."
 
 #. module: openmes_connector
-#: model:ir.model.constraint,message:openmes_connector.constraint_openmes_webhook_delivery_delivery_id_unique
+#: model:ir.model.constraint,message:openmes_connector.constraint_openmes_webhook_event_delivery_id_unique
 msgid "An OpenMES webhook delivery is processed only once."
 msgstr "Dostawa webhooka OpenMES jest przetwarzana tylko raz."
 
 #. module: openmes_connector
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_delivery__event
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__event
+#: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_webhook_event_search
 msgid "Event"
 msgstr "Zdarzenie"
 
@@ -2207,7 +2327,7 @@ msgid "OpenMES webhooks"
 msgstr "Webhooki OpenMES"
 
 #. module: openmes_connector
-#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_delivery__received_at
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_webhook_event__received_at
 msgid "Received At"
 msgstr "Odebrano"
 
@@ -2564,6 +2684,7 @@ msgstr "stan magazynowy i potwierdzanie dokumentów magazynowych"
 
 #. module: openmes_connector
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__settlement_total_cost
+#: model:ir.model.fields,help:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_total_cost
 msgid ""
 "Actual cost from OpenMES: materials, labour and additional costs. No machine"
 " cost."
@@ -2578,16 +2699,19 @@ msgstr "Zużyto"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_currency_code
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_currency_code
 msgid "Cost Currency"
 msgstr "Waluta kosztu"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_currency_id
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_currency_id
 msgid "Cost Currency in Odoo"
 msgstr "Waluta kosztu w Odoo"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_cost_per_unit
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_cost_per_unit
 msgid "Cost per Unit"
 msgstr "Koszt jednostkowy"
 
@@ -2598,6 +2722,7 @@ msgstr "Pobierz rozliczenie"
 
 #. module: openmes_connector
 #: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order__settlement_state__done
+#: model:ir.model.fields.selection,name:openmes_connector.selection__openmes_work_order_settlement_mixin__settlement_state__done
 msgid "Fetched"
 msgstr "Pobrane"
 
@@ -2621,11 +2746,13 @@ msgstr "Materiał"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__consumption_ids
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__consumption_ids
 msgid "Material Consumption"
 msgstr "Zużycie materiałów"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_mixed_currency
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_mixed_currency
 msgid "Mixed Currencies"
 msgstr "Różne waluty"
 
@@ -2686,6 +2813,7 @@ msgstr "Zwrócono"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__scrap_qty
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__scrap_qty
 msgid "Scrap"
 msgstr "Braki"
 
@@ -2696,17 +2824,20 @@ msgstr "Odpad"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_state
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_state
 #: model_terms:ir.ui.view,arch_db:openmes_connector.view_openmes_work_order_form
 msgid "Settlement"
 msgstr "Rozliczenie"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_attempts
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_attempts
 msgid "Settlement Attempts"
 msgstr "Próby pobrania rozliczenia"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_error
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_error
 msgid "Settlement Error"
 msgstr "Błąd rozliczenia"
 
@@ -2717,6 +2848,7 @@ msgstr "Rozliczenie nieudane"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_date
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_date
 msgid "Settlement Fetched On"
 msgstr "Rozliczenie pobrano"
 
@@ -2740,6 +2872,7 @@ msgstr ""
 
 #. module: openmes_connector
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__settlement_mixed_currency
+#: model:ir.model.fields,help:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_mixed_currency
 msgid ""
 "Some cost items are in another currency; OpenMES summed them without "
 "conversion."
@@ -2763,6 +2896,7 @@ msgstr ""
 
 #. module: openmes_connector
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__settlement_currency_id
+#: model:ir.model.fields,help:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_currency_id
 msgid ""
 "The Odoo currency with the OpenMES code; empty when Odoo has none. Amounts "
 "are never converted."
@@ -2781,6 +2915,7 @@ msgstr ""
 
 #. module: openmes_connector
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__settlement_currency_code
+#: model:ir.model.fields,help:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_currency_code
 msgid "The currency code as OpenMES sent it."
 msgstr "Kod waluty w postaci przesłanej przez OpenMES."
 
@@ -2807,11 +2942,13 @@ msgstr ""
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_total_cost
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_total_cost
 msgid "Total Cost"
 msgstr "Koszt całkowity"
 
 #. module: openmes_connector
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__settlement_cost_per_unit
+#: model:ir.model.fields,help:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_cost_per_unit
 msgid ""
 "Total cost divided by the produced quantity (0 when nothing was produced)."
 msgstr ""
@@ -2820,6 +2957,7 @@ msgstr ""
 
 #. module: openmes_connector
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__scrap_qty
+#: model:ir.model.fields,help:openmes_connector.field_openmes_work_order_settlement_mixin__scrap_qty
 msgid ""
 "Total scrap reported in OpenMES, in the unit of measure of the work order's "
 "product."
@@ -2827,6 +2965,7 @@ msgstr "Łączne braki zgłoszone w OpenMES, w jednostce miary produktu zlecenia
 
 #. module: openmes_connector
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__settlement_state
+#: model:ir.model.fields,help:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_state
 msgid ""
 "Whether the settlement (consumption, scrap and cost) of the finished order "
 "was fetched from OpenMES."
@@ -2979,7 +3118,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid "Marked as done with %(qty)s %(uom)s produced in OpenMES (work order %(order)s); the rest is in backorder %(backorder)s."
 msgstr "Oznaczono jako wykonane: w OpenMES wyprodukowano %(qty)s %(uom)s (zlecenie %(order)s); pozostała ilość jest w zamówieniu zaległym %(backorder)s."
 
@@ -3236,19 +3375,19 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid "Odoo could not create a lot for the finished product."
 msgstr "Odoo nie mogło utworzyć partii dla wyrobu gotowego."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid "Odoo created lot %(lot)s for the finished product %(product)s: OpenMES does not report lot numbers of finished products."
 msgstr "Odoo utworzyło partię %(lot)s dla wyrobu gotowego %(product)s: OpenMES nie przekazuje numerów partii wyrobów gotowych."
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_finish.py:0
 msgid "Finished product lot: %(lot)s."
 msgstr "Partia wyrobu gotowego: %(lot)s."
 
@@ -3282,6 +3421,7 @@ msgstr "Partia wyrobu gotowego na zleceniu produkcyjnym. Odoo tworzy ją przy za
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__serial_activity_scheduled
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_attention_mixin__serial_activity_scheduled
 msgid "Manual Close Activity Created"
 msgstr "Utworzono zadanie ręcznego zamknięcia"
 
@@ -3358,21 +3498,25 @@ msgstr "Zainstalowana księgowość kosztów produkcji"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_material_cost
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_material_cost
 msgid "Material Cost"
 msgstr "Koszt materiałów"
 
 #. module: openmes_connector
 #: model:ir.model.fields,help:openmes_connector.field_openmes_work_order__settlement_material_cost
+#: model:ir.model.fields,help:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_material_cost
 msgid "Material cost from OpenMES. Never added to the manufacturing order cost: Odoo values the components itself."
 msgstr "Koszt materiałów z OpenMES. Nigdy nie jest doliczany do kosztu zlecenia produkcyjnego: Odoo samo wycenia komponenty."
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_labor_cost
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_labor_cost
 msgid "Labour Cost"
 msgstr "Koszt robocizny"
 
 #. module: openmes_connector
 #: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order__settlement_additional_cost
+#: model:ir.model.fields,field_description:openmes_connector.field_openmes_work_order_settlement_mixin__settlement_additional_cost
 msgid "Additional Costs"
 msgstr "Koszty dodatkowe"
 
@@ -3395,3 +3539,53 @@ msgstr "Wymaga modułu księgowości kosztów produkcji (mrp_account); bez niego
 #: model:ir.actions.server,name:openmes_connector.ir_cron_openmes_stock_document_ack_ir_actions_server
 msgid "OpenMES: acknowledge stock documents"
 msgstr "OpenMES: potwierdzanie dokumentów magazynowych"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_mrp_production_cancellation_mixin
+msgid "OpenMES Manufacturing Order - Cancellation"
+msgstr "Zlecenie produkcyjne OpenMES - Anulowanie"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_mrp_production_cost_mixin
+msgid "OpenMES Manufacturing Order - Cost"
+msgstr "Zlecenie produkcyjne OpenMES - Koszt"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_mrp_production_lifecycle_mixin
+msgid "OpenMES Manufacturing Order - Steps"
+msgstr "Zlecenie produkcyjne OpenMES - Etapy"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_sale_order_cancellation_mixin
+msgid "OpenMES Sales Order - Cancellation"
+msgstr "Zamówienie sprzedaży OpenMES - Anulowanie"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_work_order_cancellation_mixin
+msgid "OpenMES Work Order - Cancellation"
+msgstr "Zlecenie OpenMES - Anulowanie"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_work_order_finish_mixin
+msgid "OpenMES Work Order - Closing the Manufacturing Order"
+msgstr "Zlecenie OpenMES - Zamknięcie zlecenia produkcyjnego"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_work_order_attention_mixin
+msgid "OpenMES Work Order - Differences to Check"
+msgstr "Zlecenie OpenMES - Różnice do sprawdzenia"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_work_order_pull_mixin
+msgid "OpenMES Work Order - Reading Back"
+msgstr "Zlecenie OpenMES - Odczyt"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_work_order_send_mixin
+msgid "OpenMES Work Order - Sending"
+msgstr "Zlecenie OpenMES - Wysyłanie"
+
+#. module: openmes_connector
+#: model:ir.model,name:openmes_connector.model_openmes_work_order_settlement_mixin
+msgid "OpenMES Work Order - Settlement"
+msgstr "Zlecenie OpenMES - Rozliczenie"
