@@ -21,6 +21,8 @@ All notable changes to `stock_terminal_lite`. Format:
   (`%(product)s is not in %(document)s.`, `%(location)s is not inside %(parent)s.`), so
   a translation can put them in another order; the de, es, fr and it translations
   follow.
+- "Fix" on a counted row answers 404 instead of a server error when the row id is
+  missing or not a number.
 
 ### Added
 

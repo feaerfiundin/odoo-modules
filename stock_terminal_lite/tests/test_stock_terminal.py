@@ -595,6 +595,22 @@ class TestStockTerminalFlows(HttpCase):
         )
         self.assertFalse(self._quant(self.shelf).inventory_quantity_set)
 
+    def test_inventory_fix_with_a_bad_row_id(self):
+        """
+        Summary: "Fix" with a row id that is missing or not a number answers 404,
+                 not a server error
+        """
+        token = re.search(
+            r'name="csrf_token" value="([^"]+)"', self._get("/magazzino/inventario")
+        ).group(1)
+        for quant_id in ("abc", ""):
+            res = self.url_open(
+                "/magazzino/inventario/imposta",
+                data={"quant_id": quant_id, "qty": "1", "csrf_token": token},
+                allow_redirects=False,
+            )
+            self.assertEqual(res.status_code, 404, quant_id)
+
     def test_inventory_invalid_numbers(self):
         """
         Summary: "nan" and "inf" are refused as quantities

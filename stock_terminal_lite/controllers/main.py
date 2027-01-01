@@ -218,12 +218,13 @@ class StockTerminal(StockTerminalBase):
     def inventory_set(self, quant_id=None, qty=None, **kw):
         """
         Summary: "Fix" button of a counted row: replace its count, or clear it if the
-                 quantity is empty. Raise NotFound (404) if the row does not exist
+                 quantity is empty. Raise NotFound (404) if the row id is missing,
+                 not a number or of a row that does not exist
         Parameters: quant_id - id of the stock.quant of the row
                     qty      - new counted quantity (empty = clear the count)
         Return: Redirect to the inventory page of the row's location
         """
-        quant = request.env["stock.quant"].browse(int(quant_id)).exists()
+        quant = self._browse("stock.quant", quant_id)
         if not quant:
             raise NotFound()
         back = f"{BASE}/inventario?loc={quant.location_id.id}"
