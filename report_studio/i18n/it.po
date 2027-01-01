@@ -33,7 +33,7 @@ msgstr "%(what)s non valido: %(value)r (da %(low)g a %(high)g)"
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 #: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "%s (copy)"
 msgstr "%s (copia)"
@@ -241,7 +241,7 @@ msgstr "Amministratore"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "After the document"
 msgstr "Dopo il documento"
 
@@ -259,7 +259,7 @@ msgstr "Allineamento non ammesso: %r"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "All"
 msgstr "Tutti"
 
@@ -277,7 +277,7 @@ msgstr "Righe alterne"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_lifecycle.py:0
 msgid ""
 "An archived report cannot be activated: restore it from the archive first "
 "(Actions > Unarchive)."
@@ -285,7 +285,7 @@ msgstr "Un report archiviato non si può attivare: prima ripristinalo dall'archi
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_lifecycle.py:0
 msgid "An archived report cannot be in the Print menu: restore it first."
 msgstr "Un report archiviato non può stare nel menu Stampa: riattivalo prima."
 
@@ -355,13 +355,13 @@ msgstr "Come la tabella (%s)"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "At the bottom of every page"
 msgstr "A piè di ogni pagina"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "At the top of every page"
 msgstr "In testa a ogni pagina"
 
@@ -395,7 +395,7 @@ msgstr "Sfondo"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Before the document"
 msgstr "Prima del documento"
 
@@ -438,7 +438,7 @@ msgstr "Grassetto"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Bold text"
 msgstr "Testo in grassetto"
 
@@ -488,7 +488,7 @@ msgstr "Bordi delle celle"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Bottom"
 msgstr "Sotto"
 
@@ -500,13 +500,13 @@ msgstr "Margine inferiore (mm)"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Bottom of the cell"
 msgstr "In basso nella cella"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Bubbles"
 msgstr "Bolle"
 
@@ -518,7 +518,7 @@ msgstr "Classe CSS"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Cell"
 msgstr "Cella"
 
@@ -530,7 +530,7 @@ msgstr "Cella fuori dalla griglia: riga %(row)d, colonna %(col)d"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Center"
 msgstr "Centro"
 
@@ -561,7 +561,7 @@ msgstr "Scegli il modello"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_lifecycle.py:0
 msgid "Choose the model or a starting document."
 msgstr "Scegli il modello o un documento di partenza."
 
@@ -612,7 +612,7 @@ msgstr "Colore"
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
 msgid "Column"
 msgstr "Colonna"
@@ -626,7 +626,7 @@ msgstr "Larghezza delle colonne"
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Columns"
@@ -658,7 +658,7 @@ msgstr "Valore di confronto non ammesso: %r"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Condition"
 msgstr "Condizione"
 
@@ -684,7 +684,7 @@ msgstr "Campo contatto (many2one a res.partner) di cui si usa la lingua, es. par
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Content"
 msgstr "Contenuto"
 
@@ -708,19 +708,19 @@ msgstr "Copia in un nuovo report"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 msgid "Copy of %(name)s, version %(version)s"
 msgstr "Copia da %(name)s, versione %(version)s"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 msgid "Copy of %s"
 msgstr "Copia da %s"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 msgid "Copy of Odoo document %s"
 msgstr "Copia del documento Odoo %s"
 
@@ -774,13 +774,13 @@ msgstr "Creato il"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Custom Content"
 msgstr "Contenuto custom"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Dashed"
 msgstr "Tratteggiata"
 
@@ -852,7 +852,7 @@ msgstr "Eliminare la versione %s? L'operazione non si può annullare."
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Diagonal band"
 msgstr "Banda diagonale"
 
@@ -892,19 +892,19 @@ msgstr "Nome visualizzato"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Do not split across pages"
 msgstr "Non spezzare tra due pagine"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Document Content"
 msgstr "Contenuto del documento"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 #: model:ir.model.fields.selection,name:report_studio.selection__rs_report__report_kind__layout
 #: model_terms:ir.ui.view,arch_db:report_studio.rs_layout_view_list
 msgid "Document Layout"
@@ -919,13 +919,13 @@ msgstr "Strutture documento"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Dotted"
 msgstr "Puntinata"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Double"
 msgstr "Doppia"
 
@@ -948,7 +948,7 @@ msgstr "Definizione della bozza"
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_versioning.py:0
 #: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "Draft discarded"
 msgstr "Bozza scartata"
@@ -961,7 +961,7 @@ msgstr "Bozza salvata"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_versioning.py:0
 msgid "Draft saved: %s"
 msgstr "Bozza salvata: %s"
 
@@ -1068,7 +1068,7 @@ msgstr "Esporta report"
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 #: code:addons/report_studio/static/src/xml/field_selector.xml:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Field"
@@ -1106,7 +1106,7 @@ msgstr "Nome del file"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Fixed width (mm)"
 msgstr "Larghezza fissa (mm)"
 
@@ -1139,7 +1139,7 @@ msgstr "Proprietà del carattere non ammesse: %s"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Footer (every page)"
 msgstr "Piè di pagina (ogni pagina)"
 
@@ -1170,7 +1170,7 @@ msgstr "Modalità QWeb libero: il template si modifica al centro."
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Full width"
 msgstr "Tutta la larghezza"
 
@@ -1182,13 +1182,13 @@ msgstr "Generazione del PDF…"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Grey text"
 msgstr "Testo grigio"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Grid"
 msgstr "Griglia"
 
@@ -1205,7 +1205,7 @@ msgstr "Intestazione"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Header (every page)"
 msgstr "Intestazione (ogni pagina)"
 
@@ -1230,7 +1230,7 @@ msgstr "Altezza (mm)"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Help"
 msgstr "Guida"
 
@@ -1244,7 +1244,7 @@ msgstr "Qui Odoo stampa l'indirizzo del cliente, il titolo e il contenuto di ogn
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Horizontal lines"
 msgstr "Linee orizzontali"
 
@@ -1353,7 +1353,7 @@ msgstr "Nel PDF: \"Pagina 1 / 3\". I numeri compaiono solo nella zona intestazio
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "In the flow of the page"
 msgstr "Nel flusso della pagina"
 
@@ -1371,13 +1371,13 @@ msgstr "Report non attivo: non compare nel menu Stampa. Attivalo da Saved Layout
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_lifecycle.py:0
 msgid "Initial version"
 msgstr "Versione iniziale"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Inner spacing"
 msgstr "Spaziatura interna"
 
@@ -1462,7 +1462,7 @@ msgstr "Larghezza della colonna non valida: %r (in %%, da 0 a 100)"
 #. module: report_studio
 #. odoo-python
 #: code:addons/report_studio/models/rs_layout.py:0
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_compile.py:0
 msgid "Invalid document layout: %s"
 msgstr "Struttura documento non valida: %s"
 
@@ -1524,7 +1524,7 @@ msgstr "Parametri non validi"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_compile.py:0
 msgid "Invalid report definition: %s"
 msgstr "Definizione del report non valida: %s"
 
@@ -1554,7 +1554,7 @@ msgstr "Opacità della forma non valida: %r"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 msgid "Invalid starting document."
 msgstr "Documento di partenza non valido."
 
@@ -1620,7 +1620,7 @@ msgstr "Corsivo"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Italic text"
 msgstr "Testo in corsivo"
 
@@ -1649,7 +1649,7 @@ msgstr "JSON: definizione della versione attiva e impostazioni di stampa, da imp
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Justify"
 msgstr "Giustificato"
 
@@ -1718,7 +1718,7 @@ msgstr "Ultimo aggiornamento il"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Layout"
 msgstr "Impaginazione"
 
@@ -1730,6 +1730,7 @@ msgstr "Predefinita del layout"
 
 #. module: report_studio
 #: model:ir.model.fields,field_description:report_studio.field_rs_report__report_layout_id
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_layout_mixin__report_layout_id
 msgid "Layout in Configure Document Layout"
 msgstr "Voce in Configura struttura documento"
 
@@ -1741,7 +1742,7 @@ msgstr "Layout non ammesso: %r"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Left"
 msgstr "Sinistra"
 
@@ -1759,7 +1760,7 @@ msgstr "Margine sinistro (mm)"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Light grey background"
 msgstr "Sfondo grigio chiaro"
 
@@ -1835,7 +1836,7 @@ msgstr "Messaggi"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Middle of the cell"
 msgstr "Al centro della cella"
 
@@ -1868,7 +1869,8 @@ msgstr "Modello"
 #. module: report_studio
 #. odoo-python
 #: code:addons/report_studio/models/rs_block.py:0
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Model %s not found."
 msgstr "Modello %s non trovato."
 
@@ -1976,7 +1978,7 @@ msgstr "Nuova versione"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_versioning.py:0
 msgid "New version %(version)s saved: %(comment)s"
 msgstr "Nuova versione %(version)s salvata: %(comment)s"
 
@@ -2015,7 +2017,7 @@ msgstr "Nessun bordo"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "No borders"
 msgstr "Nessun bordo"
 
@@ -2113,7 +2115,7 @@ msgstr "Numero di messaggi con errore di consegna"
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Odoo Documents"
 msgstr "Documenti Odoo"
@@ -2149,7 +2151,7 @@ msgstr "Spento: i campi della sorgente della sezione (%s)."
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_compile.py:0
 msgid "Only Report Studio Administrators can edit free QWeb."
 msgstr "Solo gli Amministratori di Report Studio possono modificare il QWeb libero."
 
@@ -2161,7 +2163,7 @@ msgstr "Solo un Amministratore di Report Studio può modificare i ruoli Report S
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_lifecycle.py:0
 msgid "Only reports can be printed, not blocks or templates."
 msgstr "Si possono stampare solo i report, non i blocchi o i template."
 
@@ -2233,7 +2235,7 @@ msgstr "Altri campi"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Outer"
 msgstr "Esterno"
 
@@ -2259,20 +2261,20 @@ msgstr "Anteprima PDF"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/report_studio/models/rs_layout.py:0
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Page"
 msgstr "Pagina"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Page Break"
 msgstr "Interruzione di pagina"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Page Number"
 msgstr "Numero di pagina"
 
@@ -2300,7 +2302,7 @@ msgstr "Formato carta"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Percent of the page"
 msgstr "Percentuale della pagina"
 
@@ -2329,7 +2331,7 @@ msgstr "Anteprima non riuscita"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Primary color of the company"
 msgstr "Colore primario dell'azienda"
 
@@ -2408,7 +2410,7 @@ msgstr "Template QWeb generato dalla definizione."
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 msgid "QWeb template of document %s not found."
 msgstr "Template QWeb del documento %s non trovato."
 
@@ -2432,7 +2434,7 @@ msgstr "Record non trovato"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_versioning.py:0
 msgid "Record not found."
 msgstr "Record non trovato."
 
@@ -2626,7 +2628,7 @@ msgstr "Ripristinalo dall'elenco: Azioni > Annulla archiviazione"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 msgid "Restored from version %s"
 msgstr "Ripristino dalla versione %s"
 
@@ -2644,7 +2646,7 @@ msgstr "Blocchi riutilizzabili"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Right"
 msgstr "Destra"
 
@@ -2662,7 +2664,7 @@ msgstr "Margine destro (mm)"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Rounded corners"
 msgstr "Angoli arrotondati"
 
@@ -2692,7 +2694,7 @@ msgstr "Righe"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "SVG image (imported)"
 msgstr "Immagine SVG (importata)"
 
@@ -2723,7 +2725,7 @@ msgstr "Salva come blocco"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Save as Template"
 msgstr "Salva come template"
 
@@ -2794,13 +2796,13 @@ msgstr "Secondo colore"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Secondary color of the company"
 msgstr "Colore secondario dell'azienda"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Section"
 msgstr "Sezione"
 
@@ -2848,7 +2850,7 @@ msgstr "Seleziona il contenitore"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Separator"
 msgstr "Separatore"
 
@@ -2867,7 +2869,7 @@ msgstr "Spessore del separatore (px)"
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Shape"
 msgstr "Forma"
@@ -2904,7 +2906,7 @@ msgstr "Mostra l'indirizzo completo del contatto"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Single"
 msgstr "Singola"
 
@@ -2922,13 +2924,13 @@ msgstr "Dimensioni e posizione"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Small text"
 msgstr "Testo piccolo"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Solid"
 msgstr "Continua"
 
@@ -2946,19 +2948,19 @@ msgstr "Sorgente (one2many / many2many)"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Space above"
 msgstr "Spazio sopra"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Space below"
 msgstr "Spazio sotto"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Spacer"
 msgstr "Spaziatore"
 
@@ -2986,13 +2988,13 @@ msgstr "Report di partenza"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 msgid "Starting document not found."
 msgstr "Documento di partenza non trovato."
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 msgid "Starting report not found."
 msgstr "Report di partenza non trovato."
 
@@ -3007,7 +3009,7 @@ msgstr "Stato basato sulle attività\nIn ritardo: scadenza già superata\nOggi: 
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Straight band"
 msgstr "Banda dritta"
 
@@ -3024,7 +3026,7 @@ msgstr "Strutture"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Table"
 msgstr "Tabella"
 
@@ -3060,7 +3062,7 @@ msgstr "Nome tecnico del modulo che conterrà il file XML: i riferimenti fra i t
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 #: model:ir.model.fields.selection,name:report_studio.selection__rs_report__report_kind__template
 #: model_terms:ir.ui.view,arch_db:report_studio.rs_template_view_list
 msgid "Template"
@@ -3079,6 +3081,7 @@ msgstr "Nome tecnico del template"
 
 #. module: report_studio
 #: model:ir.model.fields,field_description:report_studio.field_rs_report__template_view_id
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_template_mixin__template_view_id
 msgid "Template View"
 msgstr "Vista del template"
 
@@ -3103,14 +3106,14 @@ msgstr "Template"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Test Print"
 msgstr "Stampa di prova"
 
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Text"
 msgstr "Testo"
@@ -3385,7 +3388,7 @@ msgstr "La definizione del report non è JSON valido: %s"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_lifecycle.py:0
 msgid ""
 "The report is archived: no change is possible. Restore it from the archive "
 "first."
@@ -3412,7 +3415,7 @@ msgstr "Il report compare nel menu Stampa del suo modello (es. dalla fattura). U
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_lifecycle.py:0
 msgid "The report is not active: activate it first."
 msgstr "Il report non è attivo: prima attivalo."
 
@@ -3458,7 +3461,7 @@ msgstr "Il template è usato da questi report (anche in versioni vecchie o bozze
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_versioning.py:0
 msgid "The version does not belong to this report."
 msgstr "La versione non appartiene a questo report."
 
@@ -3541,7 +3544,7 @@ msgstr "Troppi blocchi nello stesso livello"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Top"
 msgstr "Sopra"
 
@@ -3553,7 +3556,7 @@ msgstr "Margine superiore (mm)"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Top of the cell"
 msgstr "In alto nella cella"
 
@@ -3598,7 +3601,7 @@ msgstr "Impossibile disegnare la pagina"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Under the header"
 msgstr "Sotto l'intestazione"
 
@@ -3635,7 +3638,7 @@ msgstr "Modifiche non salvate"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Uppercase text"
 msgstr "Testo maiuscolo"
 
@@ -3653,6 +3656,7 @@ msgstr "Usa i campi del documento"
 
 #. module: report_studio
 #: model:ir.model.fields,field_description:report_studio.field_rs_report__layout_company_ids
+#: model:ir.model.fields,field_description:report_studio.field_rs_report_layout_mixin__layout_company_ids
 #: model_terms:ir.ui.view,arch_db:report_studio.rs_layout_view_list
 msgid "Used by"
 msgstr "Usata da"
@@ -3684,26 +3688,26 @@ msgstr "Versione"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 msgid "Version %(old)s restored as version %(new)s"
 msgstr "Versione %(old)s ripristinata come versione %(new)s"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_creation.py:0
 msgid "Version %(version)s copied into the new report %(name)s"
 msgstr "Versione %(version)s copiata nel nuovo report %(name)s"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_versioning.py:0
 msgid "Version %s deleted"
 msgstr "Versione %s eliminata"
 
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_versioning.py:0
 #: code:addons/report_studio/static/src/js/editor_dialogs.esm.js:0
 msgid "Version %s is now the active one"
 msgstr "La versione %s ora è quella attiva"
@@ -3764,7 +3768,7 @@ msgstr "Riga verticale tra le colonne"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Vertical lines"
 msgstr "Linee verticali"
 
@@ -3781,7 +3785,7 @@ msgstr "Visualizzatore"
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Wave"
 msgstr "Onda"
 
@@ -3844,7 +3848,7 @@ msgstr "Non puoi configurare la struttura di questa azienda."
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/models/rs_report.py:0
+#: code:addons/report_studio/models/rs_report_editor.py:0
 msgid "Zone"
 msgstr "Zona"
 
@@ -4191,3 +4195,28 @@ msgstr "Report Studio - Blocchi riutilizzabili"
 #: model:ir.model,name:report_studio.model_rs_report_template_mixin
 msgid "Report Studio - Templates"
 msgstr "Report Studio - Modelli"
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_compile_mixin
+msgid "Report Studio - Access and Compilation"
+msgstr "Report Studio - Accessi e compilazione"
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_creation_mixin
+msgid "Report Studio - Creation"
+msgstr "Report Studio - Creazione"
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_editor_mixin
+msgid "Report Studio - Editor Data"
+msgstr "Report Studio - Dati dell'editor"
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_lifecycle_mixin
+msgid "Report Studio - Life Cycle"
+msgstr "Report Studio - Ciclo di vita"
+
+#. module: report_studio
+#: model:ir.model,name:report_studio.model_rs_report_versioning_mixin
+msgid "Report Studio - Versioning"
+msgstr "Report Studio - Gestione delle versioni"
