@@ -55,6 +55,10 @@ manifest (`18.0.x.y.z`). References in brackets are commits.
 - Stock documents: a line quantity `nan` or `inf` is kept as an invalid quantity (the
   document says it is not a number) instead of being stored and failing the booking with
   an unexpected error.
+- Cancellation: a hold answered in a shape OpenMES does not document (a work order that
+  is not an object, an id that is not a number) stops the cancellation and releases the
+  orders held so far. Before, it raised a Python error and those orders stayed on hold
+  in OpenMES.
 - The override of the sending cron returns the result of `super()`.
 - Translations: no f-strings inside `_()`, which made Odoo's `.pot` export skip the
   whole file.

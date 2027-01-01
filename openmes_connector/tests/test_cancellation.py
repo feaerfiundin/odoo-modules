@@ -3,7 +3,7 @@ from unittest.mock import patch
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
-from .common import REQUEST_PATH, FakeMes, OpenmesCase
+from .common import REQUEST_PATH, FakeMes, FakeResponse, OpenmesCase
 
 
 class CancellationCase(OpenmesCase):
@@ -188,6 +188,33 @@ class TestCancellation(CancellationCase):
         mes.down = {"show"}
         with self.assertRaises(UserError):
             self._run(mes, desk.action_cancel)
+        self.assertFalse(any(o["held"] for o in mes.orders.values()))
+
+    def test_malformed_hold_answer_releases_the_holds(self):
+        """
+        Summary: A hold answered with a work order that is not an object is an API
+                 error: the cancellation stops and the orders held so far are released
+        """
+        desk, frame, tube, mes = self._orders()
+
+        def answer(method, url, **kwargs):
+            """
+            Summary: The fake OpenMES, except the hold of the tube's order
+            Parameters: method - HTTP method
+                        url    - URL
+                        kwargs - other arguments
+            Return: FakeResponse
+            """
+            if url.endswith(f"/{tube.openmes_work_order_ids.name}/hold"):
+                return FakeResponse(
+                    200, {"data": {"result": "held", "work_order": "x"}}
+                )
+            return mes(method, url, **kwargs)
+
+        with patch(REQUEST_PATH, side_effect=answer):
+            with self.assertRaises(UserError):
+                desk.action_cancel()
+        self.assertTrue(any(action == "hold" for action, _name in mes.calls))
         self.assertFalse(any(o["held"] for o in mes.orders.values()))
 
     def test_lost_confirmation_is_asked_again(self):

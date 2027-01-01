@@ -71,7 +71,8 @@ class OpenmesCancellation(models.Model):
     def _hold(self, work_order, only_if_not_started=False):
         """
         Summary: Hold one work order: ``held``, ``started``, ``cancelled``, ``finished``
-                 or ``unsent`` (OpenMES never got it). Raises OpenmesApiError.
+                 or ``unsent`` (OpenMES never got it). Raises OpenmesApiError, also for
+                 an answer that does not have the documented shape.
         Parameters: work_order          - openmes.work.order
                     only_if_not_started - hold only if production has not started
         Return: String
@@ -88,8 +89,14 @@ class OpenmesCancellation(models.Model):
             raise
         result = data.get("result")
         order = data.get("work_order") or {}
+        if not isinstance(order, dict):
+            raise OpenmesApiError(_("Unexpected answer from OpenMES."))
         if order.get("id") and not work_order.mes_id:
-            work_order.mes_id = int(order["id"])
+            # Raised as an API error, so the callers release the orders held so far.
+            try:
+                work_order.mes_id = int(order["id"])
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise OpenmesApiError(_("Unexpected answer from OpenMES.")) from exc
         if result == "finished":
             return (
                 "cancelled"
