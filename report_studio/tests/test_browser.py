@@ -43,8 +43,9 @@ class TestEditorInBrowser(HttpCase):
     def test_add_every_block_type(self):
         """
         Summary: In a real browser, every block of the palette is added to a new report
-                 and drawn on the canvas, which uses the insertion, the properties panel
-                 and the canvas refresh of the editor; any console error fails the test
+                 and drawn on the canvas, then each drawn block is selected, which uses
+                 the insertion, the canvas refresh and the properties of every block
+                 type; any console error fails the test
         """
         report = self.env["rs.report"].create(
             {
@@ -83,6 +84,17 @@ class TestEditorInBrowser(HttpCase):
                     return doc ? doc.querySelectorAll("[data-rs-path]").length : 0;
                 }};
                 if (await waitFor(() => drawn() >= types.length)) {{
+                    // Select every drawn block, columns and cells included, so
+                    // the properties of each type are shown
+                    const doc = document.querySelector(".o_rs_canvas_frame")
+                        .contentDocument;
+                    const paths = [...doc.querySelectorAll("[data-rs-path]")].map(
+                        (el) => el.dataset.rsPath
+                    );
+                    for (const path of paths) {{
+                        doc.querySelector(`[data-rs-path="${{path}}"]`)?.click();
+                        await sleep(100);
+                    }}
                     console.log("test successful");
                 }} else {{
                     const added = types.length;
