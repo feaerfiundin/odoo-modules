@@ -38,15 +38,23 @@ class IrActionsActions(models.Model):
         Return: Set of ir.actions.report ids
         """
         Report = self.env["ir.actions.report"].sudo().with_context(active_test=False)
-        bases = Report.search([
-            ("binding_model_id.model", "=", model_name),
-            (BASE_FLAG, "=", True),
-        ])
+        bases = Report.search(
+            [
+                ("binding_model_id.model", "=", model_name),
+                (BASE_FLAG, "=", True),
+            ]
+        )
         if not bases:
             return set()
-        active = self.env["rs.report.override"].sudo().search([
-            ("original_report_name", "in", bases.mapped("report_name")),
-            ("company_id", "=", self.env.company.id),
-        ])
+        active = (
+            self.env["rs.report.override"]
+            .sudo()
+            .search(
+                [
+                    ("original_report_name", "in", bases.mapped("report_name")),
+                    ("company_id", "=", self.env.company.id),
+                ]
+            )
+        )
         names = set(active.mapped("original_report_name"))
         return set(bases.filtered(lambda b: b.report_name not in names).ids)

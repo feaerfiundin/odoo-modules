@@ -149,7 +149,9 @@ class RsReportOverride(models.Model):
             original = override.original_report_id
             if original.rs_managed or original[BASE_FLAG]:
                 raise ValidationError(
-                    self.env._("Choose a standard Odoo report, not a Report Studio report.")
+                    self.env._(
+                        "Choose a standard Odoo report, not a Report Studio report."
+                    )
                 )
             if override.rs_report_id.report_kind != "report":
                 raise ValidationError(self.env._("Choose a Report Studio report."))
@@ -161,11 +163,13 @@ class RsReportOverride(models.Model):
                         model=original.model,
                     )
                 )
-            if override.active and self.search_count([
-                ("id", "!=", override.id),
-                ("original_report_id", "=", original.id),
-                ("company_id", "=", override.company_id.id),
-            ]):
+            if override.active and self.search_count(
+                [
+                    ("id", "!=", override.id),
+                    ("original_report_id", "=", original.id),
+                    ("company_id", "=", override.company_id.id),
+                ]
+            ):
                 raise ValidationError(
                     self.env._(
                         "%(report)s is already substituted in %(company)s.",
@@ -217,7 +221,9 @@ class RsReportOverride(models.Model):
                  invoice flag of the active substitutions
         Parameters: originals - other standard reports to resync (e.g. those before a write)
         """
-        originals = (originals or self.env["ir.actions.report"]) | self.original_report_id
+        originals = (
+            originals or self.env["ir.actions.report"]
+        ) | self.original_report_id
         for original in originals.exists():
             self._sync_base_report(original)
         for override in self.exists().filtered("active"):
@@ -264,12 +270,14 @@ class RsReportOverride(models.Model):
         # Entry kept equal to the standard report, created as a non-stored copy the first time
         vals = self._base_report_vals(original)
         if not base:
-            vals.update({
-                BASE_FLAG: True,
-                # a view of the standard report: never stored as the document
-                "attachment": False,
-                "attachment_use": False,
-            })
+            vals.update(
+                {
+                    BASE_FLAG: True,
+                    # a view of the standard report: never stored as the document
+                    "attachment": False,
+                    "attachment_use": False,
+                }
+            )
             if "is_invoice_report" in original._fields:
                 vals["is_invoice_report"] = False
             base = original.copy(vals)
@@ -329,7 +337,9 @@ class RsReportOverride(models.Model):
         no_report = self.env["ir.actions.report"]
         if len(report) != 1 or report.report_type != "qweb-pdf":
             return no_report
-        overrides = self.sudo().search([("original_report_name", "=", report.report_name)])
+        overrides = self.sudo().search(
+            [("original_report_name", "=", report.report_name)]
+        )
         if not overrides:
             return no_report
 

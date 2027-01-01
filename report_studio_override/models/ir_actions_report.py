@@ -12,7 +12,7 @@ class IrActionsReport(models.Model):
         string="Standard Report Entry (Report Studio)",
         copy=False,
         readonly=True,
-        help="Print menu entry \"Name (Odoo)\" of a substituted report: it "
+        help='Print menu entry "Name (Odoo)" of a substituted report: it '
         "prints the standard report.",
     )
     rs_managed = fields.Boolean(
@@ -74,7 +74,9 @@ class IrActionsReport(models.Model):
         Return: The result of the core method
         """
         # Substitutions of the deleted reports, through the ORM (see rs.report).
-        self.env["rs.report.override"]._unlink_where([("original_report_id", "in", self.ids)])
+        self.env["rs.report.override"]._unlink_where(
+            [("original_report_id", "in", self.ids)]
+        )
         return super().unlink()
 
     def read(self, fields=None, load="_classic_read"):

@@ -21,29 +21,42 @@ class TestOverride(TransactionCase):
         super().setUpClass()
         cls.partner_model = cls.env["ir.model"]._get("res.partner")
         key = "report_studio_override.test_standard"
-        cls.env["ir.ui.view"].create({
-            "name": key,
-            "key": key,
-            "type": "qweb",
-            "arch": """<t t-name="%s"><t t-call="web.html_container">
+        cls.env["ir.ui.view"].create(
+            {
+                "name": key,
+                "key": key,
+                "type": "qweb",
+                "arch": """<t t-name="%s"><t t-call="web.html_container">
                 <t t-foreach="docs" t-as="o"><p>STANDARD <t t-esc="o.name"/></p></t>
-            </t></t>""" % key,
-        })
-        cls.original = cls.env["ir.actions.report"].create({
-            "name": "Test Standard",
-            "model": "res.partner",
-            "report_name": key,
-            "report_type": "qweb-pdf",
-            "binding_model_id": cls.partner_model.id,
-        })
-        cls.rs_report = cls.env["rs.report"].create({
-            "name": "Studio Partner",
-            "model_id": cls.partner_model.id,
-        })
-        cls.rs_report._create_version(json.dumps({"children": [
-            {"type": "text", "content": "RS SUBSTITUTE"},
-            {"type": "field", "path": "name"},
-        ]}))
+            </t></t>"""
+                % key,
+            }
+        )
+        cls.original = cls.env["ir.actions.report"].create(
+            {
+                "name": "Test Standard",
+                "model": "res.partner",
+                "report_name": key,
+                "report_type": "qweb-pdf",
+                "binding_model_id": cls.partner_model.id,
+            }
+        )
+        cls.rs_report = cls.env["rs.report"].create(
+            {
+                "name": "Studio Partner",
+                "model_id": cls.partner_model.id,
+            }
+        )
+        cls.rs_report._create_version(
+            json.dumps(
+                {
+                    "children": [
+                        {"type": "text", "content": "RS SUBSTITUTE"},
+                        {"type": "field", "path": "name"},
+                    ]
+                }
+            )
+        )
         cls.partner = cls.env["res.partner"].create({"name": "Override Partner"})
         cls.company2 = cls.env["res.company"].create({"name": "RS Override Co 2"})
 
@@ -53,11 +66,13 @@ class TestOverride(TransactionCase):
         Parameters: vals - other values (company_id, active, ...)
         Return: The rs.report.override
         """
-        return self.env["rs.report.override"].create({
-            "original_report_id": self.original.id,
-            "rs_report_id": self.rs_report.id,
-            **vals,
-        })
+        return self.env["rs.report.override"].create(
+            {
+                "original_report_id": self.original.id,
+                "rs_report_id": self.rs_report.id,
+                **vals,
+            }
+        )
 
     def _html(self, ref=None, records=None, env=None):
         """
@@ -69,7 +84,8 @@ class TestOverride(TransactionCase):
         """
         env = env or self.env
         html, _fmt = env["ir.actions.report"]._render_qweb_html(
-            ref or self.original.report_name, (records or self.partner).ids)
+            ref or self.original.report_name, (records or self.partner).ids
+        )
         return html
 
     def _bindings(self, env=None):
@@ -79,8 +95,12 @@ class TestOverride(TransactionCase):
         Return: List of ir.actions.report ids
         """
         env = env or self.env
-        return [a["id"] for a in env["ir.actions.actions"].get_bindings(
-            "res.partner").get("report", [])]
+        return [
+            a["id"]
+            for a in env["ir.actions.actions"]
+            .get_bindings("res.partner")
+            .get("report", [])
+        ]
 
     def test_substitution_and_base_entry(self):
         """
@@ -96,7 +116,8 @@ class TestOverride(TransactionCase):
         # the same through the record, the id and the PDF path (HTML in tests)
         self.assertIn(b"RS SUBSTITUTE", self._html(ref=self.original))
         pdf, _fmt = self.env["ir.actions.report"]._render_qweb_pdf(
-            self.original.id, self.partner.ids)
+            self.original.id, self.partner.ids
+        )
         self.assertIn(b"RS SUBSTITUTE", pdf)
         # "(Odoo)" entry: same report, flag in its context, in the Print menu
         base = override.base_report_id
@@ -114,7 +135,8 @@ class TestOverride(TransactionCase):
         # by report_name Odoo still finds the standard report, not the copy
         self.assertEqual(
             self.env["ir.actions.report"]._get_report(self.original.report_name),
-            self.original)
+            self.original,
+        )
         self.assertTrue(override.in_print_menu)
         self.assertEqual(override.display_name, "Test Standard → Studio Partner")
         # archived: standard report again, the copy goes away
@@ -137,12 +159,17 @@ class TestOverride(TransactionCase):
         self.assertIn(b"STANDARD", self._html())
         self.assertNotIn(override.base_report_id.id, self._bindings())
         # documents of company 2
-        partner2 = self.env["res.partner"].create({
-            "name": "Co2 Partner", "company_id": self.company2.id})
+        partner2 = self.env["res.partner"].create(
+            {"name": "Co2 Partner", "company_id": self.company2.id}
+        )
         self.assertIn(b"RS SUBSTITUTE", self._html(records=partner2))
         # current company 2: substitution and "(Odoo)" entry
-        env2 = self.env(context=dict(self.env.context, allowed_company_ids=[
-            self.company2.id, self.env.company.id]))
+        env2 = self.env(
+            context=dict(
+                self.env.context,
+                allowed_company_ids=[self.company2.id, self.env.company.id],
+            )
+        )
         self.assertIn(b"RS SUBSTITUTE", self._html(env=env2))
         self.assertIn(override.base_report_id.id, self._bindings(env=env2))
         # one substitution per report and company
@@ -170,10 +197,12 @@ class TestOverride(TransactionCase):
         Summary: Only standard reports, Report Studio reports of the same model, and one
                  active substitution per report and company are accepted
         """
-        other = self.env["rs.report"].create({
-            "name": "Studio Users",
-            "model_id": self.env["ir.model"]._get("res.users").id,
-        })
+        other = self.env["rs.report"].create(
+            {
+                "name": "Studio Users",
+                "model_id": self.env["ir.model"]._get("res.users").id,
+            }
+        )
         with self.assertRaises(ValidationError):
             self._override(rs_report_id=other.id)
         with self.assertRaises(ValidationError):
@@ -189,12 +218,14 @@ class TestOverride(TransactionCase):
         Summary: An email template attaching the standard report attaches the Report Studio
                  report
         """
-        template = self.env["mail.template"].create({
-            "name": "Override mail",
-            "model_id": self.partner_model.id,
-            "subject": "Doc",
-            "report_template_ids": [(6, 0, self.original.ids)],
-        })
+        template = self.env["mail.template"].create(
+            {
+                "name": "Override mail",
+                "model_id": self.partner_model.id,
+                "subject": "Doc",
+                "report_template_ids": [(6, 0, self.original.ids)],
+            }
+        )
         override = self._override()
         self.assertEqual(override.mail_template_ids, template)
         values = template._generate_template(self.partner.ids, ["report_template_ids"])
@@ -209,20 +240,23 @@ class TestOverride(TransactionCase):
         if "is_invoice_report" not in self.env["ir.actions.report"]._fields:
             self.skipTest("account is not installed")
         invoices = self.env.ref("account.account_invoices")
-        rs_invoice = self.env["rs.report"].create({
-            "name": "Studio Invoice",
-            "model_id": self.env["ir.model"]._get("account.move").id,
-        })
-        override = self.env["rs.report.override"].create({
-            "original_report_id": invoices.id,
-            "rs_report_id": rs_invoice.id,
-        })
+        rs_invoice = self.env["rs.report"].create(
+            {
+                "name": "Studio Invoice",
+                "model_id": self.env["ir.model"]._get("account.move").id,
+            }
+        )
+        override = self.env["rs.report.override"].create(
+            {
+                "original_report_id": invoices.id,
+                "rs_report_id": rs_invoice.id,
+            }
+        )
         self.assertTrue(rs_invoice.action_id.is_invoice_report)
         # the "(Odoo)" copy is not offered by Send & Print
         self.assertFalse(override.base_report_id.is_invoice_report)
         Report = self.env["ir.actions.report"]
-        self.assertEqual(
-            Report._get_report(invoices.report_name), invoices)
+        self.assertEqual(Report._get_report(invoices.report_name), invoices)
         self.assertTrue(Report._is_invoice_report(invoices.report_name))
 
     def test_access(self):
@@ -230,20 +264,36 @@ class TestOverride(TransactionCase):
         Summary: Substitutions are managed by administrators and Report Studio managers, in
                  their own companies
         """
-        editor = new_test_user(self.env, login="rs_override_editor",
-                               groups="base.group_user,report_studio.group_rs_editor")
-        manager = new_test_user(self.env, login="rs_override_manager",
-                                groups="base.group_user,report_studio.group_rs_manager")
+        editor = new_test_user(
+            self.env,
+            login="rs_override_editor",
+            groups="base.group_user,report_studio.group_rs_editor",
+        )
+        manager = new_test_user(
+            self.env,
+            login="rs_override_manager",
+            groups="base.group_user,report_studio.group_rs_manager",
+        )
         with self.assertRaises(AccessError):
             self.env["rs.report.override"].with_user(editor).search([])
-        override = self.env["rs.report.override"].with_user(manager).create({
-            "original_report_id": self.original.id,
-            "rs_report_id": self.rs_report.id,
-        })
+        override = (
+            self.env["rs.report.override"]
+            .with_user(manager)
+            .create(
+                {
+                    "original_report_id": self.original.id,
+                    "rs_report_id": self.rs_report.id,
+                }
+            )
+        )
         self.assertTrue(override.base_report_id)
-        self.assertTrue(override.with_user(manager).read(["mail_template_ids", "warning"]))
+        self.assertTrue(
+            override.with_user(manager).read(["mail_template_ids", "warning"])
+        )
         # a plain user prints the substitute
-        user = new_test_user(self.env, login="rs_override_user", groups="base.group_user")
+        user = new_test_user(
+            self.env, login="rs_override_user", groups="base.group_user"
+        )
         self.assertIn(b"RS SUBSTITUTE", self._html(env=self.env(user=user)))
 
     def test_deleted_reports_remove_the_entry(self):
@@ -256,8 +306,9 @@ class TestOverride(TransactionCase):
         self.rs_report.unlink()
         self.assertFalse(override.exists())
         self.assertFalse(base.exists())
-        rs_report = self.env["rs.report"].create({
-            "name": "Studio Partner 2", "model_id": self.partner_model.id})
+        rs_report = self.env["rs.report"].create(
+            {"name": "Studio Partner 2", "model_id": self.partner_model.id}
+        )
         override = self._override(rs_report_id=rs_report.id)
         base = override.base_report_id
         self.original.unlink()
