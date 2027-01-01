@@ -39,6 +39,10 @@ manifest (`18.0.x.y.z`). References in brackets are commits.
 
 ### Fixed
 
+- OpenMES answers that do not follow the documented shape are errors for the user, no
+  longer a Python error in the cron or the button: a 422 whose `errors` is a list or
+  whose field errors are one string, import counters that are not numbers (read as 0),
+  and an export that returns the same page cursor again (it would be read for ever).
 - The override of the sending cron returns the result of `super()`.
 - Translations: no f-strings inside `_()`, which made Odoo's `.pot` export skip the
   whole file.

@@ -2298,6 +2298,12 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
+#: code:addons/openmes_connector/models/openmes_client.py:0
+msgid "OpenMES returned the same page twice for %s."
+msgstr ""
+
+#. module: openmes_connector
+#. odoo-python
 #: code:addons/openmes_connector/models/res_config_settings.py:0
 msgid "OpenMES stock"
 msgstr ""

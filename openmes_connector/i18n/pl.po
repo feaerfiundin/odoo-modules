@@ -3624,3 +3624,9 @@ msgstr "Synchronizacja OpenMES - Dane podstawowe"
 #: model:ir.model,name:openmes_connector.model_openmes_sync_stock_mixin
 msgid "OpenMES Synchronisation - Stock"
 msgstr "Synchronizacja OpenMES - Stany magazynowe"
+
+#. module: openmes_connector
+#. odoo-python
+#: code:addons/openmes_connector/models/openmes_client.py:0
+msgid "OpenMES returned the same page twice for %s."
+msgstr "OpenMES zwrócił dwukrotnie tę samą stronę dla %s."

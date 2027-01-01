@@ -130,6 +130,45 @@ def parse_iso_datetime(value):
     return parsed
 
 
+def _count(value):
+    """
+    Summary: A counter of an import report
+    Parameters: value - value from OpenMES
+    Return: Integer, 0 when the value is missing or not a number
+    """
+    if isinstance(value, bool):
+        return 0
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
+def _validation_detail(body):
+    """
+    Summary: Text of a 422 answer: the errors per field ({"field": ["message"]}),
+             or a plain list of messages, or the message; at most 10 items
+    Parameters: body - dict, the JSON answer
+    Return: String, empty when OpenMES gave no detail
+    """
+    errors = body.get("errors")
+    if isinstance(errors, dict):
+        details = [
+            f"{field}: "
+            + (
+                ", ".join(map(str, messages))
+                if isinstance(messages, list)
+                else str(messages)
+            )
+            for field, messages in errors.items()
+        ]
+    elif isinstance(errors, list):
+        details = [str(error) for error in errors]
+    else:
+        details = []
+    return "; ".join(details[:10]) or str(body.get("message") or "")
+
+
 class OpenmesClient(models.AbstractModel):
     _name = "openmes.client"
     _description = "OpenMES ERP API client"
@@ -283,10 +322,7 @@ class OpenmesClient(models.AbstractModel):
                 status,
             )
         if status == 422 and isinstance(body, dict):
-            details = []
-            for field, errors in (body.get("errors") or {}).items():
-                details.append(f"{field}: {', '.join(map(str, errors))}")
-            detail = "; ".join(details[:10]) or body.get("message") or ""
+            detail = _validation_detail(body)
             raise OpenmesApiError(_("OpenMES rejected the payload: %s", detail), status)
         if 300 <= status < 400:
             raise OpenmesApiError(
@@ -314,9 +350,9 @@ class OpenmesClient(models.AbstractModel):
         response = self._request("POST", path, payload=body)
         data = response.get("data") or {}
         return {
-            "imported": int(data.get("imported") or 0),
-            "updated": int(data.get("updated") or 0),
-            "skipped": int(data.get("skipped") or 0),
+            "imported": _count(data.get("imported")),
+            "updated": _count(data.get("updated")),
+            "skipped": _count(data.get("skipped")),
             "errors": [
                 err for err in (data.get("errors") or []) if isinstance(err, dict)
             ],
@@ -426,6 +462,11 @@ class OpenmesClient(models.AbstractModel):
             next_cursor = (response.get("meta") or {}).get("next_cursor")
             if not next_cursor:
                 return
+            if next_cursor == params.get("cursor"):
+                # The same page again would be read for ever.
+                raise OpenmesApiError(
+                    _("OpenMES returned the same page twice for %s.", path)
+                )
             params["cursor"] = next_cursor
 
     @api.model
