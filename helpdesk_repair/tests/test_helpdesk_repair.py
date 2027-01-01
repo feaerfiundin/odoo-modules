@@ -12,11 +12,20 @@ class TestHelpdeskRepair(TransactionCase):
         Summary: Shared data: a customer with email, a machine (goods) and a ticket for it
         """
         super().setUpClass()
-        cls.partner = cls.env["res.partner"].create({"name": "HR Customer", "email": "c@example.com"})
-        cls.machine = cls.env["product.product"].create({"name": "HR Machine", "type": "consu"})
-        cls.ticket = cls.env["helpdesk.ticket"].create({
-            "name": "HR broken machine", "description": Markup("<p>It stops</p>"),
-            "partner_id": cls.partner.id, "product_id": cls.machine.id})
+        cls.partner = cls.env["res.partner"].create(
+            {"name": "HR Customer", "email": "c@example.com"}
+        )
+        cls.machine = cls.env["product.product"].create(
+            {"name": "HR Machine", "type": "consu"}
+        )
+        cls.ticket = cls.env["helpdesk.ticket"].create(
+            {
+                "name": "HR broken machine",
+                "description": Markup("<p>It stops</p>"),
+                "partner_id": cls.partner.id,
+                "product_id": cls.machine.id,
+            }
+        )
 
     def _repair_from_ticket(self, ticket):
         """
@@ -26,7 +35,8 @@ class TestHelpdeskRepair(TransactionCase):
         Return: The repair.order
         """
         Repair = self.env["repair.order"].with_context(
-            ticket.action_create_repair()["context"])
+            ticket.action_create_repair()["context"]
+        )
         vals = Repair.default_get(list(Repair._fields))
         return Repair.create(vals)
 
@@ -48,7 +58,9 @@ class TestHelpdeskRepair(TransactionCase):
         """
         Summary: A service product of the ticket is not copied to the repair
         """
-        service = self.env["product.product"].create({"name": "HR Service", "type": "service"})
+        service = self.env["product.product"].create(
+            {"name": "HR Service", "type": "service"}
+        )
         self.ticket.product_id = service
         repair = self._repair_from_ticket(self.ticket)
         self.assertFalse(repair.product_id)
@@ -58,13 +70,18 @@ class TestHelpdeskRepair(TransactionCase):
         Summary: A ticket from a repair gets the customer, is linked to the repair and
                  puts its number in the name; a copy of the ticket is not linked
         """
-        repair = self.env["repair.order"].create({"partner_id": self.partner.id,
-                                                  "product_id": self.machine.id})
-        Ticket = self.env["helpdesk.ticket"].with_context(repair.action_create_ticket()["context"])
+        repair = self.env["repair.order"].create(
+            {"partner_id": self.partner.id, "product_id": self.machine.id}
+        )
+        Ticket = self.env["helpdesk.ticket"].with_context(
+            repair.action_create_ticket()["context"]
+        )
         vals = Ticket.default_get(list(Ticket._fields))
         self.assertEqual(vals["partner_id"], self.partner.id)
         self.assertEqual(vals["partner_email"], "c@example.com")
-        ticket = Ticket.create(dict(vals, name="HR from repair", description="<p>x</p>"))
+        ticket = Ticket.create(
+            dict(vals, name="HR from repair", description="<p>x</p>")
+        )
         self.assertEqual(repair.ticket_id, ticket)
         self.assertIn(ticket.number, repair.name)
         copy = ticket.copy()
@@ -76,7 +93,9 @@ class TestHelpdeskRepair(TransactionCase):
         Summary: A repair copied from the form opened by the button is not linked again
         """
         repair = self._repair_from_ticket(self.ticket)
-        Repair = self.env["repair.order"].with_context(self.ticket.action_create_repair()["context"])
+        Repair = self.env["repair.order"].with_context(
+            self.ticket.action_create_repair()["context"]
+        )
         copy = Repair.browse(repair.id).copy()
         self.assertFalse(copy.ticket_id)
 
@@ -85,22 +104,33 @@ class TestHelpdeskRepair(TransactionCase):
         Summary: Choosing a ticket clears "Ticket da controllare" and adds the number to the
                  name only once
         """
-        repair = self.env["repair.order"].create({"partner_id": self.partner.id,
-                                                  "ticket_check": "HT00999: ticket non trovato"})
+        repair = self.env["repair.order"].create(
+            {
+                "partner_id": self.partner.id,
+                "ticket_check": "HT00999: ticket non trovato",
+            }
+        )
         name = repair.name
         repair.ticket_id = self.ticket
         self.assertFalse(repair.ticket_check)
         self.assertEqual(repair.name, f"{name}/{self.ticket.number}")
         repair.ticket_id = self.ticket
-        self.assertEqual(repair.name.count("HT"), 1, "Name with a ticket not changed again")
+        self.assertEqual(
+            repair.name.count("HT"), 1, "Name with a ticket not changed again"
+        )
 
     def test_other_ticket_prefix(self):
         """
         Summary: With a ticket prefix other than HT the number is added only once
         """
-        ticket = self.env["helpdesk.ticket"].create({
-            "name": "HR prefix", "description": "<p>x</p>", "partner_id": self.partner.id,
-            "number": "TK00001"})
+        ticket = self.env["helpdesk.ticket"].create(
+            {
+                "name": "HR prefix",
+                "description": "<p>x</p>",
+                "partner_id": self.partner.id,
+                "number": "TK00001",
+            }
+        )
         repair = self.env["repair.order"].create({"partner_id": self.partner.id})
         repair.ticket_id = ticket
         repair.ticket_id = ticket
@@ -112,13 +142,20 @@ class TestHelpdeskRepair(TransactionCase):
                  customer's one
         """
         other = self.env["res.partner"].create({"name": "HR Other"})
-        self.env["helpdesk.ticket"].create({
-            "name": "HR same number", "description": "<p>x</p>", "partner_id": other.id,
-            "number": self.ticket.number})
+        self.env["helpdesk.ticket"].create(
+            {
+                "name": "HR same number",
+                "description": "<p>x</p>",
+                "partner_id": other.id,
+                "number": self.ticket.number,
+            }
+        )
         repair = self.env["repair.order"].create({"partner_id": self.partner.id})
         repair.name = f"RMA/X/4/{self.ticket.number}"
         post_init_hook(self.env)
-        self.assertEqual(repair.ticket_id, self.ticket, "The same customer's ticket wins")
+        self.assertEqual(
+            repair.ticket_id, self.ticket, "The same customer's ticket wins"
+        )
         self.assertFalse(repair.ticket_check)
 
     def test_view_repairs(self):

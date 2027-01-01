@@ -38,13 +38,18 @@ class RepairOrder(models.Model):
 
         # azienda del ticket (se consentita all'utente): così anche il tipo operazione di
         # default è di quell'azienda e il controllo multi-azienda non blocca il salvataggio
-        res = super(RepairOrder, with_source_company(self, ticket.company_id)).default_get(
-            fields_list)
+        res = super(
+            RepairOrder, with_source_company(self, ticket.company_id)
+        ).default_get(fields_list)
 
         # Valori dal ticket, solo per i campi richiesti
         if ticket:
             res.update(
-                {k: v for k, v in self._vals_from_ticket(ticket).items() if k in fields_list}
+                {
+                    k: v
+                    for k, v in self._vals_from_ticket(ticket).items()
+                    if k in fields_list
+                }
             )
         return res
 
@@ -96,7 +101,9 @@ class RepairOrder(models.Model):
         """
         # duplicando dal modulo aperto col pulsante il contesto è ancora attivo: senza
         # toglierlo la copia verrebbe collegata di nuovo
-        records = super(RepairOrder, self.with_context(helpdesk_repair_from_ticket_id=False)).copy(default)
+        records = super(
+            RepairOrder, self.with_context(helpdesk_repair_from_ticket_id=False)
+        ).copy(default)
         return records.with_env(self.env)
 
     def write(self, vals):
@@ -141,8 +148,11 @@ class RepairOrder(models.Model):
         Return: Dict dell'azione
         """
         self.ensure_one()
-        return form_action("helpdesk.ticket", "Nuovo ticket",
-                           context={"helpdesk_repair_from_repair_id": self.id})
+        return form_action(
+            "helpdesk.ticket",
+            "Nuovo ticket",
+            context={"helpdesk_repair_from_repair_id": self.id},
+        )
 
     def action_view_ticket(self):
         """

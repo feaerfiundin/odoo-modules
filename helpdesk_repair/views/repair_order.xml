@@ -64,7 +64,11 @@
                 />
             </filter>
             <filter name="product" position="after">
-                <filter name="ticket" string="Ticket" context="{'group_by': 'ticket_id'}" />
+                <filter
+                    name="ticket"
+                    string="Ticket"
+                    context="{'group_by': 'ticket_id'}"
+                />
             </filter>
         </field>
     </record>

@@ -49,8 +49,9 @@ class HelpdeskTicket(models.Model):
         repair = self._source_repair()
 
         # ticket nella stessa azienda della riparazione (se consentita all'utente)
-        res = super(HelpdeskTicket, with_source_company(self, repair.company_id)).default_get(
-            fields_list)
+        res = super(
+            HelpdeskTicket, with_source_company(self, repair.company_id)
+        ).default_get(fields_list)
 
         # Valori dalla riparazione, solo per i campi richiesti
         if repair:
@@ -86,7 +87,9 @@ class HelpdeskTicket(models.Model):
         """
         # duplicando dal modulo aperto col pulsante il contesto è ancora attivo: senza
         # toglierlo la copia verrebbe collegata di nuovo
-        records = super(HelpdeskTicket, self.with_context(helpdesk_repair_from_repair_id=False)).copy(default)
+        records = super(
+            HelpdeskTicket, self.with_context(helpdesk_repair_from_repair_id=False)
+        ).copy(default)
         return records.with_env(self.env)
 
     def action_create_repair(self):
@@ -95,8 +98,11 @@ class HelpdeskTicket(models.Model):
         Return: Dict dell'azione
         """
         self.ensure_one()
-        return form_action("repair.order", "Nuova riparazione",
-                           context={"helpdesk_repair_from_ticket_id": self.id})
+        return form_action(
+            "repair.order",
+            "Nuova riparazione",
+            context={"helpdesk_repair_from_ticket_id": self.id},
+        )
 
     def action_view_repairs(self):
         """

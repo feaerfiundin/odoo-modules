@@ -26,6 +26,10 @@ def with_source_company(records, company):
                 company - res.company del documento di partenza, anche vuota
     Return: Lo stesso recordset, eventualmente con with_company
     """
-    if company and company != records.env.company and company in records.env.user.company_ids:
+    if (
+        company
+        and company != records.env.company
+        and company in records.env.user.company_ids
+    ):
         return records.with_company(company)
     return records
