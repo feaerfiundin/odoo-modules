@@ -7,13 +7,20 @@ python3 report_studio/tests/test_compiler.py
 
 import importlib.util
 import os
+import sys
 import unittest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
+_PACKAGE = os.path.join(_HERE, "..", "lib", "compiler")
+# The compiler is a package: load it with its own name, so that its relative
+# imports work without importing Odoo.
 _SPEC = importlib.util.spec_from_file_location(
-    "rs_compiler", os.path.join(_HERE, "..", "lib", "compiler.py")
+    "rs_compiler",
+    os.path.join(_PACKAGE, "__init__.py"),
+    submodule_search_locations=[_PACKAGE],
 )
 compiler = importlib.util.module_from_spec(_SPEC)
+sys.modules["rs_compiler"] = compiler
 _SPEC.loader.exec_module(compiler)
 
 FIELDS = {

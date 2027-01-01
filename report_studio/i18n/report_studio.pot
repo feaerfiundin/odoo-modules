@@ -25,7 +25,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "%(what)s is not valid: %(value)r (%(low)g to %(high)g)"
 msgstr ""
 
@@ -45,7 +45,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "'%s' must be true or false"
 msgstr ""
 
@@ -57,49 +57,51 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "'address' must be true or false"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "'children' must be a list"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "'columns' must be a non empty list"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "'content' must be a string"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "'date_only' must be true or false"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "'divider' must be true or false"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "'skip_first' must be true or false"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "'use_document' must be true or false"
 msgstr ""
 
@@ -137,7 +139,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "A cell can only be inside a Grid block"
 msgstr ""
 
@@ -149,19 +151,19 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "A column can only be inside a Columns block"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "A document layout cannot be free QWeb"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "A document layout contains only its zones and the document content"
 msgstr ""
 
@@ -173,25 +175,25 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "A section repeated on every page needs a height in mm"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "A template can only be on the page, not inside other blocks"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "A template cannot be free QWeb"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "A template cannot contain other templates"
 msgstr ""
 
@@ -264,7 +266,8 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "Alignment not allowed: %r"
 msgstr ""
 
@@ -468,19 +471,24 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "Border scheme not allowed: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "Border style not allowed: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "Border width (px)"
 msgstr ""
 
@@ -505,7 +513,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Bottom margin (mm)"
 msgstr ""
 
@@ -535,7 +543,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "Cell outside the grid: row %(row)d, column %(col)d"
 msgstr ""
 
@@ -663,7 +671,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Comparison value not allowed: %r"
 msgstr ""
 
@@ -675,7 +683,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Condition false for this record: content hidden"
 msgstr ""
 
@@ -701,7 +709,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "Content of the document (e.g. the lines of an invoice)"
 msgstr ""
 
@@ -984,7 +992,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "Each zone and the document content must appear once"
 msgstr ""
 
@@ -996,13 +1004,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "Empty cell"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "Empty column"
 msgstr ""
 
@@ -1014,13 +1022,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Empty section: select it and add blocks"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Empty zone: add blocks from the left column"
 msgstr ""
 
@@ -1055,13 +1063,14 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Every block must be an object"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "Every column must be an object"
 msgstr ""
 
@@ -1087,7 +1096,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Field %(path)r does not exist on model %(model)s"
 msgstr ""
 
@@ -1144,7 +1153,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Font properties not allowed: %s"
 msgstr ""
 
@@ -1228,7 +1237,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "Header height (mm)"
 msgstr ""
 
@@ -1284,7 +1293,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "If %(path)s %(op)s %(value)s"
 msgstr ""
 
@@ -1301,7 +1310,7 @@ msgstr ""
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 #: code:addons/report_studio/static/src/xml/report_studio_app.xml:0
 msgid "Image height (mm)"
 msgstr ""
@@ -1412,31 +1421,32 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Invalid %(what)s: %(value)r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "Invalid 'print in the customer language' option"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Invalid CSS class: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "Invalid JSON: %s"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "Invalid SVG image: %s"
 msgstr ""
 
@@ -1448,25 +1458,25 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Invalid border sides: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "Invalid cell position"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Invalid color for %(what)s: %(value)r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Invalid column width: %r (in %%, 0 to 100)"
 msgstr ""
 
@@ -1479,37 +1489,37 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Invalid field label"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Invalid field path: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Invalid font size: %(size)r (%(low)d to %(high)d pt)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Invalid language code: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "Invalid main language: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Invalid margins: %r"
 msgstr ""
 
@@ -1523,7 +1533,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Invalid page number label"
 msgstr ""
 
@@ -1547,19 +1557,19 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "Invalid report key: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Invalid section label"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "Invalid shape opacity: %r"
 msgstr ""
 
@@ -1577,7 +1587,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "Invalid template: %r"
 msgstr ""
 
@@ -1589,19 +1599,19 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Invalid translation (%(what)s, %(code)s)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Invalid translations (%s)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Invalid value for %(key)s: %(value)r"
 msgstr ""
 
@@ -1747,7 +1757,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "Layout not allowed: %r"
 msgstr ""
 
@@ -1765,7 +1775,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Left margin (mm)"
 msgstr ""
 
@@ -1819,7 +1829,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Maximum block depth exceeded"
 msgstr ""
 
@@ -2220,7 +2230,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Operator not allowed: %r"
 msgstr ""
 
@@ -2252,7 +2262,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "Overlapping cells at row %(row)d, column %(col)d"
 msgstr ""
 
@@ -2296,7 +2306,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Page break"
 msgstr ""
 
@@ -2492,13 +2502,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Repeated at the bottom of every page (%s mm)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Repeated at the top of every page (%s mm)"
 msgstr ""
 
@@ -2714,7 +2724,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Right margin (mm)"
 msgstr ""
 
@@ -2732,7 +2742,8 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "Row height (mm)"
 msgstr ""
 
@@ -2756,7 +2767,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "SVG images with DOCTYPE or entities are not allowed"
 msgstr ""
 
@@ -2864,25 +2875,25 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Section height (mm)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Section position in the page not allowed: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Section position not allowed: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Section width"
 msgstr ""
 
@@ -2912,13 +2923,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Separator style not allowed: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Separator thickness (px)"
 msgstr ""
 
@@ -2932,19 +2943,19 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "Shape height (mm)"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "Shape not allowed: %r"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "Shape width (%)"
 msgstr ""
 
@@ -3022,7 +3033,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Spacer height (mm)"
 msgstr ""
 
@@ -3126,7 +3137,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "Template %s not found"
 msgstr ""
 
@@ -3149,7 +3160,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "Template: %s"
 msgstr ""
 
@@ -3189,43 +3200,43 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "The Columns block can only contain columns"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "The Columns block must have %(low)d to %(high)d columns"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "The Grid block can only contain cells"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "The QWeb template is empty"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "The SVG image contains QWeb directives"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "The SVG image is empty"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "The SVG image is too large"
 msgstr ""
 
@@ -3271,13 +3282,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "The border must be an object"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "The cell borders must be true or false"
 msgstr ""
 
@@ -3295,7 +3306,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "The cells do not cover the whole grid"
 msgstr ""
 
@@ -3309,7 +3320,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "The column 'locked' value must be true or false"
 msgstr ""
 
@@ -3323,7 +3334,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "The column border must be true or false"
 msgstr ""
 
@@ -3337,13 +3348,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "The definition must be a JSON object"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "The document content exists only in document layouts"
 msgstr ""
 
@@ -3357,14 +3368,14 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid ""
 "The field %(link)r does not lead to %(model)s, the model of the template"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/entry.py:0
 msgid "The field %r is not a contact (many2one to res.partner)"
 msgstr ""
 
@@ -3388,7 +3399,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "The file is not an SVG image"
 msgstr ""
 
@@ -3400,19 +3411,19 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "The font must be an object"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "The grid must have 1 to %d columns"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "The grid must have 1 to %d rows"
 msgstr ""
 
@@ -3477,19 +3488,19 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "The section label must be an object"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "The section source %r must be a many2one field"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "The table source %r must be a one2many or many2many field"
 msgstr ""
 
@@ -3503,7 +3514,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "The template is on %(model)s: choose the field that leads to it"
 msgstr ""
 
@@ -3594,7 +3605,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Too many blocks on the same level"
 msgstr ""
 
@@ -3606,7 +3617,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/common.py:0
 msgid "Top margin (mm)"
 msgstr ""
 
@@ -3669,7 +3680,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Unknown block type: %r"
 msgstr ""
 
@@ -3681,7 +3692,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Unknown zone: %r"
 msgstr ""
 
@@ -3806,7 +3817,10 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "Vertical alignment not allowed: %r"
 msgstr ""
 
@@ -3877,7 +3891,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "Width mode not allowed: %r"
 msgstr ""
 
@@ -3910,7 +3924,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "Zones exist only in document layouts"
 msgstr ""
 
@@ -3922,7 +3936,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "alternate row background"
 msgstr ""
 
@@ -3941,19 +3955,21 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "border"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "cell background"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "cell borders"
 msgstr ""
 
@@ -3965,7 +3981,7 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "column background"
 msgstr ""
 
@@ -4032,57 +4048,58 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "grid borders"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/grids.py:0
 msgid "grid row"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "header"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "header background"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "header style"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "header text"
 msgstr ""
 
 #. module: report_studio
 #. odoo-javascript
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 #: code:addons/report_studio/static/src/js/report_studio_app.esm.js:0
 msgid "label"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "label background"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "label text"
 msgstr ""
 
@@ -4150,13 +4167,13 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "row background"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "row style"
 msgstr ""
 
@@ -4168,31 +4185,31 @@ msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/sections.py:0
 msgid "section width"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/shapes.py:0
 msgid "shape"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "table borders"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/tables.py:0
 msgid "table style"
 msgstr ""
 
 #. module: report_studio
 #. odoo-python
-#: code:addons/report_studio/lib/compiler.py:0
+#: code:addons/report_studio/lib/compiler/blocks.py:0
 msgid "text"
 msgstr ""
 
