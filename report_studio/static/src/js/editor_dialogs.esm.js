@@ -196,7 +196,9 @@ export class VersionsDialog extends Component {
                 await this.call("delete_version_by_id", version.id);
                 await this.load();
             },
-            cancel: () => {},
+            cancel: () => {
+                // Cancel only closes the dialog
+            },
         });
     }
 

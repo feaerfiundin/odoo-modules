@@ -5,17 +5,17 @@
 // columns and do not depend on the editor, so they can be tested alone.
 
 /*
- * Summary: Split `total` into integers proportional to the weights (largest remainder
+ * Summary: Split `amount` into integers proportional to the weights (largest remainder
  *          method), with at least `min` per item when the total allows it
- * Parameters: total   - integer to split
+ * Parameters: amount  - integer to split
  *             weights - weights of the items
  *             min     - minimum per item
  * Return: Array of integers, one per weight
  */
-export function distribute(total, weights, min = 1) {
+export function distribute(amount, weights, min = 1) {
     const n = weights.length;
     if (!n) return [];
-    total = Math.max(0, Math.round(total));
+    const total = Math.max(0, Math.round(amount));
     const floor = total >= n * min ? min : 0;
     const free = total - floor * n;
     let sum = weights.reduce((a, w) => a + Math.max(0, w || 0), 0);

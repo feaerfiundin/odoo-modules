@@ -95,6 +95,9 @@ const ALIGN_TYPES = [
 // document content of a document layout.
 const FIXED_TYPES = ["column", "cell", "zone", "doc_content"];
 
+let uidCounter = 0;
+const nextUid = () => ++uidCounter;
+
 // Empty cell of a Grid block.
 const newCell = (row, col) => ({
     _uid: nextUid(),
@@ -266,18 +269,6 @@ function ownsList(block, list) {
 
 const CANVAS_DELAY = 400;
 
-let uidCounter = 0;
-const nextUid = () => ++uidCounter;
-
-/*
- * Summary: New block of a type, complete with the keys the editor panels need
- * Parameters: type - block type
- * Return: Block
- */
-function defaultBlock(type) {
-    return ensureEditorKeys(baseBlock(type));
-}
-
 /*
  * Summary: New block of a type with its default values and a new _uid
  * Parameters: type - block type
@@ -352,6 +343,15 @@ function baseBlock(type) {
         }
     }
     return base;
+}
+
+/*
+ * Summary: New block of a type, complete with the keys the editor panels need
+ * Parameters: type - block type
+ * Return: Block
+ */
+function defaultBlock(type) {
+    return ensureEditorKeys(baseBlock(type));
 }
 
 /*
@@ -475,11 +475,13 @@ function translatedLangs(blocks, found = new Set()) {
  * Return: Block ready for the server
  */
 function cleanBlock(block) {
-    const {_uid, ...rest} = block;
-    const out = {...rest};
+    const out = {...block};
+    delete out._uid;
     if (Array.isArray(block.children)) out.children = block.children.map(cleanBlock);
     if (Array.isArray(block.columns)) {
-        out.columns = block.columns.map(({_uid: _c, ...col}) => {
+        out.columns = block.columns.map((column) => {
+            const col = {...column};
+            delete col._uid;
             if (!col.align) delete col.align;
             if (!col.background) delete col.background;
             if (!col.border_left) delete col.border_left;
@@ -663,7 +665,7 @@ class PreviewDialog extends Component {
      * Parameters: ev - change event of the input
      */
     onRecordChange(ev) {
-        this.state.recordId = parseInt(ev.target.value);
+        this.state.recordId = parseInt(ev.target.value, 10);
         this.load();
     }
 
@@ -1009,7 +1011,9 @@ export class ReportStudioApp extends Component {
                 );
                 await this.openEditor(newId);
             },
-            cancel: () => {},
+            cancel: () => {
+                // Cancel only closes the dialog
+            },
         });
     }
 
@@ -1381,7 +1385,7 @@ export class ReportStudioApp extends Component {
             el.classList.remove("o_rs_cv_selected")
         );
         const path = this.pathOfUid(this.state.selectedUid);
-        const el = path !== null ? doc.querySelector(`[data-rs-path="${path}"]`) : null;
+        const el = path === null ? null : doc.querySelector(`[data-rs-path="${path}"]`);
         el?.classList.add("o_rs_cv_selected");
         this.placeToolbar(doc, el);
     }
@@ -1662,7 +1666,7 @@ export class ReportStudioApp extends Component {
         const target = this.dropInfo;
         this.endDrag();
         if (!payload || !target) return;
-        let block;
+        let block = null;
         let index = target.index;
         if (payload.kind === "custom") {
             block = await this.customBlockCopy(payload.id);
@@ -1800,7 +1804,9 @@ export class ReportStudioApp extends Component {
             );
             if (!field?.relation) return;
             model = field.relation;
-            await this.fetchFields(model).catch(() => {});
+            await this.fetchFields(model).catch(() => {
+                // A model that cannot be read stops the path here
+            });
         }
     }
 
@@ -1840,7 +1846,8 @@ export class ReportStudioApp extends Component {
         let index = null;
         const sel = this.selected;
         if (sel && sel.children && !["columns", "grid"].includes(sel.type)) {
-            target = sel.children; // Inside Section, Condition, Column
+            // Inside Section, Condition, Column
+            target = sel.children;
         } else if (sel) {
             // After the selected block (a Columns block only accepts columns)
             const found = findNode(this.state.definition.children, sel._uid);
@@ -1940,7 +1947,7 @@ export class ReportStudioApp extends Component {
     async onAddBlock(ev) {
         const {type, customId} = ev.currentTarget.dataset;
         if (type === "custom") {
-            const block = await this.customBlockCopy(parseInt(customId));
+            const block = await this.customBlockCopy(parseInt(customId, 10));
             if (block) this.insertAtSelection(block);
             return;
         }
@@ -2081,7 +2088,9 @@ export class ReportStudioApp extends Component {
             ),
             confirmLabel: _t("Open the template"),
             confirm: open,
-            cancel: () => {},
+            cancel: () => {
+                // Cancel only closes the dialog
+            },
         });
     }
 
@@ -2246,7 +2255,7 @@ export class ReportStudioApp extends Component {
     onRemoveColumn(ev) {
         const sel = this.selected;
         if (!sel || sel.type !== "table") return;
-        const uid = parseInt(ev.currentTarget.dataset.uid);
+        const uid = parseInt(ev.currentTarget.dataset.uid, 10);
         const column = sel.columns.find((c) => c._uid === uid);
         if (column) removeColumn(sel.columns, column);
         this.markDirty();
@@ -2262,7 +2271,8 @@ export class ReportStudioApp extends Component {
         const column = sel?.columns?.find((c) => c._uid === uid);
         if (!column) return;
         setWidth(sel.columns, column, ev.target.value);
-        ev.target.value = column.width; // Show the actual (limited) value
+        // Show the actual (limited) value
+        ev.target.value = column.width;
         this.markDirty();
     }
 
@@ -2323,7 +2333,7 @@ export class ReportStudioApp extends Component {
     onColumnsCount(ev) {
         const sel = this.selected;
         if (!sel || sel.type !== "columns") return;
-        const count = parseInt(ev.target.value);
+        const count = parseInt(ev.target.value, 10);
         while (sel.children.length < count) sel.children.push(newColumn());
         if (sel.children.length > count) {
             const removed = sel.children.splice(count);
@@ -2438,14 +2448,14 @@ export class ReportStudioApp extends Component {
      *             ev  - change event of the input
      */
     setTr(obj, key, ev) {
-        if (!this.isTranslating) {
-            obj[key] = ev.target.value;
-        } else {
+        if (this.isTranslating) {
             const trKey = TRANSLATION_KEY[key];
             obj[trKey] = {
                 ...(obj[trKey] || {}),
                 [this.state.editLang]: ev.target.value,
             };
+        } else {
+            obj[key] = ev.target.value;
         }
         this.markDirty();
     }
@@ -2764,7 +2774,7 @@ export class ReportStudioApp extends Component {
      */
     onGridSize(grid, key, ev) {
         const value = Math.min(
-            Math.max(parseInt(ev.target.value) || 1, 1),
+            Math.max(parseInt(ev.target.value, 10) || 1, 1),
             key === "rows" ? 50 : 12
         );
         ev.target.value = value;
@@ -2796,7 +2806,7 @@ export class ReportStudioApp extends Component {
     onCellSpan(cell, key, ev) {
         const grid = this.gridOf(cell);
         if (!grid) return;
-        const value = parseInt(ev.target.value) || 1;
+        const value = parseInt(ev.target.value, 10) || 1;
         const rowspan = key === "rowspan" ? value : cell.rowspan;
         const colspan = key === "colspan" ? value : cell.colspan;
         const error = setCellSpan(grid, cell, rowspan, colspan, newCell);
@@ -3033,7 +3043,7 @@ export class ReportStudioApp extends Component {
      * Parameters: ev - change event of the input
      */
     onRecordChange(ev) {
-        this.state.recordId = parseInt(ev.target.value);
+        this.state.recordId = parseInt(ev.target.value, 10);
         this.refreshCanvas();
     }
 

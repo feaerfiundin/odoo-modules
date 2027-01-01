@@ -10,7 +10,8 @@ export class CompanyColorInput extends Component {
     static props = {
         value: {type: String, optional: true},
         onChange: Function,
-        colors: Object, // Labels.company_colors
+        // Labels.company_colors
+        colors: Object,
         allowNone: {type: Boolean, optional: true},
         fallback: {type: String, optional: true},
         title: {type: String, optional: true},

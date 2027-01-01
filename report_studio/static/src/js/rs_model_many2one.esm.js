@@ -11,7 +11,8 @@ export class RsModelMany2One extends Many2OneField {
      * Return: Object, the props of the autocomplete
      */
     get Many2XAutocompleteProps() {
-        return {...super.Many2XAutocompleteProps, searchLimit: 3}; // Odoo shows limit + 1 suggestions
+        // Odoo shows limit + 1 suggestions
+        return {...super.Many2XAutocompleteProps, searchLimit: 3};
     }
 }
 

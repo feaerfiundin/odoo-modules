@@ -62,7 +62,8 @@ export function cleanTableStyle(style, keepLine = false) {
         out.borders = {...style.borders};
     } else if (style.borders && keepLine) {
         // Only the line, used by the column borders.
-        const {preset: _p, ...line} = style.borders;
+        const line = {...style.borders};
+        delete line.preset;
         out.borders = line;
     }
     return Object.keys(out).length ? out : undefined;

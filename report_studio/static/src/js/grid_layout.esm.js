@@ -50,9 +50,9 @@ function fill(grid, makeCell) {
 // New size of the grid. Cells outside it are removed and their blocks move
 // to the closest remaining cell; spans are clipped; new positions get empty
 // cells; column widths are redistributed like the Table columns.
-export function setSize(grid, rows, cols, makeCell, makeColumn = () => ({})) {
-    rows = Math.max(1, Math.round(rows));
-    cols = Math.max(1, Math.round(cols));
+export function setSize(grid, rowCount, colCount, makeCell, makeColumn = () => ({})) {
+    const rows = Math.max(1, Math.round(rowCount));
+    const cols = Math.max(1, Math.round(colCount));
     while (grid.columns.length < cols) addColumn(grid.columns, makeColumn());
     while (grid.columns.length > cols)
         removeColumn(grid.columns, grid.columns[grid.columns.length - 1]);
@@ -87,14 +87,14 @@ export function setSize(grid, rows, cols, makeCell, makeColumn = () => ({})) {
  *          Returns "" when done, otherwise the reason ("outside" | "overlap")
  * Parameters: grid     - grid block, changed in place
  *             cell     - cell to resize
- *             rowspan  - new rows covered
- *             colspan  - new columns covered
+ *             rowCount - new rows covered
+ *             colCount - new columns covered
  *             makeCell - function (row, col) creating an empty cell
  * Return: String, "" or the reason
  */
-export function setSpan(grid, cell, rowspan, colspan, makeCell) {
-    rowspan = Math.max(1, Math.round(rowspan));
-    colspan = Math.max(1, Math.round(colspan));
+export function setSpan(grid, cell, rowCount, colCount, makeCell) {
+    const rowspan = Math.max(1, Math.round(rowCount));
+    const colspan = Math.max(1, Math.round(colCount));
     if (
         cell.row + rowspan > grid.rows.length ||
         cell.col + colspan > grid.columns.length
