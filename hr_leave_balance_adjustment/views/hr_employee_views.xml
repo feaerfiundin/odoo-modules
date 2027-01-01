@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="hr_leave_balance_adjustment_view_list" model="ir.ui.view">
         <field name="name">hr.leave.balance.adjustment.list</field>
@@ -82,11 +82,11 @@
                     <field name="leave_balance_visible" invisible="1" />
                     <field name="leave_balance_can_edit" invisible="1" />
                     <button
+                        class="btn-secondary mb-2"
                         name="action_leave_balance_adjust"
                         type="object"
                         string="Update Balance"
                         icon="fa-pencil"
-                        class="btn-secondary mb-2"
                         invisible="not leave_balance_can_edit"
                     />
                     <field name="leave_balance_html" nolabel="1" />
@@ -144,11 +144,11 @@
                     <field name="leave_balance_visible" invisible="1" />
                     <field name="leave_balance_can_edit" invisible="1" />
                     <button
+                        class="btn-secondary mb-2"
                         name="action_leave_balance_adjust"
                         type="object"
                         string="Update Balance"
                         icon="fa-pencil"
-                        class="btn-secondary mb-2"
                         invisible="not leave_balance_can_edit"
                     />
                     <field name="leave_balance_html" nolabel="1" />

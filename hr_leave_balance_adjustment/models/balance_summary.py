@@ -28,7 +28,8 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
     @api.model
     def _unit_label(self, unit, qty=None):
         """
-        Summary: Translatable unit label: singular when qty is 1 (or -1), otherwise plural
+        Summary: Translatable unit label: singular when qty is 1 (or -1), otherwise
+                 plural
         Parameters: unit - 'day' or 'hour'
                     qty  - quantity the label refers to, None for the plural
         Return: String, e.g. "day", "hours"
@@ -40,8 +41,8 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
     @api.model
     def _summary_rows(self, employee):
         """
-        Summary: Rows of the balance table: one per time off type with allocations, then the
-                 overtime bank (adjustments only when overtime is paid)
+        Summary: Rows of the balance table: one per time off type with allocations, then
+                 the overtime bank (adjustments only when overtime is paid)
         Parameters: employee - hr.employee
         Return: List of dicts with name, unit, allocated, taken, requested, remaining,
                 expire and expire_qty (None where a column does not apply)
@@ -122,7 +123,8 @@ class LeaveBalanceSummaryMixin(models.AbstractModel):
             )
             body += Markup(
                 "<tr><td>%s <span class='text-muted small'>(%s)</span></td>"
-                "<td class='text-end'>%s</td><td class='text-end'>%s</td><td class='text-end'>%s</td>"
+                "<td class='text-end'>%s</td><td class='text-end'>%s</td><td "
+                "class='text-end'>%s</td>"
                 "<td class='text-end fw-bold %s'>%s</td><td class='small'>%s</td></tr>"
             ) % (
                 row["name"],

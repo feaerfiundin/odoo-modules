@@ -65,8 +65,8 @@ class TestBalanceAdjustment(TransactionCase):
 
     def _wizard_form(self, user, context=None, **values):
         """
-        Summary: Update Balance wizard, filled in as the user would. Values are set in the
-                 given order; the date is the test date
+        Summary: Update Balance wizard, filled in as the user would. Values are set in
+                 the given order; the date is the test date
         Parameters: user    - res.users filling in the wizard
                     context - wizard context, default the worker
                     values  - field values
@@ -74,7 +74,7 @@ class TestBalanceAdjustment(TransactionCase):
         """
         Wizard = self.env["hr.leave.balance.adjust.wizard"].with_user(user)
         form = Form(
-            Wizard.with_context(context or {"default_employee_id": self.emp.id})
+            Wizard.with_context(**(context or {"default_employee_id": self.emp.id}))
         )
         form.date = self.today
         for name, value in values.items():
@@ -176,8 +176,8 @@ class TestBalanceAdjustment(TransactionCase):
 
     def test_own_balance_not_editable(self):
         """
-        Summary: Neither a user who approves their own time off nor an officer can change
-                 their own balances
+        Summary: Neither a user who approves their own time off nor an officer can
+                 change their own balances
         """
         # a user who approves their own time off cannot change their own balances
         self.boss_emp.leave_manager_id = self.boss
@@ -256,7 +256,8 @@ class TestBalanceAdjustment(TransactionCase):
             leave_type=self.ferie,
         )
         self.assertEqual(self._balance(self.ferie), 5)
-        # below zero with time off already taken: positive allocations stay above what was taken
+        # below zero with time off already taken: positive allocations stay above what
+        # was taken
         self._reg(
             self.officer, "leave", -1.5, "negativo", mode="set", leave_type=self.ferie
         )
@@ -461,8 +462,8 @@ class TestBalanceAdjustment(TransactionCase):
 
     def test_wizard_unit_conversion(self):
         """
-        Summary: The wizard converts between days and hours with the daily hours, without
-                 rounding
+        Summary: The wizard converts between days and hours with the daily hours,
+                 without rounding
         """
         self._reg(
             self.officer, "leave", 12, "balance", mode="set", leave_type=self.ferie

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <!-- Everyone sees their own entries and those of the employees they manage. -->
     <record id="rule_balance_adjustment_own" model="ir.rule">

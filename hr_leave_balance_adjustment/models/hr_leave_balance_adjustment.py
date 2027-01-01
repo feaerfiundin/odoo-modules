@@ -40,18 +40,16 @@ class HrLeaveBalanceAdjustment(models.Model):
         readonly=True,
     )
     leave_type_id = fields.Many2one("hr.leave.type", "Type", readonly=True)
-    unit = fields.Selection([("day", "days"), ("hour", "hours")], "Unit", readonly=True)
-    date = fields.Date(
-        "Date", required=True, readonly=True, default=fields.Date.context_today
-    )
+    unit = fields.Selection([("day", "days"), ("hour", "hours")], readonly=True)
+    date = fields.Date(required=True, readonly=True, default=fields.Date.context_today)
     quantity = fields.Float("Change", digits=(16, 4), readonly=True)
     entered = fields.Char(
-        "Entered", readonly=True, help="Value entered in the adjustment, with its unit."
+        readonly=True, help="Value entered in the adjustment, with its unit."
     )
-    balance_before = fields.Float("Balance Before", digits=(16, PREC), readonly=True)
-    balance_after = fields.Float("Balance After", digits=(16, PREC), readonly=True)
+    balance_before = fields.Float(digits=(16, PREC), readonly=True)
+    balance_after = fields.Float(digits=(16, PREC), readonly=True)
     date_to = fields.Date("Expiration", readonly=True)
-    reason = fields.Char("Reason", required=True, readonly=True)
+    reason = fields.Char(required=True, readonly=True)
     user_id = fields.Many2one(
         "res.users", "Recorded By", readonly=True, default=lambda self: self.env.user
     )
@@ -74,10 +72,11 @@ class HrLeaveBalanceAdjustment(models.Model):
     @api.depends("kind", "leave_type_id", "employee_id")
     def _compute_balance_name(self):
         """
-        Summary: Name of the balance ("Overtime Bank" or the time off type), stored in the
-                 company language, not in the language of whoever records the entry
+        Summary: Name of the balance ("Overtime Bank" or the time off type), stored in
+                 the company language, not in the language of whoever records the entry
         """
-        # Stored value: use the company language, not the language of whoever records it.
+        # Stored value: use the company language, not the language of whoever records
+        # it.
         for rec in self:
             lang = rec.employee_id.sudo().company_id.partner_id.lang or self.env.lang
             rec_lang = rec.with_context(lang=lang)
@@ -92,9 +91,9 @@ class HrLeaveBalanceAdjustment(models.Model):
     def _can_manage(self, employee):
         """
         Summary: Whether the current user can change the employee's balances: time off
-                 officers and administrators of the employee's company, the direct manager or
-                 the time off approver. Like Odoo, only time off administrators can change their
-                 own balances
+                 officers and administrators of the employee's company, the direct
+                 manager or the time off approver. Like Odoo, only time off
+                 administrators can change their own balances
         Parameters: employee - hr.employee
         Return: Boolean
         """
@@ -113,8 +112,8 @@ class HrLeaveBalanceAdjustment(models.Model):
     @api.model
     def _can_view(self, employee):
         """
-        Summary: Whether the current user can see the employee's balances: who can change
-                 them, and the employee themselves
+        Summary: Whether the current user can see the employee's balances: who can
+                 change them, and the employee themselves
         Parameters: employee - hr.employee
         Return: Boolean
         """
@@ -167,8 +166,8 @@ class HrLeaveBalanceAdjustment(models.Model):
     @api.model
     def _leave_types(self, employee):
         """
-        Summary: Time off types whose balance can be adjusted for the employee: those that
-                 require an allocation, shared or of the employee's company
+        Summary: Time off types whose balance can be adjusted for the employee: those
+                 that require an allocation, shared or of the employee's company
         Parameters: employee - hr.employee
         Return: hr.leave.type (sudo)
         """
@@ -187,7 +186,8 @@ class HrLeaveBalanceAdjustment(models.Model):
     @api.model
     def _leave_data(self, employee, leave_types, date=None):
         """
-        Summary: Allocation data of Odoo (get_allocation_data) for each type, at the date
+        Summary: Allocation data of Odoo (get_allocation_data) for each type, at the
+                 date
         Parameters: employee    - hr.employee
                     leave_types - hr.leave.type
                     date        - reference date, default today
@@ -205,7 +205,8 @@ class HrLeaveBalanceAdjustment(models.Model):
     @api.model
     def _current_balance(self, employee, kind, leave_type=None, date=None):
         """
-        Summary: Current balance: overtime bank in hours, or remaining of the type in its unit
+        Summary: Current balance: overtime bank in hours, or remaining of the type in
+                 its unit
         Parameters: employee   - hr.employee
                     kind       - "leave" or "overtime"
                     leave_type - hr.leave.type for "leave"
@@ -222,8 +223,9 @@ class HrLeaveBalanceAdjustment(models.Model):
     # ------------------------------------------------------------------
     def _check_request(self, employee, kind, reason, leave_type):
         """
-        Summary: Checks on the adjustment data, before reading the balance: access rights,
-                 reason, time off type allowed for the employee. Raise AccessError or UserError
+        Summary: Checks on the adjustment data, before reading the balance: access
+                 rights, reason, time off type allowed for the employee. Raise
+                 AccessError or UserError
         Parameters: employee   - hr.employee
                     kind       - "leave" or "overtime"
                     reason     - text of the reason
@@ -247,8 +249,9 @@ class HrLeaveBalanceAdjustment(models.Model):
 
     def _check_delta(self, delta, before, date, date_to):
         """
-        Summary: Checks on the computed change and on the expiration date. Raise UserError
-                 for a zero change, an expiration on a reduction or before the date
+        Summary: Checks on the computed change and on the expiration date. Raise
+                 UserError for a zero change, an expiration on a reduction or before the
+                 date
         Parameters: delta   - change in the balance unit
                     before  - balance before the change
                     date    - date of the entry
@@ -277,18 +280,20 @@ class HrLeaveBalanceAdjustment(models.Model):
         entered=None,
     ):
         """
-        Summary: Apply an entry: on the overtime bank an extra hours adjustment, on a time
-                 off type additions to or reductions of the allocations. Records the entry with
-                 the balance before and after
+        Summary: Apply an entry: on the overtime bank an extra hours adjustment, on a
+                 time off type additions to or reductions of the allocations. Records
+                 the entry with the balance before and after
         Parameters: employee   - hr.employee
                     kind       - "leave" or "overtime"
-                    quantity   - change ('add') or new balance ('set'), in the balance unit
+                    quantity   - change ('add') or new balance ('set'), in the balance
+                                 unit
                     reason     - text of the reason
                     mode       - 'add' (+/-) or 'set' (new balance)
                     leave_type - hr.leave.type for "leave"
                     date       - date of the entry, default today
                     date_to    - expiration date of an addition, or None
-                    entered    - value as typed by the user (e.g. "1 day"), for the history
+                    entered    - value as typed by the user (e.g. "1 day"), for the
+                                 history
         Return: The hr.leave.balance.adjustment created
         """
         # Checks, then the change from the current balance
@@ -361,7 +366,8 @@ class HrLeaveBalanceAdjustment(models.Model):
 
     def _to_days(self, employee, leave_type, qty, date):
         """
-        Summary: Quantity in the unit of the type converted to days, as allocations store it
+        Summary: Quantity in the unit of the type converted to days, as allocations
+                 store it
         Parameters: employee   - hr.employee
                     leave_type - hr.leave.type
                     qty        - quantity in the unit of the type
@@ -376,9 +382,9 @@ class HrLeaveBalanceAdjustment(models.Model):
     def _allocation_model(self):
         """
         Summary: Allocation model as the system user. hr_holidays_attendance forbids
-                 changing the duration of an approved allocation to anyone who is not a time off
-                 officer, even with sudo; access rights have already been checked here by
-                 _can_manage
+                 changing the duration of an approved allocation to anyone who is not a
+                 time off officer, even with sudo; access rights have already been
+                 checked here by _can_manage
         Return: hr.leave.allocation model (SUPERUSER, sudo)
         """
         # System user: hr_holidays_attendance forbids changing the duration of an
@@ -453,8 +459,8 @@ class HrLeaveBalanceAdjustment(models.Model):
     def _add_to_allocations(self, employee, leave_type, qty, date, date_to, reason):
         """
         Summary: Add to the balance: first cover the negative balance (only additions
-                 without expiration), then the managed allocation with the same expiration in
-                 effect at the date, or a new one
+                 without expiration), then the managed allocation with the same
+                 expiration in effect at the date, or a new one
         Parameters: employee   - hr.employee
                     leave_type - hr.leave.type
                     qty        - quantity to add, in the unit of the type
@@ -466,7 +472,8 @@ class HrLeaveBalanceAdjustment(models.Model):
         Allocation = self._allocation_model()
         days = self._to_days(employee, leave_type, qty, date)
         touched = Allocation
-        # first bring any negative balance back towards zero (only additions without expiration)
+        # first bring any negative balance back towards zero (only additions without
+        # expiration)
         if not date_to:
             touched, days = self._cover_negative(employee, leave_type, days, date)
             if _qty_zero(days):
@@ -492,11 +499,12 @@ class HrLeaveBalanceAdjustment(models.Model):
         self, employee, leave_type, days, date, date_to, reason
     ):
         """
-        Summary: Create an allocation managed by adjustments, approved immediately; its name
-                 tells a negative balance, an expiring balance or a plain one
+        Summary: Create an allocation managed by adjustments, approved immediately; its
+                 name tells a negative balance, an expiring balance or a plain one
         Parameters: employee   - hr.employee
                     leave_type - hr.leave.type
-                    days       - days of the allocation (negative for a negative balance)
+                    days       - days of the allocation (negative for a negative
+                                 balance)
                     date       - start date
                     date_to    - expiration date, or False
                     reason     - text of the reason, in the notes
@@ -529,9 +537,9 @@ class HrLeaveBalanceAdjustment(models.Model):
 
     def _reduction_order(self, employee, leave_type, date):
         """
-        Summary: Allocations to reduce, in order: managed ones expiring first, then managed
-                 ones without expiration, finally accrual allocations (most recent first).
-                 Only allocations in effect at the date
+        Summary: Allocations to reduce, in order: managed ones expiring first, then
+                 managed ones without expiration, finally accrual allocations (most
+                 recent first). Only allocations in effect at the date
         Parameters: employee   - hr.employee
                     leave_type - hr.leave.type
                     date       - date of the entry
@@ -579,9 +587,10 @@ class HrLeaveBalanceAdjustment(models.Model):
     @api.model
     def _take_from_allocations(self, employee, leave_type, qty, date):
         """
-        Summary: Reduce the balance by qty following _reduction_order. Each allocation gives
-                 at most what is not taken nor requested, and never more than it holds; any
-                 shortfall goes into the negative balance, a separate allocation
+        Summary: Reduce the balance by qty following _reduction_order. Each allocation
+                 gives at most what is not taken nor requested, and never more than it
+                 holds; any shortfall goes into the negative balance, a separate
+                 allocation
         Parameters: employee   - hr.employee
                     leave_type - hr.leave.type
                     qty        - quantity to remove, positive, in the unit of the type
@@ -589,7 +598,8 @@ class HrLeaveBalanceAdjustment(models.Model):
         Return: hr.leave.allocation touched
         """
         touched = self._allocation_model()
-        # remaining of each allocation, net of time off taken and requested (unit of the type)
+        # remaining of each allocation, net of time off taken and requested (unit of the
+        # type)
         consumed = employee.sudo()._get_consumed_leaves(leave_type, date)[0]
         by_allocation = consumed.get(employee.sudo(), {}).get(leave_type, {})
         unit = self._balance_unit("leave", leave_type)
@@ -602,7 +612,8 @@ class HrLeaveBalanceAdjustment(models.Model):
             available = by_allocation.get(allocation, {}).get(
                 "virtual_remaining_leaves", 0.0
             )
-            # never more than the allocation holds (the remaining may include future accrual)
+            # never more than the allocation holds (the remaining may include future
+            # accrual)
             available = min(
                 available, self._convert(allocation.number_of_days, "day", unit, hpd)
             )
@@ -650,8 +661,8 @@ class HrLeaveBalanceAdjustment(models.Model):
     ):
         """
         Summary: Transfer from one balance to another in a single operation: two linked
-                 entries, -source and +destination. Raise UserError for the same balance or a
-                 quantity not greater than zero
+                 entries, -source and +destination. Raise UserError for the same balance
+                 or a quantity not greater than zero
         Parameters: employee   - hr.employee
                     source     - tuple (kind, leave_type or None)
                     dest       - tuple (kind, leave_type or None)

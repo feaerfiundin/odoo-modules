@@ -53,7 +53,6 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
         "(1 = one hour of overtime bank becomes one hour of compensatory time off).",
     )
     quantity = fields.Float(
-        "Quantity",
         digits=(16, 2),
         compute="_compute_quantity",
         store=True,
@@ -69,24 +68,20 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
         help="Unit of the entered quantity. If it differs from the balance unit, it is "
         "converted with the daily hours of the employee's working schedule.",
     )
-    date = fields.Date("Date", required=True, default=fields.Date.context_today)
+    date = fields.Date(required=True, default=fields.Date.context_today)
     date_to = fields.Date(
         "Expiration",
         help="Optional, additions only: the amount must "
         "be used by this date, then Odoo clears it.",
     )
-    reason = fields.Char("Reason", required=True)
+    reason = fields.Char(required=True)
 
     # preview
     hours_per_day = fields.Float("Hours per Day", compute="_compute_preview")
     unit_label = fields.Char("Balance Unit", compute="_compute_preview")
-    converted_quantity = fields.Float(
-        "Converted Quantity", digits=(16, 6), compute="_compute_preview"
-    )
+    converted_quantity = fields.Float(digits=(16, 6), compute="_compute_preview")
     conversion_note = fields.Char(compute="_compute_preview")
-    current_balance = fields.Float(
-        "Current Balance", digits=(16, 2), compute="_compute_preview"
-    )
+    current_balance = fields.Float(digits=(16, 2), compute="_compute_preview")
     new_balance = fields.Float(
         "Balance After", digits=(16, 2), compute="_compute_preview"
     )
@@ -206,8 +201,8 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
     def _compute_quantity(self):
         """
         Summary: Quantity proposed for a transfer: the whole available source, or what
-                 brings the destination back to zero (divided by the conversion factor); typed
-                 by hand otherwise
+                 brings the destination back to zero (divided by the conversion factor);
+                 typed by hand otherwise
         """
         for wiz in self:
             if wiz.mode != "transfer" or wiz.transfer_amount in (False, "manual"):
@@ -239,8 +234,8 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
     )
     def _compute_preview(self):
         """
-        Summary: Preview of the operation: daily hours, source and destination before and
-                 after, warning for negative balances
+        Summary: Preview of the operation: daily hours, source and destination before
+                 and after, warning for negative balances
         """
         for wiz in self:
             hpd = wiz._hpd()
@@ -325,12 +320,12 @@ class HrLeaveBalanceAdjustWizard(models.TransientModel):
         label = self.env["hr.leave.balance.adjustment"]._unit_label(
             self.input_unit, self.quantity
         )
-        return "%s %s" % (_fmt(self.quantity), label)
+        return f"{_fmt(self.quantity)} {label}"
 
     def action_confirm(self):
         """
-        Summary: Confirm: check the transfer data, then record the entry or the transfer.
-                 Raise UserError for a missing destination, factor or reason
+        Summary: Confirm: check the transfer data, then record the entry or the
+                 transfer. Raise UserError for a missing destination, factor or reason
         Return: Action that closes the wizard
         """
         self.ensure_one()

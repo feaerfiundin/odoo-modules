@@ -12,8 +12,8 @@ class HrLeave(models.Model):
 
     def _get_durations(self, check_leave_type=True, resource_calendar=None):
         """
-        Summary: Apply the type's factor: the duration deducted from the balance (and from
-                 the overtime bank) is the working duration times the factor
+        Summary: Apply the type's factor: the duration deducted from the balance (and
+                 from the overtime bank) is the working duration times the factor
         Parameters: check_leave_type  - passed to the core method
                     resource_calendar - passed to the core method
         Return: Dict {leave id: (days, hours)}
@@ -36,8 +36,8 @@ class HrLeave(models.Model):
     )
     def _compute_deduction_note(self):
         """
-        Summary: Note on a time off with a factor other than 1: working days or hours times
-                 the factor (e.g. "2 working days × 1,2")
+        Summary: Note on a time off with a factor other than 1: working days or hours
+                 times the factor (e.g. "2 working days × 1,2")
         """
         for leave in self:
             factor = leave.deduction_factor or 1.0

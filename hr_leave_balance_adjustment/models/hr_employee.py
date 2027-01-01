@@ -30,8 +30,8 @@ class LeaveBalanceMixin(models.AbstractModel):
     @api.depends_context("uid")
     def _compute_leave_balance(self):
         """
-        Summary: Content of the Time Off Balances tab for the current user: visible to who
-                 can see the balances, editable by who can change them
+        Summary: Content of the Time Off Balances tab for the current user: visible to
+                 who can see the balances, editable by who can change them
         """
         Adjustment = self.env["hr.leave.balance.adjustment"]
         for rec in self:
