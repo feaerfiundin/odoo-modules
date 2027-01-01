@@ -8,12 +8,18 @@ from . import openmes_work_order_attention
 from . import openmes_work_order_settlement
 from . import openmes_work_order_cancellation
 from . import openmes_work_order
+from . import openmes_stock_document_fetch
+from . import openmes_stock_document_book
+from . import openmes_stock_document_sync
 from . import openmes_stock_document
 from . import openmes_material_lot
+from . import openmes_sync_master
+from . import openmes_sync_stock
 from . import openmes_sync
 from . import openmes_webhook
 from . import product_template
 from . import res_company
+from . import res_config_settings_webhook
 from . import res_config_settings
 from . import sale_order_cancellation
 from . import sale_order
@@ -23,6 +29,7 @@ from . import mrp_production_openmes_cost
 from . import mrp_production
 from . import openmes_client_cancellation
 from . import mail_activity
+from . import openmes_cancellation_components
 from . import openmes_cancellation
 from . import mrp_workorder
 from . import stock_move
