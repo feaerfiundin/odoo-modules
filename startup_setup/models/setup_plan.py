@@ -18,7 +18,9 @@ class StartupSetupPlan(models.Model):
     name = fields.Char(required=True)
     filename = fields.Char(readonly=True)
     step_ids = fields.One2many("startup.setup.step", "plan_id")
-    import_errors = fields.Text(readonly=True, help="Lines of the file that are not module names.")
+    import_errors = fields.Text(
+        readonly=True, help="Lines of the file that are not module names."
+    )
     count_total = fields.Integer(compute="_compute_counts")
     count_pending = fields.Integer(compute="_compute_counts")
     count_configure = fields.Integer(compute="_compute_counts")
@@ -94,7 +96,9 @@ class StartupSetupPlan(models.Model):
         Return: Dict of the window action
         """
         self.ensure_one()
-        action = self.env["ir.actions.actions"]._for_xml_id("startup_setup.action_startup_setup_step")
+        action = self.env["ir.actions.actions"]._for_xml_id(
+            "startup_setup.action_startup_setup_step"
+        )
         action["domain"] = [("plan_id", "=", self.id), ("state", "in", states)]
         action["context"] = {"search_default_group_area": 1}
         return action
@@ -140,10 +144,20 @@ class StartupSetupPlan(models.Model):
         kind, _sep, ident = (params.get_param(FOCUS_PARAM) or "").partition(":")
         params.set_param(FOCUS_PARAM, "")
         ident = int(ident) if ident.isdigit() else 0
-        step = self.env["startup.setup.step"].browse(ident if kind == "step" else 0).exists()
+        step = (
+            self.env["startup.setup.step"]
+            .browse(ident if kind == "step" else 0)
+            .exists()
+        )
         if step and step.state == "configure":
             return step._form_action()
-        plan = step.plan_id or self.browse(ident if kind == "plan" else 0).exists() or self.search([], limit=1)
+        plan = (
+            step.plan_id
+            or self.browse(ident if kind == "plan" else 0).exists()
+            or self.search([], limit=1)
+        )
         if not plan:
-            return self.env["ir.actions.actions"]._for_xml_id("startup_setup.action_startup_setup_import")
+            return self.env["ir.actions.actions"]._for_xml_id(
+                "startup_setup.action_startup_setup_import"
+            )
         return form_action(self._name, plan.id)

@@ -13,7 +13,11 @@ class StartupSetupGuide(models.Model):
     _description = "Configuration guide of a module"
     _order = "module_name, sequence, id"
 
-    module_name = fields.Char(required=True, index=True, help="Technical name of the module the task belongs to.")
+    module_name = fields.Char(
+        required=True,
+        index=True,
+        help="Technical name of the module the task belongs to.",
+    )
     sequence = fields.Integer(default=10)
     name = fields.Char(required=True)
     body = fields.Html(help="What to do and why.")
@@ -40,7 +44,12 @@ class StartupSetupGuide(models.Model):
         """
         for guide in self:
             if guide.target_type in ("menu", "action") and not guide.target_ref:
-                raise UserError(_("Guide %s: set the XML ID of the menu or action to open.", guide.name))
+                raise UserError(
+                    _(
+                        "Guide %s: set the XML ID of the menu or action to open.",
+                        guide.name,
+                    )
+                )
 
     def _target_action(self, step):
         """
@@ -71,7 +80,9 @@ class StartupSetupGuide(models.Model):
             raise UserError(_("%(ref)s is not an action.", ref=self.target_ref))
         if self.target_type == "menu":
             if not record.action:
-                raise UserError(_("The menu %s does not open anything.", record.complete_name))
+                raise UserError(
+                    _("The menu %s does not open anything.", record.complete_name)
+                )
             record = record.action
         return record.sudo()._get_action_dict()
 
@@ -83,7 +94,9 @@ class StartupSetupCheck(models.Model):
     _description = "Configuration task of a setup step"
     _order = "sequence, id"
 
-    step_id = fields.Many2one("startup.setup.step", required=True, ondelete="cascade", index=True)
+    step_id = fields.Many2one(
+        "startup.setup.step", required=True, ondelete="cascade", index=True
+    )
     guide_id = fields.Many2one("startup.setup.guide", required=True, ondelete="cascade")
     sequence = fields.Integer(related="guide_id.sequence", store=True)
     name = fields.Char(related="guide_id.name")
@@ -92,7 +105,11 @@ class StartupSetupCheck(models.Model):
     done = fields.Boolean()
 
     _sql_constraints = [
-        ("step_guide_unique", "unique(step_id, guide_id)", "A guide appears once per step."),
+        (
+            "step_guide_unique",
+            "unique(step_id, guide_id)",
+            "A guide appears once per step.",
+        ),
     ]
 
     def action_open_target(self):

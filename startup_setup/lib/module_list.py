@@ -12,6 +12,7 @@ Accepted format (the one of docker_odoo_openmes and odoo_startup)::
     mrp_note #git                     optional folder hint, ignored here
     # any other comment line is ignored
 """
+
 import re
 
 NAME_RE = re.compile(r"^[a-z0-9_]+$")

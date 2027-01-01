@@ -3,17 +3,17 @@
 Odoo 18.0 module that installs the modules of a module list (`modules.txt`) one at a
 time, or in small batches, and guides the configuration of each of them.
 
-The full guide, with the format of the list and the release tools that go with it, is
-in [tools/odoo_startup/README.md](../tools/odoo_startup/README.md#guided-setup-the-startup_setup-module).
+The full guide, with the format of the list and the release tools that go with it, is in
+[tools/odoo_startup/README.md](../tools/odoo_startup/README.md#guided-setup-the-startup_setup-module).
 
 ## Quick start
 
 1. Put `startup_setup` and the addons of the list in the addons path, then install
    `startup_setup` (it depends on `base_setup` only).
-2. *Startup Setup > Configuration > Import a module list*: upload `modules.txt`. The
+2. _Startup Setup > Configuration > Import a module list_: upload `modules.txt`. The
    plan lists every module and dependency in install order; nothing is installed yet.
-3. *Install the next module* (or a batch), then follow the page of the module:
-   guide tasks, settings and menus to configure, *Mark as configured*.
+3. _Install the next module_ (or a batch), then follow the page of the module: guide
+   tasks, settings and menus to configure, _Mark as configured_.
 
 ## How it works
 

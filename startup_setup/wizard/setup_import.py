@@ -15,7 +15,9 @@ class StartupSetupImport(models.TransientModel):
     _name = "startup.setup.import"
     _description = "Import a module list"
 
-    file = fields.Binary("Module list", required=True, help="modules.txt: one technical name per line.")
+    file = fields.Binary(
+        "Module list", required=True, help="modules.txt: one technical name per line."
+    )
     filename = fields.Char()
     name = fields.Char("Plan name", help="Defaults to the file name and the date.")
 
@@ -89,7 +91,8 @@ class StartupSetupImport(models.TransientModel):
         names = {name for name, _area in listed}
         plan = self.env["startup.setup.plan"].create(
             {
-                "name": self.name or "%s %s" % (self.filename or "modules.txt", fields.Date.today()),
+                "name": self.name
+                or "%s %s" % (self.filename or "modules.txt", fields.Date.today()),
                 "filename": self.filename,
                 "import_errors": "\n".join("%d: %s" % e for e in errors) or False,
                 "step_ids": [
@@ -100,7 +103,8 @@ class StartupSetupImport(models.TransientModel):
                             "module_id": modules[name].id if name in modules else False,
                             "area": area.get(name) or _("Other"),
                             "origin": "listed" if name in names else "dependency",
-                            "required_by": ", ".join(sorted(required_by[name] - {name})) or False,
+                            "required_by": ", ".join(sorted(required_by[name] - {name}))
+                            or False,
                             "is_core": is_core_module(name),
                         }
                     )

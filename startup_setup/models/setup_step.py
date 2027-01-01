@@ -16,7 +16,10 @@ _logger = logging.getLogger(__name__)
 ODOO_DIR = os.path.realpath(os.path.dirname(odoo.__file__)) + os.sep
 # Core addons: odoo/addons (packaged installs) and, in a source checkout, the
 # addons folder next to the odoo package.
-CORE_DIRS = (ODOO_DIR, os.path.realpath(os.path.join(ODOO_DIR, os.pardir, "addons")) + os.sep)
+CORE_DIRS = (
+    ODOO_DIR,
+    os.path.realpath(os.path.join(ODOO_DIR, os.pardir, "addons")) + os.sep,
+)
 INSTALLED = ("installed", "to upgrade")
 STATES = [
     ("missing", "Not available"),
@@ -47,7 +50,10 @@ def record_error(dbname, step_ids, message):
                 message  - text of the error
     """
     with odoo.sql_db.db_connect(dbname).cursor() as cr:
-        cr.execute("UPDATE startup_setup_step SET last_error = %s WHERE id = ANY(%s)", (message, list(step_ids)))
+        cr.execute(
+            "UPDATE startup_setup_step SET last_error = %s WHERE id = ANY(%s)",
+            (message, list(step_ids)),
+        )
 
 
 class StartupSetupStep(models.Model):
@@ -58,10 +64,14 @@ class StartupSetupStep(models.Model):
     _order = "plan_id, sequence, id"
     _rec_name = "module_name"
 
-    plan_id = fields.Many2one("startup.setup.plan", required=True, ondelete="cascade", index=True)
+    plan_id = fields.Many2one(
+        "startup.setup.plan", required=True, ondelete="cascade", index=True
+    )
     sequence = fields.Integer(help="Install order: dependencies come first.")
     module_name = fields.Char("Technical name", required=True, readonly=True)
-    module_id = fields.Many2one("ir.module.module", "Module record", readonly=True, ondelete="set null")
+    module_id = fields.Many2one(
+        "ir.module.module", "Module record", readonly=True, ondelete="set null"
+    )
     shortdesc = fields.Char("Module", related="module_id.shortdesc")
     summary = fields.Char(related="module_id.summary")
     author = fields.Char(related="module_id.author")
@@ -70,10 +80,16 @@ class StartupSetupStep(models.Model):
     module_state = fields.Selection(related="module_id.state", string="Module state")
     area = fields.Char(readonly=True)
     origin = fields.Selection(
-        [("listed", "In the list"), ("dependency", "Dependency")], required=True, readonly=True
+        [("listed", "In the list"), ("dependency", "Dependency")],
+        required=True,
+        readonly=True,
     )
-    required_by = fields.Char(readonly=True, help="Modules of the list that need this one.")
-    is_core = fields.Boolean("Odoo module", readonly=True, help="Ships with Odoo (not OCA or third party).")
+    required_by = fields.Char(
+        readonly=True, help="Modules of the list that need this one."
+    )
+    is_core = fields.Boolean(
+        "Odoo module", readonly=True, help="Ships with Odoo (not OCA or third party)."
+    )
     state = fields.Selection(STATES, compute="_compute_state", search="_search_state")
     problem = fields.Char(compute="_compute_state")
     configured = fields.Boolean(readonly=True)
@@ -83,9 +99,13 @@ class StartupSetupStep(models.Model):
     notes = fields.Text()
     check_ids = fields.One2many("startup.setup.check", "step_id", string="Guide")
     checks_todo = fields.Integer(compute="_compute_config_items")
-    settings_field_ids = fields.Many2many("ir.model.fields", compute="_compute_config_items", string="Settings")
+    settings_field_ids = fields.Many2many(
+        "ir.model.fields", compute="_compute_config_items", string="Settings"
+    )
     settings_app = fields.Char(compute="_compute_config_items")
-    menu_ids = fields.Many2many("ir.ui.menu", compute="_compute_config_items", string="Menus")
+    menu_ids = fields.Many2many(
+        "ir.ui.menu", compute="_compute_config_items", string="Menus"
+    )
     has_config = fields.Boolean(compute="_compute_config_items")
 
     # ── State ────────────────────────────────────────────────────────────────
@@ -111,7 +131,11 @@ class StartupSetupStep(models.Model):
         problem = ""
         for dep in module.dependencies_id:
             if not dep.depend_id:
-                problem = _("%(dep)s, needed by %(mod)s, is not available", dep=dep.name, mod=module.name)
+                problem = _(
+                    "%(dep)s, needed by %(mod)s, is not available",
+                    dep=dep.name,
+                    mod=module.name,
+                )
             else:
                 problem = self._problem(dep.depend_id, cache, path + (module.id,))
             if problem:
@@ -131,9 +155,13 @@ class StartupSetupStep(models.Model):
             step.problem = ""
             if not module or module.state == "uninstallable":
                 step.state = "missing"
-                step.problem = _("Module not found in the addons path, or not installable for this version.")
+                step.problem = _(
+                    "Module not found in the addons path, or not installable for this version."
+                )
             elif module.state in INSTALLED:
-                step.state = "done" if step.configured or not step.has_config else "configure"
+                step.state = (
+                    "done" if step.configured or not step.has_config else "configure"
+                )
             else:
                 step.problem = self._problem(module, cache)
                 step.state = "blocked" if step.problem else "pending"
@@ -160,7 +188,11 @@ class StartupSetupStep(models.Model):
         Parameters: model - technical name of the model
         Return: Recordset (sudo)
         """
-        data = self.env["ir.model.data"].sudo().search([("module", "=", self.module_name), ("model", "=", model)])
+        data = (
+            self.env["ir.model.data"]
+            .sudo()
+            .search([("module", "=", self.module_name), ("model", "=", model)])
+        )
         return self.env[model].sudo().browse(data.mapped("res_id")).exists()
 
     @api.model
@@ -169,7 +201,9 @@ class StartupSetupStep(models.Model):
         Summary: App (section) of the settings form of each setting field
         Return: Dict field name -> app name
         """
-        arch = self.env["res.config.settings"].get_views([(False, "form")])["views"]["form"]["arch"]
+        arch = self.env["res.config.settings"].get_views([(False, "form")])["views"][
+            "form"
+        ]["arch"]
         apps = {}
         for node in etree.fromstring(arch).iter("field"):
             app = next(node.iterancestors("app"), None)
@@ -205,19 +239,27 @@ class StartupSetupStep(models.Model):
             step.settings_app = False
             if fields_:
                 apps = self._settings_apps() if apps is None else apps
-                step.settings_app = next((apps[f.name] for f in fields_ if apps.get(f.name)), False)
+                step.settings_app = next(
+                    (apps[f.name] for f in fields_ if apps.get(f.name)), False
+                )
 
     def _sync_checks(self):
         """
         Summary: Create the checklist lines of the guides of each step's module (the
                  existing ones are kept)
         """
-        guides = self.env["startup.setup.guide"].search([("module_name", "in", self.mapped("module_name"))])
+        guides = self.env["startup.setup.guide"].search(
+            [("module_name", "in", self.mapped("module_name"))]
+        )
         for step in self:
             have = step.check_ids.guide_id
-            missing = guides.filtered(lambda g: g.module_name == step.module_name) - have
+            missing = (
+                guides.filtered(lambda g: g.module_name == step.module_name) - have
+            )
             if missing:
-                step.check_ids = [fields.Command.create({"guide_id": g.id}) for g in missing]
+                step.check_ids = [
+                    fields.Command.create({"guide_id": g.id}) for g in missing
+                ]
 
     # ── Actions ──────────────────────────────────────────────────────────────
 
@@ -240,7 +282,9 @@ class StartupSetupStep(models.Model):
         self.ensure_one()
         if self.state != "pending":
             raise UserError(_("%s is not waiting to be installed.", self.module_name))
-        todo = self.module_id.dependencies_id.depend_id.filtered(lambda m: m.state not in INSTALLED)
+        todo = self.module_id.dependencies_id.depend_id.filtered(
+            lambda m: m.state not in INSTALLED
+        )
         if todo:
             raise UserError(
                 _(
@@ -261,7 +305,9 @@ class StartupSetupStep(models.Model):
         """
         steps = self.filtered(lambda s: s.state == "pending")
         if not steps:
-            raise UserError(_("None of the selected modules is waiting to be installed."))
+            raise UserError(
+                _("None of the selected modules is waiting to be installed.")
+            )
         return steps._install(focus="plan:%d" % steps[0].plan_id.id)
 
     def _install(self, focus):
@@ -272,12 +318,18 @@ class StartupSetupStep(models.Model):
         Parameters: focus - what the interface opens afterwards: "step:<id>" or "plan:<id>"
         Return: The action that reloads the interface (or a module's setup wizard)
         """
-        ids, names, dbname = self.ids, sorted(self.mapped("module_name")), self.env.cr.dbname
+        ids, names, dbname = (
+            self.ids,
+            sorted(self.mapped("module_name")),
+            self.env.cr.dbname,
+        )
         plan_ids = self.plan_id.ids
         # Steps whose module is not installed yet: only these get an install date.
-        not_installed = self.search([("plan_id", "in", plan_ids), ("installed_date", "=", False)]).filtered(
-            lambda s: s.module_id.state not in INSTALLED
-        ).ids
+        not_installed = (
+            self.search([("plan_id", "in", plan_ids), ("installed_date", "=", False)])
+            .filtered(lambda s: s.module_id.state not in INSTALLED)
+            .ids
+        )
         _logger.info("startup_setup: installing %s", ", ".join(names))
         try:
             result = self.module_id.button_immediate_install()
@@ -285,7 +337,11 @@ class StartupSetupStep(models.Model):
             _logger.exception("startup_setup: installing %s failed", ", ".join(names))
             record_error(dbname, ids, str(error))
             raise UserError(
-                _("Installing %(names)s failed:\n%(error)s", names=", ".join(names), error=error)
+                _(
+                    "Installing %(names)s failed:\n%(error)s",
+                    names=", ".join(names),
+                    error=error,
+                )
             ) from error
         # The registry was rebuilt: use the new model class.
         Step = self.env[self._name]
@@ -293,14 +349,22 @@ class StartupSetupStep(models.Model):
         Step.browse(ids).write({"last_error": False})
         # Steps installed by this operation (dependencies installed along with
         # the selection included).
-        installed = Step.browse(not_installed).exists().filtered(lambda s: s.module_id.state in INSTALLED)
+        installed = (
+            Step.browse(not_installed)
+            .exists()
+            .filtered(lambda s: s.module_id.state in INSTALLED)
+        )
         installed.write({"installed_date": now})
         installed._sync_checks()
         self.env["ir.config_parameter"].sudo().set_param(FOCUS_PARAM, focus)
         if result and result.get("type") == "ir.actions.act_window":
             return result  # a configuration wizard of a module (ir.actions.todo): show it first
         action = self.env.ref("startup_setup.action_startup_setup_current")
-        return {"type": "ir.actions.client", "tag": "reload", "params": {"action_id": action.id}}
+        return {
+            "type": "ir.actions.client",
+            "tag": "reload",
+            "params": {"action_id": action.id},
+        }
 
     def action_open_settings(self):
         """
@@ -308,8 +372,13 @@ class StartupSetupStep(models.Model):
         Return: Dict of the action
         """
         self.ensure_one()
-        action = self.env["ir.actions.actions"]._for_xml_id("base_setup.action_general_configuration")
-        action["context"] = {"module": self.settings_app or "general_settings", "bin_size": False}
+        action = self.env["ir.actions.actions"]._for_xml_id(
+            "base_setup.action_general_configuration"
+        )
+        action["context"] = {
+            "module": self.settings_app or "general_settings",
+            "bin_size": False,
+        }
         return action
 
     def action_mark_configured(self):
