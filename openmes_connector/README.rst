@@ -5,6 +5,12 @@ OpenMES Connector
 Connects Odoo 18 to `OpenMES <https://github.com/Mes-Open/OpenMes>`_ through
 the OpenMES ERP integration API (``/api/v1/erp``).
 
+A nine-minute demo, in one take, shows the whole flow: connecting Odoo to
+OpenMES, a sale order becoming a work order, a quantity change approved on the
+shop floor, the settlement coming back and the manufacturing orders closed
+automatically (`MP4
+<https://github.com/Mes-Open/OpenMES-Odoo-integration/releases/download/18.0.1.1.14/openmes-odoo-e2e-demo.mp4>`_).
+
 Features
 ========
 
@@ -273,6 +279,29 @@ Features
   (with the features that will fail without it) and whether the *Warehouses*
   module is enabled. A missing scope is a warning, not an error. *Warehouses*
   disabled is only a warning when a warehouse has an *OpenMES Warehouse Code*.
+
+Installation
+============
+
+* **Odoo** 18.0, Community or Enterprise, with ``sale_management``,
+  ``sale_stock`` and ``mrp``.
+* **OpenMES**, free and open source, from
+  `github.com/Mes-Open/OpenMes <https://github.com/Mes-Open/OpenMes>`_: a
+  version with the ERP integration API (API keys with scopes, change requests,
+  webhooks).
+* **Hosting**: Odoo.sh or on-premise. Custom modules cannot be installed on
+  Odoo Online (SaaS).
+
+Copy ``openmes_connector/`` into the addons path, update the apps list and
+install **OpenMES Connector**, then follow *Configuration*.
+
+Data sent to OpenMES
+--------------------
+
+The module sends data only to the OpenMES instance whose URL is configured:
+work orders (product, quantity, dates, customer name, sale order reference,
+price), products, bills of materials and routings, stock quantities and lots.
+Nothing is sent anywhere else.
 
 Configuration
 =============
@@ -689,3 +718,10 @@ They need the modules the connector depends on (``sale_management``,
 ``sale_stock``, ``mrp``) in the addons path; the MO cost tests also use
 ``mrp_account`` (Odoo installs it automatically with stock accounting). Tracebacks of the expected failures (OpenMES unreachable,
 timeouts, refused imports) appear in the log of a successful run.
+
+Credits and license
+===================
+
+LGPL-3, see ``LICENSE`` and ``COPYING``. Part of the OpenMES ecosystem
+(`getopenmes.com <https://getopenmes.com>`_); questions, bug reports and
+feature requests: contact@getopenmes.com.

@@ -28,7 +28,6 @@ Script, test e documentazione che non sono moduli Odoo stanno in `tools/<progett
 
 - [tools/hr_attendance_auto_checkout_shift_end](tools/hr_attendance_auto_checkout_shift_end/) — generatore di dati di prova
 - [tools/odoo_startup](tools/odoo_startup/) — `odoo_startup_tools`: pubblicazione sicura delle release Odoo
-- [tools/openmes_connector](tools/openmes_connector/) — documentazione del connettore
 - [tools/openmes_costing](tools/openmes_costing/) — `run-tests.sh`
 - [tools/report_studio](tools/report_studio/) — test UI con Playwright
 
