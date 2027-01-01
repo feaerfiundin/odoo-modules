@@ -21,9 +21,11 @@ class AttendanceKioskRule(models.Model):
         string="Action",
         default="require",
         required=True,
-        help="Must meet requirements: the employees this rule applies to can only sign in "
-        "if they meet the requirements below.\n"
-        "Refuse sign in: the employees this rule applies to cannot sign in at this kiosk.",
+        help=(
+            "Must meet requirements: the employees this rule applies to can only sign "
+            "in if they meet the requirements below.\nRefuse sign in: the employees "
+            "this rule applies to cannot sign in at this kiosk."
+        ),
     )
     applies_domain = fields.Char(
         string="Applies To",
@@ -33,8 +35,10 @@ class AttendanceKioskRule(models.Model):
     requirement_domain = fields.Char(
         string="Employee Requirements",
         default="[]",
-        help="The employees this rule applies to must also match this filter, e.g. have a "
-        "badge, a particular job position or tag.",
+        help=(
+            "The employees this rule applies to must also match this filter, e.g. have "
+            "a badge, a particular job position or tag."
+        ),
     )
     message = fields.Char(
         string="Message When Refused",

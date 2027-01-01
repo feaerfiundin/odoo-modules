@@ -28,8 +28,9 @@ class AttendanceKiosk(models.Model):
         Summary: Last sign in dates that the questionnaire triggers depend on, with two
                  grouped queries for all the employees
         Parameters: employees - hr.employee recordset
-        Return: Dictionary {employee_id: {'any': 'YYYY-MM-DD' or None, 'loc': 'YYYY-MM-DD' or None}}:
-                kiosk date of the last sign in anywhere and at this kiosk's work location
+        Return: Dictionary {employee_id: {'any': 'YYYY-MM-DD' or None, 'loc':
+                'YYYY-MM-DD' or None}}: kiosk date of the last sign in anywhere and at
+                this kiosk's work location
         """
         self.ensure_one()
         Attendance = self.env["hr.attendance"].sudo()
@@ -101,8 +102,8 @@ class AttendanceKiosk(models.Model):
     # ── Kiosk payloads ─────────────────────────────────────────────────────
     def _kiosk_hash(self, value):
         """
-        Summary: Hash a badge ID or a PIN with the kiosk's salt, as the kiosk script does
-                 offline: sha256('<salt>:<value>')
+        Summary: Hash a badge ID or a PIN with the kiosk's salt, as the kiosk script
+                 does offline: sha256('<salt>:<value>')
         Parameters: value - badge ID or PIN
         Return: Hexadecimal string, or None without a value
         """
@@ -114,9 +115,9 @@ class AttendanceKiosk(models.Model):
 
     def _kiosk_open_payload(self, attendance):
         """
-        Summary: Data of an open attendance for the kiosk script: where and when it started,
-                 when it is signed out automatically, and whether the kiosk it started
-                 at refuses sign ins or sign outs elsewhere
+        Summary: Data of an open attendance for the kiosk script: where and when it
+                 started, when it is signed out automatically, and whether the kiosk it
+                 started at refuses sign ins or sign outs elsewhere
         Parameters: attendance - open hr.attendance, or an empty recordset
         Return: Dictionary, or None without an attendance
         """
@@ -160,7 +161,8 @@ class AttendanceKiosk(models.Model):
                 order="check_in",
             )
         }
-        # One entry per employee; the hashes are sent only when the kiosk may work offline
+        # One entry per employee; the hashes are sent only when the kiosk may work
+        # offline
         payloads = []
         for employee in employees:
             payloads.append(
@@ -190,8 +192,9 @@ class AttendanceKiosk(models.Model):
 
     def _kiosk_config(self):
         """
-        Summary: Settings of the kiosk for the kiosk script (config.json): identification,
-                 offline use, automatic sign out, questionnaire lines and questionnaires
+        Summary: Settings of the kiosk for the kiosk script (config.json):
+                 identification, offline use, automatic sign out, questionnaire lines
+                 and questionnaires
         Return: Dictionary
         """
         self.ensure_one()

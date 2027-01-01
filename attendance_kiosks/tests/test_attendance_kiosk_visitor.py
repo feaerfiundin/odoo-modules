@@ -16,8 +16,8 @@ class TestKioskVisitors(AttendanceKioskCase, HttpCase):
     @classmethod
     def setUpClass(cls):
         """
-        Summary: Visitors at the test kiosk Front Door, with a host who has a user and two
-                 visitor badges
+        Summary: Visitors at the test kiosk Front Door, with a host who has a user and
+                 two visitor badges
         """
         super().setUpClass()
         cls.host_user = new_test_user(
@@ -92,8 +92,8 @@ class TestKioskVisitors(AttendanceKioskCase, HttpCase):
 
     def test_visitor_enters_and_leaves(self):
         """
-        Summary: A visitor registers with a badge, the host is told, the badge is in use;
-                 passing the badge on the home screen records the exit and frees it
+        Summary: A visitor registers with a badge, the host is told, the badge is in
+                 use; passing the badge on the home screen records the exit and frees it
         """
         result = self.post("/visitor/sign_in", self.visitor()).json()
         self.assertEqual(result["status"], "visitor_in")
@@ -113,7 +113,8 @@ class TestKioskVisitors(AttendanceKioskCase, HttpCase):
         )
         self.assertEqual(self.badge1.visit_id, visit)
 
-        # The badge passed on the home screen is a visitor badge, then the exit is recorded
+        # The badge passed on the home screen is a visitor badge, then the exit is
+        # recorded
         self.assertEqual(
             self.post("/identify", {"method": "badge", "badge": "VIS0001"}).json(),
             {"status": "visitor_badge"},
@@ -128,9 +129,9 @@ class TestKioskVisitors(AttendanceKioskCase, HttpCase):
 
     def test_registration_refused(self):
         """
-        Summary: Missing or wrong data, a host the kiosk does not offer, the privacy notice
-                 not accepted, a badge in use or unknown, and a kiosk without visitors are
-                 refused, and no visit is recorded for them
+        Summary: Missing or wrong data, a host the kiosk does not offer, the privacy
+                 notice not accepted, a badge in use or unknown, and a kiosk without
+                 visitors are refused, and no visit is recorded for them
         """
         Visit = self.env["attendance.kiosk.visit"]
         for changes, status in (
@@ -203,8 +204,8 @@ class TestKioskVisitors(AttendanceKioskCase, HttpCase):
 
     def test_visits_only_for_kiosk_managers(self):
         """
-        Summary: Visits are visible to administrators and to the officers responsible for
-                 the kiosk, not to the other officers
+        Summary: Visits are visible to administrators and to the officers responsible
+                 for the kiosk, not to the other officers
         """
         officer = new_test_user(
             self.env,
@@ -219,8 +220,8 @@ class TestKioskVisitors(AttendanceKioskCase, HttpCase):
 
     def test_badge_code_not_an_employee_badge(self):
         """
-        Summary: A visitor badge cannot have the code of an employee badge, new badges get
-                 a random code
+        Summary: A visitor badge cannot have the code of an employee badge, new badges
+                 get a random code
         """
         Badge = self.env["attendance.kiosk.visitor.badge"]
         with self.assertRaises(ValidationError):
@@ -247,8 +248,8 @@ class TestKioskVisitors(AttendanceKioskCase, HttpCase):
 
     def test_config_lists_hosts_only_with_visitors(self):
         """
-        Summary: The kiosk settings carry the hosts and the notice only when the kiosk takes
-                 visitors; visitors need at least one host
+        Summary: The kiosk settings carry the hosts and the notice only when the kiosk
+                 takes visitors; visitors need at least one host
         """
         config = self.url_open(f"/kiosk/{self.kiosk.access_token}/config.json").json()
         self.assertEqual(
@@ -285,8 +286,8 @@ class TestKioskVisitors(AttendanceKioskCase, HttpCase):
 
     def test_visitor_can_leave_after_visitors_off_or_badge_archived(self):
         """
-        Summary: A visitor inside can leave when visitors are turned off or their badge is
-                 archived during the visit; nobody can enter then
+        Summary: A visitor inside can leave when visitors are turned off or their badge
+                 is archived during the visit; nobody can enter then
         """
         self.post("/visitor/sign_in", self.visitor())
         self.badge1.active = False
@@ -356,7 +357,8 @@ class TestKioskVisitors(AttendanceKioskCase, HttpCase):
 
     def test_badge_codes_only_for_administrators(self):
         """
-        Summary: Officers see the visitor badges but not their codes, and cannot print them
+        Summary: Officers see the visitor badges but not their codes, and cannot print
+                 them
         """
         officer = new_test_user(
             self.env,
@@ -407,8 +409,8 @@ class TestKioskVisitors(AttendanceKioskCase, HttpCase):
 
     def test_views_open_for_officers(self):
         """
-        Summary: The kiosk form, with its visitor badges, and the visit views open for an
-                 officer without the badge codes, and for an administrator with them
+        Summary: The kiosk form, with its visitor badges, and the visit views open for
+                 an officer without the badge codes, and for an administrator with them
         """
         officer = new_test_user(
             self.env, "view.officer", groups="hr_attendance.group_hr_attendance_officer"

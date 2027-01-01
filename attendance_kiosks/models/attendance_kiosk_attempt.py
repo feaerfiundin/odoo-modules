@@ -2,7 +2,8 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 
-# Wrong PINs allowed per employee and kiosk, and unknown badges allowed per kiosk, in the window
+# Wrong PINs allowed per employee and kiosk, and unknown badges allowed per kiosk, in
+# the window
 PIN_ATTEMPTS = 5
 BADGE_ATTEMPTS = 10
 ATTEMPT_WINDOW = timedelta(minutes=5)
@@ -56,8 +57,8 @@ class AttendanceKioskAttempt(models.Model):
     @api.model
     def _kiosk_record(self, kiosk, kind, employee=None, value=None):
         """
-        Summary: Record a failure or a used ticket, and delete the rows of the kiosk older
-                 than KEEP_FOR
+        Summary: Record a failure or a used ticket, and delete the rows of the kiosk
+                 older than KEEP_FOR
         Parameters: kiosk    - attendance.kiosk
                     kind     - 'pin', 'badge' or 'ticket'
                     employee - hr.employee, or None

@@ -43,7 +43,9 @@ class AttendanceKioskVisit(models.Model):
         required=True,
         check_company=True,
         ondelete="restrict",
-        help="Employee the visitor came for: they receive a Discuss message on arrival.",
+        help=(
+            "Employee the visitor came for: they receive a Discuss message on arrival."
+        ),
     )
     kiosk_id = fields.Many2one(
         "attendance.kiosk",
@@ -63,8 +65,10 @@ class AttendanceKioskVisit(models.Model):
     check_out = fields.Datetime()
     exit_not_recorded = fields.Boolean(
         readonly=True,
-        help="The visitor left without returning the badge at the kiosk: the visit was closed "
-        "at the closing time of the kiosk.",
+        help=(
+            "The visitor left without returning the badge at the kiosk: the visit was "
+            "closed at the closing time of the kiosk."
+        ),
     )
     privacy_accepted = fields.Datetime(
         string="Privacy Notice Accepted",
@@ -74,8 +78,10 @@ class AttendanceKioskVisit(models.Model):
     on_site = fields.Boolean(compute="_compute_on_site", store=True)
     can_edit = fields.Boolean(
         compute="_compute_can_edit",
-        help="Technical: the user can correct visits (attendance administrators); officers only read "
-        "them and record exits.",
+        help=(
+            "Technical: the user can correct visits (attendance administrators); "
+            "officers only read them and record exits."
+        ),
     )
 
     @api.depends("check_out")
@@ -89,8 +95,8 @@ class AttendanceKioskVisit(models.Model):
     @api.depends_context("uid")
     def _compute_can_edit(self):
         """
-        Summary: Whether the user may edit visits: the form shows the fields read only to
-                 the others, whose writes the access rights refuse anyway
+        Summary: Whether the user may edit visits: the form shows the fields read only
+                 to the others, whose writes the access rights refuse anyway
         """
         can_edit = self.env.user.has_group(ATTENDANCE_ADMIN_GROUP)
         for visit in self:
@@ -99,7 +105,8 @@ class AttendanceKioskVisit(models.Model):
     @api.constrains("email")
     def _check_email(self):
         """
-        Summary: Refuse a contact email that is not an email address: raises ValidationError
+        Summary: Refuse a contact email that is not an email address: raises
+                 ValidationError
         """
         for visit in self:
             if not email_normalize(visit.email):
@@ -148,8 +155,8 @@ class AttendanceKioskVisit(models.Model):
     @api.model
     def _kiosk_registrations_full(self, kiosk):
         """
-        Summary: Whether the kiosk has taken VISITOR_REGISTRATIONS_PER_HOUR registrations
-                 in the last hour
+        Summary: Whether the kiosk has taken VISITOR_REGISTRATIONS_PER_HOUR
+                 registrations in the last hour
         Parameters: kiosk - attendance.kiosk
         Return: Boolean
         """
@@ -190,7 +197,8 @@ class AttendanceKioskVisit(models.Model):
         if not email_normalize(values["email"]):
             raise UserError(_("Please enter a valid email address."))
 
-        # The host is one the kiosk offers, the privacy notice was accepted, the badge is free
+        # The host is one the kiosk offers, the privacy notice was accepted, the badge
+        # is free
         try:
             host = kiosk.visitor_host_ids.filtered(
                 lambda h: h.id == int(data.get("host_id"))
@@ -225,7 +233,8 @@ class AttendanceKioskVisit(models.Model):
         """
         Summary: Close the visit, and message the host when the exit was not recorded
         Parameters: when              - naive UTC datetime of the exit
-                    exit_not_recorded - True when the kiosk closes the visit at its closing time
+                    exit_not_recorded - True when the kiosk closes the visit at its
+                                        closing time
         """
         self.ensure_one()
         self.sudo().write({"check_out": when, "exit_not_recorded": exit_not_recorded})
@@ -234,8 +243,8 @@ class AttendanceKioskVisit(models.Model):
 
     def _visit_notify_host(self, event):
         """
-        Summary: Message the host in Discuss, as OdooBot and in the host's language; a host
-                 without a user is skipped
+        Summary: Message the host in Discuss, as OdooBot and in the host's language; a
+                 host without a user is skipped
         Parameters: event - 'arrived' or 'not_recorded'
         """
         self.ensure_one()
@@ -261,7 +270,8 @@ class AttendanceKioskVisit(models.Model):
         if event == "arrived":
             text = escape(
                 _(
-                    "is waiting for you at kiosk %(kiosk)s, with visitor badge %(badge)s.",
+                    "is waiting for you at kiosk %(kiosk)s, with visitor badge "
+                    "%(badge)s.",
                     kiosk=self.kiosk_id.name,
                     badge=self.badge_id.name or "-",
                 )
@@ -269,8 +279,10 @@ class AttendanceKioskVisit(models.Model):
         else:
             text = escape(
                 _(
-                    "did not return visitor badge %(badge)s at kiosk %(kiosk)s: the visit was "
-                    "closed at the closing time. Please check that they have left and that the "
+                    "did not return visitor badge %(badge)s at kiosk %(kiosk)s: the "
+                    "visit was "
+                    "closed at the closing time. Please check that they have left and "
+                    "that the "
                     "badge is back.",
                     kiosk=self.kiosk_id.name,
                     badge=self.badge_id.name or "-",
@@ -283,9 +295,9 @@ class AttendanceKioskVisit(models.Model):
     def _cron_close_and_delete(self):
         """
         Summary: Scheduled action: close the open visits past the closing time of their
-                 kiosk (exit not recorded), and delete the visits older than the retention
-                 of their kiosk. Each visit has its own savepoint, so one failure is logged
-                 and does not stop the others
+                 kiosk (exit not recorded), and delete the visits older than the
+                 retention of their kiosk. Each visit has its own savepoint, so one
+                 failure is logged and does not stop the others
         """
         now = fields.Datetime.now()
         Visit = self.sudo()

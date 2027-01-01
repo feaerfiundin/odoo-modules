@@ -43,27 +43,29 @@ class AttendanceKioskResponse(models.Model):
         Summary: Name of the response: '<questionnaire> - <employee>'
         """
         for response in self:
-            response.name = f'{response.questionnaire_id.name or ""} - {response.employee_id.name or ""}'
+            questionnaire = response.questionnaire_id.name or ""
+            response.name = f"{questionnaire} - {response.employee_id.name or ''}"
 
     @api.model
     def _kiosk_prepare(
         self, kiosk, employee, questionnaires, answers, when, strict=True
     ):
         """
-        Summary: Turn the answers posted by the kiosk into response values, checking each
-                 answer against its question: yes/no only 'yes' or 'no', choices only
-                 among the question's options, numbers only if they parse
+        Summary: Turn the answers posted by the kiosk into response values, checking
+                 each answer against its question: yes/no only 'yes' or 'no', choices
+                 only among the question's options, numbers only if they parse
         Parameters: kiosk          - attendance.kiosk where the answers were given
                     employee       - hr.employee who answered
                     questionnaires - attendance.kiosk.questionnaire records to record
                     answers        - [{'questionnaire_id': int, 'answers': {question_id:
                                      {'value': str, 'option_id': int}}}]
                     when           - naive UTC datetime of the answers
-                    strict         - True to report unanswered required questions (online);
-                                     False to record whatever arrived (offline)
-        Return: Tuple (vals_list, blocked_messages, unanswered_questionnaires): values for
-                create, the messages of the questionnaires an answer refused, and the
-                questionnaires that still need answers
+                    strict         - True to report unanswered required questions
+                                     (online); False to record whatever arrived
+                                     (offline)
+        Return: Tuple (vals_list, blocked_messages, unanswered_questionnaires): values
+                for create, the messages of the questionnaires an answer refused, and
+                the questionnaires that still need answers
         """
         # Index the answers by questionnaire and question id, skipping malformed entries
         given = {}
@@ -94,7 +96,8 @@ class AttendanceKioskResponse(models.Model):
                     lambda o, a=answer: o.id == a.get("option_id")
                 )[:1]
 
-                # Keep only answers valid for the question type; note when one refuses the sign in
+                # Keep only answers valid for the question type; note when one refuses
+                # the sign in
                 line_blocks = False
                 if question.question_type == "yes_no":
                     value = value if value in ("yes", "no") else ""

@@ -10,10 +10,10 @@ class AttendanceKiosk(models.Model):
     """Sign in kiosk: settings, statistics, checks and the buttons of the form.
 
     The same model continues in attendance_kiosk_eligibility.py (who can sign in),
-    attendance_kiosk_time.py (dates in the kiosk's timezone), attendance_kiosk_signing.py
-    (tickets, sign in, sign out, automatic sign out), attendance_kiosk_payload.py
-    (questionnaires due and the data sent to the kiosk script) and
-    attendance_kiosk_visitor_settings.py (visitors).
+    attendance_kiosk_time.py (dates in the kiosk's timezone),
+    attendance_kiosk_signing.py (tickets, sign in, sign out, automatic sign out),
+    attendance_kiosk_payload.py (questionnaires due and the data sent to the kiosk
+    script) and attendance_kiosk_visitor_settings.py (visitors).
     """
 
     _name = "attendance.kiosk"
@@ -44,7 +44,10 @@ class AttendanceKiosk(models.Model):
         string="Timezone",
         required=True,
         default=lambda self: self.env.user.tz or "UTC",
-        help="Used to work out the day for questionnaires and the time of day for automatic sign out.",
+        help=(
+            "Used to work out the day for questionnaires and the time of day for "
+            "automatic sign out."
+        ),
     )
     manager_ids = fields.Many2many(
         "res.users",
@@ -53,8 +56,11 @@ class AttendanceKiosk(models.Model):
         "user_id",
         string="Managers",
         domain="[('share', '=', False)]",
-        help="Attendance officers responsible for this kiosk: they can create sign in / out "
-        "alerts for its work location. Attendance administrators can do it for every site.",
+        help=(
+            "Attendance officers responsible for this kiosk: they can create sign in / "
+            "out alerts for its work location. Attendance administrators can do it for "
+            "every site."
+        ),
     )
     lang = fields.Selection(
         _lang_get,
@@ -114,7 +120,10 @@ class AttendanceKiosk(models.Model):
     identify_badge = fields.Boolean(
         string="Badge Scan",
         default=True,
-        help="Workers sign in by scanning the barcode on their badge (the employee's Badge ID).",
+        help=(
+            "Workers sign in by scanning the barcode on their badge (the employee's "
+            "Badge ID)."
+        ),
     )
     identify_name = fields.Boolean(
         string="Select Name",
@@ -135,7 +144,10 @@ class AttendanceKiosk(models.Model):
     employee_domain = fields.Char(
         string="Who Can Sign In",
         default="[]",
-        help="Only employees matching this filter can sign in. Leave empty to allow everyone.",
+        help=(
+            "Only employees matching this filter can sign in. Leave empty to allow "
+            "everyone."
+        ),
     )
     rule_ids = fields.One2many(
         "attendance.kiosk.rule", "kiosk_id", string="Sign In Rules"
@@ -166,7 +178,10 @@ class AttendanceKiosk(models.Model):
         default="sign_out",
         required=True,
         tracking=True,
-        help="What happens when a worker who is signed in at this kiosk signs in at a different kiosk.",
+        help=(
+            "What happens when a worker who is signed in at this kiosk signs in at a "
+            "different kiosk."
+        ),
     )
     other_sign_out_action = fields.Selection(
         [
@@ -177,8 +192,10 @@ class AttendanceKiosk(models.Model):
         default="allow",
         required=True,
         tracking=True,
-        help="What happens when a worker who is signed in at this kiosk tries to sign out "
-        "at a different kiosk.",
+        help=(
+            "What happens when a worker who is signed in at this kiosk tries to sign "
+            "out at a different kiosk."
+        ),
     )
 
     # ── Questionnaires ─────────────────────────────────────────────────────
@@ -224,8 +241,8 @@ class AttendanceKiosk(models.Model):
 
     def _compute_attendance_stats(self):
         """
-        Summary: Count the attendances started at each kiosk, all of them and the ones still open,
-                 with one grouped query for all the kiosks
+        Summary: Count the attendances started at each kiosk, all of them and the ones
+                 still open, with one grouped query for all the kiosks
         """
         Attendance = self.env["hr.attendance"]
         totals = dict(
@@ -277,8 +294,8 @@ class AttendanceKiosk(models.Model):
     )
     def _check_auto_sign_out(self):
         """
-        Summary: Refuse an automatic sign out after zero hours or at a time outside 00:00-23:59:
-                 raises ValidationError
+        Summary: Refuse an automatic sign out after zero hours or at a time outside
+                 00:00-23:59: raises ValidationError
         """
         for kiosk in self.filtered("auto_sign_out"):
             if (
@@ -299,14 +316,15 @@ class AttendanceKiosk(models.Model):
     @api.constrains("identify_badge", "identify_name")
     def _check_identification(self):
         """
-        Summary: Refuse a kiosk where workers can neither scan a badge nor select their name:
-                 raises ValidationError
+        Summary: Refuse a kiosk where workers can neither scan a badge nor select their
+                 name: raises ValidationError
         """
         for kiosk in self:
             if not kiosk.identify_badge and not kiosk.identify_name:
                 raise ValidationError(
                     _(
-                        'Kiosk "%s" needs at least one way for workers to identify themselves.',
+                        'Kiosk "%s" needs at least one way for workers to identify '
+                        "themselves.",
                         kiosk.name,
                     )
                 )
@@ -322,11 +340,12 @@ class AttendanceKiosk(models.Model):
 
     def action_regenerate_url(self):
         """
-        Summary: Give the kiosks a new access token and a new offline salt, so the old URL
-                 stops working, and note it in the chatter. Only attendance administrators:
-                 the button is hidden to the others, but a method can be called by RPC by
-                 anyone who can read the kiosk. The write is done as superuser because the
-                 salt is readable only by administrators; raises AccessError
+        Summary: Give the kiosks a new access token and a new offline salt, so the old
+                 URL stops working, and note it in the chatter. Only attendance
+                 administrators: the button is hidden to the others, but a method can be
+                 called by RPC by anyone who can read the kiosk. The write is done as
+                 superuser because the salt is readable only by administrators; raises
+                 AccessError
         """
         _check_attendance_admin(
             self.env, _("Only attendance administrators can regenerate the kiosk URL.")
@@ -337,14 +356,15 @@ class AttendanceKiosk(models.Model):
             )
             kiosk.message_post(
                 body=_(
-                    "The kiosk URL was regenerated. Devices using the old URL must be set up again."
+                    "The kiosk URL was regenerated. Devices using the old URL must be "
+                    "set up again."
                 )
             )
 
     def action_view_attendances(self):
         """
-        Summary: List the attendances started at the kiosk; with present_only in the context,
-                 only the ones still open
+        Summary: List the attendances started at the kiosk; with present_only in the
+                 context, only the ones still open
         Return: Window action on hr.attendance
         """
         self.ensure_one()

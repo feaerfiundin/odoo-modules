@@ -15,7 +15,8 @@ class TestAttendanceAlerts(AttendanceKioskCase):
     @classmethod
     def setUpClass(cls):
         """
-        Summary: An attendance officer who asks for the alerts, a channel, employees in UTC
+        Summary: An attendance officer who asks for the alerts, a channel, employees in
+                 UTC
         """
         super().setUpClass()
         cls.manager = cls.env["res.users"].create(
@@ -80,7 +81,8 @@ class TestAttendanceAlerts(AttendanceKioskCase):
 
     def test_first_sign_in_today_messages_requester(self):
         """
-        Summary: The first sign in of the day messages the requester, the second does not
+        Summary: The first sign in of the day messages the requester, the second does
+                 not
         """
         alert = self.make_alert(["in_first_today"])
         now = fields.Datetime.now()
@@ -146,7 +148,8 @@ class TestAttendanceAlerts(AttendanceKioskCase):
         )
         now = fields.Datetime.now()
         self.kiosk._kiosk_sign_in(self.alice, now - timedelta(hours=4), [])
-        # First ever at the Workshop: matches the first condition only (one message per sign in).
+        # First ever at the Workshop: matches the first condition only (one message per
+        # sign in).
         self.assertEqual(self.sent(alert), ["in_first_site"])
         # Moving to the Yard: signs out of the Workshop and in at the Yard.
         self.kiosk_yard._kiosk_sign_in(self.alice, now - timedelta(hours=3), [])
@@ -194,7 +197,8 @@ class TestAttendanceAlerts(AttendanceKioskCase):
 
     def test_post_to_channel_for_everyone(self):
         """
-        Summary: An alert on everyone can post to a channel without messaging the requester
+        Summary: An alert on everyone can post to a channel without messaging the
+                 requester
         """
         alert = self.make_alert(
             ["in_every", "out_every"],
@@ -243,7 +247,8 @@ class TestAttendanceAlerts(AttendanceKioskCase):
 
     def test_systray_style_check_in_out(self):
         """
-        Summary: Attendances not made at a kiosk fire alerts at the employee's own work location
+        Summary: Attendances not made at a kiosk fire alerts at the employee's own work
+                 location
         """
         alert = self.make_alert(["in_every", "out_every"])
         attendance = self.env["hr.attendance"].create(
@@ -312,8 +317,8 @@ class TestAttendanceAlerts(AttendanceKioskCase):
 
     def test_officer_alerts_only_for_own_kiosks(self):
         """
-        Summary: An officer watches only the sites of the kiosks they are responsible for,
-                 always naming the site
+        Summary: An officer watches only the sites of the kiosks they are responsible
+                 for, always naming the site
         """
         with self.assertRaises(ValidationError):
             self.officer_alert()
@@ -335,7 +340,8 @@ class TestAttendanceAlerts(AttendanceKioskCase):
 
     def test_officer_posts_only_to_own_channels(self):
         """
-        Summary: An officer posts only to channels they are a member of; a manager to any
+        Summary: An officer posts only to channels they are a member of; a manager to
+                 any
         """
         self.kiosk.manager_ids = self.manager
         with self.assertRaises(ValidationError):

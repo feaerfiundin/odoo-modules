@@ -89,8 +89,8 @@ class HrAttendance(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         """
-        Summary: Create the attendances and run the sign in alerts, and the sign out alerts
-                 for those created already closed
+        Summary: Create the attendances and run the sign in alerts, and the sign out
+                 alerts for those created already closed
         Parameters: vals_list - list of value dictionaries
         Return: hr.attendance recordset created
         """
@@ -101,8 +101,8 @@ class HrAttendance(models.Model):
 
     def write(self, vals):
         """
-        Summary: Write the values and run the sign out alerts for the attendances this write
-                 closes
+        Summary: Write the values and run the sign out alerts for the attendances this
+                 write closes
         Parameters: vals - value dictionary
         Return: Result of super().write
         """
@@ -147,8 +147,8 @@ class HrAttendance(models.Model):
 
     def _alert_site_domain(self, site, field):
         """
-        Summary: Domain of the attendances at a site. Attendances not made at a kiosk count
-                 as at the employee's own work location
+        Summary: Domain of the attendances at a site. Attendances not made at a kiosk
+                 count as at the employee's own work location
         Parameters: site  - hr.work.location
                     field - name of the location field to filter on
         Return: Domain as a list

@@ -17,7 +17,8 @@ class AttendanceKiosk(models.Model):
     def _kiosk_eval_domain(self, domain):
         """
         Summary: Evaluate a domain written with the domain widget, with the same names
-                 the widget can use (uid, user, context_today, datetime, relativedelta, time)
+                 the widget can use (uid, user, context_today, datetime, relativedelta,
+                 time)
         Parameters: domain - domain as a string, '[]' or empty for no filter
         Return: Domain as a list
         """
@@ -50,8 +51,9 @@ class AttendanceKiosk(models.Model):
 
     def _kiosk_base_domain(self):
         """
-        Summary: Domain of the employees who pass the kiosk's base filter: active, of the
-                 kiosk's company when restrict_to_company is set, and matching employee_domain
+        Summary: Domain of the employees who pass the kiosk's base filter: active, of
+                 the kiosk's company when restrict_to_company is set, and matching
+                 employee_domain
         Return: Domain as a list
         """
         self.ensure_one()
@@ -105,8 +107,8 @@ class AttendanceKiosk(models.Model):
 
     def _kiosk_base_employees(self):
         """
-        Summary: Employees who pass the kiosk's base filter, sorted by name: the names the
-                 kiosk lists (the sign in rules are checked afterwards)
+        Summary: Employees who pass the kiosk's base filter, sorted by name: the names
+                 the kiosk lists (the sign in rules are checked afterwards)
         Return: hr.employee recordset (sudo)
         """
         self.ensure_one()
@@ -130,17 +132,19 @@ class AttendanceKiosk(models.Model):
 
     def _kiosk_evaluate(self, employees):
         """
-        Summary: Work out whether each employee may sign in at this kiosk: outside the base
-                 filter they are refused; inside it, the active rules are applied in
-                 sequence, a "deny" rule refuses the employees it applies to and a
+        Summary: Work out whether each employee may sign in at this kiosk: outside the
+                 base filter they are refused; inside it, the active rules are applied
+                 in sequence, a "deny" rule refuses the employees it applies to and a
                  "require" rule refuses those who do not meet its requirements
         Parameters: employees - hr.employee recordset
         Return: Dictionary {employee_id: {'ok': bool, 'reasons': [str], 'warnings': [],
                 'until': None}}. 'warnings' and 'until' stay for the kiosk script: the
-                Learning capabilities filled them, and this Odoo 18 fork does not have them
+                Learning capabilities filled them, and this Odoo 18 fork does not have
+                them
         """
         self.ensure_one()
-        # Match the base filter and every rule once for all the employees, not per employee
+        # Match the base filter and every rule once for all the employees, not per
+        # employee
         employees = employees.sudo()
         base_ids = self._kiosk_filter_ids(self._kiosk_base_domain(), employees)
         rules = self.rule_ids.filtered("active").sorted("sequence")

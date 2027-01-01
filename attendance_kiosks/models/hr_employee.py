@@ -10,9 +10,9 @@ class HrEmployee(models.Model):
     @api.constrains("barcode", "company_id")
     def _check_barcode_not_visitor_badge(self):
         """
-        Summary: Refuse an employee badge that is also the code of a visitor badge of the
-                 company, so a scanned code means one person only (the visitor badge has
-                 the same check the other way round): raises ValidationError
+        Summary: Refuse an employee badge that is also the code of a visitor badge of
+                 the company, so a scanned code means one person only (the visitor badge
+                 has the same check the other way round): raises ValidationError
         """
         Badge = (
             self.env["attendance.kiosk.visitor.badge"]

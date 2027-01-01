@@ -35,7 +35,8 @@ def _parse_time(value):
     """
     Summary: Time of an event sent by the kiosk, never in the future
     Parameters: value - ISO 8601 string, UTC or with an offset
-    Return: Naive UTC datetime without microseconds; now when missing, invalid or later than now
+    Return: Naive UTC datetime without microseconds; now when missing, invalid or later
+            than now
     """
     now = fields.Datetime.now()
     if not value:
@@ -76,7 +77,8 @@ class AttendanceKioskController(http.Controller):
     )
     def kiosk_config(self, token, **kw):
         """
-        Summary: Settings and questionnaires of the kiosk (see attendance.kiosk._kiosk_config)
+        Summary: Settings and questionnaires of the kiosk (see
+                 attendance.kiosk._kiosk_config)
         Parameters: token - access token of the kiosk
         Return: JSON, or a 404 error
         """
@@ -157,16 +159,16 @@ class AttendanceKioskController(http.Controller):
     )
     def kiosk_identify(self, token, **kw):
         """
-        Summary: Identify a worker by badge, or by name and PIN when the kiosk requires it.
-                 Both look only among the employees the kiosk lists (the badge also
+        Summary: Identify a worker by badge, or by name and PIN when the kiosk requires
+                 it. Both look only among the employees the kiosk lists (the badge also
                  only in the kiosk's company). Wrong PINs (per employee) and unknown
                  badges (per kiosk) are counted in attendance.kiosk.attempt and lock
                  that way of identifying for a few minutes after too many
         Parameters: token - access token of the kiosk; the body is {'method': 'badge' or
                             'name', 'badge', 'employee_id', 'pin'}
         Return: JSON {'status': 'ok', 'employee', 'due' (questionnaire ids), 'ticket'},
-                {'status': 'visitor_badge'} for a visitor badge of the kiosk, or an error
-                (403 refused or wrong PIN, 404 unknown badge, 429 locked)
+                {'status': 'visitor_badge'} for a visitor badge of the kiosk, or an
+                error (403 refused or wrong PIN, 404 unknown badge, 429 locked)
         """
         kiosk = _get_kiosk(token)
         if not kiosk:
@@ -180,18 +182,20 @@ class AttendanceKioskController(http.Controller):
         Attempt = request.env["attendance.kiosk.attempt"]
         method = data.get("method")
         if method == "badge" and kiosk.identify_badge:
-            # Too many unknown badges at this kiosk lock badge reading for a few minutes,
-            # so badge numbers cannot be tried one after the other
+            # Too many unknown badges at this kiosk lock badge reading for a few
+            # minutes, so badge numbers cannot be tried one after the other
             if Attempt._kiosk_count(kiosk, "badge") >= BADGE_ATTEMPTS:
                 return _error(
                     _(
-                        "Too many unknown badges. Please wait a few minutes and try again."
+                        "Too many unknown badges. Please wait a few minutes and try "
+                        "again."
                     ),
                     status=429,
                 )
 
-            # Only among the employees the kiosk lists, and only of the kiosk's company even when
-            # the kiosk accepts other companies: an unknown badge reveals nobody's name
+            # Only among the employees the kiosk lists, and only of the kiosk's company
+            # even when the kiosk accepts other companies: an unknown badge reveals
+            # nobody's name
             badge = str(data.get("badge") or "").strip()
             employee = badge and Employee.search(
                 kiosk._kiosk_base_domain()
@@ -202,8 +206,9 @@ class AttendanceKioskController(http.Controller):
                 limit=1,
             )
             if not employee:
-                # A visitor badge of this kiosk: the kiosk script records the visitor's exit,
-                # also when visitors were turned off or the badge archived during the visit
+                # A visitor badge of this kiosk: the kiosk script records the visitor's
+                # exit, also when visitors were turned off or the badge archived during
+                # the visit
                 visitor_badge = kiosk._kiosk_visitor_badge(badge, archived=True)
                 if visitor_badge and (
                     kiosk.visitor_enabled
@@ -233,7 +238,8 @@ class AttendanceKioskController(http.Controller):
                 if Attempt._kiosk_count(kiosk, "pin", employee) >= PIN_ATTEMPTS:
                     return _error(
                         _(
-                            "Too many wrong PINs. Please wait a few minutes and try again."
+                            "Too many wrong PINs. Please wait a few minutes and try "
+                            "again."
                         ),
                         status=429,
                     )
@@ -270,8 +276,8 @@ class AttendanceKioskController(http.Controller):
     def kiosk_action(self, token, **kw):
         """
         Summary: Sign in or sign out a worker identified by kiosk_identify
-        Parameters: token - access token of the kiosk; the body is {'ticket', 'employee_id',
-                            'action': 'sign_in' or 'sign_out', 'answers'}
+        Parameters: token - access token of the kiosk; the body is {'ticket',
+                            'employee_id', 'action': 'sign_in' or 'sign_out', 'answers'}
         Return: JSON result of the action with the updated employee, or an error
                 (401 when the ticket is missing or expired)
         """
@@ -301,8 +307,8 @@ class AttendanceKioskController(http.Controller):
         if action not in ("sign_in", "sign_out"):
             return _error(_("Invalid request."))
 
-        # A refusal from Odoo (e.g. overlapping attendances) is an answer for the worker:
-        # as a server error the script would take it for a lost connection
+        # A refusal from Odoo (e.g. overlapping attendances) is an answer for the
+        # worker: as a server error the script would take it for a lost connection
         try:
             with request.env.cr.savepoint():
                 if action == "sign_in":
@@ -314,7 +320,8 @@ class AttendanceKioskController(http.Controller):
         except UserError as error:
             return _error(error.args[0], status=409)
 
-        # A ticket signs in or out once: questionnaires to answer or refusals keep it valid
+        # A ticket signs in or out once: questionnaires to answer or refusals keep it
+        # valid
         if result.get("status") in ("signed_in", "signed_out"):
             kiosk._kiosk_use_ticket(data.get("ticket"))
         result["employee"] = _employee_payload(kiosk, employee)
@@ -337,8 +344,8 @@ class AttendanceKioskController(http.Controller):
                  refused. The failures are posted in the kiosk chatter
         Parameters: token - access token of the kiosk; the body is {'events': [{'id',
                             'employee_id', 'action', 'time', 'answers'}]}
-        Return: JSON {'status': 'ok', 'results': [{'id', 'status', 'message'}]}, or an error
-                (403 when offline use is off)
+        Return: JSON {'status': 'ok', 'results': [{'id', 'status', 'message'}]}, or an
+                error (403 when offline use is off)
         """
         kiosk = _get_kiosk(token)
         if not kiosk:
@@ -395,7 +402,8 @@ class AttendanceKioskController(http.Controller):
                 except UserError as error:
                     result = {"status": "error", "message": error.args[0]}
                 except Exception:  # noqa: BLE001 - report and keep syncing the rest
-                    # The details stay in the log: the device and the chatter get a plain message
+                    # The details stay in the log: the device and the chatter get a
+                    # plain message
                     _logger.exception(
                         "Kiosk %s could not sync event %s", kiosk.id, event_id
                     )
@@ -426,7 +434,8 @@ class AttendanceKioskController(http.Controller):
         if failures:
             kiosk.message_post(
                 body=_(
-                    "Some sign ins or sign outs recorded offline could not be synced and need checking: %s",
+                    "Some sign ins or sign outs recorded offline could not be synced "
+                    "and need checking: %s",
                     "; ".join(failures),
                 )
             )

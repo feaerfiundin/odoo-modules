@@ -53,7 +53,10 @@ class AttendanceAlert(models.Model):
     # ── Who ────────────────────────────────────────────────────────────────
     all_employees = fields.Boolean(
         string="Everyone in the Company",
-        help="Watch every employee of the company, e.g. to post all arrivals and departures to a channel.",
+        help=(
+            "Watch every employee of the company, e.g. to post all arrivals and "
+            "departures to a channel."
+        ),
     )
     employee_ids = fields.Many2many(
         "hr.employee",
@@ -168,8 +171,8 @@ class AttendanceAlert(models.Model):
     @api.constrains("notify_requester", "channel_ids")
     def _check_destination(self):
         """
-        Summary: Refuse an alert that neither messages the requester nor posts to a channel:
-                 raises ValidationError
+        Summary: Refuse an alert that neither messages the requester nor posts to a
+                 channel: raises ValidationError
         """
         for alert in self:
             if not alert.notify_requester and not alert.channel_ids:
@@ -205,7 +208,8 @@ class AttendanceAlert(models.Model):
                 if not condition.location_ids or condition.location_ids - sites:
                     raise ValidationError(
                         _(
-                            'Alert "%(alert)s": you can only watch the sites of the kiosks you are '
+                            'Alert "%(alert)s": you can only watch the sites of the '
+                            "kiosks you are "
                             "responsible for (%(sites)s). Choose them in Sites.",
                             alert=alert.name,
                             sites=", ".join(sites.mapped("name")) or _("none"),
@@ -218,7 +222,8 @@ class AttendanceAlert(models.Model):
             if foreign:
                 raise ValidationError(
                     _(
-                        'Alert "%(alert)s": you can only post to channels you are a member of: %(channels)s.',
+                        'Alert "%(alert)s": you can only post to channels you are a '
+                        "member of: %(channels)s.",
                         alert=alert.name,
                         channels=", ".join(foreign.mapped("name")),
                     )
@@ -227,14 +232,15 @@ class AttendanceAlert(models.Model):
     @api.constrains("time_from", "time_to", "date_start", "date_end")
     def _check_window(self):
         """
-        Summary: Refuse a time window outside 00:00-24:00 or ending before it starts, and an
-                 end date before the start date: raises ValidationError
+        Summary: Refuse a time window outside 00:00-24:00 or ending before it starts,
+                 and an end date before the start date: raises ValidationError
         """
         for alert in self:
             if not 0 <= alert.time_from < alert.time_to <= 24:
                 raise ValidationError(
                     _(
-                        "The time window must be between 00:00 and 24:00 and end after it starts."
+                        "The time window must be between 00:00 and 24:00 and end after "
+                        "it starts."
                     )
                 )
             if (
@@ -306,7 +312,8 @@ class AttendanceAlert(models.Model):
             if not candidates:
                 continue
 
-            # Fire the alerts whose schedule includes the moment and whose condition matches
+            # Fire the alerts whose schedule includes the moment and whose condition
+            # matches
             events, site, when = attendance._alert_events(direction)
             tz = pytz.timezone(employee._get_tz())
             local = pytz.utc.localize(when).astimezone(tz)
@@ -332,13 +339,14 @@ class AttendanceAlert(models.Model):
     # ── Sending ────────────────────────────────────────────────────────────
     def _alert_message(self, attendance, condition, direction, site, local):
         """
-        Summary: Text of the alert message: who, what, where, when, which event, the extra
-                 message and the alert name
+        Summary: Text of the alert message: who, what, where, when, which event, the
+                 extra message and the alert name
         Parameters: attendance - hr.attendance of the event
                     condition  - attendance.alert.condition that matched
                     direction  - 'in' or 'out'
                     site       - hr.work.location of the event, possibly empty
-                    local      - timezone-aware datetime of the event in the employee's timezone
+                    local      - timezone-aware datetime of the event in the employee's
+                                 timezone
         Return: Markup
         """
         self.ensure_one()
@@ -373,7 +381,8 @@ class AttendanceAlert(models.Model):
                 )
             )
         )
-        # Event label in the language of the message, not the English source of ALERT_EVENTS
+        # Event label in the language of the message, not the English source of
+        # ALERT_EVENTS
         events = dict(condition._fields["event"]._description_selection(self.env))
         body = (
             Markup(" ").join(parts) + Markup(" - %s.") % events[condition.event].lower()
@@ -393,13 +402,14 @@ class AttendanceAlert(models.Model):
 
     def _alert_fire(self, attendance, condition, direction, site, local):
         """
-        Summary: Send the alert to the requester and the channels, write it in the history,
-                 and archive the alert when it runs only once
+        Summary: Send the alert to the requester and the channels, write it in the
+                 history, and archive the alert when it runs only once
         Parameters: attendance - hr.attendance of the event
                     condition  - attendance.alert.condition that matched
                     direction  - 'in' or 'out'
                     site       - hr.work.location of the event, possibly empty
-                    local      - timezone-aware datetime of the event in the employee's timezone
+                    local      - timezone-aware datetime of the event in the employee's
+                                 timezone
         """
         self.ensure_one()
         body = self._alert_message(attendance, condition, direction, site, local)
@@ -457,7 +467,10 @@ class AttendanceAlertCondition(models.Model):
         "location_id",
         string="Sites",
         domain="[('company_id', '=', company_id)]",
-        help="Only at these work locations. Leave empty for any site (administrators only).",
+        help=(
+            "Only at these work locations. Leave empty for any site (administrators "
+            "only)."
+        ),
     )
 
     @api.constrains("location_ids")

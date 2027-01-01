@@ -15,8 +15,9 @@ class AttendanceKioskCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         """
-        Summary: Company with two work locations (Workshop, Yard), employees Alice and Bob
-                 with badge and PIN, kiosks Front Door and Yard Gate, the demo questionnaire
+        Summary: Company with two work locations (Workshop, Yard), employees Alice and
+                 Bob with badge and PIN, kiosks Front Door and Yard Gate, the demo
+                 questionnaire
         """
         super().setUpClass()
         cls.company = cls.env.company
@@ -81,7 +82,8 @@ class AttendanceKioskCase(TransactionCase):
 
     def answers(self, questionnaire, value):
         """
-        Summary: The same answer to every question of a questionnaire, as the kiosk posts it
+        Summary: The same answer to every question of a questionnaire, as the kiosk
+                 posts it
         Parameters: questionnaire - attendance.kiosk.questionnaire
                     value         - answer, e.g. 'yes'
         Return: List for the answers argument of _kiosk_sign_in
@@ -117,7 +119,8 @@ class AttendanceKioskCase(TransactionCase):
 class TestEligibility(AttendanceKioskCase):
     def test_everyone_in_company_by_default(self):
         """
-        Summary: The company's employees may sign in; other companies' only when the kiosk is not restricted
+        Summary: The company's employees may sign in; other companies' only when the
+                 kiosk is not restricted
         """
         self.assertTrue(self.evaluate(self.alice)["ok"])
         other = self.env["res.company"].create({"name": "Other Co"})
@@ -175,7 +178,8 @@ class TestEligibility(AttendanceKioskCase):
 class TestSignInOut(AttendanceKioskCase):
     def test_sign_in_and_out(self):
         """
-        Summary: Sign in and out record the kiosk and its work location on the attendance
+        Summary: Sign in and out record the kiosk and its work location on the
+                 attendance
         """
         now = fields.Datetime.now()
         result = self.kiosk._kiosk_sign_in(self.alice, now, [])
@@ -221,7 +225,8 @@ class TestSignInOut(AttendanceKioskCase):
 
     def test_sign_in_elsewhere_blocked(self):
         """
-        Summary: With "Refuse until they sign out here" the other kiosk refuses the sign in
+        Summary: With "Refuse until they sign out here" the other kiosk refuses the sign
+                 in
         """
         self.kiosk.other_sign_in_action = "block"
         now = fields.Datetime.now()
@@ -232,7 +237,8 @@ class TestSignInOut(AttendanceKioskCase):
 
     def test_sign_out_elsewhere(self):
         """
-        Summary: The sign out at another kiosk is refused or allowed as the kiosk of the sign in says
+        Summary: The sign out at another kiosk is refused or allowed as the kiosk of the
+                 sign in says
         """
         now = fields.Datetime.now()
         self.kiosk._kiosk_sign_in(self.alice, now - timedelta(hours=2), [])
@@ -267,7 +273,8 @@ class TestSignInOut(AttendanceKioskCase):
 
     def test_auto_sign_out_time_of_day(self):
         """
-        Summary: Sign out at a time of day: same day, next day after that time, kiosk timezone
+        Summary: Sign out at a time of day: same day, next day after that time, kiosk
+                 timezone
         """
         self.kiosk.write(
             {
@@ -293,7 +300,8 @@ class TestSignInOut(AttendanceKioskCase):
 
     def test_overdue_auto_sign_out_applied_on_next_sign_in(self):
         """
-        Summary: An overdue automatic sign out is applied on the next sign in, without waiting for the cron
+        Summary: An overdue automatic sign out is applied on the next sign in, without
+                 waiting for the cron
         """
         self.kiosk.write(
             {
@@ -333,7 +341,8 @@ class TestQuestionnaires(AttendanceKioskCase):
 
     def test_every_sign_in(self):
         """
-        Summary: Without answers the sign in asks for the questionnaire; with them it records the response
+        Summary: Without answers the sign in asks for the questionnaire; with them it
+                 records the response
         """
         self.add_line("always")
         now = fields.Datetime.now()
@@ -353,7 +362,8 @@ class TestQuestionnaires(AttendanceKioskCase):
 
     def test_blocking_answer(self):
         """
-        Summary: A blocking answer refuses the sign in and the response is kept as refused
+        Summary: A blocking answer refuses the sign in and the response is kept as
+                 refused
         """
         self.add_line("always")
         result = self.kiosk._kiosk_sign_in(
@@ -385,7 +395,8 @@ class TestQuestionnaires(AttendanceKioskCase):
 
     def test_first_of_day_at_location(self):
         """
-        Summary: "First sign in of the day at this location" counts only sign ins at the location
+        Summary: "First sign in of the day at this location" counts only sign ins at the
+                 location
         """
         self.add_line("first_of_day_location")
         now = fields.Datetime.now()
@@ -400,7 +411,8 @@ class TestQuestionnaires(AttendanceKioskCase):
 
     def test_first_at_location(self):
         """
-        Summary: "First ever sign in at this location" is not asked after an earlier sign in there
+        Summary: "First ever sign in at this location" is not asked after an earlier
+                 sign in there
         """
         self.add_line("first_at_location")
         now = fields.Datetime.now()
@@ -489,7 +501,8 @@ class TestOffline(AttendanceKioskCase):
 
     def test_roster_payload(self):
         """
-        Summary: With offline use the roster carries the hashes, and the open attendance names its kiosk
+        Summary: With offline use the roster carries the hashes, and the open attendance
+                 names its kiosk
         """
         self.kiosk.offline_enabled = True
         payload = {
@@ -510,7 +523,8 @@ class TestOffline(AttendanceKioskCase):
 class TestKioskScript(TransactionCase):
     def test_kiosk_i18n_terms(self):
         """
-        Summary: Every T('...') text of the kiosk script is declared for translation, and no more
+        Summary: Every T('...') text of the kiosk script is declared for translation,
+                 and no more
         """
         used = set()
         for path in KIOSK_SCRIPTS:
@@ -528,8 +542,8 @@ class TestKioskAccess(AttendanceKioskCase):
     @classmethod
     def setUpClass(cls):
         """
-        Summary: An attendance officer and an attendance administrator, and a questionnaire
-                 response at each test kiosk
+        Summary: An attendance officer and an attendance administrator, and a
+                 questionnaire response at each test kiosk
         """
         super().setUpClass()
         cls.officer = new_test_user(

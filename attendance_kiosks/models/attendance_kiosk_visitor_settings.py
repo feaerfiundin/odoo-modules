@@ -14,8 +14,11 @@ class AttendanceKiosk(models.Model):
     visitor_enabled = fields.Boolean(
         string="Visitors",
         tracking=True,
-        help="People from outside the company register at the kiosk when they enter, take a "
-        "visitor badge from those next to the kiosk and pass it again when they leave.",
+        help=(
+            "People from outside the company register at the kiosk when they enter, "
+            "take a visitor badge from those next to the kiosk and pass it again when "
+            "they leave."
+        ),
     )
     visitor_host_ids = fields.Many2many(
         "hr.employee",
@@ -25,8 +28,10 @@ class AttendanceKiosk(models.Model):
         string="Hosts",
         check_company=True,
         domain="[('company_id', '=', company_id)]",
-        help="Employees visitors can choose as the person they are visiting; those with a user "
-        "receive a Discuss message when their visitor arrives.",
+        help=(
+            "Employees visitors can choose as the person they are visiting; those with "
+            "a user receive a Discuss message when their visitor arrives."
+        ),
     )
     visitor_badge_ids = fields.One2many(
         "attendance.kiosk.visitor.badge", "kiosk_id", string="Visitor Badges"
@@ -34,8 +39,10 @@ class AttendanceKiosk(models.Model):
     visitor_privacy_notice = fields.Text(
         string="Privacy Notice",
         translate=True,
-        help="Shown to visitors when they register: they must confirm they have read it. Leave "
-        "it empty to ask no confirmation.",
+        help=(
+            "Shown to visitors when they register: they must confirm they have read "
+            "it. Leave it empty to ask no confirmation."
+        ),
     )
     visitor_retention_months = fields.Integer(
         string="Keep Visits For (Months)",
@@ -45,8 +52,10 @@ class AttendanceKiosk(models.Model):
     visitor_close_time = fields.Float(
         string="Visitor Closing Time",
         default=20.0,
-        help='Visits still open at this time of day are closed as "exit not recorded", the '
-        "badge becomes free and the host receives a message.",
+        help=(
+            'Visits still open at this time of day are closed as "exit not '
+            'recorded", the badge becomes free and the host receives a message.'
+        ),
     )
     visitor_on_site_count = fields.Integer(
         string="Visitors On Site", compute="_compute_visitor_on_site_count"
@@ -54,7 +63,8 @@ class AttendanceKiosk(models.Model):
 
     def _compute_visitor_on_site_count(self):
         """
-        Summary: Count the visitors on site at each kiosk, among the visits the user can see
+        Summary: Count the visitors on site at each kiosk, among the visits the user can
+                 see
         """
         counts = dict(
             self.env["attendance.kiosk.visit"]._read_group(
@@ -113,8 +123,8 @@ class AttendanceKiosk(models.Model):
 
     def action_print_visitor_badges(self):
         """
-        Summary: Print the active visitor badges of the kiosk as cards with their code; only
-                 attendance administrators, who are the only ones to see the codes:
+        Summary: Print the active visitor badges of the kiosk as cards with their code;
+                 only attendance administrators, who are the only ones to see the codes:
                  raises AccessError otherwise
         Return: Report action
         """

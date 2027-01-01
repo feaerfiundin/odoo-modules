@@ -44,7 +44,8 @@ class AttendanceKioskQuestionnaire(models.Model):
 
     def _kiosk_payload(self):
         """
-        Summary: Questionnaire with its questions and choices, as the kiosk script shows it
+        Summary: Questionnaire with its questions and choices, as the kiosk script shows
+                 it
         Return: Dictionary
         """
         self.ensure_one()
@@ -168,10 +169,13 @@ class AttendanceKioskQuestionnaireLine(models.Model):
         default="always",
         required=True,
         help="Every sign in: every time the worker signs in at this kiosk.\n"
-        "First sign in of the day: only when the worker has not signed in anywhere yet today.\n"
-        "First sign in of the day at this location: only when the worker has not signed in "
+        "First sign in of the day: only when the worker has not signed in anywhere yet "
+        "today.\n"
+        "First sign in of the day at this location: only when the worker has not "
+        "signed in "
         "at this kiosk's work location yet today.\n"
-        "First ever sign in at this location: only the first time the worker signs in at this "
+        "First ever sign in at this location: only the first time the worker signs in "
+        "at this "
         "kiosk's work location.",
     )
     employee_domain = fields.Char(
@@ -191,10 +195,12 @@ class AttendanceKioskQuestionnaireLine(models.Model):
 
     def _is_due(self, history, today):
         """
-        Summary: Whether this trigger asks the questionnaire to an employee signing in today
-                 (the kiosk script repeats the same test offline, in dueQuestionnaires)
-        Parameters: history - {'any': 'YYYY-MM-DD' or None, 'loc': 'YYYY-MM-DD' or None}, the
-                              employee's last sign in anywhere and at this location
+        Summary: Whether this trigger asks the questionnaire to an employee signing in
+                 today (the kiosk script repeats the same test offline, in
+                 dueQuestionnaires)
+        Parameters: history - {'any': 'YYYY-MM-DD' or None, 'loc': 'YYYY-MM-DD' or
+                              None}, the employee's last sign in anywhere and at this
+                              location
                     today   - today's date at the kiosk, 'YYYY-MM-DD'
         Return: Boolean
         """

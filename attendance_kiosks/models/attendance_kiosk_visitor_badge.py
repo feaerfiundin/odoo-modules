@@ -29,8 +29,11 @@ class AttendanceKioskVisitorBadge(models.Model):
         copy=False,
         default=lambda self: _new_badge_code(),
         groups="hr_attendance.group_hr_attendance_manager",
-        help="Code read by the badge scanner or the camera. Only attendance administrators see it: "
-        "with the kiosk URL it lets anyone register visitors.",
+        help=(
+            "Code read by the badge scanner or the camera. Only attendance "
+            "administrators see it: with the kiosk URL it lets anyone register "
+            "visitors."
+        ),
     )
     kiosk_id = fields.Many2one(
         "attendance.kiosk",
@@ -70,8 +73,9 @@ class AttendanceKioskVisitorBadge(models.Model):
     @api.constrains("code", "company_id")
     def _check_code_not_employee_badge(self):
         """
-        Summary: Refuse a visitor badge code that is also the badge of an employee of the
-                 company, so a scanned code means one person only: raises ValidationError
+        Summary: Refuse a visitor badge code that is also the badge of an employee of
+                 the company, so a scanned code means one person only: raises
+                 ValidationError
         """
         for badge in self:
             if (
@@ -88,7 +92,8 @@ class AttendanceKioskVisitorBadge(models.Model):
             ):
                 raise ValidationError(
                     _(
-                        "The code of visitor badge %s is already the badge of an employee.",
+                        "The code of visitor badge %s is already the badge of an "
+                        "employee.",
                         badge.name,
                     )
                 )

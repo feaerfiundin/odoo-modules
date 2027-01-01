@@ -23,8 +23,8 @@ class AttendanceKiosk(models.Model):
     # ── Automatic sign out ─────────────────────────────────────────────────
     def _kiosk_apply_auto_sign_out(self, attendance, due):
         """
-        Summary: Close an attendance as signed out automatically by this kiosk, never before
-                 its sign in, and note it in the attendance chatter
+        Summary: Close an attendance as signed out automatically by this kiosk, never
+                 before its sign in, and note it in the attendance chatter
         Parameters: attendance - open hr.attendance started at this kiosk
                     due        - naive UTC datetime of the automatic sign out
         """
@@ -47,8 +47,8 @@ class AttendanceKiosk(models.Model):
     @api.model
     def _cron_auto_sign_out(self):
         """
-        Summary: Scheduled action: sign out every open attendance whose automatic sign out
-                 is due. Each attendance has its own savepoint, so one failure is
+        Summary: Scheduled action: sign out every open attendance whose automatic sign
+                 out is due. Each attendance has its own savepoint, so one failure is
                  logged and does not stop the others
         """
         now = fields.Datetime.now()
@@ -76,8 +76,9 @@ class AttendanceKiosk(models.Model):
 
     def _kiosk_open_attendance(self, employee, now):
         """
-        Summary: The employee's open attendance, after applying an overdue automatic sign
-                 out: the cron runs every few minutes, the kiosk must not wait for it
+        Summary: The employee's open attendance, after applying an overdue automatic
+                 sign out: the cron runs every few minutes, the kiosk must not wait for
+                 it
         Parameters: employee - hr.employee
                     now      - naive UTC datetime of the request
         Return: hr.attendance (sudo), empty when the employee is not signed in
@@ -106,11 +107,11 @@ class AttendanceKiosk(models.Model):
     # ── Identification tickets ─────────────────────────────────────────────
     def _kiosk_make_ticket(self, employee):
         """
-        Summary: Ticket that proves the worker was identified at this kiosk (badge or name
-                 and PIN): '<kiosk>:<employee>:<issued>:<nonce>:<HMAC signature>'. The
-                 random nonce makes two tickets of the same second different, so that
-                 using one does not use the other. The sign in or sign out that follows
-                 must present it within TICKET_LIFETIME_SECONDS
+        Summary: Ticket that proves the worker was identified at this kiosk (badge or
+                 name and PIN): '<kiosk>:<employee>:<issued>:<nonce>:<HMAC signature>'.
+                 The random nonce makes two tickets of the same second different, so
+                 that using one does not use the other. The sign in or sign out that
+                 follows must present it within TICKET_LIFETIME_SECONDS
         Parameters: employee - hr.employee just identified
         Return: String
         """
@@ -122,8 +123,9 @@ class AttendanceKiosk(models.Model):
 
     def _kiosk_check_ticket(self, ticket, employee_id):
         """
-        Summary: Check a ticket made by _kiosk_make_ticket: same kiosk, same employee, not
-                 expired, with a valid signature and not used yet (_kiosk_use_ticket)
+        Summary: Check a ticket made by _kiosk_make_ticket: same kiosk, same employee,
+                 not expired, with a valid signature and not used yet
+                 (_kiosk_use_ticket)
         Parameters: ticket      - string sent by the kiosk
                     employee_id - id of the employee the action is for
         Return: Boolean
@@ -173,17 +175,18 @@ class AttendanceKiosk(models.Model):
     # ── Sign in / sign out ─────────────────────────────────────────────────
     def _kiosk_sign_in(self, employee, when, answers, offline=False, event=None):
         """
-        Summary: Sign the employee in at this kiosk. Online, the sign in rules, the settings
-                 of the kiosk where they are signed in and the questionnaires are
-                 enforced; offline events were already checked by the kiosk with the data
-                 it had, so they are recorded as they happened. An open attendance at
-                 another kiosk is closed first. Creates the attendance and the
+        Summary: Sign the employee in at this kiosk. Online, the sign in rules, the
+                 settings of the kiosk where they are signed in and the questionnaires
+                 are enforced; offline events were already checked by the kiosk with the
+                 data it had, so they are recorded as they happened. An open attendance
+                 at another kiosk is closed first. Creates the attendance and the
                  questionnaire responses
         Parameters: employee - hr.employee
                     when     - naive UTC datetime of the sign in
                     answers  - questionnaire answers posted by the kiosk
                     offline  - True for an event recorded offline and synced now
-                    event    - id of the offline event, so a re-sent event is applied once
+                    event    - id of the offline event, so a re-sent event is applied
+                               once
         Return: Dictionary for the kiosk, with 'status' signed_in, refused, blocked,
                 questionnaire_required or error
         """
@@ -214,7 +217,8 @@ class AttendanceKiosk(models.Model):
                     ),
                 }
 
-        # Questionnaires: refuse the sign in when one is unanswered or an answer blocks it
+        # Questionnaires: refuse the sign in when one is unanswered or an answer blocks
+        # it
         questionnaires = self._kiosk_questionnaires_due(employee, when)
         if offline:
             # Record whatever the kiosk asked, even if the rules have changed since.
@@ -248,7 +252,8 @@ class AttendanceKiosk(models.Model):
             Response.create(response_vals)
             return {"status": "blocked", "messages": blocked}
 
-        # Close the attendance open at another kiosk, then open the new one with its responses
+        # Close the attendance open at another kiosk, then open the new one with its
+        # responses
         if attendance:
             if attendance.check_in > when:
                 return {
@@ -301,10 +306,10 @@ class AttendanceKiosk(models.Model):
 
     def _kiosk_correct_auto_sign_out(self, employee, when, event):
         """
-        Summary: Offline sign out of a worker the server already signed out automatically:
-                 keep the time the worker actually left, if it is not before the sign in,
-                 and note it in the attendance chatter. Otherwise the event is taken as
-                 already applied
+        Summary: Offline sign out of a worker the server already signed out
+                 automatically: keep the time the worker actually left, if it is not
+                 before the sign in, and note it in the attendance chatter. Otherwise
+                 the event is taken as already applied
         Parameters: employee - hr.employee
                     when     - naive UTC datetime of the offline sign out
                     event    - id of the offline event
@@ -333,13 +338,15 @@ class AttendanceKiosk(models.Model):
 
     def _kiosk_sign_out(self, employee, when, offline=False, event=None):
         """
-        Summary: Sign the employee out at this kiosk. Online, the setting of the kiosk where
-                 they signed in can refuse it. Offline, a sign out that arrives after the
-                 server already signed them out automatically corrects that time
+        Summary: Sign the employee out at this kiosk. Online, the setting of the kiosk
+                 where they signed in can refuse it. Offline, a sign out that arrives
+                 after the server already signed them out automatically corrects that
+                 time
         Parameters: employee - hr.employee
                     when     - naive UTC datetime of the sign out
                     offline  - True for an event recorded offline and synced now
-                    event    - id of the offline event, so a re-sent event is applied once
+                    event    - id of the offline event, so a re-sent event is applied
+                               once
         Return: Dictionary for the kiosk, with 'status' signed_out or error
         """
         self.ensure_one()
@@ -350,7 +357,8 @@ class AttendanceKiosk(models.Model):
         ):
             return {"status": "signed_out", "duplicate": True}
 
-        # Not signed in: online it is an error, offline it may correct an automatic sign out
+        # Not signed in: online it is an error, offline it may correct an automatic sign
+        # out
         attendance = self._kiosk_open_attendance(employee, when)
         if not attendance:
             if offline:
@@ -367,7 +375,8 @@ class AttendanceKiosk(models.Model):
                 ),
             }
 
-        # Never close before the sign in: offline it is an error, online the sign out moves to it
+        # Never close before the sign in: offline it is an error, online the sign out
+        # moves to it
         if attendance.check_in > when:
             if offline:
                 return {

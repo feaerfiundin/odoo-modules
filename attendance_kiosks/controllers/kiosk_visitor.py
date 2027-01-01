@@ -24,10 +24,12 @@ class AttendanceKioskVisitorController(http.Controller):
     )
     def kiosk_visitor_sign_in(self, token, **kw):
         """
-        Summary: Register a visitor who enters, with the visitor badge they took; the host
-                 receives a Discuss message. Unknown badges count towards the badge lock
+        Summary: Register a visitor who enters, with the visitor badge they took; the
+                 host receives a Discuss message. Unknown badges count towards the badge
+                 lock
         Parameters: token - access token of the kiosk; the body is {'visitor_name',
-                            'visitor_company', 'email', 'host_id', 'privacy_accepted', 'badge'}
+                            'visitor_company', 'email', 'host_id', 'privacy_accepted',
+                            'badge'}
         Return: JSON {'status': 'visitor_in', 'visitor', 'host', 'badge'}, or an error
                 (403 visitors off, 404 unknown badge, 409 refused, 429 locked or too
                 many registrations in the last hour)
@@ -39,7 +41,8 @@ class AttendanceKioskVisitorController(http.Controller):
         if Visit._kiosk_registrations_full(kiosk):
             return _error(
                 _(
-                    "Too many visitors registered in the last hour. Please see your host."
+                    "Too many visitors registered in the last hour. Please see your "
+                    "host."
                 ),
                 status=429,
             )
@@ -92,10 +95,10 @@ class AttendanceKioskVisitorController(http.Controller):
 
     def _visitor_request(self, token, entering):
         """
-        Summary: Common checks of the visitor routes: the kiosk exists and takes visitors
-                 (to enter; anyone still inside can always leave), the body is JSON,
-                 badge reading is not locked and the badge is a visitor badge of this
-                 kiosk (active to enter); an unknown badge is counted
+        Summary: Common checks of the visitor routes: the kiosk exists and takes
+                 visitors (to enter; anyone still inside can always leave), the body is
+                 JSON, badge reading is not locked and the badge is a visitor badge of
+                 this kiosk (active to enter); an unknown badge is counted
         Parameters: token    - access token of the kiosk
                     entering - True for the registration, False for the exit
         Return: Tuple (kiosk, data, badge, None), or (None, None, None, error response)
@@ -126,7 +129,8 @@ class AttendanceKioskVisitorController(http.Controller):
             return refuse(
                 _error(
                     _(
-                        "Too many unknown badges. Please wait a few minutes and try again."
+                        "Too many unknown badges. Please wait a few minutes and try "
+                        "again."
                     ),
                     status=429,
                 )

@@ -35,7 +35,8 @@ class TestKioskRoutes(AttendanceKioskCase, HttpCase):
 
     def test_app_manifest_and_service_worker(self):
         """
-        Summary: Page, manifest and service worker answer for the token, 404 for an unknown one
+        Summary: Page, manifest and service worker answer for the token, 404 for an
+                 unknown one
         """
         response = self.get()
         self.assertEqual(response.status_code, 200)
@@ -148,8 +149,8 @@ class TestKioskRoutes(AttendanceKioskCase, HttpCase):
 
     def test_wrong_pins_lock_in_database(self):
         """
-        Summary: Five wrong PINs lock the employee at this kiosk, the right PIN included;
-                 the count is in the database, shared by every worker process
+        Summary: Five wrong PINs lock the employee at this kiosk, the right PIN
+                 included; the count is in the database, shared by every worker process
         """
         for _attempt in range(5):
             self.post(
@@ -253,9 +254,9 @@ class TestKioskRoutes(AttendanceKioskCase, HttpCase):
 
     def test_refused_attendance_is_an_error_not_offline(self):
         """
-        Summary: When Odoo refuses the attendance (here an earlier one closed in the future),
-                 the kiosk gets an error with the reason, not a server error that the
-                 script would take for a lost connection
+        Summary: When Odoo refuses the attendance (here an earlier one closed in the
+                 future), the kiosk gets an error with the reason, not a server error
+                 that the script would take for a lost connection
         """
         now = fields.Datetime.now()
         self.env["hr.attendance"].create(
@@ -283,8 +284,9 @@ class TestKioskRoutes(AttendanceKioskCase, HttpCase):
 
     def test_badge_only_for_kiosk_employees(self):
         """
-        Summary: A badge is found only among the employees of the kiosk's company who pass
-                 its "Who Can Sign In" filter, even when the kiosk accepts other companies
+        Summary: A badge is found only among the employees of the kiosk's company who
+                 pass its "Who Can Sign In" filter, even when the kiosk accepts other
+                 companies
         """
         other = self.env["res.company"].create({"name": "Other Co"})
         self.env["hr.employee"].create(
@@ -331,7 +333,8 @@ class TestKioskRoutes(AttendanceKioskCase, HttpCase):
 
     def test_offline_off_by_default(self):
         """
-        Summary: Without offline use the roster carries no badge or PIN hashes and sync is refused
+        Summary: Without offline use the roster carries no badge or PIN hashes and sync
+                 is refused
         """
         self.assertFalse(self.kiosk.offline_enabled)
         config = self.get("/config.json").json()

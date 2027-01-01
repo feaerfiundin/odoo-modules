@@ -35,9 +35,9 @@ KIOSK_SCRIPTS = tuple(
 
 def _asset_version():
     """
-    Summary: Version tag for the kiosk CSS and JS links, taken from the files' last change
-             time: a tablet left on the kiosk page for weeks reloads them after an update
-             instead of keeping the copy in the browser cache
+    Summary: Version tag for the kiosk CSS and JS links, taken from the files' last
+             change time: a tablet left on the kiosk page for weeks reloads them after
+             an update instead of keeping the copy in the browser cache
     Return: String with the latest modification time, in whole seconds
     """
     files = ["attendance_kiosks/static/src/kiosk/kiosk.css"] + [
@@ -57,7 +57,8 @@ class AttendanceKioskAppController(http.Controller):
     )
     def kiosk_app(self, token, **kw):
         """
-        Summary: Kiosk page, in the kiosk's language, with the translated texts of its script
+        Summary: Kiosk page, in the kiosk's language, with the translated texts of its
+                 script
         Parameters: token - access token of the kiosk
         Return: HTML page, or a plain text 404 for an unknown token
         """
@@ -65,7 +66,8 @@ class AttendanceKioskAppController(http.Controller):
         if not kiosk:
             return request.make_response(
                 _(
-                    "This kiosk link is not valid. Ask your administrator for the current link."
+                    "This kiosk link is not valid. Ask your administrator for the "
+                    "current link."
                 ),
                 headers=[("Content-Type", "text/plain; charset=utf-8")],
                 status=404,

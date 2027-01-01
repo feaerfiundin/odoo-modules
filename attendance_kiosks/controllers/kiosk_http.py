@@ -5,7 +5,8 @@ import json
 
 from odoo.http import request
 
-# Longest request body accepted from a kiosk; an offline sync of many days is far smaller.
+# Longest request body accepted from a kiosk; an offline sync of many days is far
+# smaller.
 MAX_BODY_BYTES = 2 * 1024 * 1024
 
 
