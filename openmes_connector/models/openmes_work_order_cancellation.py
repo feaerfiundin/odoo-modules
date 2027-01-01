@@ -167,3 +167,40 @@ class OpenmesWorkOrderCancellationMixin(models.AbstractModel):
         for work_order in held:
             Cancellation.sudo()._start(root_orders=work_order)
         return True
+
+    # ── The source document was cancelled ────────────────────────────────────
+
+    def _openmes_queue_cancellation(self):
+        """
+        Summary: The source document was cancelled: cancel its work orders too.
+        """
+        work_orders = self.filtered(lambda w: w.state != "cancelled")
+        # Never reached OpenMES: drop locally.
+        unsent = work_orders.filtered(
+            lambda w: not w.mes_id and w.state in ("to_send", "error")
+        )
+        unsent.write({"state": "cancelled", "last_error": False})
+        # Known to OpenMES and not finished: cancel there too. OpenMES cancels
+        # at once before production starts, otherwise it asks a manager.
+        to_cancel = (work_orders - unsent).filtered(
+            lambda w: w.mes_status not in MES_TERMINAL_STATUSES
+        )
+        if not to_cancel:
+            return
+        to_cancel.write(
+            {"pending_cancel": True, "attempt_count": 0, "last_error": False}
+        )
+        by_source = {}
+        for work_order in to_cancel:
+            by_source.setdefault(work_order._source_document(), []).append(
+                work_order.name
+            )
+        for source, names in by_source.items():
+            source.sudo().message_post(
+                body=_(
+                    "The cancellation of OpenMES work orders %(orders)s is being sent "
+                    "to OpenMES.",
+                    orders=", ".join(names),
+                )
+            )
+        self.env.ref("openmes_connector.ir_cron_openmes_send").sudo()._trigger()
