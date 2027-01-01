@@ -3276,7 +3276,7 @@ msgstr ""
 
 #. module: openmes_connector
 #. odoo-python
-#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_cancellation.py:0
 msgid ""
 "The cancellation of OpenMES work orders %(orders)s is being sent to OpenMES."
 msgstr ""
@@ -3500,6 +3500,7 @@ msgstr ""
 #. module: openmes_connector
 #. odoo-python
 #: code:addons/openmes_connector/models/openmes_cancellation.py:0
+#: code:addons/openmes_connector/models/openmes_work_order_send.py:0
 msgid "Unexpected answer from OpenMES."
 msgstr ""
 

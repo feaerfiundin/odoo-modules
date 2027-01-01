@@ -1,8 +1,9 @@
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from ..models.common import MAX_AUTO_ATTEMPTS
 from ..models.openmes_client import OpenmesApiError
-from .common import FakeResponse, OpenmesCase
+from .common import FakeResponse, OpenmesCase, import_report
 
 CLIENT_LOGGER = "odoo.addons.openmes_connector.models.openmes_client"
 
@@ -79,3 +80,70 @@ class TestOpenmesClient(OpenmesCase):
         with self.mock_openmes(FakeResponse(200, page), FakeResponse(200, page)):
             with self.assertRaises(OpenmesApiError):
                 list(self.client._iter_export("/lines/export"))
+
+    def _queued_cancellation(self):
+        """
+        Summary: Work order of a confirmed sale order, known to OpenMES, whose
+                 cancellation is queued
+        Return: openmes.work.order
+        """
+        order = self._create_order([(self.bread, 5, {})])
+        order.action_confirm()
+        work_order = order.openmes_work_order_ids
+        work_order.write({"state": "sent", "mes_id": 77, "mes_status": "IN_PROGRESS"})
+        work_order._openmes_queue_cancellation()
+        return work_order
+
+    def test_send_with_non_numeric_id(self):
+        """
+        Summary: A row of the import report whose id is not a number fails only that
+                 order, which is sent again later; the other order keeps its result
+        """
+        order = self._create_order([(self.bread, 5, {}), (self.cake, 2, {})])
+        order.action_confirm()
+        bread, cake = order.openmes_work_order_ids.sorted("id")
+        response = import_report(
+            imported=2,
+            results=[
+                {"row": 1, "id": "abc", "action": "created"},
+                {"row": 2, "id": 502, "action": "created"},
+            ],
+        )
+        with self.mock_openmes(response):
+            (bread | cake)._openmes_send()
+        self.assertEqual(bread.state, "error")
+        self.assertEqual(bread.last_error, "Unexpected answer from OpenMES.")
+        self.assertEqual((cake.state, cake.mes_id), ("sent", 502))
+
+    def test_cancellation_with_non_numeric_id(self):
+        """
+        Summary: A cancellation answer whose ids are not numbers changes nothing and
+                 counts an attempt
+        """
+        work_order = self._queued_cancellation()
+        response = FakeResponse(
+            200, {"data": {"result": "cancelled", "work_order": {"id": "x"}}}
+        )
+        with self.mock_openmes(response):
+            work_order._openmes_send_cancellations()
+        self.assertTrue(work_order.pending_cancel)
+        self.assertEqual(work_order.state, "sent")
+        self.assertEqual(work_order.attempt_count, 1)
+        self.assertEqual(
+            work_order.last_error, "Unexpected answer from OpenMES to the cancellation."
+        )
+
+    def test_cancellation_with_unknown_result_stops_after_the_attempts(self):
+        """
+        Summary: An unknown result counts an attempt, so the cron stops asking after
+                 MAX_AUTO_ATTEMPTS instead of asking for ever
+        """
+        work_order = self._queued_cancellation()
+        work_order.attempt_count = MAX_AUTO_ATTEMPTS - 1
+        with self.mock_openmes(FakeResponse(200, {"data": {"result": "later"}})):
+            self.env["openmes.work.order"]._cron_openmes_send()
+        self.assertEqual(work_order.attempt_count, MAX_AUTO_ATTEMPTS)
+        # No call is queued: mock_openmes fails on an unexpected request.
+        with self.mock_openmes():
+            self.env["openmes.work.order"]._cron_openmes_send()
+        self.assertTrue(work_order.pending_cancel)

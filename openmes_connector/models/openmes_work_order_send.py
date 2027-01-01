@@ -328,6 +328,11 @@ class OpenmesWorkOrderSendMixin(models.AbstractModel):
                     else:
                         record._openmes_apply_result(results_by_row.get(row, {}), now)
                     record.flush_recordset()
+            except (ValueError, TypeError, OverflowError):
+                # An id in the report that is not a number: the order is sent
+                # again, which update_or_create makes harmless.
+                self.env.invalidate_all()
+                record._openmes_mark_error(_("Unexpected answer from OpenMES."))
             except CONCURRENCY_ERRORS:
                 # The rows are locked before the call, so this should not
                 # happen; if it does, the order keeps its state and attempts and
@@ -399,15 +404,40 @@ class OpenmesWorkOrderSendMixin(models.AbstractModel):
                     )
                 continue
 
+            try:
+                record._openmes_apply_cancellation(data)
+            except (ValueError, TypeError, OverflowError, AttributeError):
+                # Ids that are not numbers, or sections that are not objects.
+                self.env.invalidate_all()
+                record.write(
+                    {
+                        "last_error": _(
+                            "Unexpected answer from OpenMES to the cancellation."
+                        ),
+                        "attempt_count": record.attempt_count + 1,
+                    }
+                )
+        return busy
+
+    def _openmes_apply_cancellation(self, data):
+        """
+        Summary: Store the answer of OpenMES to the cancellation of this order and say
+                 so on its source document, in a savepoint. Raise ValueError, TypeError
+                 or AttributeError, with nothing written, when the answer does not have
+                 the documented shape or an unknown result
+        Parameters: data - dict, the data of the answer
+        """
+        self.ensure_one()
+        with self.env.cr.savepoint():
             work_order = data.get("work_order") or {}
             vals = {"pending_cancel": False, "last_error": False, "attempt_count": 0}
             if work_order.get("id"):
                 vals["mes_id"] = int(work_order["id"])
             if data.get("result") == "cancelled":
                 vals.update({"state": "cancelled", "mes_status": "CANCELLED"})
-                record.write(vals)
-                record._post_on_source(
-                    _("OpenMES work order %(order)s was cancelled.", order=record.name)
+                self.write(vals)
+                self._post_on_source(
+                    _("OpenMES work order %(order)s was cancelled.", order=self.name)
                 )
             elif data.get("result") == "change_requested":
                 vals.update(
@@ -420,25 +450,18 @@ class OpenmesWorkOrderSendMixin(models.AbstractModel):
                         or "SUBMITTED",
                     }
                 )
-                record.write(vals)
-                record._post_on_source(
+                self.write(vals)
+                self._post_on_source(
                     _(
                         "OpenMES work order %(order)s is in production, so its "
                         "cancellation was "
                         "sent as a change request. It is cancelled once a manager "
                         "approves it.",
-                        order=record.name,
+                        order=self.name,
                     )
                 )
             else:
-                record.write(
-                    {
-                        "last_error": _(
-                            "Unexpected answer from OpenMES to the cancellation."
-                        )
-                    }
-                )
-        return busy
+                raise ValueError("unexpected cancellation result")
 
     @api.model
     def _cron_openmes_send(self):

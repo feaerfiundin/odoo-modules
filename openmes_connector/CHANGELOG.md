@@ -43,6 +43,11 @@ manifest (`18.0.x.y.z`). References in brackets are commits.
   longer a Python error in the cron or the button: a 422 whose `errors` is a list or
   whose field errors are one string, import counters that are not numbers (read as 0),
   and an export that returns the same page cursor again (it would be read for ever).
+- Sending: a row of the import report whose id is not a number fails only that work
+  order (sent again later) instead of losing the results of the whole batch; a
+  cancellation answer with such ids, or with an unknown result, changes nothing and
+  counts an attempt, so the cron stops asking after the usual number of attempts instead
+  of asking for ever (**Send** asks again).
 - The override of the sending cron returns the result of `super()`.
 - Translations: no f-strings inside `_()`, which made Odoo's `.pot` export skip the
   whole file.
