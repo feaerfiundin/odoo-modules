@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <!-- Visits -->
     <record id="view_attendance_kiosk_visit_list" model="ir.ui.view">
@@ -44,10 +44,10 @@
             <form string="Visit" create="false">
                 <header>
                     <button
+                        class="btn-primary"
                         name="action_check_out"
                         type="object"
                         string="Record Exit"
-                        class="btn-primary"
                         invisible="not on_site"
                     />
                 </header>
