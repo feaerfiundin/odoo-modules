@@ -17,6 +17,8 @@
         "views/report_templates.xml",
         "views/res_users_views.xml",
         "views/rs_report_views.xml",
+        "views/rs_report_print_views.xml",
+        "views/rs_library_views.xml",
         "views/rs_report_export_views.xml",
         "views/report_studio_menus.xml",
     ],
