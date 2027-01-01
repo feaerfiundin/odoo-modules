@@ -55,7 +55,8 @@ class IrActionsReport(models.Model):
     def _get_report(self, report_ref):
         """
         Summary: Report by reference; by report_name, the standard report and not its
-                 "(Odoo)" copy (same report_name): the copy has no attachment and no invoice flag
+                 "(Odoo)" copy (same report_name): the copy has no attachment and no
+                 invoice flag
         Parameters: report_ref - report_name, XML id, id or record
         Return: ir.actions.report
         """
@@ -81,9 +82,9 @@ class IrActionsReport(models.Model):
 
     def read(self, fields=None, load="_classic_read"):
         """
-        Summary: The web client loads a report action with read() and sends its context to
-                 the PDF download: the "(Odoo)" entries carry the flag that prints the standard
-                 report
+        Summary: The web client loads a report action with read() and sends its context
+                 to the PDF download: the "(Odoo)" entries carry the flag that prints
+                 the standard report
         Parameters: fields - fields to read, None for all
                     load   - passed to the core method
         Return: List of dicts, as the core method
@@ -99,8 +100,8 @@ class IrActionsReport(models.Model):
     def _rs_substitute_ref(self, report_ref, res_ids):
         """
         Summary: report_name of the Report Studio report replacing report_ref, or
-                 report_ref itself. The "(Odoo)" entries print the standard report (context
-                 flag)
+                 report_ref itself. The "(Odoo)" entries print the standard report
+                 (context flag)
         Parameters: report_ref - reference of the report to print
                     res_ids    - ids of the records, a list or a single id
         Return: Reference of the report to render

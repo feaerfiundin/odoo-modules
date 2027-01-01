@@ -15,8 +15,8 @@ class TestOverride(TransactionCase):
     @classmethod
     def setUpClass(cls):
         """
-        Summary: Shared data: a standard partner report in the Print menu, a Report Studio
-                 report of partners, a partner and a second company
+        Summary: Shared data: a standard partner report in the Print menu, a Report
+                 Studio report of partners, a partner and a second company
         """
         super().setUpClass()
         cls.partner_model = cls.env["ir.model"]._get("res.partner")
@@ -26,10 +26,9 @@ class TestOverride(TransactionCase):
                 "name": key,
                 "key": key,
                 "type": "qweb",
-                "arch": """<t t-name="%s"><t t-call="web.html_container">
+                "arch": f"""<t t-name="{key}"><t t-call="web.html_container">
                 <t t-foreach="docs" t-as="o"><p>STANDARD <t t-esc="o.name"/></p></t>
-            </t></t>"""
-                % key,
+            </t></t>""",
             }
         )
         cls.original = cls.env["ir.actions.report"].create(
@@ -62,7 +61,8 @@ class TestOverride(TransactionCase):
 
     def _override(self, **vals):
         """
-        Summary: Create a substitution of the standard report by the Report Studio report
+        Summary: Create a substitution of the standard report by the Report Studio
+                 report
         Parameters: vals - other values (company_id, active, ...)
         Return: The rs.report.override
         """
@@ -104,8 +104,8 @@ class TestOverride(TransactionCase):
 
     def test_substitution_and_base_entry(self):
         """
-        Summary: The substituted report prints the Report Studio report; its "(Odoo)" entry
-                 prints the standard one and goes away with the substitution
+        Summary: The substituted report prints the Report Studio report; its "(Odoo)"
+                 entry prints the standard one and goes away with the substitution
         """
         self.assertIn(b"STANDARD", self._html())
         override = self._override()
@@ -215,8 +215,8 @@ class TestOverride(TransactionCase):
 
     def test_mail_template_attachment(self):
         """
-        Summary: An email template attaching the standard report attaches the Report Studio
-                 report
+        Summary: An email template attaching the standard report attaches the Report
+                 Studio report
         """
         template = self.env["mail.template"].create(
             {
@@ -235,7 +235,8 @@ class TestOverride(TransactionCase):
 
     def test_invoice_flag(self):
         """
-        Summary: The Report Studio report replacing an invoice report gets the invoice flag
+        Summary: The Report Studio report replacing an invoice report gets the invoice
+                 flag
         """
         if "is_invoice_report" not in self.env["ir.actions.report"]._fields:
             self.skipTest("account is not installed")
@@ -261,8 +262,8 @@ class TestOverride(TransactionCase):
 
     def test_access(self):
         """
-        Summary: Substitutions are managed by administrators and Report Studio managers, in
-                 their own companies
+        Summary: Substitutions are managed by administrators and Report Studio managers,
+                 in their own companies
         """
         editor = new_test_user(
             self.env,
@@ -298,8 +299,8 @@ class TestOverride(TransactionCase):
 
     def test_deleted_reports_remove_the_entry(self):
         """
-        Summary: Deleting the standard or the Report Studio report removes the substitution
-                 and its "(Odoo)" entry
+        Summary: Deleting the standard or the Report Studio report removes the
+                 substitution and its "(Odoo)" entry
         """
         override = self._override()
         base = override.base_report_id

@@ -12,8 +12,8 @@ class IrActionsActions(models.Model):
     def get_bindings(self, model_name):
         """
         Summary: Print menu entries of a model; the "Name (Odoo)" entries of the
-                 substituted reports are shown only in the companies where the substitution is
-                 active
+                 substituted reports are shown only in the companies where the
+                 substitution is active
         Parameters: model_name - technical name of the model
         Return: Dict of the bindings, as the core method
         """

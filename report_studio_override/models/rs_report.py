@@ -8,9 +8,9 @@ class RsReport(models.Model):
 
     def unlink(self):
         """
-        Summary: Delete the Report Studio reports and, first, their substitutions, through
-                 the ORM and not the database cascade, so that their "(Odoo)" Print menu entries
-                 go too
+        Summary: Delete the Report Studio reports and, first, their substitutions,
+                 through the ORM and not the database cascade, so that their "(Odoo)"
+                 Print menu entries go too
         Return: The result of the core method
         """
         # Through the ORM, not the database cascade: the substitutions remove
