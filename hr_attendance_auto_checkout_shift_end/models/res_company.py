@@ -76,11 +76,15 @@ class ResCompany(models.Model):
             for field in STEP_FIELDS:
                 step = company[field]
                 if step and (step < 0 or 60 % step):
-                    raise ValidationError(_(
-                        "The %(field)s must be 0 or divide 60 "
-                        "(1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60).",
-                        field=self._fields[field].get_description(self.env)["string"],
-                    ))
+                    raise ValidationError(
+                        _(
+                            "The %(field)s must be 0 or divide 60 "
+                            "(1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60).",
+                            field=self._fields[field].get_description(self.env)[
+                                "string"
+                            ],
+                        )
+                    )
 
     def write(self, vals):
         # Like Odoo does for the tolerances: a new step recomputes the

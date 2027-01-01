@@ -174,8 +174,7 @@ class HrAttendance(models.Model):
         if not company.attendance_anomaly_activity:
             return
         manager = (
-            self.employee_id.attendance_manager_id
-            or self.employee_id.parent_id.user_id
+            self.employee_id.attendance_manager_id or self.employee_id.parent_id.user_id
         )
         if manager:
             self.sudo().activity_schedule(
@@ -200,8 +199,11 @@ class HrAttendance(models.Model):
         self.write(vals)
         self._flag_anomaly(
             anomaly_type,
-            _("%(reason)s Check-out set to %(time)s.",
-              reason=reason, time=self._format_time(check_out)),
+            _(
+                "%(reason)s Check-out set to %(time)s.",
+                reason=reason,
+                time=self._format_time(check_out),
+            ),
         )
 
     def action_mark_anomaly_checked(self):
@@ -258,8 +260,10 @@ class HrAttendance(models.Model):
                 attendance._close_with_anomaly(
                     attendance.check_in,
                     "no_shift",
-                    _("Check-out forgotten on a day without scheduled shift: "
-                      "no hours are counted."),
+                    _(
+                        "Check-out forgotten on a day without scheduled shift: "
+                        "no hours are counted."
+                    ),
                 )
                 continue
             shift_end = attendance._get_shift_end()
@@ -267,9 +271,11 @@ class HrAttendance(models.Model):
                 attendance._close_with_anomaly(
                     attendance.check_in,
                     "missing_check_in",
-                    _("Check-in recorded after the end of the shift, never "
-                      "closed: probably a forgotten check-in that inverted the "
-                      "following badges. No hours are counted."),
+                    _(
+                        "Check-in recorded after the end of the shift, never "
+                        "closed: probably a forgotten check-in that inverted the "
+                        "following badges. No hours are counted."
+                    ),
                 )
             elif shift_end > now or attendance._overlaps_other_attendance(shift_end):
                 attendance._flag_auto_standard()
@@ -321,14 +327,21 @@ class HrAttendance(models.Model):
         )
         # A shift ending at 24:00 ends at 23:59:59.999999: night shift going on
         # past midnight, the badge is its regular check-out.
-        if any(stop >= next_midnight - timedelta(seconds=1) for _start, stop in intervals):
+        if any(
+            stop >= next_midnight - timedelta(seconds=1) for _start, stop in intervals
+        ):
             return False
         shift_end = self._get_shift_end() or self.check_in
         if self._belongs_to_ended_shift(shift_end, now):
             return False  # overtime going on past midnight: a regular check-out
-        reason = _("Check-out badged on a later day (%s): the badge was recorded "
-                   "as the check-in of that day.", self._format_time(now))
-        self._close_with_anomaly(shift_end, "next_day", reason, out_mode="auto_check_out")
+        reason = _(
+            "Check-out badged on a later day (%s): the badge was recorded "
+            "as the check-in of that day.",
+            self._format_time(now),
+        )
+        self._close_with_anomaly(
+            shift_end, "next_day", reason, out_mode="auto_check_out"
+        )
         return True
 
     # -------------------------------------------------------------------------
@@ -359,8 +372,10 @@ class HrAttendance(models.Model):
         self._close_with_anomaly(
             now,
             "late_check_out",
-            _("Check-out badged after the automatic check-out: the attendance "
-              "was closed at the badge time."),
+            _(
+                "Check-out badged after the automatic check-out: the attendance "
+                "was closed at the badge time."
+            ),
             out_mode=mode or "manual",
         )
         return True
@@ -382,7 +397,9 @@ class HrAttendance(models.Model):
         tz = check_in.tzinfo
         check_out = pytz.utc.localize(self.check_out).astimezone(tz)
         break_start = False
-        for (_start, stop), (next_start, _next_stop) in zip(intervals, intervals[1:]):
+        for (_start, stop), (next_start, _next_stop) in zip(
+            intervals, intervals[1:], strict=False
+        ):
             if check_in < stop < next_start and stop < check_out <= next_start + grace:
                 break_start = stop
         return _to_utc_naive(break_start) if break_start else False
@@ -418,6 +435,8 @@ class HrAttendance(models.Model):
         previous._close_with_anomaly(
             break_start,
             "break_fixed",
-            _("Check-out forgotten at the start of the break: the employee "
-              "checked out and in again when coming back."),
+            _(
+                "Check-out forgotten at the start of the break: the employee "
+                "checked out and in again when coming back."
+            ),
         )

@@ -34,7 +34,9 @@ def _snap_to_planned(dt, planned, early, late):
                 late    - tolerance after the planned time (timedelta)
     Return: Aware datetime
     """
-    if (dt < planned and planned - dt <= early) or (dt > planned and dt - planned <= late):
+    if (dt < planned and planned - dt <= early) or (
+        dt > planned and dt - planned <= late
+    ):
         return planned
     return dt
 
@@ -49,7 +51,9 @@ def _local_day_bounds(day, tz):
     Return: Tuple (start, stop) of naive UTC datetimes
     """
     start, stop = (
-        tz.localize(datetime.combine(d, time.min)).astimezone(pytz.utc).replace(tzinfo=None)
+        tz.localize(datetime.combine(d, time.min))
+        .astimezone(pytz.utc)
+        .replace(tzinfo=None)
         for d in (day, day + timedelta(days=1))
     )
     return start, stop
@@ -94,7 +98,9 @@ class HrAttendance(models.Model):
         lateness_step = company.attendance_lateness_step
         day_times = working_times[attendance_date]
         if not (overtime_step or lateness_step) or not day_times:
-            return super()._get_pre_post_work_time(employee, working_times, attendance_date)
+            return super()._get_pre_post_work_time(
+                employee, working_times, attendance_date
+            )
 
         tz = pytz.timezone(employee._get_tz())
         planned_start = min(start for start, _stop in day_times)
@@ -109,7 +115,10 @@ class HrAttendance(models.Model):
             # Tolerances first, as Odoo does: within them the time counts as
             # the scheduled start/end and there is nothing to round.
             check_in = _snap_to_planned(
-                check_in, planned_start, early=company_threshold, late=employee_threshold
+                check_in,
+                planned_start,
+                early=company_threshold,
+                late=employee_threshold,
             )
             check_out = _snap_to_planned(
                 check_out, planned_end, early=employee_threshold, late=company_threshold
@@ -121,16 +130,20 @@ class HrAttendance(models.Model):
                 check_out, planned_end, overtime_step, lateness_step, tz
             )
             check_out = max(check_out, check_in)
-            rounded |= self.new({
-                "employee_id": attendance.employee_id.id,
-                "check_in": check_in.replace(tzinfo=None),
-                "check_out": check_out.replace(tzinfo=None),
-            })
+            rounded |= self.new(
+                {
+                    "employee_id": attendance.employee_id.id,
+                    "check_in": check_in.replace(tzinfo=None),
+                    "check_out": check_out.replace(tzinfo=None),
+                }
+            )
         return super(HrAttendance, rounded)._get_pre_post_work_time(
             employee, working_times, attendance_date
         )
 
-    def _round_check_in(self, check_in, planned_start, overtime_step, lateness_step, tz):
+    def _round_check_in(
+        self, check_in, planned_start, overtime_step, lateness_step, tz
+    ):
         """
         Summary: Check-ins are rounded up: an early arrival counts only whole overtime
                  steps (up to the planned start), a late arrival (also back from a break)
@@ -145,12 +158,16 @@ class HrAttendance(models.Model):
         if check_in < planned_start:
             if not overtime_step:
                 return check_in
-            return min(round_to_step(check_in, overtime_step, tz, up=True), planned_start)
+            return min(
+                round_to_step(check_in, overtime_step, tz, up=True), planned_start
+            )
         if not lateness_step:
             return check_in
         return round_to_step(check_in, lateness_step, tz, up=True)
 
-    def _round_check_out(self, check_out, planned_end, overtime_step, lateness_step, tz):
+    def _round_check_out(
+        self, check_out, planned_end, overtime_step, lateness_step, tz
+    ):
         """
         Summary: Check-outs are rounded down: a late departure counts only whole overtime
                  steps (down to the planned end), an early departure counts whole lateness
@@ -165,7 +182,9 @@ class HrAttendance(models.Model):
         if check_out > planned_end:
             if not overtime_step:
                 return check_out
-            return max(round_to_step(check_out, overtime_step, tz, up=False), planned_end)
+            return max(
+                round_to_step(check_out, overtime_step, tz, up=False), planned_end
+            )
         if not lateness_step:
             return check_out
         return round_to_step(check_out, lateness_step, tz, up=False)
@@ -204,18 +223,22 @@ class HrAttendance(models.Model):
                 day_start, day_stop = _local_day_bounds(day, tz)
                 if _has_shift(employee, day_start, day_stop, day, tz):
                     continue  # working day: handled by _get_pre_post_work_time
-                attendances = self.search([
-                    ("employee_id", "=", employee.id),
-                    ("check_in", ">=", day_start),
-                    ("check_in", "<", day_stop),
-                ])
+                attendances = self.search(
+                    [
+                        ("employee_id", "=", employee.id),
+                        ("check_in", ">=", day_start),
+                        ("check_in", "<", day_stop),
+                    ]
+                )
                 if not attendances or any(not att.check_out for att in attendances):
                     continue
-                overtime = Overtime.search([
-                    ("employee_id", "=", employee.id),
-                    ("date", "=", day),
-                    ("adjustment", "=", False),
-                ])
+                overtime = Overtime.search(
+                    [
+                        ("employee_id", "=", employee.id),
+                        ("date", "=", day),
+                        ("adjustment", "=", False),
+                    ]
+                )
                 if not overtime:
                     continue
                 hours = attendances._rounded_hours(step, tz)
@@ -239,7 +262,8 @@ class HrAttendance(models.Model):
                 timedelta(0),
                 round_to_step(pytz.utc.localize(att.check_out), step, tz, up=False)
                 - round_to_step(pytz.utc.localize(att.check_in), step, tz, up=True),
-            ).total_seconds() / 3600
+            ).total_seconds()
+            / 3600
             for att in self
         )
 
@@ -250,8 +274,11 @@ class HrAttendance(models.Model):
                  hours unless changed by hand (same rule as Odoo)
         """
         manually_validated = self.filtered(
-            lambda att: att.employee_id.company_id.attendance_overtime_validation == "no_validation"
-            and float_compare(att.overtime_hours, att.validated_overtime_hours, precision_digits=2)
+            lambda att: att.employee_id.company_id.attendance_overtime_validation
+            == "no_validation"
+            and float_compare(
+                att.overtime_hours, att.validated_overtime_hours, precision_digits=2
+            )
         )
         self.env.add_to_compute(self._fields["overtime_hours"], self)
         self.env.add_to_compute(

@@ -17,15 +17,24 @@ class TestRounding(AttendanceShiftCase):
         Summary: No tolerances; overtime every 15 minutes, lateness every 10
         """
         super().setUpClass()
-        cls.company.write({
-            "overtime_company_threshold": 0,
-            "overtime_employee_threshold": 0,
-            "attendance_overtime_step": 15,
-            "attendance_lateness_step": 10,
-        })
+        cls.company.write(
+            {
+                "overtime_company_threshold": 0,
+                "overtime_employee_threshold": 0,
+                "attendance_overtime_step": 15,
+                "attendance_lateness_step": 10,
+            }
+        )
 
-    def _day(self, morning_in, afternoon_out, morning_out="12:00",
-             afternoon_in="13:00", day="2024-02-01", employee=None):
+    def _day(
+        self,
+        morning_in,
+        afternoon_out,
+        morning_out="12:00",
+        afternoon_in="13:00",
+        day="2024-02-01",
+        employee=None,
+    ):
         """
         Summary: A working day of two attendances, morning and afternoon
         Parameters: morning_in    - check-in time, "HH:MM" or "HH:MM:SS" (UTC)
@@ -36,11 +45,23 @@ class TestRounding(AttendanceShiftCase):
                     employee      - hr.employee, the UTC one by default
         """
         employee = employee or self.employee
-        dt = lambda t: datetime.strptime(f"{day} {t}", "%Y-%m-%d %H:%M" + (":%S" if t.count(":") == 2 else ""))
-        self.env["hr.attendance"].create([
-            {"employee_id": employee.id, "check_in": dt(morning_in), "check_out": dt(morning_out)},
-            {"employee_id": employee.id, "check_in": dt(afternoon_in), "check_out": dt(afternoon_out)},
-        ])
+        dt = lambda t: datetime.strptime(
+            f"{day} {t}", "%Y-%m-%d %H:%M" + (":%S" if t.count(":") == 2 else "")
+        )
+        self.env["hr.attendance"].create(
+            [
+                {
+                    "employee_id": employee.id,
+                    "check_in": dt(morning_in),
+                    "check_out": dt(morning_out),
+                },
+                {
+                    "employee_id": employee.id,
+                    "check_in": dt(afternoon_in),
+                    "check_out": dt(afternoon_out),
+                },
+            ]
+        )
 
     def _balance(self, day=date(2024, 2, 1), employee=None):
         """
@@ -49,11 +70,13 @@ class TestRounding(AttendanceShiftCase):
                     employee - hr.employee, the UTC one by default
         Return: Integer, minutes
         """
-        overtime = self.env["hr.attendance.overtime"].search([
-            ("employee_id", "=", (employee or self.employee).id),
-            ("date", "=", day),
-            ("adjustment", "=", False),
-        ])
+        overtime = self.env["hr.attendance.overtime"].search(
+            [
+                ("employee_id", "=", (employee or self.employee).id),
+                ("date", "=", day),
+                ("adjustment", "=", False),
+            ]
+        )
         return round(sum(overtime.mapped("duration")) * 60)
 
     # Lateness ---------------------------------------------------------------
@@ -113,11 +136,13 @@ class TestRounding(AttendanceShiftCase):
         """
         Summary: Check: day without shift
         """
-        self.env["hr.attendance"].create({
-            "employee_id": self.employee.id,
-            "check_in": datetime(2024, 2, 3, 9, 3),  # Saturday
-            "check_out": datetime(2024, 2, 3, 11, 20),
-        })
+        self.env["hr.attendance"].create(
+            {
+                "employee_id": self.employee.id,
+                "check_in": datetime(2024, 2, 3, 9, 3),  # Saturday
+                "check_out": datetime(2024, 2, 3, 11, 20),
+            }
+        )
         # 09:03 -> 09:15, 11:20 -> 11:15
         self.assertEqual(self._balance(date(2024, 2, 3)), 120)
 
@@ -125,11 +150,13 @@ class TestRounding(AttendanceShiftCase):
         """
         Summary: Check: day without shift below one step
         """
-        self.env["hr.attendance"].create({
-            "employee_id": self.employee.id,
-            "check_in": datetime(2024, 2, 3, 9, 3),
-            "check_out": datetime(2024, 2, 3, 9, 20),
-        })
+        self.env["hr.attendance"].create(
+            {
+                "employee_id": self.employee.id,
+                "check_in": datetime(2024, 2, 3, 9, 3),
+                "check_out": datetime(2024, 2, 3, 9, 20),
+            }
+        )
         self.assertEqual(self._balance(date(2024, 2, 3)), 0)
 
     def test_day_without_shift_on_dst_change(self):
@@ -139,17 +166,27 @@ class TestRounding(AttendanceShiftCase):
         """
         Summary: Check: day without shift on dst change
         """
-        self.env["hr.attendance"].create([
-            {"employee_id": self.rome_employee.id,
-             "check_in": datetime(2026, 3, 28, 22, 10),    # Saturday 23:10 local
-             "check_out": datetime(2026, 3, 28, 22, 40)},  # Saturday 23:40 local
-            {"employee_id": self.rome_employee.id,
-             "check_in": datetime(2026, 3, 29, 8, 3),      # Sunday 10:03 local
-             "check_out": datetime(2026, 3, 29, 9, 20)},   # Sunday 11:20 local
-        ])
+        self.env["hr.attendance"].create(
+            [
+                {
+                    "employee_id": self.rome_employee.id,
+                    "check_in": datetime(2026, 3, 28, 22, 10),  # Saturday 23:10 local
+                    "check_out": datetime(2026, 3, 28, 22, 40),
+                },  # Saturday 23:40 local
+                {
+                    "employee_id": self.rome_employee.id,
+                    "check_in": datetime(2026, 3, 29, 8, 3),  # Sunday 10:03 local
+                    "check_out": datetime(2026, 3, 29, 9, 20),
+                },  # Sunday 11:20 local
+            ]
+        )
         # 10:15-11:15 on Sunday, 23:15-23:30 on Saturday
-        self.assertEqual(self._balance(date(2026, 3, 29), employee=self.rome_employee), 60)
-        self.assertEqual(self._balance(date(2026, 3, 28), employee=self.rome_employee), 15)
+        self.assertEqual(
+            self._balance(date(2026, 3, 29), employee=self.rome_employee), 60
+        )
+        self.assertEqual(
+            self._balance(date(2026, 3, 28), employee=self.rome_employee), 15
+        )
 
     # Settings ---------------------------------------------------------------
 
@@ -157,7 +194,9 @@ class TestRounding(AttendanceShiftCase):
         """
         Summary: Check: no rounding when disabled
         """
-        self.company.write({"attendance_overtime_step": 0, "attendance_lateness_step": 0})
+        self.company.write(
+            {"attendance_overtime_step": 0, "attendance_lateness_step": 0}
+        )
         self._day("08:03", "17:29")
         self.assertEqual(self._balance(), 26)
 
@@ -201,6 +240,11 @@ class TestRounding(AttendanceShiftCase):
         """
         Summary: Check: clock grid in employee timezone
         """
-        self._day("07:03", "16:00", morning_out="11:00", afternoon_in="12:00",
-                  employee=self.rome_employee)
+        self._day(
+            "07:03",
+            "16:00",
+            morning_out="11:00",
+            afternoon_in="12:00",
+            employee=self.rome_employee,
+        )
         self.assertEqual(self._balance(employee=self.rome_employee), -10)

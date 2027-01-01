@@ -34,25 +34,64 @@ class AttendanceShiftCase(TransactionCase):
             lines = []
             for day in "01234":
                 lines += [
-                    (0, 0, {"name": "AM", "dayofweek": day, "hour_from": 8,
-                            "hour_to": 12, "day_period": "morning"}),
-                    (0, 0, {"name": "Lunch", "dayofweek": day, "hour_from": 12,
-                            "hour_to": 13, "day_period": "lunch"}),
-                    (0, 0, {"name": "PM", "dayofweek": day, "hour_from": 13,
-                            "hour_to": 17, "day_period": "afternoon"}),
+                    (
+                        0,
+                        0,
+                        {
+                            "name": "AM",
+                            "dayofweek": day,
+                            "hour_from": 8,
+                            "hour_to": 12,
+                            "day_period": "morning",
+                        },
+                    ),
+                    (
+                        0,
+                        0,
+                        {
+                            "name": "Lunch",
+                            "dayofweek": day,
+                            "hour_from": 12,
+                            "hour_to": 13,
+                            "day_period": "lunch",
+                        },
+                    ),
+                    (
+                        0,
+                        0,
+                        {
+                            "name": "PM",
+                            "dayofweek": day,
+                            "hour_from": 13,
+                            "hour_to": 17,
+                            "day_period": "afternoon",
+                        },
+                    ),
                 ]
             return cls.env["resource.calendar"].create(
-                {"name": f"40h {tz}", "tz": tz, "company_id": cls.company.id,
-                 "attendance_ids": [(5, 0, 0)] + lines}
+                {
+                    "name": f"40h {tz}",
+                    "tz": tz,
+                    "company_id": cls.company.id,
+                    "attendance_ids": [(5, 0, 0)] + lines,
+                }
             )
 
         cls.employee = cls.env["hr.employee"].create(
-            {"name": "Utc", "company_id": cls.company.id, "tz": "UTC",
-             "resource_calendar_id": calendar("UTC").id}
+            {
+                "name": "Utc",
+                "company_id": cls.company.id,
+                "tz": "UTC",
+                "resource_calendar_id": calendar("UTC").id,
+            }
         )
         cls.rome_employee = cls.env["hr.employee"].create(
-            {"name": "Rome", "company_id": cls.company.id, "tz": "Europe/Rome",
-             "resource_calendar_id": calendar("Europe/Rome").id}
+            {
+                "name": "Rome",
+                "company_id": cls.company.id,
+                "tz": "Europe/Rome",
+                "resource_calendar_id": calendar("Europe/Rome").id,
+            }
         )
 
     def _open(self, employee, check_in):
@@ -88,9 +127,11 @@ class TestAutoCheckoutShiftEnd(AttendanceShiftCase):
         Summary: Check: check out at shift end after lunch
         """
         self.env["hr.attendance"].create(
-            {"employee_id": self.employee.id,
-             "check_in": datetime(2024, 2, 1, 8, 0),
-             "check_out": datetime(2024, 2, 1, 12, 0)}
+            {
+                "employee_id": self.employee.id,
+                "check_in": datetime(2024, 2, 1, 8, 0),
+                "check_out": datetime(2024, 2, 1, 12, 0),
+            }
         )
         att = self._open(self.employee, datetime(2024, 2, 1, 13, 0))
         self.env["hr.attendance"]._cron_auto_check_out()

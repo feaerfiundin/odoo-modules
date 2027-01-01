@@ -14,6 +14,8 @@ class MailActivity(models.Model):
         attendance_ids = [a.res_id for a in self if a.res_model == "hr.attendance"]
         res = super()._action_done(feedback=feedback, attachment_ids=attachment_ids)
         if attendance_ids:
-            attendances = self.env["hr.attendance"].sudo().browse(attendance_ids).exists()
+            attendances = (
+                self.env["hr.attendance"].sudo().browse(attendance_ids).exists()
+            )
             attendances.filtered("anomaly_to_check").write({"anomaly_to_check": False})
         return res

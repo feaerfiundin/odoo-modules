@@ -22,9 +22,11 @@ class TestAnomalies(AttendanceShiftCase):
         """
         super().setUpClass()
         cls.manager = new_test_user(
-            cls.env, login="att_manager",
+            cls.env,
+            login="att_manager",
             groups="base.group_user,hr_attendance.group_hr_attendance_officer",
-            company_id=cls.company.id, company_ids=[(6, 0, cls.company.ids)],
+            company_id=cls.company.id,
+            company_ids=[(6, 0, cls.company.ids)],
         )
         cls.employee.attendance_manager_id = cls.manager
 
@@ -219,14 +221,36 @@ class TestAnomalies(AttendanceShiftCase):
         lines = []
         for day in "0123456":
             lines += [
-                (0, 0, {"name": "N1", "dayofweek": day, "hour_from": 22,
-                        "hour_to": 24, "day_period": "afternoon"}),
-                (0, 0, {"name": "N2", "dayofweek": day, "hour_from": 0,
-                        "hour_to": 6, "day_period": "morning"}),
+                (
+                    0,
+                    0,
+                    {
+                        "name": "N1",
+                        "dayofweek": day,
+                        "hour_from": 22,
+                        "hour_to": 24,
+                        "day_period": "afternoon",
+                    },
+                ),
+                (
+                    0,
+                    0,
+                    {
+                        "name": "N2",
+                        "dayofweek": day,
+                        "hour_from": 0,
+                        "hour_to": 6,
+                        "day_period": "morning",
+                    },
+                ),
             ]
         night = self.env["resource.calendar"].create(
-            {"name": "Night", "tz": "UTC", "company_id": self.company.id,
-             "attendance_ids": [(5, 0, 0)] + lines}
+            {
+                "name": "Night",
+                "tz": "UTC",
+                "company_id": self.company.id,
+                "attendance_ids": [(5, 0, 0)] + lines,
+            }
         )
         self.employee.resource_calendar_id = night
         att = self._badge("2024-02-01 22:00:00", geo=KIOSK)

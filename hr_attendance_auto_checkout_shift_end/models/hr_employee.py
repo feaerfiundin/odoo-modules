@@ -33,9 +33,13 @@ class HrEmployee(models.Model):
                     # Second badge right after the check-in: ignore it.
                     open_attendance._flag_anomaly(
                         "double_badge",
-                        _("Check-out badged %(seconds)s seconds after the "
-                          "check-in at the kiosk: ignored as a double badge.",
-                          seconds=int((now - open_attendance.check_in).total_seconds())),
+                        _(
+                            "Check-out badged %(seconds)s seconds after the "
+                            "check-in at the kiosk: ignored as a double badge.",
+                            seconds=int(
+                                (now - open_attendance.check_in).total_seconds()
+                            ),
+                        ),
                     )
                     return open_attendance
                 if open_attendance._close_forgotten_previous_day(now):
