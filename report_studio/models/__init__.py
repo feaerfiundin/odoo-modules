@@ -7,6 +7,11 @@ from . import rs_block
 from . import rs_template
 from . import rs_layout
 from . import rs_report_export
+from . import rs_report_lifecycle
+from . import rs_report_compile
+from . import rs_report_versioning
+from . import rs_report_editor
+from . import rs_report_creation
 from . import rs_report
 from . import rs_report_version
 from . import base_document_layout
