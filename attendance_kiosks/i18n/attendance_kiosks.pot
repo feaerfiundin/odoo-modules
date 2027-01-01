@@ -48,13 +48,6 @@ msgstr ""
 #. module: attendance_kiosks
 #: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
 msgid ""
-"<span class=\"k-conn\" id=\"k-conn\">Connecting...</span>\n"
-"            <span class=\"k-pending\" id=\"k-pending\" hidden=\"hidden\"/>"
-msgstr ""
-
-#. module: attendance_kiosks
-#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
-msgid ""
 "<span class=\"k-question-text\">Contact email <span "
 "class=\"k-required\">*</span></span>"
 msgstr ""
@@ -83,6 +76,13 @@ msgstr ""
 #. module: attendance_kiosks
 #: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_employee_form_attendance_alert
 msgid "<span class=\"o_stat_text\">Alerts</span>"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model_terms:ir.ui.view,arch_db:attendance_kiosks.kiosk_app_content
+msgid ""
+"<span id=\"k-conn\" class=\"k-conn\">Connecting...</span>\n"
+"            <span id=\"k-pending\" class=\"k-pending\" hidden=\"hidden\"/>"
 msgstr ""
 
 #. module: attendance_kiosks
@@ -389,6 +389,31 @@ msgstr ""
 #. module: attendance_kiosks
 #: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_visitor_badge
 msgid "Attendance Kiosk Visitor Badge"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_payload_mixin
+msgid "Attendance Kiosk: Data sent to the kiosk page"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_time_mixin
+msgid "Attendance Kiosk: Kiosk time and opening hours"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_signing_mixin
+msgid "Attendance Kiosk: Sign in and sign out"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_visitor_settings_mixin
+msgid "Attendance Kiosk: Visitor settings"
+msgstr ""
+
+#. module: attendance_kiosks
+#: model:ir.model,name:attendance_kiosks.model_attendance_kiosk_eligibility_mixin
+msgid "Attendance Kiosk: Who may sign in"
 msgstr ""
 
 #. module: attendance_kiosks
@@ -800,6 +825,7 @@ msgstr ""
 
 #. module: attendance_kiosks
 #: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__visitor_host_ids
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_host_ids
 msgid ""
 "Employees visitors can choose as the person they are visiting; those with a "
 "user receive a Discuss message when their visitor arrives."
@@ -975,6 +1001,7 @@ msgstr ""
 
 #. module: attendance_kiosks
 #: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_host_ids
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_host_ids
 msgid "Hosts"
 msgstr ""
 
@@ -1055,6 +1082,7 @@ msgstr ""
 
 #. module: attendance_kiosks
 #: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_retention_months
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_retention_months
 msgid "Keep Visits For (Months)"
 msgstr ""
 
@@ -1534,6 +1562,7 @@ msgstr ""
 
 #. module: attendance_kiosks
 #: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__visitor_enabled
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_enabled
 msgid ""
 "People from outside the company register at the kiosk when they enter, take "
 "a visitor badge from those next to the kiosk and pass it again when they "
@@ -1655,6 +1684,7 @@ msgstr ""
 
 #. module: attendance_kiosks
 #: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_privacy_notice
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_privacy_notice
 msgid "Privacy Notice"
 msgstr ""
 
@@ -1948,6 +1978,7 @@ msgstr ""
 
 #. module: attendance_kiosks
 #: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__visitor_privacy_notice
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_privacy_notice
 msgid ""
 "Shown to visitors when they register: they must confirm they have read it. "
 "Leave it empty to ask no confirmation."
@@ -2504,6 +2535,7 @@ msgstr ""
 #. module: attendance_kiosks
 #: model:ir.actions.report,name:attendance_kiosks.action_report_visitor_badges
 #: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_badge_ids
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_badge_ids
 #: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
 #: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_visitor_badge_list
 msgid "Visitor Badges"
@@ -2511,6 +2543,7 @@ msgstr ""
 
 #. module: attendance_kiosks
 #: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_close_time
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_close_time
 msgid "Visitor Closing Time"
 msgstr ""
 
@@ -2540,6 +2573,7 @@ msgstr ""
 #. module: attendance_kiosks
 #: model:ir.actions.act_window,name:attendance_kiosks.action_attendance_kiosk_visit
 #: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_enabled
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_enabled
 #: model:ir.ui.menu,name:attendance_kiosks.menu_attendance_kiosk_visit
 #: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
 msgid "Visitors"
@@ -2547,6 +2581,7 @@ msgstr ""
 
 #. module: attendance_kiosks
 #: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk__visitor_on_site_count
+#: model:ir.model.fields,field_description:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_on_site_count
 #: model_terms:ir.ui.view,arch_db:attendance_kiosks.view_attendance_kiosk_form
 msgid "Visitors On Site"
 msgstr ""
@@ -2577,11 +2612,13 @@ msgstr ""
 
 #. module: attendance_kiosks
 #: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__visitor_retention_months
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_retention_months
 msgid "Visits older than this are deleted automatically; 0 keeps them."
 msgstr ""
 
 #. module: attendance_kiosks
 #: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk__visitor_close_time
+#: model:ir.model.fields,help:attendance_kiosks.field_attendance_kiosk_visitor_settings_mixin__visitor_close_time
 msgid ""
 "Visits still open at this time of day are closed as \"exit not recorded\", "
 "the badge becomes free and the host receives a message."

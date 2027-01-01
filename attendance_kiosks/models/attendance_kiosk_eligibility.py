@@ -176,7 +176,9 @@ class AttendanceKioskEligibilityMixin(models.AbstractModel):
                         )
                     elif employee.id not in meets:
                         reasons.append(
-                            rule.message or f"{rule.name} - {_('requirements not met')}"
+                            # Not an f-string: _() inside it would not reach the .pot
+                            rule.message
+                            or "{} - {}".format(rule.name, _("requirements not met"))  # noqa: UP032
                         )
             result[employee.id] = {
                 "ok": not reasons,
