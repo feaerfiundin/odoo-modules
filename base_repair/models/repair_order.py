@@ -93,6 +93,8 @@ class RepairOrder(models.Model):
 
         # L'ubicazione clienti generica raccoglie tutto il venduto con le consegne
         # standard: non dice presso quale cliente si trova la macchina.
-        generic = self.env.ref("stock.stock_location_customers", raise_if_not_found=False)
+        generic = self.env.ref(
+            "stock.stock_location_customers", raise_if_not_found=False
+        )
         location = quants.location_id - generic if generic else quants.location_id
         return location if len(location) == 1 else self.env["stock.location"]

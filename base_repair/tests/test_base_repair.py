@@ -11,12 +11,15 @@ class TestBaseRepair(TransactionCase):
         super().setUpClass()
         cls.partner = cls.env["res.partner"].create({"name": "BR Customer"})
         cls.machine = cls.env["product.product"].create(
-            {"name": "BR Machine", "is_storable": True})
+            {"name": "BR Machine", "is_storable": True}
+        )
         cls.service = cls.env["product.product"].create(
-            {"name": "BR Labour", "type": "service", "lst_price": 50})
+            {"name": "BR Labour", "type": "service", "lst_price": 50}
+        )
         cls.customers = cls.env.ref("stock.stock_location_customers")
         cls.site = cls.env["stock.location"].create(
-            {"name": "BR Site", "usage": "customer", "location_id": cls.customers.id})
+            {"name": "BR Site", "usage": "customer", "location_id": cls.customers.id}
+        )
 
     def _repair(self, **vals):
         """
@@ -24,7 +27,9 @@ class TestBaseRepair(TransactionCase):
         Parameters: vals - other values of the repair
         Return: The repair.order
         """
-        return self.env["repair.order"].create(dict({"partner_id": self.partner.id}, **vals))
+        return self.env["repair.order"].create(
+            dict({"partner_id": self.partner.id}, **vals)
+        )
 
     def _finish(self, repair):
         """
@@ -52,24 +57,33 @@ class TestBaseRepair(TransactionCase):
 
         # Two customer sites: the default stays
         other = self.env["stock.location"].create(
-            {"name": "BR Site 2", "usage": "customer", "location_id": self.customers.id})
+            {"name": "BR Site 2", "usage": "customer", "location_id": self.customers.id}
+        )
         self.env["stock.quant"]._update_available_quantity(self.machine, other, 1)
         repair = self._repair(product_id=self.machine.id)
-        self.assertEqual(repair.product_location_src_id, default_src,
-                         "Two customer locations: the default one")
+        self.assertEqual(
+            repair.product_location_src_id,
+            default_src,
+            "Two customer locations: the default one",
+        )
 
     def test_generic_customer_location_ignored(self):
         """
         Summary: The generic Partners/Customers location is never proposed; a
                  customer's own site is
         """
-        self.env["stock.quant"]._update_available_quantity(self.machine, self.customers, 3)
+        self.env["stock.quant"]._update_available_quantity(
+            self.machine, self.customers, 3
+        )
         repair = self._repair(product_id=self.machine.id)
         self.assertNotEqual(repair.product_location_src_id, self.customers)
         self.env["stock.quant"]._update_available_quantity(self.machine, self.site, 1)
         repair = self._repair(product_id=self.machine.id)
-        self.assertEqual(repair.product_location_src_id, self.site,
-                         "The customer's own location wins over the generic one")
+        self.assertEqual(
+            repair.product_location_src_id,
+            self.site,
+            "The customer's own location wins over the generic one",
+        )
 
     def test_serial_location(self):
         """
@@ -81,7 +95,8 @@ class TestBaseRepair(TransactionCase):
         s1 = Lot.create({"name": "BR-S1", "product_id": self.machine.id})
         s2 = Lot.create({"name": "BR-S2", "product_id": self.machine.id})
         other = self.env["stock.location"].create(
-            {"name": "BR Site 2", "usage": "customer", "location_id": self.customers.id})
+            {"name": "BR Site 2", "usage": "customer", "location_id": self.customers.id}
+        )
         Quant = self.env["stock.quant"]
         Quant._update_available_quantity(self.machine, self.site, 1, lot_id=s1)
         Quant._update_available_quantity(self.machine, other, 1, lot_id=s2)
@@ -103,15 +118,20 @@ class TestBaseRepair(TransactionCase):
         self.assertTrue(repair.date_repair)
         repair.name = "RMA/2026/00001/HT00001"
         self.assertEqual(repair.name, "RMA/2026/00001/HT00001")
-        self.assertGreaterEqual(repair.copy().date_repair, repair.date_repair, "A copy gets a new date")
+        self.assertGreaterEqual(
+            repair.copy().date_repair, repair.date_repair, "A copy gets a new date"
+        )
 
     def test_services_delivered_when_done(self):
         """
         Summary: Services are linked to their order line and delivered, with the
                  order quantity, when the repair is done
         """
-        repair = self._repair(repair_service_ids=[(0, 0, {
-            "product_id": self.service.id, "product_uom_qty": 2})])
+        repair = self._repair(
+            repair_service_ids=[
+                (0, 0, {"product_id": self.service.id, "product_uom_qty": 2})
+            ]
+        )
         repair.action_create_sale_order()
         line = repair.repair_service_ids.sale_line_id
         self.assertEqual(line.order_id, repair.sale_order_id)
@@ -127,8 +147,11 @@ class TestBaseRepair(TransactionCase):
         Summary: A quotation created after the end of the repair has the services
                  already delivered
         """
-        repair = self._repair(repair_service_ids=[(0, 0, {
-            "product_id": self.service.id, "product_uom_qty": 2})])
+        repair = self._repair(
+            repair_service_ids=[
+                (0, 0, {"product_id": self.service.id, "product_uom_qty": 2})
+            ]
+        )
         self._finish(repair)
         repair.action_create_sale_order()
         self.assertEqual(repair.repair_service_ids.sale_line_id.qty_delivered, 2)
@@ -138,6 +161,9 @@ class TestBaseRepair(TransactionCase):
         Summary: The repair report does not print the internal notes
         """
         repair = self._repair(internal_notes="<p>BR secret note</p>")
-        html = self.env["ir.actions.report"]._render_qweb_html(
-            "repair.action_report_repair_order", repair.ids)[0].decode()
+        html = (
+            self.env["ir.actions.report"]
+            ._render_qweb_html("repair.action_report_repair_order", repair.ids)[0]
+            .decode()
+        )
         self.assertNotIn("BR secret note", html)
