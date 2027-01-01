@@ -112,13 +112,13 @@ msgstr "Unité du solde"
 
 #. module: hr_leave_balance_adjustment
 #. odoo-python
-#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_allocation.py:0
 msgid "Balance and adjustments"
 msgstr "Solde et ajustements"
 
 #. module: hr_leave_balance_adjustment
 #. odoo-python
-#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_allocation.py:0
 msgid "Balance expiring on %s"
 msgstr "Solde expirant le %s"
 
@@ -352,7 +352,7 @@ msgstr "Alerte de solde négatif"
 
 #. module: hr_leave_balance_adjustment
 #. odoo-python
-#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_allocation.py:0
 msgid "Negative balance"
 msgstr "Solde négatif"
 
@@ -707,3 +707,8 @@ msgstr "heures"
 #: code:addons/hr_leave_balance_adjustment/wizards/hr_leave_balance_adjust_wizard.py:0
 msgid "source"
 msgstr "source"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave_balance_allocation_mixin
+msgid "Time Off Balance Adjustment - Allocations"
+msgstr "Ajustement du solde de congés - Allocations"

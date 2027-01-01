@@ -1,7 +1,7 @@
 from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
-from odoo.tools import float_compare
+from odoo.tools import float_compare, float_is_zero
 
 # Decimals to display and compare balances (like Odoo, which rounds them to 2)
 PREC = 2
@@ -14,6 +14,19 @@ def _fmt(value):
     Return: String
     """
     return ("%.2f" % (value or 0.0)).rstrip("0").rstrip(".").replace(".", ",") or "0"
+
+
+# Decimals for quantity calculations: 1 hour on a balance in days is 0.125 days
+QTY_PREC = 6
+
+
+def _qty_zero(qty):
+    """
+    Summary: Whether a quantity is zero at QTY_PREC decimals
+    Parameters: qty - quantity in days or hours
+    Return: Boolean
+    """
+    return float_is_zero(qty, precision_digits=QTY_PREC)
 
 
 class LeaveBalanceSummaryMixin(models.AbstractModel):

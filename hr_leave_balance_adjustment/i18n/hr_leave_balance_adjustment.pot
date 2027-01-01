@@ -110,13 +110,13 @@ msgstr ""
 
 #. module: hr_leave_balance_adjustment
 #. odoo-python
-#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_allocation.py:0
 msgid "Balance and adjustments"
 msgstr ""
 
 #. module: hr_leave_balance_adjustment
 #. odoo-python
-#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_allocation.py:0
 msgid "Balance expiring on %s"
 msgstr ""
 
@@ -350,7 +350,7 @@ msgstr ""
 
 #. module: hr_leave_balance_adjustment
 #. odoo-python
-#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_allocation.py:0
 msgid "Negative balance"
 msgstr ""
 
@@ -509,6 +509,12 @@ msgstr ""
 #. module: hr_leave_balance_adjustment
 #. odoo-python
 #: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+msgid "The time off type %s cannot be adjusted for this employee."
+msgstr ""
+
+#. module: hr_leave_balance_adjustment
+#. odoo-python
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
 msgid "The transfer source and destination are the same."
 msgstr ""
 
@@ -528,6 +534,11 @@ msgstr ""
 #. module: hr_leave_balance_adjustment
 #: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave_balance_adjustment
 msgid "Time Off Balance Adjustment"
+msgstr ""
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave_balance_allocation_mixin
+msgid "Time Off Balance Adjustment - Allocations"
 msgstr ""
 
 #. module: hr_leave_balance_adjustment
@@ -640,12 +651,6 @@ msgstr ""
 #. module: hr_leave_balance_adjustment
 #: model:ir.model.fields.selection,name:hr_leave_balance_adjustment.selection__hr_leave_balance_adjust_wizard__transfer_amount__all
 msgid "Whole source balance"
-msgstr ""
-
-#. module: hr_leave_balance_adjustment
-#. odoo-python
-#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
-msgid "The time off type %s cannot be adjusted for this employee."
 msgstr ""
 
 #. module: hr_leave_balance_adjustment

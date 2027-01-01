@@ -112,13 +112,13 @@ msgstr "Unidad del saldo"
 
 #. module: hr_leave_balance_adjustment
 #. odoo-python
-#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_allocation.py:0
 msgid "Balance and adjustments"
 msgstr "Saldo y ajustes"
 
 #. module: hr_leave_balance_adjustment
 #. odoo-python
-#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_allocation.py:0
 msgid "Balance expiring on %s"
 msgstr "Saldo que vence el %s"
 
@@ -352,7 +352,7 @@ msgstr "Aviso de saldo negativo"
 
 #. module: hr_leave_balance_adjustment
 #. odoo-python
-#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_adjustment.py:0
+#: code:addons/hr_leave_balance_adjustment/models/hr_leave_balance_allocation.py:0
 msgid "Negative balance"
 msgstr "Saldo negativo"
 
@@ -707,3 +707,8 @@ msgstr "horas"
 #: code:addons/hr_leave_balance_adjustment/wizards/hr_leave_balance_adjust_wizard.py:0
 msgid "source"
 msgstr "origen"
+
+#. module: hr_leave_balance_adjustment
+#: model:ir.model,name:hr_leave_balance_adjustment.model_hr_leave_balance_allocation_mixin
+msgid "Time Off Balance Adjustment - Allocations"
+msgstr "Ajuste del saldo de ausencias - Asignaciones"
