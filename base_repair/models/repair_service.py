@@ -27,7 +27,7 @@ class RepairService(models.Model):
         vals["repair_service_ids"] = [Command.link(self.id)]
 
         if self.repair_id.state == "done":
-            # preventivo creato dopo la fine della riparazione: alla creazione della riga
-            # il default (0) di qty_delivered prevale sul calcolo
+            # preventivo creato dopo la fine della riparazione: alla creazione della
+            # riga il default (0) di qty_delivered prevale sul calcolo
             vals["qty_delivered"] = product_qty
         return vals

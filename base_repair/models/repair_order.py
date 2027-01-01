@@ -14,8 +14,8 @@ class RepairOrder(models.Model):
     # Nel core 17-18 il nome è sempre in sola lettura: qui si completa a mano
     # con il ticket (RMA/2026/00001/HT00001), come nella 14.
     name = fields.Char(readonly=False)
-    # Note del preventivo della 14-16: il core 17-18 ha tolto il campo, la colonna resta.
-    # Solo consultazione: nei nuovi documenti non si inseriscono.
+    # Note del preventivo della 14-16: il core 17-18 ha tolto il campo, la colonna
+    # resta. Solo consultazione: nei nuovi documenti non si inseriscono.
     quotation_notes = fields.Html("Note (storico 14-16)", readonly=True, copy=False)
 
     # La macchina di solito è già registrata presso il cliente: si propone quella
@@ -44,9 +44,9 @@ class RepairOrder(models.Model):
 
     # lot_id non può stare nelle dipendenze: nel core è calcolato senza precompute e
     # renderebbe vuote le ubicazioni alla creazione. Il seriale indicato alla creazione
-    # vale già nel calcolo; il cambio di seriale nel form passa da qui.
-    # Si rifà il calcolo completo (default del tipo operazione, poi ubicazione cliente):
-    # un seriale senza ubicazione cliente non deve ereditare quella del seriale precedente.
+    # vale già nel calcolo; il cambio di seriale nel form passa da qui. Si rifà il
+    # calcolo completo (default del tipo operazione, poi ubicazione cliente): un seriale
+    # senza ubicazione cliente non deve ereditare quella del seriale precedente.
     @api.onchange("lot_id")
     def _onchange_lot_id_customer_location(self):
         """
@@ -59,7 +59,8 @@ class RepairOrder(models.Model):
     def _set_customer_product_location(self, field_name):
         """
         Summary: Scrive l'ubicazione cliente della macchina nel campo indicato, solo
-                 sulle riparazioni per cui ne esiste una sola; le altre restano invariate
+                 sulle riparazioni per cui ne esiste una sola; le altre restano
+                 invariate
         Parameters: field_name - "product_location_src_id" o "product_location_dest_id"
         """
         for repair in self:
@@ -69,8 +70,8 @@ class RepairOrder(models.Model):
 
     def _get_customer_product_location(self):
         """
-        Summary: Ubicazione cliente in cui si trova il prodotto da riparare (quel seriale,
-                 se indicato), esclusa l'ubicazione clienti generica
+        Summary: Ubicazione cliente in cui si trova il prodotto da riparare (quel
+                 seriale, se indicato), esclusa l'ubicazione clienti generica
         Return: stock.location, vuota se il prodotto manca o le ubicazioni sono zero
                 o più di una
         """
@@ -87,7 +88,8 @@ class RepairOrder(models.Model):
             ("company_id", "in", (self.company_id.id, False)),
         ]
         if self.lot_id:
-            # con il seriale si cerca quella macchina, non tutte quelle dello stesso prodotto
+            # con il seriale si cerca quella macchina, non tutte quelle dello stesso
+            # prodotto
             domain.append(("lot_id", "=", self.lot_id.id))
         quants = self.env["stock.quant"].sudo().search(domain)
 

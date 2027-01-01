@@ -15,7 +15,10 @@
     "summary": "Data e durata della riparazione, calendario, servizi, note storiche",
     "version": "18.0.1.2.0",
     "license": "AGPL-3",
-    "author": "Escodoo, Agile Business Group, Odoo Community Association (OCA), feaerfiundin (porting)",
+    "author": (
+        "Escodoo, Agile Business Group, Odoo Community Association (OCA), "
+        "feaerfiundin"
+    ),
     "website": "https://github.com/OCA/manufacture",
     "category": "Manufacturing",
     "depends": ["repair", "repair_service"],
