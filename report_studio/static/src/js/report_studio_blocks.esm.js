@@ -327,6 +327,35 @@ export function defaultBlock(type) {
     return ensureEditorKeys(baseBlock(type));
 }
 
+// Keys of each block type completed for the editor, in place: (copy, block).
+const TYPE_EDITOR_KEYS = {
+    field(copy) {
+        if (copy.label === undefined) copy.label = "";
+    },
+    grid(copy, block) {
+        copy.rows = (block.rows || []).map((row) => ({height: row.height || null}));
+        copy.border = {...newGridBorder(), preset: "none", ...(block.border || {})};
+    },
+    cell(copy, block) {
+        copy.rowspan = block.rowspan || 1;
+        copy.colspan = block.colspan || 1;
+        copy.background = block.background || "";
+        copy.valign = block.valign || "top";
+        copy.borders = block.borders
+            ? {top: false, right: false, bottom: false, left: false, ...block.borders}
+            : null;
+    },
+    section(copy, block) {
+        const title = {...newSectionTitle(), ...(block.title || {})};
+        title.translations = {...(title.translations || {})};
+        title.font = {...(title.font || {})};
+        copy.title = title;
+        copy.border = {...newBorder(), ...(block.border || {})};
+        copy.border.sides = [...(copy.border.sides || [])];
+        Object.assign(copy, sectionLayout(block));
+    },
+};
+
 /*
  * Summary: Add _uid to blocks and columns, for the editor only, and complete the
  *          blocks saved before the font controls and the column widths existed
@@ -343,31 +372,10 @@ export function withUids(block) {
     for (const key of FONT_KEYS[block.type] || []) {
         copy[key] = {...(block[key] || {})};
     }
-    if (block.type === "field" && copy.label === undefined) copy.label = "";
     if (MARGIN_TYPES.includes(block.type))
         copy.margins = {...zeroMargins(), ...(block.margins || {})};
-    if (block.type === "grid") {
-        copy.rows = (block.rows || []).map((row) => ({height: row.height || null}));
-        copy.border = {...newGridBorder(), preset: "none", ...(block.border || {})};
-    }
-    if (block.type === "cell") {
-        copy.rowspan = block.rowspan || 1;
-        copy.colspan = block.colspan || 1;
-        copy.background = block.background || "";
-        copy.valign = block.valign || "top";
-        copy.borders = block.borders
-            ? {top: false, right: false, bottom: false, left: false, ...block.borders}
-            : null;
-    }
-    if (block.type === "section") {
-        const title = {...newSectionTitle(), ...(block.title || {})};
-        title.translations = {...(title.translations || {})};
-        title.font = {...(title.font || {})};
-        copy.title = title;
-        copy.border = {...newBorder(), ...(block.border || {})};
-        copy.border.sides = [...(copy.border.sides || [])];
-        Object.assign(copy, sectionLayout(block));
-    }
+    if (Object.hasOwn(TYPE_EDITOR_KEYS, block.type))
+        TYPE_EDITOR_KEYS[block.type](copy, block);
     return ensureEditorKeys(copy);
 }
 

@@ -71,7 +71,129 @@ export function translatedLangs(blocks, found = new Set()) {
 }
 
 /*
- * Summary: Remove the _uid and normalize the values before sending to the server
+ * Summary: Column of a table without the _uid and the empty options
+ * Parameters: column - column of the editor
+ * Return: Column ready for the server
+ */
+function cleanColumn(column) {
+    const col = {...column};
+    delete col._uid;
+    if (!col.align) delete col.align;
+    if (!col.background) delete col.background;
+    if (!col.border_left) delete col.border_left;
+    if (!col.border_right) delete col.border_right;
+    col.label_translations = cleanTranslations(col.label_translations);
+    if (!col.label_translations) delete col.label_translations;
+    return col;
+}
+
+/*
+ * Summary: Label bar of a section: kept only with a text, without empty options;
+ *          changes out in place
+ * Parameters: out   - block being cleaned
+ *             block - block of the editor
+ */
+function cleanSectionTitle(out, block) {
+    const title = {...(block.title || {})};
+    title.translations = cleanTranslations(title.translations);
+    title.font = cleanFont(title.font);
+    for (const key of ["translations", "font", "background", "color", "align"]) {
+        if (!title[key]) delete title[key];
+    }
+    if (title.text?.trim()) out.title = title;
+    else delete out.title;
+}
+
+/*
+ * Summary: Width and height of a section, with their alignment only when they are
+ *          set and not the default; changes out in place
+ * Parameters: out   - block being cleaned
+ *             block - block of the editor
+ */
+function cleanSectionSize(out, block) {
+    const width = block.width || {};
+    if (width.mode && width.mode !== "full" && Number(width.value) > 0) {
+        out.width = {mode: width.mode, value: Number(width.value)};
+        if (block.halign && block.halign !== "left") out.halign = block.halign;
+        else delete out.halign;
+    } else {
+        delete out.width;
+        delete out.halign;
+    }
+    if (Number(block.height) > 0) {
+        out.height = Number(block.height);
+        if (block.valign && block.valign !== "top") out.valign = block.valign;
+        else delete out.valign;
+    } else {
+        delete out.height;
+        delete out.valign;
+    }
+}
+
+/*
+ * Summary: Section options: label, source, size, position in the page and border
+ *          (sides in a fixed order, with defaults); changes out in place
+ * Parameters: out   - block being cleaned
+ *             block - block of the editor
+ */
+function cleanSection(out, block) {
+    cleanSectionTitle(out, block);
+    if (!block.source) delete out.source;
+    cleanSectionSize(out, block);
+    if (block.position && block.position !== "flow") out.position = block.position;
+    else delete out.position;
+    if (block.border?.sides?.length) {
+        out.border = {
+            sides: MARGIN_SIDES.filter((side) => block.border.sides.includes(side)),
+            style: block.border.style || "solid",
+            width: Number(block.border.width) || 1,
+            color: block.border.color || "#333333",
+        };
+    } else {
+        delete out.border;
+    }
+}
+
+// Options of each block type, normalized in place: (out, block) => undefined.
+const TYPE_CLEANERS = {
+    table(out, block) {
+        const columnBorders = (block.columns || []).some(
+            (c) => c.border_left || c.border_right
+        );
+        out.style = cleanTableStyle(block.style, columnBorders);
+        if (!out.style) delete out.style;
+    },
+    column(out) {
+        if (!out.valign || out.valign === "top") delete out.valign;
+    },
+    grid(out, block) {
+        out.rows = block.rows.map((row) =>
+            Number(row.height) > 0 ? {height: Number(row.height)} : {}
+        );
+        out.border = {...block.border};
+    },
+    cell(out) {
+        for (const key of ["rowspan", "colspan"]) {
+            if ((out[key] || 1) === 1) delete out[key];
+        }
+        if (!out.background) delete out.background;
+        if (!out.valign || out.valign === "top") delete out.valign;
+        if (!out.borders) delete out.borders;
+    },
+    if(out, block) {
+        out.value = parseLiteral(block.value);
+    },
+    field(out, block) {
+        if (!block.label?.trim()) delete out.label;
+    },
+    section: cleanSection,
+};
+
+/*
+ * Summary: Remove the _uid and normalize the values before sending to the server:
+ *          children, table columns, translations, empty options, the options of
+ *          the block type, fonts and margins. The keys keep the order they had, so
+ *          the saved JSON does not change when nothing changed
  * Parameters: block - block of the editor
  * Return: Block ready for the server
  */
@@ -79,97 +201,21 @@ export function cleanBlock(block) {
     const out = {...block};
     delete out._uid;
     if (Array.isArray(block.children)) out.children = block.children.map(cleanBlock);
-    if (Array.isArray(block.columns)) {
-        out.columns = block.columns.map((column) => {
-            const col = {...column};
-            delete col._uid;
-            if (!col.align) delete col.align;
-            if (!col.background) delete col.background;
-            if (!col.border_left) delete col.border_left;
-            if (!col.border_right) delete col.border_right;
-            col.label_translations = cleanTranslations(col.label_translations);
-            if (!col.label_translations) delete col.label_translations;
-            return col;
-        });
-    }
-    if (block.type === "table") {
-        const columnBorders = (block.columns || []).some(
-            (c) => c.border_left || c.border_right
-        );
-        out.style = cleanTableStyle(block.style, columnBorders);
-        if (!out.style) delete out.style;
-    }
+    if (Array.isArray(block.columns)) out.columns = block.columns.map(cleanColumn);
     for (const key of ["translations", "label_translations"]) {
         if (key in out) {
             out[key] = cleanTranslations(out[key]);
             if (!out[key]) delete out[key];
         }
     }
-    if (!out.align) delete out.align;
-    if (!out.use_document) delete out.use_document;
-    if (!out.vpos) delete out.vpos;
-    if (block.type === "column" && (!out.valign || out.valign === "top"))
-        delete out.valign;
-    if (block.type === "grid") {
-        out.rows = block.rows.map((row) =>
-            Number(row.height) > 0 ? {height: Number(row.height)} : {}
-        );
-        out.border = {...block.border};
+    for (const key of ["align", "use_document", "vpos"]) {
+        if (!out[key]) delete out[key];
     }
-    if (block.type === "cell") {
-        for (const key of ["rowspan", "colspan"]) {
-            if ((out[key] || 1) === 1) delete out[key];
-        }
-        if (!out.background) delete out.background;
-        if (!out.valign || out.valign === "top") delete out.valign;
-        if (!out.borders) delete out.borders;
-    }
-    if (block.type === "if") out.value = parseLiteral(block.value);
+    if (Object.hasOwn(TYPE_CLEANERS, block.type)) TYPE_CLEANERS[block.type](out, block);
     for (const key of FONT_KEYS[block.type] || []) {
         const font = cleanFont(block[key]);
         if (font) out[key] = font;
         else delete out[key];
-    }
-    if (block.type === "field" && !block.label?.trim()) delete out.label;
-    if (block.type === "section") {
-        const title = {...(block.title || {})};
-        title.translations = cleanTranslations(title.translations);
-        title.font = cleanFont(title.font);
-        for (const key of ["translations", "font", "background", "color", "align"]) {
-            if (!title[key]) delete title[key];
-        }
-        if (title.text?.trim()) out.title = title;
-        else delete out.title;
-        if (!block.source) delete out.source;
-        const width = block.width || {};
-        if (width.mode && width.mode !== "full" && Number(width.value) > 0) {
-            out.width = {mode: width.mode, value: Number(width.value)};
-            if (block.halign && block.halign !== "left") out.halign = block.halign;
-            else delete out.halign;
-        } else {
-            delete out.width;
-            delete out.halign;
-        }
-        if (Number(block.height) > 0) {
-            out.height = Number(block.height);
-            if (block.valign && block.valign !== "top") out.valign = block.valign;
-            else delete out.valign;
-        } else {
-            delete out.height;
-            delete out.valign;
-        }
-        if (block.position && block.position !== "flow") out.position = block.position;
-        else delete out.position;
-        if (block.border?.sides?.length) {
-            out.border = {
-                sides: MARGIN_SIDES.filter((side) => block.border.sides.includes(side)),
-                style: block.border.style || "solid",
-                width: Number(block.border.width) || 1,
-                color: block.border.color || "#333333",
-            };
-        } else {
-            delete out.border;
-        }
     }
     if (MARGIN_TYPES.includes(block.type)) {
         const margins = Object.fromEntries(

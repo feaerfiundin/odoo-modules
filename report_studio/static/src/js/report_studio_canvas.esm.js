@@ -10,6 +10,22 @@ import {
 import {errorMessage, findNode} from "./report_studio_clean.esm";
 import {_t} from "@web/core/l10n/translation";
 
+// Main setting of each block type shown after its name: (block, editor) => text.
+const CAPTION_DETAILS = {
+    field: (block) => block.label || block.path,
+    text: (block) => (block.content || "").split("\n")[0],
+    section: (block) => block.title?.text,
+    table: (block) => block.source,
+    if: (block) => (block.path ? `${block.path} ${block.op} ${block.value ?? ""}` : ""),
+    columns: (block) => String(block.children.length),
+    grid: (block) => `${block.rows.length} × ${block.columns.length}`,
+    template: (block, editor) => editor.templateName(block.template_id),
+    zone: (block, editor) => editor.labels.zones[block.zone],
+    shape: (block, editor) => editor.labels.shapes[block.shape],
+    cell: (block) =>
+        _t("row %(row)s, column %(col)s", {row: block.row + 1, col: block.col + 1}),
+};
+
 /*
  * Summary: Visual view: the canvas iframe, toolbar of the selected block, hover name and drag & drop.
  * Parameters: Base - component class to extend
@@ -114,26 +130,10 @@ export const CanvasMixin = (Base) =>
          */
         blockCaption(block) {
             const name = this.blockLabels?.[block.type] || block.type;
-            let detail = "";
-            if (block.type === "field") detail = block.label || block.path;
-            else if (block.type === "text")
-                detail = (block.content || "").split("\n")[0];
-            else if (block.type === "section") detail = block.title?.text;
-            else if (block.type === "table") detail = block.source;
-            else if (block.type === "if" && block.path)
-                detail = `${block.path} ${block.op} ${block.value ?? ""}`;
-            else if (block.type === "columns") detail = String(block.children.length);
-            else if (block.type === "grid")
-                detail = `${block.rows.length} × ${block.columns.length}`;
-            else if (block.type === "template")
-                detail = this.templateName(block.template_id);
-            else if (block.type === "zone") detail = this.labels.zones[block.zone];
-            else if (block.type === "shape") detail = this.labels.shapes[block.shape];
-            else if (block.type === "cell")
-                detail = _t("row %(row)s, column %(col)s", {
-                    row: block.row + 1,
-                    col: block.col + 1,
-                });
+            const caption = Object.hasOwn(CAPTION_DETAILS, block.type)
+                ? CAPTION_DETAILS[block.type]
+                : null;
+            let detail = caption ? caption(block, this) : "";
             detail = (detail || "").trim();
             if (detail.length > 40) detail = detail.slice(0, 40) + "…";
             return detail ? `${name} · ${detail}` : name;
@@ -339,26 +339,7 @@ export const CanvasMixin = (Base) =>
             const payload = this.dragPayload;
             if (!payload) return;
             const target = this.dropTarget(ev);
-            const moving =
-                payload.kind === "move" &&
-                findNode(this.state.definition.children, payload.uid);
-            // A block cannot go inside itself; columns live only in Columns blocks;
-            // a template stays on the page.
-            const pageOnly =
-                moving &&
-                moving.node.type === "template" &&
-                target?.list !== this.state.definition.children;
-            const layoutRoot =
-                this.state.reportKind === "layout" &&
-                target?.list === this.state.definition.children;
-            if (
-                !target ||
-                pageOnly ||
-                layoutRoot ||
-                (moving &&
-                    (FIXED_TYPES.includes(moving.node.type) ||
-                        ownsList(moving.node, target.list)))
-            ) {
+            if (!this.dropAllowed(payload, target)) {
                 this.dropInfo = null;
                 this.canvasTools.drop.style.display = "none";
                 return;
@@ -366,6 +347,46 @@ export const CanvasMixin = (Base) =>
             ev.preventDefault();
             ev.dataTransfer.dropEffect = payload.kind === "move" ? "move" : "copy";
             this.dropInfo = target;
+            this.showDropIndicator(target, doc);
+        }
+
+        /*
+         * Summary: Whether the dragged block can land on the target: a block cannot go
+         *          inside itself, columns and cells stay in their container, a template
+         *          stays on the page and a document layout takes blocks only in zones
+         * Parameters: payload - dragged item: {kind: "new", type}, {kind: "custom", id}
+         *                     or {kind: "move", uid}
+         *             target  - drop target from dropTarget, or null
+         * Return: Boolean
+         */
+        dropAllowed(payload, target) {
+            const moving =
+                payload.kind === "move" &&
+                findNode(this.state.definition.children, payload.uid);
+            const pageOnly =
+                moving &&
+                moving.node.type === "template" &&
+                target?.list !== this.state.definition.children;
+            const layoutRoot =
+                this.state.reportKind === "layout" &&
+                target?.list === this.state.definition.children;
+            return !(
+                !target ||
+                pageOnly ||
+                layoutRoot ||
+                (moving &&
+                    (FIXED_TYPES.includes(moving.node.type) ||
+                        ownsList(moving.node, target.list)))
+            );
+        }
+
+        /*
+         * Summary: Drop indicator on the target: a box around a container, a line
+         *          before or after a block
+         * Parameters: target - drop target from dropTarget
+         *             doc    - iframe document
+         */
+        showDropIndicator(target, doc) {
             const drop = this.canvasTools.drop;
             const win = doc.defaultView;
             const rect = target.el
