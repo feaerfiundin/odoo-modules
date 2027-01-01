@@ -189,6 +189,15 @@ class OpenmesCase(TransactionCase):
                  (one lot-tracked), bread with a BoM, cake on line L2, a service
         """
         super().setUpClass()
+
+        # The crons of the module as installed: active. A copy of a database can
+        # have them switched off, and an inactive cron ignores _trigger().
+        cron_ids = (
+            cls.env["ir.model.data"]
+            .search([("module", "=", "openmes_connector"), ("model", "=", "ir.cron")])
+            .mapped("res_id")
+        )
+        cls.env["ir.cron"].browse(cron_ids).write({"active": True})
         cls.uom_unit = cls.env.ref("uom.product_uom_unit")
         cls.uom_dozen = cls.env.ref("uom.product_uom_dozen")
         cls.uom_kg = cls.env.ref("uom.product_uom_kgm")
