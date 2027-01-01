@@ -48,6 +48,10 @@ manifest (`18.0.x.y.z`). References in brackets are commits.
 - 18.0.1.5.0: the update (`-u openmes_connector`) creates the scheduled action _OpenMES:
   acknowledge stock documents_; documents left _Booked_ by the previous version are
   acknowledged by its first run.
+- 18.0.1.5.0: update `openmes_connector` itself (`-u openmes_connector`, or with the
+  modules that depend on it): the new mixin models must be registered before a
+  dependent module such as `openmes_costing` is updated, otherwise loading fails on
+  `ir_model_inherit`.
 
 ### Security
 
