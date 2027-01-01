@@ -2,8 +2,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
 
+from .common import MES_TERMINAL_STATUSES
 from .openmes_client import DEFAULT_ORDER_PREFIX, SOURCE_MANUFACTURING
-from .openmes_work_order import MES_TERMINAL_STATUSES
 
 # MO fields whose change is sent to OpenMES (as planned_qty / due_date).
 TRACKED_FIELDS = {

@@ -20,8 +20,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, RedirectWarning, UserError
 from odoo.tools import float_compare, float_round
 
+from .common import in_user_lang
 from .openmes_client import OpenmesApiError, parse_iso_datetime
-from .openmes_work_order import in_user_lang
 
 _logger = logging.getLogger(__name__)
 

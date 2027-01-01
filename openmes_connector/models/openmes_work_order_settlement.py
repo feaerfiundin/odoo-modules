@@ -14,9 +14,8 @@ import math
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 
+from .common import MAX_AUTO_ATTEMPTS, _qty_str, in_user_lang
 from .openmes_client import OpenmesApiError
-from .openmes_work_order import MAX_AUTO_ATTEMPTS, in_user_lang
-from .openmes_work_order_attention import _qty_str
 
 _logger = logging.getLogger(__name__)
 

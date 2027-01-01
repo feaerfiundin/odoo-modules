@@ -14,24 +14,11 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_compare, float_round
+from odoo.tools import float_compare
 
-from .openmes_work_order import CHANGE_REQUEST_OPEN, in_user_lang
+from .common import CHANGE_REQUEST_OPEN, TODO_ACTIVITY, _qty_str, in_user_lang
 
 _logger = logging.getLogger(__name__)
-
-TODO_ACTIVITY = "mail.mail_activity_data_todo"
-
-
-def _qty_str(qty, rounding):
-    """
-    Summary: A quantity rounded to its unit, without trailing zeros (10.002, 60)
-    Parameters: qty      - quantity
-                rounding - rounding of the unit
-    Return: String
-    """
-    text = f"{float_round(qty or 0.0, precision_rounding=rounding or 0.01):f}"
-    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 class OpenmesWorkOrder(models.Model):

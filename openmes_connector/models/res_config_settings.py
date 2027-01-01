@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
+from .common import in_user_lang
 from .openmes_client import (
     REQUIRED_SCOPES,
     WEBHOOK_EVENTS,
@@ -11,7 +12,6 @@ from .openmes_client import (
     OpenmesApiError,
     parse_iso_datetime,
 )
-from .openmes_work_order import in_user_lang
 
 _logger = logging.getLogger(__name__)
 

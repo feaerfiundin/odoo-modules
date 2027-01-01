@@ -19,7 +19,7 @@ from markupsafe import Markup, escape
 
 from odoo import _, api, models
 
-from .openmes_work_order import in_user_lang
+from .common import in_user_lang
 
 FINGERPRINT_PARAM = "openmes_connector.alert_fingerprint"
 MAX_LISTED = 30

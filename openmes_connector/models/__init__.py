@@ -13,7 +13,13 @@ from . import res_company
 from . import res_config_settings
 from . import sale_order
 from . import mrp_production
+from . import openmes_client_cancellation
+from . import mail_activity
+from . import openmes_work_order_cancellation
 from . import openmes_cancellation
+from . import mrp_production_cancellation
+from . import mrp_workorder
+from . import sale_order_cancellation
 from . import mrp_production_openmes_cost
 from . import stock_move
 from . import stock_warehouse

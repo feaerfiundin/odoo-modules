@@ -5,6 +5,12 @@ from odoo import _, api, fields, models
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.tools import float_compare, float_round, split_every
 
+from .common import (
+    CHANGE_REQUEST_OPEN,
+    MAX_AUTO_ATTEMPTS,
+    MES_TERMINAL_STATUSES,
+    in_user_lang,
+)
 from .openmes_client import CONCURRENCY_ERRORS, OpenmesApiError, parse_iso_datetime
 
 _logger = logging.getLogger(__name__)
@@ -21,7 +27,6 @@ MES_STATUSES = [
     ("REJECTED", "Rejected"),
     ("CANCELLED", "Cancelled"),
 ]
-MES_TERMINAL_STATUSES = ("DONE", "REJECTED", "CANCELLED")
 
 # Mirrors App\Enums\ChangeRequestType / ChangeRequestStatus in OpenMES.
 CHANGE_REQUEST_TYPES = [("CHANGE", "Change"), ("CANCEL", "Cancellation")]
@@ -33,12 +38,9 @@ CHANGE_REQUEST_STATUSES = [
     ("APPLIED", "Applied"),
     ("CANCELLED", "Withdrawn"),
 ]
-CHANGE_REQUEST_OPEN = ("DRAFT", "SUBMITTED", "APPROVED")
 
 # ImportWorkOrdersRequest::MAX_ORDERS
 MAX_ORDERS_PER_REQUEST = 1000
-# Give up retrying automatically after this many failed sends; "Send" still works.
-MAX_AUTO_ATTEMPTS = 5
 # Re-read a little before the last seen change, in case one landed while we
 # were paging.
 POLL_OVERLAP = timedelta(minutes=2)
@@ -46,18 +48,6 @@ POLL_OVERLAP = timedelta(minutes=2)
 # is tried again this much later.
 BUSY_RETRY_DELAY = timedelta(seconds=60)
 EXTERNAL_SYSTEM = "odoo"
-
-
-def in_user_lang(record):
-    """
-    Summary: The record in the language ``_()`` writes in. Crons and webhooks have none
-             in context, which would leave state labels and unit names in English.
-    Parameters: record - any record
-    Return: The record with the language in its context
-    """
-    return record.with_context(
-        lang=record.env.context.get("lang") or record.env.user.sudo().lang
-    )
 
 
 class OpenmesWorkOrder(models.Model):
