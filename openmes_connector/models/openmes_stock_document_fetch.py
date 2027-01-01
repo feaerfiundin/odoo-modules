@@ -1,6 +1,7 @@
 """Stock documents read from the OpenMES backlog and stored in Odoo."""
 
 import logging
+import math
 
 from odoo import _, api, models
 
@@ -40,16 +41,18 @@ class OpenmesStockDocumentFetchMixin(models.AbstractModel):
     @staticmethod
     def _openmes_float(value):
         """
-        Summary: ``value`` as a float, ``None`` when it is not a number.
+        Summary: ``value`` as a float, ``None`` when it is not a finite number ("nan"
+                 and "inf" cannot be booked, nor stored as a quantity).
         Parameters: value - value from OpenMES
         Return: Float, or None
         """
         if value is None or isinstance(value, bool):
             return None
         try:
-            return float(value)
+            number = float(value)
         except (TypeError, ValueError):
             return None
+        return number if math.isfinite(number) else None
 
     @api.model
     def _openmes_header_vals(self, row):

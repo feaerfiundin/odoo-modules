@@ -211,3 +211,27 @@ class TestOpenmesClient(OpenmesCase):
                 self.env.company
             )._openmes_pull_change_requests(self.client)
         self.assertEqual(work_order.change_request_status, "APPROVED")
+
+    def test_stock_document_quantity_must_be_finite(self):
+        """
+        Summary: A quantity "nan" or "inf" is kept as an invalid quantity (booking
+                 then says it is not a number), never stored as a number
+        """
+        Document = self.env["openmes.stock.document"]
+        row = {
+            "id": 5,
+            "type": "ISSUE",
+            "lines": [
+                {"material_code": "X", "quantity": "nan"},
+                {"material_code": "Y", "quantity": 1e400},
+                {"material_code": "Z", "quantity": "2.5"},
+            ],
+        }
+        lines = [
+            vals
+            for _cmd, _id, vals in Document._openmes_header_vals(row)["line_ids"][1:]
+        ]
+        self.assertEqual(
+            [(vals["quantity"], vals["invalid_quantity"]) for vals in lines],
+            [(0.0, "nan"), (0.0, "inf"), (2.5, False)],
+        )

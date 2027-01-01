@@ -52,6 +52,9 @@ manifest (`18.0.x.y.z`). References in brackets are commits.
   id that is not a number, an order number that is not text) is logged and skipped.
   Before, it rolled back the whole pull of the company at every run, and the statuses of
   that company stopped updating until the row left the feed.
+- Stock documents: a line quantity `nan` or `inf` is kept as an invalid quantity (the
+  document says it is not a number) instead of being stored and failing the booking with
+  an unexpected error.
 - The override of the sending cron returns the result of `super()`.
 - Translations: no f-strings inside `_()`, which made Odoo's `.pot` export skip the
   whole file.
