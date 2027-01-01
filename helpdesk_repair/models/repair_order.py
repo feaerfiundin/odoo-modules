@@ -132,6 +132,8 @@ class RepairOrder(models.Model):
                  o un numero HT, né le riparazioni chiuse
         """
         for repair in self:
+            # sudo: il nome si aggiorna anche quando chi salva la riparazione non ha
+            # accesso all'helpdesk; si legge solo il numero del ticket
             number = repair.ticket_id.sudo().number
             name = repair.name or ""
             if (
