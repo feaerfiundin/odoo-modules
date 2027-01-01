@@ -21,8 +21,10 @@ class OpenmesCostingConfig(models.Model):
     enabled = fields.Boolean(
         "Update product costs",
         default=True,
-        help="Recompute the cost of a product each time an OpenMES work order of it is settled. "
-        "The reports work whatever this says.",
+        help=(
+            "Recompute the cost of a product each time an OpenMES work order of it is "
+            "settled. The reports work whatever this says."
+        ),
     )
     window_months = fields.Integer(
         "Window (months)",
@@ -32,18 +34,26 @@ class OpenmesCostingConfig(models.Model):
     low_orders = fields.Integer(
         "Proposal up to (orders)",
         default=3,
-        help="With this many valid orders or fewer the new cost is always proposed, never applied by itself.",
+        help=(
+            "With this many valid orders or fewer the new cost is always proposed, "
+            "never applied by itself."
+        ),
     )
     mid_orders = fields.Integer(
         "Tight tolerance up to (orders)",
         default=5,
-        help="With more than the previous and up to this many orders the tight tolerance applies; "
-        "with more orders the wide one.",
+        help=(
+            "With more than the previous and up to this many orders the tight "
+            "tolerance applies; with more orders the wide one."
+        ),
     )
     tolerance_mid = fields.Float(
         "Tight tolerance (%)",
         default=3.0,
-        help="Change in percent of the current cost up to which the new cost is applied automatically.",
+        help=(
+            "Change in percent of the current cost up to which the new cost is applied "
+            "automatically."
+        ),
     )
     tolerance_high = fields.Float(
         "Wide tolerance (%)",
@@ -53,8 +63,11 @@ class OpenmesCostingConfig(models.Model):
     anomaly_threshold = fields.Float(
         "Anomaly threshold",
         default=3.0,
-        help="An order is anomalous when its unit cost is more than this many robust standard deviations "
-        "from the median of the product. The scale is the larger of 1.4826 × MAD and 2% of the median.",
+        help=(
+            "An order is anomalous when its unit cost is more than this many robust "
+            "standard deviations from the median of the product. The scale is the "
+            "larger of 1.4826 × MAD and 2% of the median."
+        ),
     )
     anomaly_min_orders = fields.Integer(
         "Orders needed to judge",
@@ -63,8 +76,11 @@ class OpenmesCostingConfig(models.Model):
     )
     ignore_currency = fields.Boolean(
         "Ignore currency",
-        help="OpenMES costs are in its own currency and are never converted. By default only orders whose cost "
-        "currency is the company currency count; tick this when the two are the same money under another code.",
+        help=(
+            "OpenMES costs are in its own currency and are never converted. By default "
+            "only orders whose cost currency is the company currency count; tick this "
+            "when the two are the same money under another code."
+        ),
     )
 
     _sql_constraints = [
@@ -87,7 +103,8 @@ class OpenmesCostingConfig(models.Model):
     def _check_values(self):
         """
         Summary: Window and order numbers at least 1, ranges in order, tolerances not
-                 negative and a positive anomaly threshold; raise ValidationError otherwise
+                 negative and a positive anomaly threshold; raise ValidationError
+                 otherwise
         """
         for config in self:
             if (
@@ -109,7 +126,8 @@ class OpenmesCostingConfig(models.Model):
             ):
                 raise ValidationError(
                     _(
-                        "Tolerances cannot be negative and the anomaly threshold must be positive."
+                        "Tolerances cannot be negative and the anomaly threshold must "
+                        "be positive."
                     )
                 )
 
@@ -183,10 +201,10 @@ class OpenmesCostingConfig(models.Model):
     def _decide(self, order_count, current, new):
         """
         Summary: What to do with a new cost. Up to low_orders orders a person always
-                 decides. Beyond, the new cost is applied by itself when it is within the
-                 tolerance of the current one (tight up to mid_orders, wide above), else
-                 it is proposed. A product with no cost yet has nothing to compare with:
-                 proposed
+                 decides. Beyond, the new cost is applied by itself when it is within
+                 the tolerance of the current one (tight up to mid_orders, wide above),
+                 else it is proposed. A product with no cost yet has nothing to compare
+                 with: proposed
         Parameters: order_count - orders the new cost rests on
                     current     - current cost of the product
                     new         - new cost (the median)
@@ -232,7 +250,8 @@ class OpenmesCostingConfig(models.Model):
         Return: Dict of the notification action
         """
         self.ensure_one()
-        # Applies cost changes through sudo: not for every manufacturing user (read access to the settings)
+        # Applies cost changes through sudo: not for every manufacturing user (read
+        # access to the settings)
         user = self.env.user
         if not (
             user.has_group("base.group_system")
@@ -240,7 +259,8 @@ class OpenmesCostingConfig(models.Model):
         ):
             raise AccessError(
                 _(
-                    "Only administrators and manufacturing managers can recompute all costs."
+                    "Only administrators and manufacturing managers can recompute all "
+                    "costs."
                 )
             )
         products = (

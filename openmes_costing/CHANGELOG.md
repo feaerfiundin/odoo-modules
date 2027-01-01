@@ -1,9 +1,8 @@
 # Changelog
 
-All notable changes to `openmes_costing`. The guide is in
-[tools/openmes_costing/README.md](../tools/openmes_costing/README.md). Format:
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow the manifest
-(`18.0.x.y.z`). References in brackets are commits.
+All notable changes to `openmes_costing`. The guide is in [README.rst](README.rst).
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow the
+manifest (`18.0.x.y.z`). References in brackets are commits.
 
 ## [Unreleased]
 

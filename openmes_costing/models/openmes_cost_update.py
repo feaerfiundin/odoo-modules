@@ -68,8 +68,8 @@ class OpenmesCostUpdate(models.Model):
     def _recompute(self, products, company=None):
         """
         Summary: Recompute the cost of each product from its settled work orders. Never
-                 raises: a failure for one product is logged and the others go on, because
-                 this runs inside the fetch of a settlement
+                 raises: a failure for one product is logged and the others go on,
+                 because this runs inside the fetch of a settlement
         Parameters: products - product.product
                     company  - res.company, the current one by default
         """
@@ -85,8 +85,8 @@ class OpenmesCostUpdate(models.Model):
     def _recompute_product(self, product, company):
         """
         Summary: Recompute the cost of one product: no change (waiting proposals are
-                 replaced), an automatic update, or a proposal (a waiting one is refreshed,
-                 its to-do too when the figures change)
+                 replaced), an automatic update, or a proposal (a waiting one is
+                 refreshed, its to-do too when the figures change)
         Parameters: product - product.product
                     company - res.company
         Return: The openmes.cost.update applied or proposed, empty when nothing changes
@@ -162,7 +162,8 @@ class OpenmesCostUpdate(models.Model):
             )
             others.activity_unlink(["mail.mail_activity_data_todo"])
 
-            # The proposal now rests on other figures: its to-do says the new ones. Same figures: the to-do stays as it is.
+            # The proposal now rests on other figures: its to-do says the new ones. Same
+            # figures: the to-do stays as it is.
             if [proposal[name] for name in shown] != before:
                 proposal.activity_unlink(["mail.mail_activity_data_todo"])
                 proposal._notify_proposal()
@@ -216,9 +217,9 @@ class OpenmesCostUpdate(models.Model):
 
     def _push_to_openmes(self):
         """
-        Summary: Send the new cost to OpenMES as the price of a material: only a component
-                 (used in a bill of materials) has one. A failure is logged and noted on
-                 the update; the daily sync sends it later
+        Summary: Send the new cost to OpenMES as the price of a material: only a
+                 component (used in a bill of materials) has one. A failure is logged
+                 and noted on the update; the daily sync sends it later
         """
         self.ensure_one()
         product = self.product_id
@@ -241,7 +242,8 @@ class OpenmesCostUpdate(models.Model):
             )
             self.message_post(
                 body=_(
-                    "The new cost could not be sent to OpenMES now; the next daily sync will send it."
+                    "The new cost could not be sent to OpenMES now; the next daily "
+                    "sync will send it."
                 )
             )
 
@@ -275,7 +277,8 @@ class OpenmesCostUpdate(models.Model):
                 "mail.mail_activity_data_todo",
                 summary=_("Approve the new cost of %s", update.product_id.display_name),
                 note=_(
-                    "Median %(median)s over %(count)s order(s), current cost %(old)s. %(reason)s",
+                    "Median %(median)s over %(count)s order(s), current cost %(old)s. "
+                    "%(reason)s",
                     median=update.median_cost,
                     count=update.order_count,
                     old=update.old_cost,
@@ -297,8 +300,8 @@ class OpenmesCostUpdate(models.Model):
 
     def action_approve(self):
         """
-        Summary: Button "Approve": apply the proposed cost, with the previous cost and the
-                 change read now. Raise UserError for a change that is not waiting
+        Summary: Button "Approve": apply the proposed cost, with the previous cost and
+                 the change read now. Raise UserError for a change that is not waiting
         """
         self._check_manager()
         for update in self:

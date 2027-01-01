@@ -2,7 +2,8 @@ from odoo import api, fields, models, tools
 
 
 class OpenmesCostProduct(models.Model):
-    """The cost of each product over the window: orders, median, mean, spread and the current cost."""
+    """The cost of each product over the window: orders, median, mean, spread and the
+    current cost."""
 
     _name = "openmes.cost.product"
     _description = "OpenMES Product Cost Statistics"
@@ -38,8 +39,8 @@ class OpenmesCostProduct(models.Model):
     @api.depends("product_id", "company_id", "median_cost")
     def _compute_current(self):
         """
-        Summary: Current cost of the product in the company, and the change of the median
-                 from it in percent
+        Summary: Current cost of the product in the company, and the change of the
+                 median from it in percent
         """
         for record in self:
             current = (
@@ -52,17 +53,19 @@ class OpenmesCostProduct(models.Model):
 
     def init(self):
         """
-        Summary: Create the SQL view: one row per product and company, from the orders of
-                 the analysis view that are in the window
+        Summary: Create the SQL view: one row per product and company, from the orders
+                 of the analysis view that are in the window
         """
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute(
             f"""
             CREATE VIEW {self._table} AS (
                 SELECT min(work_order_id) AS id, company_id, product_id,
-                       count(*) AS order_count, max(median_cost) AS median_cost, max(mean_cost) AS mean_cost,
-                       max(mad) AS mad, min(unit_cost) AS min_cost, max(unit_cost) AS max_cost,
-                       sum(anomaly_count) AS anomaly_count, sum(excess_cost) AS excess_cost, max(date_done) AS last_done
+                       count(*) AS order_count, max(median_cost) AS median_cost,
+                       max(mean_cost) AS mean_cost, max(mad) AS mad,
+                       min(unit_cost) AS min_cost, max(unit_cost) AS max_cost,
+                       sum(anomaly_count) AS anomaly_count,
+                       sum(excess_cost) AS excess_cost, max(date_done) AS last_done
                   FROM openmes_cost_analysis
                  WHERE in_window
                  GROUP BY company_id, product_id

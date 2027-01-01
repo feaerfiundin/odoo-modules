@@ -11,16 +11,15 @@ class OpenmesWorkOrder(models.Model):
     def _openmes_fetch_settlement(self):
         """
         Summary: After fetching settlements, recompute the cost of their products, each
-                 product once per company. A failure of the costing never breaks the fetch
+                 product once per company. A failure of the costing never breaks the
+                 fetch
         Return: The result of the core method
         """
         result = super()._openmes_fetch_settlement()
         settled = self.filtered(lambda order: order.settlement_state == "done")
         # Each product once per company, however many of its orders were fetched.
-        for company in settled.company_id:
-            products = settled.filtered(
-                lambda order: order.company_id == company
-            ).product_id
+        for company, orders in settled.grouped("company_id").items():
+            products = orders.product_id
             try:
                 with self.env.cr.savepoint():
                     self.env["openmes.cost.update"].sudo()._recompute(products, company)

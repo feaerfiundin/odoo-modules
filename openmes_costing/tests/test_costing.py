@@ -155,7 +155,8 @@ class TestCosting(OpenmesCase):
         self,
     ):
         """
-        Summary: Check: orders outside the window without cost or in another currency do not count
+        Summary: Check: orders outside the window without cost or in another currency do
+                 not count
         """
         self._wo(10)
         self._wo(50, days_ago=400)  # older than 6 months
@@ -609,7 +610,8 @@ class TestCosting(OpenmesCase):
         Return: openmes.cost.analysis
         """
         self.env.flush_all()
-        self.env.invalidate_all()  # the view is read, not stored: nothing it showed before is still true
+        # The view is read, not stored: nothing it showed before is still true
+        self.env.invalidate_all()
         return (
             self.env["openmes.cost.analysis"]
             .sudo()
@@ -632,7 +634,8 @@ class TestCosting(OpenmesCase):
         self,
     ):
         """
-        Summary: Check: an order far from the median is an anomaly with its driver and extra cost
+        Summary: Check: an order far from the median is an anomaly with its driver and
+                 extra cost
         """
         self._orders([10.0, 10.2, 9.9, 10.1, 10.0], material=None)
         bad = self._wo(
