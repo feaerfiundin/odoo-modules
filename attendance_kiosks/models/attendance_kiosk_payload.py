@@ -8,8 +8,9 @@ from odoo import _, fields, models
 from .kiosk_tools import _iso_utc
 
 
-class AttendanceKiosk(models.Model):
-    _inherit = "attendance.kiosk"
+class AttendanceKioskPayloadMixin(models.AbstractModel):
+    _name = "attendance.kiosk.payload.mixin"
+    _description = "Attendance Kiosk: Data sent to the kiosk page"
 
     # ── Questionnaires ─────────────────────────────────────────────────────
     def _kiosk_active_questionnaire_lines(self):

@@ -4,12 +4,13 @@ from odoo.exceptions import ValidationError
 from .kiosk_tools import _check_attendance_admin
 
 
-class AttendanceKiosk(models.Model):
+class AttendanceKioskVisitorSettingsMixin(models.AbstractModel):
     """Visitor settings of the kiosks: hosts, badges, privacy notice, closing time and
     retention, and what the kiosk script needs of them. The visits and the badges are
     attendance.kiosk.visit and attendance.kiosk.visitor.badge."""
 
-    _inherit = "attendance.kiosk"
+    _name = "attendance.kiosk.visitor.settings.mixin"
+    _description = "Attendance Kiosk: Visitor settings"
 
     visitor_enabled = fields.Boolean(
         string="Visitors",

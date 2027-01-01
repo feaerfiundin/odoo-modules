@@ -17,8 +17,9 @@ _logger = logging.getLogger(__name__)
 TICKET_LIFETIME_SECONDS = 10 * 60
 
 
-class AttendanceKiosk(models.Model):
-    _inherit = "attendance.kiosk"
+class AttendanceKioskSigningMixin(models.AbstractModel):
+    _name = "attendance.kiosk.signing.mixin"
+    _description = "Attendance Kiosk: Sign in and sign out"
 
     # ── Automatic sign out ─────────────────────────────────────────────────
     def _kiosk_apply_auto_sign_out(self, attendance, due):

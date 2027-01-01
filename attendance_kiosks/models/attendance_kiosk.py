@@ -9,16 +9,24 @@ from .kiosk_tools import _check_attendance_admin, _new_token
 class AttendanceKiosk(models.Model):
     """Sign in kiosk: settings, statistics, checks and the buttons of the form.
 
-    The same model continues in attendance_kiosk_eligibility.py (who can sign in),
-    attendance_kiosk_time.py (dates in the kiosk's timezone),
-    attendance_kiosk_signing.py (tickets, sign in, sign out, automatic sign out),
-    attendance_kiosk_payload.py (questionnaires due and the data sent to the kiosk
-    script) and attendance_kiosk_visitor_settings.py (visitors).
+    The rest of the model comes from abstract mixins, one file each:
+    attendance_kiosk_eligibility.py (who can sign in), attendance_kiosk_time.py
+    (dates in the kiosk's timezone), attendance_kiosk_signing.py (tickets, sign in,
+    sign out, automatic sign out), attendance_kiosk_payload.py (questionnaires due
+    and the data sent to the kiosk script) and attendance_kiosk_visitor_settings.py
+    (visitors). The mixins are imported first (models/__init__.py).
     """
 
     _name = "attendance.kiosk"
     _description = "Attendance Kiosk"
-    _inherit = ["mail.thread"]
+    _inherit = [
+        "mail.thread",
+        "attendance.kiosk.eligibility.mixin",
+        "attendance.kiosk.time.mixin",
+        "attendance.kiosk.signing.mixin",
+        "attendance.kiosk.payload.mixin",
+        "attendance.kiosk.visitor.settings.mixin",
+    ]
     _order = "sequence, name"
     _check_company_auto = True
 

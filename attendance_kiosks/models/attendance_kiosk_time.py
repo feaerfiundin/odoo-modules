@@ -8,8 +8,9 @@ import pytz
 from odoo import models
 
 
-class AttendanceKiosk(models.Model):
-    _inherit = "attendance.kiosk"
+class AttendanceKioskTimeMixin(models.AbstractModel):
+    _name = "attendance.kiosk.time.mixin"
+    _description = "Attendance Kiosk: Kiosk time and opening hours"
 
     # ── Time helpers ───────────────────────────────────────────────────────
     def _kiosk_tz(self):

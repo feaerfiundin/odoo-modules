@@ -10,8 +10,9 @@ from odoo.tools.safe_eval import safe_eval
 from odoo.tools.safe_eval import time as safe_time
 
 
-class AttendanceKiosk(models.Model):
-    _inherit = "attendance.kiosk"
+class AttendanceKioskEligibilityMixin(models.AbstractModel):
+    _name = "attendance.kiosk.eligibility.mixin"
+    _description = "Attendance Kiosk: Who may sign in"
 
     # ── Domains ────────────────────────────────────────────────────────────
     def _kiosk_eval_domain(self, domain):

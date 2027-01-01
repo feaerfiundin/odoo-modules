@@ -168,8 +168,9 @@ Development
 * One file per part of the module, none over about 500 lines; code used by
   several parts is in helpers (``models/kiosk_tools.py``,
   ``controllers/kiosk_http.py``, ``static/src/kiosk/kiosk_core.js``).
-* Kiosk model ``attendance.kiosk``, split over several files of the same
-  model: ``attendance_kiosk.py`` (settings, statistics, checks, buttons),
+* Kiosk model ``attendance.kiosk`` in ``attendance_kiosk.py`` (settings,
+  statistics, checks, buttons); the rest comes from abstract mixins
+  (``attendance.kiosk.*.mixin``), one file each, imported before the model:
   ``attendance_kiosk_eligibility.py`` (who can sign in),
   ``attendance_kiosk_time.py`` (dates in the kiosk's timezone),
   ``attendance_kiosk_signing.py`` (tickets, sign in, sign out, automatic sign
