@@ -7,15 +7,15 @@ class RepairOrder(models.Model):
 
     van_location_id = fields.Many2one(
         "stock.location",
-        string="Furgone",
+        string="Van",
         compute="_compute_van_location_id",
         store=True,
         readonly=False,
         index=True,
         check_company=True,
         domain="[('is_van', '=', True), ('id', 'child_of', location_id)]",
-        help="I ricambi sono prelevati prima da questo furgone; "
-        "quello che manca, dal magazzino.",
+        help="Spare parts are taken from this van first; what is missing, from the "
+        "warehouse.",
     )
 
     @api.depends("user_id", "location_id")
@@ -45,15 +45,15 @@ class RepairOrder(models.Model):
             if not repair.van_location_id.is_van:
                 raise ValidationError(
                     _(
-                        "L'ubicazione %s non è segnata come furgone.",
+                        "Location %s is not marked as a van.",
                         repair.van_location_id.display_name,
                     )
                 )
             if not repair.van_location_id._child_of(repair.location_id):
                 raise ValidationError(
                     _(
-                        "Il furgone %(van)s deve trovarsi dentro l'ubicazione "
-                        "origine componenti %(loc)s.",
+                        "The van %(van)s must be inside the component source location "
+                        "%(loc)s.",
                         van=repair.van_location_id.display_name,
                         loc=repair.location_id.display_name,
                     )

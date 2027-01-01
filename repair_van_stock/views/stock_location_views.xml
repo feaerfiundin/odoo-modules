@@ -16,11 +16,7 @@
         <field name="inherit_id" ref="stock.view_location_search" />
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='in_location']" position="before">
-                <filter
-                    name="is_van"
-                    string="Furgoni"
-                    domain="[('is_van', '=', True)]"
-                />
+                <filter name="is_van" string="Vans" domain="[('is_van', '=', True)]" />
             </xpath>
         </field>
     </record>

@@ -6,7 +6,7 @@ class ResUsers(models.Model):
 
     repair_van_location_id = fields.Many2one(
         "stock.location",
-        string="Furgone",
+        string="Van",
         domain="[('is_van', '=', True)]",
-        help="Furgone proposto sulle riparazioni di cui l'utente è responsabile.",
+        help="Van proposed on the repairs the user is responsible for.",
     )
