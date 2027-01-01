@@ -9,12 +9,11 @@ class HelpdeskTicket(models.Model):
     repair_ids = fields.One2many(
         "repair.order",
         "ticket_id",
-        "Riparazioni",
+        "Repairs",
         copy=False,
         groups="stock.group_stock_user",
     )
     repair_count = fields.Integer(
-        "Numero riparazioni",
         compute="_compute_repair_count",
         groups="stock.group_stock_user",
     )
@@ -112,10 +111,12 @@ class HelpdeskTicket(models.Model):
         """
         self.ensure_one()
         if len(self.repair_ids) == 1:
-            return form_action("repair.order", "Riparazioni", res_id=self.repair_ids.id)
+            return form_action(
+                "repair.order", self.env._("Repairs"), res_id=self.repair_ids.id
+            )
         return {
             "type": "ir.actions.act_window",
-            "name": "Riparazioni",
+            "name": self.env._("Repairs"),
             "res_model": "repair.order",
             "view_mode": "list,form",
             "domain": [("ticket_id", "=", self.id)],

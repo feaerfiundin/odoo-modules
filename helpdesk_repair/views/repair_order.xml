@@ -9,7 +9,7 @@
                 <button
                     name="action_create_ticket"
                     type="object"
-                    string="Crea ticket"
+                    string="Create Ticket"
                     invisible="ticket_id or not id"
                     groups="helpdesk_mgmt.group_helpdesk_user_own"
                 />
@@ -54,12 +54,12 @@
                 <separator />
                 <filter
                     name="no_ticket"
-                    string="Senza ticket"
+                    string="Without Ticket"
                     domain="[('ticket_id', '=', False)]"
                 />
                 <filter
                     name="ticket_check"
-                    string="Ticket da controllare"
+                    string="Ticket to Check"
                     domain="[('ticket_check', '!=', False), ('ticket_id', '=', False)]"
                 />
             </filter>

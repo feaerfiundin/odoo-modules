@@ -19,10 +19,10 @@ class RepairOrder(models.Model):
         tracking=True,
     )
     ticket_check = fields.Char(
-        "Ticket da controllare",
+        "Ticket to Check",
         copy=False,
-        help="Numero di ticket trovato nel nome della riparazione ma non collegato in "
-        "automatico. Scegliere il ticket corretto oppure svuotare questo campo.",
+        help="Ticket number found in the repair name but not linked automatically. "
+        "Choose the right ticket or clear this field.",
     )
 
     @api.model

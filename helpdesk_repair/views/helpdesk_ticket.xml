@@ -9,7 +9,7 @@
                 <button
                     name="action_create_repair"
                     type="object"
-                    string="Crea riparazione"
+                    string="Create Repair"
                     invisible="not id"
                     groups="stock.group_stock_user"
                 />
@@ -23,7 +23,7 @@
                     invisible="repair_count == 0"
                     groups="stock.group_stock_user"
                 >
-                    <field name="repair_count" string="Riparazioni" widget="statinfo" />
+                    <field name="repair_count" string="Repairs" widget="statinfo" />
                 </button>
             </div>
         </field>

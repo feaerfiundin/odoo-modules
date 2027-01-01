@@ -1,0 +1,75 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* helpdesk_repair
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 02:58+0000\n"
+"PO-Revision-Date: 2027-01-01 02:58+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: helpdesk_repair
+#: model_terms:ir.ui.view,arch_db:helpdesk_repair.ticket_view_form
+msgid "Create Repair"
+msgstr "Crea riparazione"
+
+#. module: helpdesk_repair
+#: model_terms:ir.ui.view,arch_db:helpdesk_repair.view_repair_order_form
+msgid "Create Ticket"
+msgstr "Crea ticket"
+
+#. module: helpdesk_repair
+#: model:ir.model,name:helpdesk_repair.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr ""
+
+#. module: helpdesk_repair
+#: model:ir.model.fields,field_description:helpdesk_repair.field_helpdesk_ticket__repair_count
+msgid "Repair Count"
+msgstr "Numero riparazioni"
+
+#. module: helpdesk_repair
+#: model:ir.model,name:helpdesk_repair.model_repair_order
+msgid "Repair Order"
+msgstr ""
+
+#. module: helpdesk_repair
+#. odoo-python
+#: code:addons/helpdesk_repair/models/helpdesk_ticket.py:0
+#: model:ir.model.fields,field_description:helpdesk_repair.field_helpdesk_ticket__repair_ids
+#: model_terms:ir.ui.view,arch_db:helpdesk_repair.ticket_view_form
+msgid "Repairs"
+msgstr "Riparazioni"
+
+#. module: helpdesk_repair
+#: model:ir.model.fields,field_description:helpdesk_repair.field_repair_order__ticket_id
+#: model_terms:ir.ui.view,arch_db:helpdesk_repair.view_repair_order_form
+#: model_terms:ir.ui.view,arch_db:helpdesk_repair.view_repair_order_search
+msgid "Ticket"
+msgstr ""
+
+#. module: helpdesk_repair
+#: model:ir.model.fields,help:helpdesk_repair.field_repair_order__ticket_check
+msgid ""
+"Ticket number found in the repair name but not linked automatically. Choose "
+"the right ticket or clear this field."
+msgstr "Numero di ticket trovato nel nome della riparazione ma non collegato in automatico. Scegliere il ticket corretto oppure svuotare questo campo."
+
+#. module: helpdesk_repair
+#: model:ir.model.fields,field_description:helpdesk_repair.field_repair_order__ticket_check
+#: model_terms:ir.ui.view,arch_db:helpdesk_repair.view_repair_order_search
+msgid "Ticket to Check"
+msgstr "Ticket da controllare"
+
+#. module: helpdesk_repair
+#: model_terms:ir.ui.view,arch_db:helpdesk_repair.view_repair_order_search
+msgid "Without Ticket"
+msgstr "Senza ticket"
