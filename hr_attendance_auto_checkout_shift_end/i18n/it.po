@@ -402,10 +402,6 @@ msgstr "Minuti massimi tra uscita ed entrata"
 msgid "My Activity Deadline"
 msgstr "Scadenza mia attività"
 
-#. module: hr_attendance_auto_checkout_shift_end
-#: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_calendar_event_id
-msgid "Next Activity Calendar Event"
-msgstr "Evento calendario prossima attività"
 
 #. module: hr_attendance_auto_checkout_shift_end
 #: model:ir.model.fields,field_description:hr_attendance_auto_checkout_shift_end.field_hr_attendance__activity_date_deadline
