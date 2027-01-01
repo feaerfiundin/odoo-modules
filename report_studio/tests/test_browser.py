@@ -39,3 +39,55 @@ class TestEditorInBrowser(HttpCase):
             }})();
         """
         self.browser_js("/odoo", code, ready="odoo.isReady", login="admin")
+
+    def test_add_every_block_type(self):
+        """
+        Summary: In a real browser, every block of the palette is added to a new report
+                 and drawn on the canvas, which uses the insertion, the properties panel
+                 and the canvas refresh of the editor; any console error fails the test
+        """
+        report = self.env["rs.report"].create(
+            {
+                "name": "Browser blocks test",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+            }
+        )
+        code = f"""
+            (async () => {{
+                const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+                const waitFor = async (test) => {{
+                    for (let i = 0; i < 100 && !test(); i++) await sleep(100);
+                    return test();
+                }};
+                const actions = odoo.__WOWL_DEBUG__.root.env.services.action;
+                await actions.doAction({{
+                    type: "ir.actions.client",
+                    tag: "report_studio.editor",
+                    params: {{report_id: {report.id}}},
+                }});
+                const palette = () => document.querySelector(".o_rs_tool");
+                if (!(await waitFor(palette))) {{
+                    console.error("The block palette did not appear");
+                    return;
+                }}
+                const types = [...document.querySelectorAll(".o_rs_tool")]
+                    .map((tool) => tool.dataset.type)
+                    .filter((type) => type && type !== "custom");
+                for (const type of types) {{
+                    document.querySelector(`.o_rs_tool[data-type="${{type}}"]`).click();
+                    await sleep(150);
+                }}
+                const drawn = () => {{
+                    const doc = document.querySelector(".o_rs_canvas_frame")
+                        ?.contentDocument;
+                    return doc ? doc.querySelectorAll("[data-rs-path]").length : 0;
+                }};
+                if (await waitFor(() => drawn() >= types.length)) {{
+                    console.log("test successful");
+                }} else {{
+                    const added = types.length;
+                    console.error(`${{added}} blocks added, ${{drawn()}} drawn`);
+                }}
+            }})();
+        """
+        self.browser_js("/odoo", code, ready="odoo.isReady", login="admin")
